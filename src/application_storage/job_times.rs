@@ -124,6 +124,7 @@ mod tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: None,
+            command: None,
             error: None,
             simulated: false,
             elapsed: elapsed_ms.map(|elapsed_ms| ProcessingElapsedObservation {

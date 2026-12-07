@@ -34,7 +34,7 @@ pub(crate) struct CutPath {
     pub steps: Vec<CutStep>,
 }
 
-fn closed(points: &[Point]) -> bool {
+pub(crate) fn closed(points: &[Point]) -> bool {
     points.len() >= 4 && points.first() == points.last()
 }
 
@@ -59,7 +59,7 @@ pub(crate) fn cut_path(
         return Ok(plain());
     }
     if !(options.kerf_enabled && options.kerf_distance_mm != 0.0) {
-        return Ok(walk(points, options).unwrap_or_else(plain));
+        return Ok(walk(points, options)?.unwrap_or_else(plain));
     }
     let area = twice_area(points);
     if area == 0.0 || !area.is_finite() {
@@ -101,7 +101,7 @@ pub(crate) fn cut_path(
     outline.pop();
     outline.rotate_left(nearest);
     outline.push(outline[0]);
-    walk(&outline, options).ok_or_else(too_large)
+    walk(&outline, options)?.ok_or_else(too_large)
 }
 
 /// Miter joins, bevelled past `MITER_LIMIT`, offsetting by `outward` mm.
@@ -301,35 +301,43 @@ pub(crate) fn offset_fill(
     })
 }
 
+/// More tabs than this on one outline is refused before any are made.
+const MAX_TABS: f64 = 10_000.0;
+
 /// Walk a closed outline once, then on past the start by the overcut, marking
-/// the tab stretches centred on evenly spaced points.
-fn walk(outline: &[Point], options: &CutOptions) -> Option<CutPath> {
+/// the tab stretches centred on evenly spaced points. `None` for an outline
+/// too short to walk. Linear in the edges plus the tabs.
+fn walk(outline: &[Point], options: &CutOptions) -> Result<Option<CutPath>, PlanarJobError> {
     let lengths: Vec<f64> = outline
         .windows(2)
         .map(|e| (e[1].x - e[0].x).hypot(e[1].y - e[0].y))
         .collect();
     let perimeter: f64 = lengths.iter().sum();
     if !perimeter.is_finite() || perimeter < 0.01 {
-        return None;
+        return Ok(None);
     }
     let half = options.tab_size_mm / 2.0;
-    let centres: Vec<f64> = if options.tabs_enabled {
-        let count = match options.tab_placement {
-            TabPlacement::Count => f64::from(options.tab_count),
-            TabPlacement::Spacing => (perimeter / options.tab_spacing_mm).round().max(1.0),
-        };
-        (0..count as usize)
-            .map(|k| (k as f64 + 0.5) * perimeter / count)
-            .collect()
-    } else {
-        Vec::new()
+    let count = match options.tab_placement {
+        _ if !options.tabs_enabled => 0.0,
+        TabPlacement::Count => f64::from(options.tab_count),
+        TabPlacement::Spacing => (perimeter / options.tab_spacing_mm).round().max(1.0),
     };
+    if count > MAX_TABS {
+        return Err(PlanarJobError::OutputTooLarge);
+    }
+    let spacing = perimeter / count;
+    let centres: Vec<f64> = (0..count as usize)
+        .map(|k| (k as f64 + 0.5) * spacing)
+        .collect();
+    // The centres are evenly spaced, so only the nearest one can hold `s`.
     let in_tab = |s: f64| {
+        if count == 0.0 {
+            return false;
+        }
         let u = s.rem_euclid(perimeter);
-        centres.iter().any(|c| {
-            let d = (u - c).abs();
-            d.min(perimeter - d) < half
-        })
+        let nearest = ((u / spacing) - 0.5).round();
+        let d = (u - (nearest + 0.5) * spacing).abs();
+        d.min(perimeter - d) < half
     };
     let end = perimeter
         + if options.overcut_enabled {
@@ -355,6 +363,8 @@ fn walk(outline: &[Point], options: &CutOptions) -> Option<CutPath> {
     };
     let mut steps = Vec::new();
     let mut at = 0.0;
+    // The next boundary not yet passed: boundaries are visited once, in order.
+    let mut next = 0;
     'laps: for lap in 0..laps {
         let mut edge_start = lap as f64 * perimeter;
         for (i, &length) in lengths.iter().enumerate() {
@@ -364,19 +374,25 @@ fn walk(outline: &[Point], options: &CutOptions) -> Option<CutPath> {
             let (a, b) = (outline[i], outline[i + 1]);
             let edge_end = edge_start + length;
             let stop = edge_end.min(end);
-            let from = at;
-            for &x in boundaries
-                .iter()
-                .filter(|&&x| x > from + EPSILON && x < stop - EPSILON)
-            {
+            while let Some(&x) = boundaries.get(next).filter(|&&x| x < stop - EPSILON) {
+                next += 1;
+                if x <= at + EPSILON {
+                    continue;
+                }
+                let Some(point) = interpolate(a, b, (x - edge_start) / length) else {
+                    return Ok(None);
+                };
                 steps.push(CutStep {
-                    point: interpolate(a, b, (x - edge_start) / length)?,
+                    point,
                     tab: in_tab((at + x) / 2.0),
                 });
                 at = x;
             }
             let point = if stop < edge_end {
-                interpolate(a, b, (stop - edge_start) / length)?
+                let Some(point) = interpolate(a, b, (stop - edge_start) / length) else {
+                    return Ok(None);
+                };
+                point
             } else {
                 b
             };
@@ -390,10 +406,10 @@ fn walk(outline: &[Point], options: &CutOptions) -> Option<CutPath> {
             edge_start = edge_end;
         }
     }
-    Some(CutPath {
+    Ok(Some(CutPath {
         start: outline[0],
         steps,
-    })
+    }))
 }
 
 #[cfg(test)]
@@ -410,6 +426,48 @@ mod tests {
         TabPlacement,
     };
     use crate::score::PlanarTranslation;
+
+    #[test]
+    fn closely_spaced_tabs_on_a_dense_outline_walk_in_linear_time() {
+        // 32,768 vertices on a 100 mm circle with a tab every millimetre.
+        let n = 32_768;
+        let outline: Vec<Point> = (0..=n)
+            .map(|k| {
+                let angle = (k % n) as f64 * std::f64::consts::TAU / n as f64;
+                Point {
+                    x: 150.0 + 100.0 * angle.cos(),
+                    y: 150.0 + 100.0 * angle.sin(),
+                }
+            })
+            .collect();
+        let options = CutOptions {
+            tabs_enabled: true,
+            tab_placement: TabPlacement::Spacing,
+            tab_spacing_mm: 1.0,
+            ..CutOptions::OFF
+        };
+        let started = std::time::Instant::now();
+        let path = super::walk(&outline, &options).unwrap().unwrap();
+        assert!(
+            started.elapsed().as_secs_f64() < 1.0,
+            "{:?}",
+            started.elapsed()
+        );
+        let tabs = path
+            .steps
+            .windows(2)
+            .filter(|pair| pair[1].tab && !pair[0].tab)
+            .count();
+        assert!((627..=629).contains(&tabs), "{tabs}");
+        // Over 10,000 tabs on one outline is refused before any are made.
+        let huge: Vec<Point> = [(0., 0.), (3000., 0.), (3000., 3000.), (0., 3000.), (0., 0.)]
+            .map(|(x, y)| Point { x, y })
+            .to_vec();
+        assert!(matches!(
+            super::walk(&huge, &options),
+            Err(crate::job::PlanarJobError::OutputTooLarge)
+        ));
+    }
 
     fn job(shape: Shape, cut_options: CutOptions) -> String {
         let (document, context) = prepare(shape, cut_options);

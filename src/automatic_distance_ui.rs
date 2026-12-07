@@ -162,6 +162,10 @@ fn jog_failure(current: &Preparation) -> &'static str {
         Some("target_out_of_bed") => {
             "That step would leave the work area. Choose a smaller step or another direction."
         }
+        Some("position_implausible") => {
+            "The head's reported position is off the work area. Use Home, then move it."
+        }
+        Some("jog_too_short") => "Choose a step of at least 0.5 mm.",
         Some("return_position_mismatch" | "return_status_unverified" | "status_not_idle") => {
             "The head's new position could not be confirmed. Wait until the device is idle, then check it."
         }

@@ -2087,6 +2087,7 @@ impl DeviceService {
                 raw_mode: None,
                 raw_sub_mode: None,
                 command_acknowledged: None,
+                command: None,
                 error: None,
                 simulated: true,
                 elapsed: None,

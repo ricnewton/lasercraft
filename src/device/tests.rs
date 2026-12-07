@@ -2487,6 +2487,7 @@ fn upload_retention_requires_current_settled_simulator_processing() {
                     raw_mode: None,
                     raw_sub_mode: None,
                     command_acknowledged: None,
+                    command: None,
                     error: None,
                     simulated: true,
                     elapsed: None,

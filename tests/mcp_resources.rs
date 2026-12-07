@@ -157,3 +157,41 @@ fn mcp_resource_subscriptions_need_the_running_app() {
         "{refused}"
     );
 }
+
+#[test]
+fn a_subscription_fails_when_the_session_closes_or_stalls_before_its_snapshots() {
+    use std::io::{BufRead, Write};
+    for stall in [false, true] {
+        let folder = std::env::temp_dir().join(format!(
+            "lasercraft-mcp-follow-{}-{stall}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir(&folder).unwrap();
+        let path = folder.join("session.sock");
+        let listener = std::os::unix::net::UnixListener::bind(&path).unwrap();
+        // One of the snapshots, then the session closes (or goes quiet).
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { return };
+                let mut line = String::new();
+                let mut reader = std::io::BufReader::new(stream.try_clone().unwrap());
+                if reader.read_line(&mut line).unwrap_or(0) == 0 {
+                    continue;
+                }
+                let _ = stream.write_all(b"{\"snapshot\":\"editor\",\"sequence\":1}\n");
+                if stall {
+                    std::thread::sleep(Duration::from_secs(5));
+                }
+            }
+        });
+        let mut server =
+            mcp::Server::new(Some(path.display().to_string())).with_notify(Arc::new(|_| {}));
+        initialize(&mut server);
+        let started = std::time::Instant::now();
+        let refused = call(&mut server, 2, "resources/subscribe", json!({"uri":EDITOR}));
+        assert!(refused["error"].is_object(), "{refused}");
+        assert!(started.elapsed() < Duration::from_secs(4));
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+}

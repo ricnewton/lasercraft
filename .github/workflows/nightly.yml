@@ -35,6 +35,12 @@ env:
   # Pinned so the fuzz build cache survives between nights.
   FUZZ_TOOLCHAIN: nightly-2026-12-05
 
+# Explicit bash runs with pipefail, so a benchmark that crashes part way
+# through a `| tee` still fails its step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   changes:
     runs-on: ubuntu-slim

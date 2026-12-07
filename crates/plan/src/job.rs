@@ -476,18 +476,18 @@ fn prepare_planar_job_with_context(
     {
         return Err(PlanarJobError::InvalidContext);
     }
-    if processing
-        .items
-        .iter()
-        .any(|item| matches!(item, crate::prepared_processing::PreparedItem::Fill(_)))
-        // The M1 Ultra expects the same accessory head on bitmap/Fill and
-        // vector jobs, independently of motion generation. Head air (M15) in
-        // bitmap heads is pinned by the legacy-air-blocks-20261025 corpus.
-        // Distance remains mandatory.
-        && context.manual_distance_mm.is_none()
+    // The M1 Ultra expects the same accessory head on bitmap/Fill and vector
+    // jobs, independently of motion generation. Head air (M15) in bitmap
+    // heads is pinned by the legacy-air-blocks-20261025 corpus. Distance
+    // remains mandatory.
+    if context.manual_distance_mm.is_none()
+        && let Some(fill) = processing
+            .items
+            .iter()
+            .find(|item| matches!(item, crate::prepared_processing::PreparedItem::Fill(_)))
     {
         return Err(PlanarJobError::Processing(ProcessingError::Fill {
-            id: processing.items[0].id(),
+            id: fill.id(),
             cause: crate::vector_fill::FillError::Context,
         }));
     }

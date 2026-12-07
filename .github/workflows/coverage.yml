@@ -16,6 +16,12 @@ env:
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_PROFILE_TEST_DEBUG: 0
 
+# Explicit bash runs with pipefail, so a benchmark that crashes part way
+# through a `| tee` still fails its step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   coverage:
     runs-on: ubuntu-26.04
@@ -40,6 +46,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: coverage
+      # The isolated run below has no network, and a build failure must not
+      # read as failing tests.
+      - run: cargo fetch --locked
+      - name: Build instrumented tests
+        run: cargo llvm-cov --workspace --locked --all-targets --all-features --no-report -- --list
       # Failing tests still produce a report; the summary says how many failed.
       - env:
           LASERCRAFT_REQUIRE_DUMMY_LINKS: "1"

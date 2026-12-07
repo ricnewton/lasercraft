@@ -64,6 +64,8 @@ use tungstenite::protocol::{Message, WebSocketConfig};
 /// Maximum incoming WebSocket binary message: ten envelope bytes plus a u16 body.
 pub const MAX_BINARY_PAYLOAD: usize = 65_545;
 const MAX_UNSOLICITED_MESSAGES: usize = 32;
+/// Studio counts wire transaction ids up to this, then starts again.
+const MAX_WIRE_ID: u64 = 65_500;
 
 #[derive(Debug, Clone)]
 pub struct IdentityEndpoint {
@@ -1326,12 +1328,26 @@ impl RetainedInstructionSession {
             ))
         }
     }
+    /// Start the wire ids again from 1 when the next `count` would pass the
+    /// highest id, as Studio does, so a long job keeps its monitor. Only one
+    /// request is outstanding at a time, so a reused id never meets a stale
+    /// reply of the same number.
+    fn make_room_for_ids(&mut self, count: u64) {
+        if self
+            .next_wire_id
+            .checked_add(count.saturating_sub(1))
+            .is_none_or(|last| last > MAX_WIRE_ID)
+        {
+            self.next_wire_id = 1;
+        }
+    }
     fn reserve_ids(&mut self, count: u64, phase: RuntimePhase) -> Result<u64, RetainedError> {
+        self.make_room_for_ids(count);
         let last = self
             .next_wire_id
             .checked_add(count - 1)
             .ok_or(RetainedError::new(phase, StageFailure::WireIdExhausted))?;
-        if last > 65_500 {
+        if last > MAX_WIRE_ID {
             return Err(RetainedError::new(phase, StageFailure::WireIdExhausted));
         }
         let first = self.next_wire_id;
@@ -1866,9 +1882,10 @@ impl RetainedInstructionSession {
         let deadline = self
             .operation_deadline_in_domain(accepted_at, RuntimePhase::Identity)
             .map_err(|e| (P::Identity, e.failure))?;
+        self.make_room_for_ids(3);
         self.next_wire_id
             .checked_add(2)
-            .filter(|last| *last <= 65_500)
+            .filter(|last| *last <= MAX_WIRE_ID)
             .ok_or((P::Identity, StageFailure::WireIdExhausted))?;
         identity::start_identity(timestamp_ms, self.next_wire_id)
             .map_err(|_| (P::Identity, StageFailure::InvalidRequest))?;
@@ -2012,9 +2029,10 @@ impl RetainedInstructionSession {
         let deadline = self
             .operation_deadline_in_domain(accepted_at, RuntimePhase::Identity)
             .map_err(|e| (P::Identity, e.failure))?;
+        self.make_room_for_ids(5);
         self.next_wire_id
             .checked_add(4)
-            .filter(|last| *last <= 65_500)
+            .filter(|last| *last <= MAX_WIRE_ID)
             .ok_or((P::Identity, StageFailure::WireIdExhausted))?;
         let timestamp = |offset| {
             timestamp_ms
@@ -2149,10 +2167,11 @@ impl RetainedInstructionSession {
         let deadline = self
             .operation_deadline(accepted_at, RuntimePhase::Identity)
             .map_err(|e| (P::Identity, e.failure))?;
+        self.make_room_for_ids(3);
         let last = self
             .next_wire_id
             .checked_add(2)
-            .filter(|last| *last <= 65_500)
+            .filter(|last| *last <= MAX_WIRE_ID)
             .ok_or((P::Identity, StageFailure::WireIdExhausted))?;
         identity::start_identity(timestamp_ms, self.next_wire_id)
             .map_err(|_| (P::Identity, StageFailure::InvalidRequest))?;
@@ -2246,10 +2265,11 @@ impl RetainedInstructionSession {
             .operation_deadline_in_domain(accepted_at, RuntimePhase::Identity)
             .map_err(|e| (P::Identity, e.failure))?;
         // Preflight every timestamp, ID and codec encoding before the first write.
+        self.make_room_for_ids(5);
         let last = self
             .next_wire_id
             .checked_add(4)
-            .filter(|last| *last <= 65_500)
+            .filter(|last| *last <= MAX_WIRE_ID)
             .ok_or((P::Identity, StageFailure::WireIdExhausted))?;
         identity::start_identity(timestamp_ms, self.next_wire_id)
             .map_err(|_| (P::Identity, StageFailure::InvalidRequest))?;
@@ -5038,8 +5058,9 @@ pub mod tests {
             assert_eq!(
                 session.next_wire_id,
                 match scenario {
-                    "accepted-stop" => 8,
-                    "refused-stop" => 6,
+                    // A refused Stop keeps the task monitored, so the
+                    // monitor asks for the runtime state again.
+                    "accepted-stop" | "refused-stop" => 8,
                     _ => 5,
                 }
             );
@@ -6154,7 +6175,9 @@ pub mod tests {
     }
 
     #[test]
-    fn retained_wire_id_exhaustion_retires_before_a_partial_runtime_send() {
+    fn retained_wire_ids_start_again_from_one_after_the_highest() {
+        // A 250 ms runtime poll uses two ids, so a job longer than about
+        // 2.3 hours needs ids to wrap the way Studio's do.
         let (endpoint, observed, server) = spawn_retained_server(2);
         let interrupt = ConnectionInterrupt::new();
         let (mut session, _) = connect_retained(
@@ -6165,11 +6188,21 @@ pub mod tests {
             &interrupt,
         )
         .unwrap();
+        let phase = RuntimePhase::Runtime;
+        session.next_wire_id = 65_499;
+        assert_eq!(session.reserve_ids(2, phase).unwrap(), 65_499);
+        // The next pair would pass 65,500, so it starts again from 1.
+        assert_eq!(session.reserve_ids(2, phase).unwrap(), 1);
+        assert_eq!(session.next_wire_id, 3);
         session.next_wire_id = 65_500;
-        let error = session
-            .read_runtime(1_700_000_000_030, Instant::now())
-            .unwrap_err();
-        assert_eq!(error.failure, StageFailure::WireIdExhausted);
+        assert_eq!(session.reserve_ids(1, phase).unwrap(), 65_500);
+        assert_eq!(session.reserve_ids(1, phase).unwrap(), 1);
+        // Ids never wrap inside one block, and 65,510 (the heartbeat's) is
+        // never used.
+        for _ in 0..100_000 {
+            let first = session.reserve_ids(2, phase).unwrap();
+            assert!((1..=MAX_WIRE_ID - 1).contains(&first));
+        }
         drop(session);
         server.join().unwrap();
         assert_eq!(observed.try_iter().count(), 2);
@@ -7588,19 +7621,16 @@ pub mod tests {
             server.join().unwrap();
             assert_eq!(rx.try_iter().count(), count);
         }
-        for (id, timestamp, expected) in [
-            (65_497, 1_700_000_000_100, StageFailure::WireIdExhausted),
-            (3, u64::MAX, StageFailure::InvalidRequest),
-        ] {
+        {
             let (endpoint, rx, server) = spawn_placement_server(PlacementFault::None);
             let mut owner = admit_placement(&endpoint, Some(&guest_expected()));
-            owner.next_wire_id = id;
+            owner.next_wire_id = 3;
             assert_eq!(
                 owner
-                    .read_placement(timestamp, Instant::now())
+                    .read_placement(u64::MAX, Instant::now())
                     .unwrap_err()
                     .failure,
-                expected
+                StageFailure::InvalidRequest
             );
             drop(owner);
             server.join().unwrap();
@@ -8121,29 +8151,15 @@ pub mod tests {
             server.join().unwrap();
             assert_eq!(rx.try_iter().count(), 2);
         }
-        for exhausted in [false, true] {
+        {
             let (endpoint, rx, server) = spawn_settings_edit_server(SettingsEditFault::None);
             let mut owner = admit_placement(&endpoint, Some(&guest_expected()));
-            if exhausted {
-                owner.next_wire_id = 65497;
-            }
-            let accepted = if exhausted {
-                Instant::now()
-            } else {
-                Instant::now() - Duration::from_secs(9)
-            };
+            let accepted = Instant::now() - Duration::from_secs(9);
             let error = owner
                 .edit_device_settings(E::CutLevel(2), 100, accepted)
                 .unwrap_err();
             assert_eq!(error.write_outcome, O::NotSent);
-            assert_eq!(
-                error.failure,
-                if exhausted {
-                    StageFailure::WireIdExhausted
-                } else {
-                    StageFailure::Timeout
-                }
-            );
+            assert_eq!(error.failure, StageFailure::Timeout);
             drop(owner);
             server.join().unwrap();
             assert_eq!(rx.try_iter().count(), 2);

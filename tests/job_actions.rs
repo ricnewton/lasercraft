@@ -338,3 +338,29 @@ fn a_busy_fill_job_keeps_a_bounded_summary_and_can_be_prepared() {
         json!({"content":[{"type":"text","text":result.to_string()}],"structuredContent":result});
     assert!(serde_json::to_vec(&duplicated_mcp).unwrap().len() < MAX_JOB_SUMMARY_BYTES);
 }
+
+#[test]
+fn a_fill_without_distance_names_the_fill_object() {
+    use lasercraft::job::prepare_ordinary_planar_job;
+    use lasercraft::material_context::VectorOperation;
+    use lasercraft::model::{Document, Shape};
+    let mut d = Document::default();
+    for id in [1, 2] {
+        d.shapes.push(Shape::Rectangle {
+            reflection: Default::default(),
+            corners: Default::default(),
+            transform: Default::default(),
+            id,
+            x: 20.0 * id as f64,
+            y: 20.0,
+            width: 8.0,
+            height: 8.0,
+        });
+    }
+    d.initialize_vector_bindings();
+    // The first object scores, the second fills.
+    d.processing_settings[1].active_operation = VectorOperation::Fill;
+    // No Distance is set.
+    let error = prepare_ordinary_planar_job(&d, context()).unwrap_err();
+    assert!(error.to_string().ends_with("shape #2"), "{error}");
+}

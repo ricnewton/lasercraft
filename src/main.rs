@@ -892,17 +892,47 @@ fn upload_request_feedback(outcome: Option<UploadAttemptOutcome>, error: Option<
     }
 }
 
+/// What became of a Pause or Stop that did not simply take effect.
+fn processing_command_notice(snapshot: &ProcessingSnapshot) -> Option<String> {
+    use lasercraft::transport::upload_session::ProcessingCommandOutcome as Outcome;
+    let status = snapshot.command.as_ref()?;
+    let name = if status.command == "pause" {
+        "Pause"
+    } else {
+        "Stop"
+    };
+    match status.outcome {
+        Outcome::Refused => Some(format!(
+            "The machine declined {name}{}. The job may still be running: use the machine's own buttons if needed.",
+            status
+                .code
+                .map(|code| format!(" (code {code})"))
+                .unwrap_or_default()
+        )),
+        Outcome::Unsent => Some(format!(
+            "{name} was not sent because the machine stopped reporting this job. Use the machine's own buttons."
+        )),
+        Outcome::Sent if snapshot.state == "unknown" => Some(format!(
+            "{name} was sent but the machine did not confirm it. Check the machine."
+        )),
+        _ => None,
+    }
+}
+
 fn current_process_operation(message: &str, snapshot: Option<&ProcessingSnapshot>) -> bool {
     if message.is_empty() {
         return false;
     }
     let phase = snapshot.map(|status| status.state.as_str());
+    let settled = snapshot.is_some_and(|status| processing_command_notice(status).is_some());
     if message.starts_with("pause requested; waiting for machine state") {
         return phase == Some("working")
+            && !settled
             && snapshot.and_then(|status| status.command_acknowledged.as_deref()) != Some("pause");
     }
     if message.starts_with("stop requested; waiting for machine state") {
         return matches!(phase, Some("working" | "paused" | "prepared"))
+            && !settled
             && snapshot.and_then(|status| status.command_acknowledged.as_deref()) != Some("stop");
     }
     if message == UPLOAD_PENDING {
@@ -1562,6 +1592,9 @@ struct Studio {
     /// Jog clicks made while a jog runs, summed (mm). They are sent as one
     /// step when it ends, so rapid clicks resolve to the final position.
     jog_queue: (f64, f64),
+    /// The document, its revision and the connection the queued clicks were
+    /// made under. The queue is dropped when any of them changes.
+    jog_queue_for: Option<(String, u64, u64)>,
     /// The red cross's travel during the running jog.
     jog_cross: Option<JogCross>,
     /// How far the Move head panel was dragged from its corner.
@@ -4445,6 +4478,7 @@ impl Studio {
             jog_step_mm: JOG_STEPS[1].0,
             jog_open: false,
             jog_queue: (0.0, 0.0),
+            jog_queue_for: None,
             jog_cross: None,
             jog_offset: (0., 0.),
             jog_drag_from: None,
@@ -12598,8 +12632,18 @@ impl Studio {
                 .is_some_and(|current| current.jog && current.busy())
     }
 
+    fn jog_binding(&self) -> (String, u64, u64) {
+        let metadata = self.handle.metadata();
+        (
+            metadata.document_id,
+            metadata.revision,
+            self.handle.device().connection.epoch,
+        )
+    }
+
     /// Sends the queued jog clicks once the running jog has ended; a jog that
-    /// failed for any reason but the bed edge drops the queue.
+    /// failed for any reason but the bed edge drops the queue, as does a
+    /// change of document, revision or connection since the clicks.
     fn drain_jog_queue(&mut self, cx: &mut Context<Self>) {
         if self.jog_queue == (0.0, 0.0) || self.jog_running() {
             return;
@@ -12608,6 +12652,9 @@ impl Studio {
             return;
         };
         let (dx, dy) = std::mem::take(&mut self.jog_queue);
+        if self.jog_queue_for.take() != Some(self.jog_binding()) {
+            return;
+        }
         let ended_well = current.jog
             && (current.attempt_phase.as_deref() == Some("complete")
                 || current.attempt_error.as_deref() == Some("at_bed_edge"));
@@ -12833,7 +12880,13 @@ impl Studio {
         if let HeadAction::Jog(dx, dy) = action
             && self.jog_running()
         {
-            // No message: the click joins the move after this one.
+            // No message: the click joins the move after this one. Clicks
+            // made under another document or connection are dropped.
+            let binding = self.jog_binding();
+            if self.jog_queue_for.as_ref() != Some(&binding) {
+                self.jog_queue = (0.0, 0.0);
+                self.jog_queue_for = Some(binding);
+            }
             let clamp = |v: f64| v.clamp(-JOG_QUEUE_LIMIT_MM, JOG_QUEUE_LIMIT_MM);
             self.jog_queue = (clamp(self.jog_queue.0 + dx), clamp(self.jog_queue.1 + dy));
             return;
@@ -20361,7 +20414,10 @@ impl Studio {
             self.upload.message.clone()
         };
         let status = plain_summary(&status).to_owned();
-        let operation_message = if current_process_operation(&self.upload.message, processing)
+        let operation_message = if let Some(notice) = processing.and_then(processing_command_notice)
+        {
+            Some(notice)
+        } else if current_process_operation(&self.upload.message, processing)
             && !process_ready_feedback(&self.upload.message)
             && !settled_process_connection_notice(&self.upload.message, recovery)
         {
@@ -23741,6 +23797,7 @@ mod tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: Some("continue".into()),
+            command: None,
             error: None,
             simulated: true,
             elapsed: Some(ProcessingElapsedObservation {
@@ -23789,6 +23846,7 @@ mod tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: None,
+            command: None,
             error: None,
             simulated: true,
             elapsed: Some(ProcessingElapsedObservation {
@@ -23838,6 +23896,7 @@ mod tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: None,
+            command: None,
             error: None,
             simulated: true,
         };
@@ -23921,6 +23980,7 @@ mod tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: None,
+            command: None,
             error: None,
             simulated: true,
         };
@@ -23963,6 +24023,7 @@ mod tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: None,
+            command: None,
             error: None,
             simulated: true,
         };
@@ -24873,6 +24934,7 @@ mod tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: acknowledged.map(str::to_owned),
+            command: None,
             error: None,
             simulated: true,
         };
@@ -24892,6 +24954,37 @@ mod tests {
             "stop requested; waiting for machine state",
             Some(&snapshot("paused", Some("stop")))
         ));
+        // A refused or unsent Stop replaces the waiting text with what happened.
+        use lasercraft::transport::upload_session::{
+            ProcessingCommandOutcome, ProcessingCommandStatus,
+        };
+        let mut refused = snapshot("working", None);
+        refused.command = Some(ProcessingCommandStatus {
+            command: "stop".into(),
+            outcome: ProcessingCommandOutcome::Refused,
+            code: Some(3),
+        });
+        assert!(!super::current_process_operation(
+            "stop requested; waiting for machine state",
+            Some(&refused)
+        ));
+        assert_eq!(
+            super::processing_command_notice(&refused).as_deref(),
+            Some(
+                "The machine declined Stop (code 3). The job may still be running: use the machine's own buttons if needed."
+            )
+        );
+        let mut unsent = snapshot("unknown", None);
+        unsent.command = Some(ProcessingCommandStatus {
+            command: "stop".into(),
+            outcome: ProcessingCommandOutcome::Unsent,
+            code: None,
+        });
+        assert!(
+            super::processing_command_notice(&unsent)
+                .unwrap()
+                .starts_with("Stop was not sent")
+        );
         assert!(!super::current_process_operation(
             "Upload requested; waiting for configuration and machine state",
             Some(&snapshot("prepared", None))
@@ -25671,6 +25764,7 @@ mod tests {
                 raw_mode: None,
                 raw_sub_mode: None,
                 command_acknowledged: None,
+                command: None,
                 error: None,
                 elapsed: None,
                 simulated: true,
@@ -26387,6 +26481,7 @@ mod tests {
                 raw_mode: None,
                 raw_sub_mode: None,
                 command_acknowledged: None,
+                command: None,
                 error: None,
                 simulated: true,
                 elapsed: None,
