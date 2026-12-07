@@ -2004,6 +2004,14 @@ impl Controller {
             });
         }
         self.initialize_new_vector_bindings(&mut next);
+        // Paths marked with an operation (starter templates) start with it.
+        for (index, operation) in &candidate.leaf_operations {
+            if let Some(binding) = shape_ids.get(*index).and_then(|id| {
+                (next.processing_settings.iter_mut()).find(|binding| binding.shape_id == *id)
+            }) {
+                binding.active_operation = *operation;
+            }
+        }
         // A multicolour file puts each colour on its own layer.
         let colours: Vec<(u64, u32)> = candidate
             .leaf_colours

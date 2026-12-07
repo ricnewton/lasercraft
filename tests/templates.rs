@@ -61,3 +61,35 @@ fn starter_session_transaction_preserves_existing_and_rejects_stale_and_text_dra
     assert!(handle.action("undo", json!({}), false).ok);
     assert_eq!(handle.document().shapes, before.shapes);
 }
+
+#[test]
+fn every_starter_path_starts_with_its_operation() {
+    use lasercraft::material_context::VectorOperation;
+    for template in TEMPLATES {
+        let mut controller = Controller::default();
+        controller
+            .import_svg_design(template.svg.as_bytes())
+            .unwrap();
+        let document = controller.document();
+        let operations: Vec<_> = document
+            .shapes
+            .iter()
+            .map(|shape| {
+                document
+                    .processing_settings
+                    .iter()
+                    .find(|binding| binding.shape_id == shape.id())
+                    .unwrap_or_else(|| panic!("{}: a path has no operation", template.id))
+                    .active_operation
+            })
+            .collect();
+        assert!(
+            operations.contains(&VectorOperation::Cut),
+            "{}",
+            template.id
+        );
+        if template.id == "placemat" {
+            assert!(operations.contains(&VectorOperation::Score));
+        }
+    }
+}
