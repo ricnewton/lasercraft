@@ -1,7 +1,6 @@
 //! Crash recovery through the attached CLI and MCP adapters: a run leaves a
 //! recovery copy without a clean exit, the next run lists, reopens and
 //! discards copies, and autosave is an application preference.
-#![cfg(unix)]
 use crate::support::adapters::invoke;
 use lasercraft::recovery::{AutosaveTiming, RecoveryStore};
 use lasercraft::session::{SessionOwner, SessionServer};

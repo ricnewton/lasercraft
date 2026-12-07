@@ -1,4 +1,3 @@
-#![cfg(unix)]
 //! Real attached adapter processes; run with private HOME/runtime/network.
 use crate::support::adapters::invoke;
 use lasercraft::session::{SessionHandle, SessionServer};

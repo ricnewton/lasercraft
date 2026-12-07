@@ -1514,6 +1514,7 @@ mod tests {
         assert_eq!(studio.handle.document().shapes.len(), 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn rejected_close_save_clears_continuation_and_allows_a_fresh_quit_request() {
         use std::os::unix::ffi::OsStringExt;

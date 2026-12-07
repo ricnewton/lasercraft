@@ -1,4 +1,3 @@
-#![cfg(unix)]
 //! The quick automation path from issue #238: schemas and examples, every
 //! argument problem at once, and live defaults for omitted guards, through
 //! the real CLI and MCP binaries.

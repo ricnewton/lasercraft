@@ -1,5 +1,4 @@
 //! One GUI-owned offline document session and its bounded local attachment socket.
-#![cfg(unix)]
 
 use crate::ErrorCode;
 use crate::automatic_distance::{
@@ -38,6 +37,7 @@ use crate::placement_setup::{
     AdoptedPlacementSetup, LocalDistanceObservation, LocalDistanceReview, PlacementCandidateReview,
     PlacementSetupSummary,
 };
+use crate::platform::{UnixListener, UnixStream};
 use crate::playback::PreparedPlayback;
 use crate::process_preparation::{
     OrdinaryProcessSelection, ProcessPlacementSelection, ResolvedProcessPreparation,
@@ -57,10 +57,8 @@ use crate::{
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::fs::{self, DirBuilder, File};
+use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Read, Write};
-use std::os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt, PermissionsExt};
-use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender};

@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use lasercraft::device_error::DeviceError::Refused;
 use lasercraft::{
     frame_attempt::PreparedFrameCandidate,

@@ -48,9 +48,23 @@ pub fn interfaces() -> Result<Vec<Ipv4Addr>, String> {
     Ok(addresses)
 }
 
+/// Enumerate active IPv4 adapters on macOS and Windows, loopback included.
 #[cfg(not(target_os = "linux"))]
 pub fn interfaces() -> Result<Vec<Ipv4Addr>, String> {
-    Err("automatic interface discovery is unsupported on this platform; use --loopback or an explicit assigned address".into())
+    let mut addresses: Vec<Ipv4Addr> = if_addrs::get_if_addrs()
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .filter(|interface| interface.is_oper_up() || interface.is_loopback())
+        .filter_map(|interface| match interface.addr {
+            if_addrs::IfAddr::V4(address) => Some(address.ip),
+            if_addrs::IfAddr::V6(_) => None,
+        })
+        .filter(|address| !address.is_unspecified() && !address.is_multicast())
+        .collect();
+    addresses.sort_unstable();
+    addresses.dedup();
+    addresses.sort_by_key(Ipv4Addr::is_loopback);
+    Ok(addresses)
 }
 
 /// UDP connect selects the kernel route without sending any packet.
@@ -139,6 +153,9 @@ pub fn sockets(shared: &Arc<Shared>) -> Result<Vec<UdpSocket>, String> {
             s.set_reuse_address(true).map_err(|e| e.to_string())?;
             #[cfg(target_os = "linux")]
             s.set_multicast_all_v4(false).map_err(|e| e.to_string())?;
+            // mDNSResponder already holds 5353 with SO_REUSEPORT.
+            #[cfg(target_os = "macos")]
+            s.set_reuse_port(true).map_err(|e| e.to_string())?;
         }
         s.bind(&SocketAddrV4::new(config.bind, port).into())
             .map_err(|e| format!("Discovery port {port}: {e}"))?;

@@ -18,7 +18,7 @@ pub use lasercraft_xtool::{
     file_transfer, firmware, firmware_update, frame_job, hardware_position, identity, marking,
     parity, placement_reads, runtime, transport, upload, upload_io, upload_protocol,
 };
-#[cfg(unix)]
+
 pub use lasercraft_xtool::{automatic_distance, evidence_sink};
 
 pub mod automation;
@@ -27,42 +27,41 @@ pub mod controller;
 pub mod demo;
 mod document_schema;
 pub mod flip_bounds;
-#[cfg(unix)]
+
 pub mod machine;
 pub mod mark_area;
 pub mod mark_area_recovery;
 pub mod material_download;
 pub mod material_provider;
-#[cfg(unix)]
+
 pub mod mcp;
-#[cfg(unix)]
+
 pub mod session;
 pub use controller::Controller;
 
 pub mod processing_clipboard;
 
-#[cfg(unix)]
 pub mod device;
 
 pub mod placement_evidence;
-#[cfg(unix)]
+
 pub mod placement_setup;
 
-#[cfg(unix)]
 pub mod ordinary_process_estimate;
 pub mod process_preparation;
 
+pub mod platform;
 pub mod playback;
 
 /// Private capture of one reviewed attempt, for qualification tooling only.
-#[cfg(all(unix, feature = "diagnostics"))]
+#[cfg(feature = "diagnostics")]
 pub mod private_frame_evidence;
-#[cfg(all(unix, feature = "diagnostics"))]
+#[cfg(feature = "diagnostics")]
 pub mod private_upload_evidence;
 pub mod upload_attempt;
 
 pub mod frame_attempt;
-#[cfg(unix)]
+
 pub mod frame_position;
 
 pub mod app_preferences;
@@ -80,5 +79,4 @@ pub mod recovery;
 
 pub mod material_thumbnails;
 
-#[cfg(unix)]
 pub mod device_discovery;

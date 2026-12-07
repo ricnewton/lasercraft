@@ -46,12 +46,7 @@ pub fn application_path() -> Option<PathBuf> {
     std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .or_else(|| {
-            std::env::var_os("HOME")
-                .map(PathBuf::from)
-                .filter(|p| p.is_absolute())
-                .map(|p| p.join(".local/share"))
-        })
+        .or_else(crate::platform::default_data_home)
         .map(|p| p.join("lasercraft/library.sqlite3"))
 }
 // Supported schema identity is the SQLite catalog produced by this initializer.

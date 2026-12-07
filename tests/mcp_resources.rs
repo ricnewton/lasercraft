@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use lasercraft::{
     command::Command,
     mcp,

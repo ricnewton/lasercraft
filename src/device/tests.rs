@@ -4332,9 +4332,10 @@ fn exhausted_attempt_counter_cannot_start_or_change_state() {
     assert_eq!(controller.snapshot(), before);
 }
 
+#[cfg(unix)]
 #[test]
 fn private_profile_rejects_permissions_symlinks_unknown_fields_and_invalid_origin() {
-    use std::os::unix::fs::{OpenOptionsExt, symlink};
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt, symlink};
     let dir = std::env::temp_dir().join(format!(
         "identity-profile-{}-{}",
         std::process::id(),

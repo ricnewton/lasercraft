@@ -1,5 +1,4 @@
 //! Explicit staged persistence faults beneath the public guarded Session save path.
-#![cfg(unix)]
 use lasercraft::{
     device::DeviceOwner,
     io::{FilesystemProjectPersistence, ProjectPersistence, StagedProjectWrite},

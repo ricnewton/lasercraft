@@ -1,4 +1,6 @@
 //! Retained Runtime reads and freshness. No motion or physical authority.
+// Adapter processes run in their own Unix process group.
+#[cfg(unix)]
 mod generic_action_tests;
 use super::{
     Harness,

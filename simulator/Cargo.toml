@@ -39,10 +39,15 @@ futures-util = { version = "=0.3.34", features = ["sink"] }
 socket2 = { version = "=0.6.5", features = ["all"] }
 url = "=2.5.8"
 
-[target.'cfg(target_os = "linux")'.dependencies]
 gpui-kit = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
 gpui-pre-linux = { workspace = true, optional = true }
 nix = { version = "=0.31.3", features = ["net"] }
+
+# Adapter addresses for discovery on macOS and Windows.
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+if-addrs = "=0.16.0"
 
 [[test]]
 name = "it"

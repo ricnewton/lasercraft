@@ -215,7 +215,6 @@ pub struct ResolvedProcessPreparation {
 /// Immutable successful settings read used by a connected ordinary candidate.
 /// A replacement read (even identical values), pending/failing read or reconnect
 /// retires this binding. This is requested configuration, not physical airflow.
-#[cfg(unix)]
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct ObservedHeadAirBinding {
     pub connection_epoch: u64,
@@ -224,7 +223,6 @@ pub struct ObservedHeadAirBinding {
     pub requested: crate::job::HeadAirAssist,
 }
 
-#[cfg(unix)]
 impl ObservedHeadAirBinding {
     pub fn from_snapshot(
         snapshot: &crate::device::DeviceSettingsSnapshot,

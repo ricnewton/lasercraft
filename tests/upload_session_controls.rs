@@ -1,5 +1,3 @@
-#![cfg(unix)]
-
 use lasercraft::{
     job::{
         HeadAirAssist, HeadAirAssistLevels, MaterialCategory, PlanarAccessories, PlanarJobContext,

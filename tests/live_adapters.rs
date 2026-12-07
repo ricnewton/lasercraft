@@ -1,13 +1,11 @@
-#![cfg(unix)]
-
 use lasercraft::device::{IdentityState, PrivateIdentityProfile};
 use lasercraft::session::SessionServer;
 use lasercraft::transport::memory::{MemoryNetwork, MemoryStream};
+use lasercraft_verification::support::private_fs::{DirBuilderExt, OpenOptionsExt};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::Write;
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::thread;

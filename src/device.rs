@@ -1,5 +1,4 @@
 //! Explicit, background identity and runtime reads, independent of document history.
-#![cfg(unix)]
 
 mod capture;
 mod firmware;
@@ -54,7 +53,6 @@ use sha2::{Digest, Sha256};
 use std::fs::{self, File};
 use std::io::Read;
 use std::net::{IpAddr, SocketAddr};
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
@@ -153,10 +151,10 @@ impl PrivateIdentityProfile {
         let metadata = file
             .metadata()
             .map_err(|_| anyhow::anyhow!("profile unavailable"))?;
-        if before.dev() != metadata.dev() || before.ino() != metadata.ino() {
+        if !crate::platform::same_file(&before, &metadata) {
             anyhow::bail!("profile changed while opening");
         }
-        if metadata.permissions().mode() & 0o077 != 0 {
+        if !crate::platform::private_mode(&metadata) {
             anyhow::bail!("profile must have private permissions");
         }
         let mut bytes = Vec::new();

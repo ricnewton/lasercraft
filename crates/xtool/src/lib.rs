@@ -5,14 +5,12 @@ use lasercraft_model::model;
 use lasercraft_plan::{framing, job_archive};
 
 pub mod accessory_settings;
-#[cfg(unix)]
 pub mod automatic_distance;
 pub mod checksum;
 pub mod device_diagnostics;
 pub mod device_error;
 pub mod device_settings;
 pub mod envelope;
-#[cfg(unix)]
 pub mod evidence_sink;
 pub mod file_transfer;
 pub mod firmware;

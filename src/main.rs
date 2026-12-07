@@ -6,6 +6,7 @@ mod bed_photo_ui;
 mod bitmap_ui;
 mod canvas_gesture_ui;
 mod canvas_pan_ui;
+mod clipboard_transport;
 mod clipboard_ui;
 mod code_ui;
 mod corners_ui;
@@ -137,8 +138,6 @@ use std::collections::HashSet;
 #[cfg(not(test))]
 use std::io::Read;
 use std::net::SocketAddr;
-#[cfg(not(test))]
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -1006,14 +1005,14 @@ fn synthetic_capability(
 #[cfg(not(test))]
 fn load_synthetic_capability(path: &PathBuf) -> Result<SyntheticLoopbackCapability, &'static str> {
     let before = std::fs::symlink_metadata(path).map_err(|_| "simulator profile unavailable")?;
-    if !before.file_type().is_file() || before.permissions().mode() & 0o077 != 0 {
+    if !before.file_type().is_file() || !lasercraft::platform::private_mode(&before) {
         return Err("simulator profile must be a private regular file");
     }
     let file = std::fs::File::open(path).map_err(|_| "simulator profile unavailable")?;
     let after = file
         .metadata()
         .map_err(|_| "simulator profile unavailable")?;
-    if before.dev() != after.dev() || before.ino() != after.ino() {
+    if !lasercraft::platform::same_file(&before, &after) {
         return Err("simulator profile changed while opening");
     }
     let mut bytes = Vec::new();
@@ -23221,8 +23220,7 @@ fn main() -> std::process::ExitCode {
     );
     let width = *args.get_one::<f32>("width").expect("defaulted");
     let height = *args.get_one::<f32>("height").expect("defaulted");
-    let (platform, clipboard_backend) =
-        gpui_linux::linux_platform_with_verified_clipboard(WindowingModes::all());
+    let (platform, clipboard_backend) = clipboard_transport::platform();
     let startup_failed = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let failed_window = startup_failed.clone();
     Application::with_platform(platform).run(move |cx| {

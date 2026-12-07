@@ -3,6 +3,7 @@
 use lasercraft::{
     material_catalogue::{RecipeKey, Thickness},
     output::OutputScope,
+    platform::UnixStream,
     session::{LiveRequest, NetworkServices, SessionDependencies, SessionHandle, SessionServer},
     text::FontRegistry,
 };
@@ -13,7 +14,6 @@ use std::{
     collections::BTreeMap,
     fs::{self, File},
     io::{Read, Write},
-    os::unix::net::UnixStream,
     path::PathBuf,
     process::{Child, Command},
     sync::mpsc,

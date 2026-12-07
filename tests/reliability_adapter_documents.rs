@@ -1,6 +1,5 @@
 //! Real subprocess adapters sharing an isolated SessionServer. Never launches
 //! desktop or a device transport.
-#![cfg(unix)]
 use lasercraft::{
     session::{
         NetworkServices, SessionDependencies, SessionHandle, SessionMetadata, SessionServer,

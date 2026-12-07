@@ -1,5 +1,4 @@
 //! One imported SVG through locally reviewed frame and cut Configure on a fake peer.
-#![cfg(unix)]
 #![allow(clippy::result_large_err)] // Tungstenite's server handshake fixes this type.
 
 use crate::support::attended_fixture;

@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use lasercraft::session::SessionServer;
 use serde_json::{Value, json};
 use std::process::{Command, Output};

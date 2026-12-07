@@ -14,6 +14,7 @@ pub mod support {
     pub mod original_fixture;
     pub mod path_distance_reference;
     pub mod planned_transfer;
+    pub mod private_fs;
     #[cfg(unix)]
     pub mod private_qualification;
     pub mod spaced_model;

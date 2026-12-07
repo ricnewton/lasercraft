@@ -1,5 +1,4 @@
 //! Actual named CLI and MCP subprocesses; shared isolated SessionServer only.
-#![cfg(unix)]
 use lasercraft::{
     session::{
         LiveRequest, NetworkServices, SessionDependencies, SessionHandle, SessionMetadata,

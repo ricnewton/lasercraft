@@ -36,7 +36,7 @@ impl Storage {
 struct Pending {
     // Headless startup cannot enable diagnostics; the common refusal path still
     // owns/drops the sender type, while only desktop UI can service it.
-    #[cfg_attr(not(all(target_os = "linux", feature = "desktop")), allow(dead_code))]
+    #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
     sender: oneshot::Sender<Storage>,
 }
 #[derive(Default)]
@@ -79,7 +79,7 @@ impl Diagnostics {
         slot.pending = Some(Pending { sender });
         Ok((Reservation { owner: self, token }, receiver))
     }
-    #[cfg(any(test, all(target_os = "linux", feature = "desktop")))]
+    #[cfg(any(test, feature = "desktop"))]
     fn service(&self, capture: impl FnOnce() -> Storage) {
         // Keep only scalar snapshot construction under this private lock. Never enter
         // observer/model locks here; cancellation cannot reuse this request token.
@@ -112,7 +112,7 @@ pub(crate) fn enable() -> Result<(), String> {
         .set(Diagnostics::default())
         .map_err(|_| "resource diagnostics already initialized".into())
 }
-#[cfg(all(target_os = "linux", feature = "desktop"))]
+#[cfg(feature = "desktop")]
 pub(crate) fn service_ui(capture: impl FnOnce() -> Storage) {
     if let Some(diagnostic) = PROCESS.get() {
         diagnostic.service(capture);

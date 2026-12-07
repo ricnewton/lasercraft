@@ -196,7 +196,7 @@ impl SessionServer {
         let listener = UnixListener::bind(&socket_path).inspect_err(|_| {
             let _ = fs::remove_dir(&session_dir);
         })?;
-        if let Err(error) = fs::set_permissions(&socket_path, fs::Permissions::from_mode(0o600))
+        if let Err(error) = crate::platform::restrict_to_owner(&socket_path)
             .and_then(|()| listener.set_nonblocking(true))
         {
             let _ = fs::remove_file(&socket_path);
@@ -676,10 +676,7 @@ pub fn discover_sessions() -> anyhow::Result<Vec<SessionDescriptor>> {
             check_private_dir(&entry.path())?;
             let metadata = fs::symlink_metadata(&socket_path)
                 .map_err(|e| anyhow::anyhow!("Stale session {}: {e}", socket_path.display()))?;
-            if !metadata.file_type().is_socket()
-                || metadata.uid() != current_uid()
-                || metadata.mode() & 0o077 != 0
-            {
+            if !crate::platform::is_socket(&metadata) || !crate::platform::owner_only(&metadata) {
                 anyhow::bail!("Unsafe session socket {}", socket_path.display());
             }
             let mut client = SessionClient::connect(&socket_path)?;
@@ -720,12 +717,18 @@ pub(super) fn runtime_base() -> anyhow::Result<PathBuf> {
             Err(_) => (), // A read-only runtime root can occur in a sandboxed launch.
         }
     }
-    let fallback = PathBuf::from(format!("/tmp/lasercraft-{}", current_uid()));
+    // Linux keeps the shared /tmp; macOS and Windows have a per-user temp dir.
+    let temp = if cfg!(target_os = "linux") {
+        PathBuf::from("/tmp")
+    } else {
+        std::env::temp_dir()
+    };
+    let fallback = temp.join(format!("lasercraft-{}", current_uid()));
     private_dir(&fallback)?;
     Ok(fallback)
 }
 pub(super) fn private_dir(path: &Path) -> anyhow::Result<()> {
-    match DirBuilder::new().mode(0o700).create(path) {
+    match crate::platform::create_private_dir(path) {
         Ok(()) => (),
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => (),
         Err(e) => anyhow::bail!("Cannot create {}: {e}", path.display()),
@@ -735,11 +738,7 @@ pub(super) fn private_dir(path: &Path) -> anyhow::Result<()> {
 fn check_private_dir(path: &Path) -> anyhow::Result<()> {
     let m = fs::symlink_metadata(path)
         .map_err(|e| anyhow::anyhow!("Cannot inspect {}: {e}", path.display()))?;
-    if !m.file_type().is_dir()
-        || m.file_type().is_symlink()
-        || m.uid() != current_uid()
-        || m.mode() & 0o077 != 0
-    {
+    if !m.file_type().is_dir() || m.file_type().is_symlink() || !crate::platform::owner_only(&m) {
         anyhow::bail!(
             "Session directory is not private and owned by this user: {}",
             path.display()
@@ -748,50 +747,7 @@ fn check_private_dir(path: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[cfg(target_os = "linux")]
-fn current_uid() -> u32 {
-    unsafe extern "C" {
-        fn geteuid() -> u32;
-    }
-    unsafe { geteuid() }
-}
-#[cfg(not(target_os = "linux"))]
-fn current_uid() -> u32 {
-    std::process::id()
-}
-
-#[cfg(target_os = "linux")]
-fn check_peer(stream: &UnixStream) -> std::io::Result<()> {
-    use std::os::fd::AsRawFd;
-    #[repr(C)]
-    struct PeerCred {
-        pid: i32,
-        uid: u32,
-        gid: u32,
-    }
-    unsafe extern "C" {
-        fn getsockopt(fd: i32, level: i32, name: i32, value: *mut PeerCred, len: *mut u32) -> i32;
-    }
-    let mut cred = PeerCred {
-        pid: 0,
-        uid: 0,
-        gid: 0,
-    };
-    let mut len = std::mem::size_of::<PeerCred>() as u32;
-    let result = unsafe { getsockopt(stream.as_raw_fd(), 1, 17, &mut cred, &mut len) };
-    if result != 0 || len != std::mem::size_of::<PeerCred>() as u32 || cred.uid != current_uid() {
-        return Err(std::io::Error::other(
-            "Session peer is not the current user",
-        ));
-    }
-    Ok(())
-}
-#[cfg(not(target_os = "linux"))]
-fn check_peer(_stream: &UnixStream) -> std::io::Result<()> {
-    Err(std::io::Error::other(
-        "Same-user peer verification requires Linux",
-    ))
-}
+use crate::platform::{check_peer, current_uid};
 
 pub(super) fn decode_session_reply(bytes: &[u8]) -> Result<LiveReply, SessionClientError> {
     #[derive(Deserialize)]

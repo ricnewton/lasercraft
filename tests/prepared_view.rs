@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use lasercraft::{
     job::{MaterialCategory, PlanarJobContext, PlanarSetupProfile},
     score::PlanarTranslation,

@@ -1,6 +1,5 @@
 //! Actual filesystem refusal boundaries through public Session requests.
 //! No GUI/device transport is started.
-#![cfg(unix)]
 use lasercraft::{
     device::DeviceOwner,
     session::{
@@ -213,6 +212,7 @@ fn save_as_final_directory_collision_reaps_temp_preserves_state_and_retries() {
     exercise(false);
 }
 
+#[cfg(unix)]
 #[test]
 fn save_as_symlinked_parent_failure_and_retry_bind_the_real_file_without_retargeting_link() {
     use std::os::unix::{fs::MetadataExt, fs::symlink};

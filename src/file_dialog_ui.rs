@@ -1,19 +1,27 @@
-//! Native file choosers through the desktop portal.
+//! Native file choosers.
 //!
-//! GPUI's own prompts cannot set a start folder for Open, filter by file type
-//! or tell a cancelled dialog from a failed one, so Studio talks to the
-//! `org.freedesktop.portal.FileChooser` portal directly.
+//! On Linux, GPUI's own prompts cannot set a start folder for Open, filter by
+//! file type or tell a cancelled dialog from a failed one, so Studio talks to
+//! the `org.freedesktop.portal.FileChooser` portal directly. macOS and Windows
+//! use GPUI's prompts, which open the system's own panels.
 
+#[cfg(target_os = "linux")]
 use ashpd::WindowIdentifier;
+#[cfg(target_os = "linux")]
 use ashpd::desktop::ResponseError;
+#[cfg(target_os = "linux")]
 use ashpd::desktop::file_chooser::{FileFilter, SelectedFiles};
-use gpui_kit::{AnyWindowHandle, AsyncApp};
+#[cfg(target_os = "linux")]
+use gpui_kit::AnyWindowHandle;
+use gpui_kit::AsyncApp;
+#[cfg(target_os = "linux")]
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use std::path::{Path, PathBuf};
 
 /// Extension of Lasercraft project files.
 pub(super) const PROJECT_EXTENSION: &str = "lcraft";
 
+#[cfg(target_os = "linux")]
 pub(super) const NO_PORTAL_MESSAGE: &str = "Can't open a file chooser. Install xdg-desktop-portal and xdg-desktop-portal-gtk (or your desktop's portal), then try again";
 
 /// Everything Import accepts: vector artwork, then bitmaps.
@@ -30,6 +38,7 @@ pub(super) enum Chooser {
 }
 
 impl Chooser {
+    #[cfg(target_os = "linux")]
     fn title(self) -> &'static str {
         match self {
             Self::OpenProject => "Open project",
@@ -40,6 +49,7 @@ impl Chooser {
         }
     }
 
+    #[cfg(target_os = "linux")]
     fn accept_label(self) -> &'static str {
         match self {
             Self::OpenProject => "Open",
@@ -49,6 +59,7 @@ impl Chooser {
         }
     }
 
+    #[cfg(target_os = "linux")]
     fn filter(self) -> FileFilter {
         match self {
             Self::OpenProject => FileFilter::new("Projects (Lasercraft, xTool Studio .xs)")
@@ -105,6 +116,7 @@ pub(super) fn with_extension(path: PathBuf, extension: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
+#[cfg(target_os = "linux")]
 /// Plain-language text for a chooser that failed to open or finish.
 pub(super) fn failure_message(error: &ashpd::Error) -> String {
     match error {
@@ -158,6 +170,7 @@ pub(super) async fn choose(
     }
 }
 
+#[cfg(target_os = "linux")]
 async fn choose_once(
     chooser: Chooser,
     folder: &Path,
@@ -215,6 +228,7 @@ async fn choose_once(
     Ok(Some(path))
 }
 
+#[cfg(target_os = "linux")]
 async fn parent_identifier(window: AnyWindowHandle, cx: &mut AsyncApp) -> Option<WindowIdentifier> {
     let (window, display) = window
         .update(cx, |_, window, _| {
@@ -224,6 +238,38 @@ async fn parent_identifier(window: AnyWindowHandle, cx: &mut AsyncApp) -> Option
         .ok()
         .flatten()?;
     WindowIdentifier::from_raw_handle(&window, display.as_ref()).await
+}
+
+/// GPUI's prompts: the system's own Open and Save panels.
+#[cfg(not(target_os = "linux"))]
+async fn choose_once(
+    chooser: Chooser,
+    folder: &Path,
+    suggested_name: Option<&str>,
+    cx: &mut AsyncApp,
+) -> Result<Option<PathBuf>, String> {
+    let chosen = match chooser {
+        Chooser::OpenProject | Chooser::ImportImage | Chooser::ImportCsv => {
+            let options = gpui_kit::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: None,
+            };
+            cx.update(|cx| cx.prompt_for_paths(options))
+                .await
+                .map(|chosen| chosen.map(|paths| paths.and_then(|paths| paths.into_iter().next())))
+        }
+        Chooser::SaveProject | Chooser::ExportSvg => {
+            cx.update(|cx| cx.prompt_for_new_path(folder, suggested_name))
+                .await
+        }
+    };
+    match chosen {
+        Ok(Ok(path)) => Ok(path),
+        Ok(Err(error)) => Err(format!("The file chooser failed: {error}")),
+        Err(_) => Ok(None),
+    }
 }
 
 #[cfg(test)]
@@ -305,6 +351,7 @@ mod tests {
         std::fs::remove_dir_all(folder).unwrap();
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn choosers_filter_by_file_type() {
         assert_eq!(
@@ -321,6 +368,7 @@ mod tests {
         assert_eq!(Chooser::ImportImage.accept_label(), "Import");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn missing_portal_is_reported_in_plain_language() {
         let missing = ashpd::Error::PortalNotFound(

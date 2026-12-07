@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use crate::support::adapters::invoke;
 use lasercraft::{
     Controller,

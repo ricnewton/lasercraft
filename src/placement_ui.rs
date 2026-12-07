@@ -7,7 +7,6 @@ use serde_json::{Value, json};
 use std::{
     fs::{self, File},
     io::Read,
-    os::unix::fs::MetadataExt,
     path::Path,
     sync::Arc,
 };
@@ -34,8 +33,7 @@ pub fn load_profile(path: &Path, ticket: ProfileTicket) -> Result<LoadedProfile,
         .metadata()
         .map_err(|_| "Connection setup unavailable")?;
     if !after.is_file()
-        || before.dev() != after.dev()
-        || before.ino() != after.ino()
+        || !lasercraft::platform::same_file(&before, &after)
         || after.len() > MAX_PROFILE_BYTES
     {
         return Err("Connection setup changed while opening".into());
@@ -262,6 +260,7 @@ mod tests {
         ui.measured_now(11.0).unwrap();
         assert!(!Arc::ptr_eq(&original, ui.distance.as_ref().unwrap()));
     }
+    #[cfg(unix)]
     #[test]
     fn loader_bounds_regular_file_schema_and_exact_firmware() {
         let dir =

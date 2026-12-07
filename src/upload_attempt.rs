@@ -1,9 +1,7 @@
 //! Server-owned, immutable prepared upload and public attempt observations.
 use crate::automatic_distance::DistanceCandidateSnapshot;
 use crate::device::ConnectionState;
-#[cfg(unix)]
 use crate::device_error::DeviceError::{self, Refused};
-#[cfg(unix)]
 use crate::placement_setup::AdoptedPlacementSetup;
 use crate::process_preparation::{
     MaterialResolutionProvenance, OrdinaryProcessSelection, PlacementResolutionProvenance,
@@ -42,7 +40,6 @@ pub struct UploadCandidateSummary {
     pub ordinary_process_binding: Option<OrdinaryProcessBinding>,
     /// Immutable Session-owned preparation binding when this candidate was
     /// compiled from shared Distance. None is the legacy explicit-context path.
-    #[cfg(unix)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preparation_distance: Option<DistanceCandidateSnapshot>,
 }
@@ -118,21 +115,12 @@ impl UploadCandidateSummary {
             && self.gcode_bytes <= MAX_LASER_TASK_BYTES
             && hash(&self.archive_sha256)
             && hash(&self.gcode_sha256)
-            && {
-                #[cfg(unix)]
-                {
-                    !self.preparation_distance.as_ref().is_some_and(|binding| {
-                        matches!(
-                            binding.provenance,
-                            crate::automatic_distance::DistanceProvenance::SimulatorAutomatic { .. }
-                        )
-                    })
-                }
-                #[cfg(not(unix))]
-                {
-                    true
-                }
-            }
+            && !self.preparation_distance.as_ref().is_some_and(|binding| {
+                matches!(
+                    binding.provenance,
+                    crate::automatic_distance::DistanceProvenance::SimulatorAutomatic { .. }
+                )
+            })
     }
 }
 
@@ -169,9 +157,7 @@ pub struct PreparedUpload {
     progress_track: Option<Arc<crate::playback::ProgressTrack>>,
     recipe_attribution: Option<Vec<MaterialAssignment>>,
     fill_attribution: Vec<FillRecipeAttribution>,
-    #[cfg(unix)]
     gcode: Arc<[u8]>,
-    #[cfg(unix)]
     placement: Option<Arc<AdoptedPlacementSetup>>,
 }
 
@@ -204,7 +190,6 @@ impl PreparedUpload {
             gcode_bytes: gcode.len(),
             gcode_sha256: format!("{:x}", Sha256::digest(gcode)),
             ordinary_process_binding: None,
-            #[cfg(unix)]
             preparation_distance: None,
         };
         Ok(Self {
@@ -213,9 +198,7 @@ impl PreparedUpload {
             progress_track: crate::playback::progress_track(gcode).map(Arc::new),
             recipe_attribution: None,
             fill_attribution: Vec::new(),
-            #[cfg(unix)]
             gcode: Arc::from(gcode),
-            #[cfg(unix)]
             placement: None,
         })
     }
@@ -282,7 +265,6 @@ impl PreparedUpload {
         self
     }
 
-    #[cfg(unix)]
     pub(crate) fn with_preparation_distance(
         mut self,
         distance: Option<DistanceCandidateSnapshot>,
@@ -333,18 +315,15 @@ impl PreparedUpload {
         Ok(page)
     }
 
-    #[cfg(unix)]
     pub(crate) fn with_placement(mut self, setup: Arc<AdoptedPlacementSetup>) -> Self {
         self.placement = Some(setup);
         self
     }
 
-    #[cfg(unix)]
     pub(crate) fn placement(&self) -> Option<&Arc<AdoptedPlacementSetup>> {
         self.placement.as_ref()
     }
 
-    #[cfg(unix)]
     pub(crate) fn gcode(&self) -> &[u8] {
         &self.gcode
     }
