@@ -1,5 +1,6 @@
 //! The desktop app refuses unsafe or invalid startup state with a plain error,
-//! no panic and no leftover control socket.
+//! no panic and no leftover control socket. The cases use Unix permissions.
+#![cfg(unix)]
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;

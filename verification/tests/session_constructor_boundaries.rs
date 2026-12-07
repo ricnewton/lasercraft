@@ -1,6 +1,8 @@
 //! Exact named foreground constructors, exercised in per-case child HOME/XDG
 //! roots. No injected dependencies, private business-state seeding, HTTP calls or
 //! device profile. Proc observations concern this test process only.
+// Inspects /proc/self/task and /proc/self/fd.
+#![cfg(target_os = "linux")]
 #![cfg(target_os = "linux")]
 use lasercraft::{
     application_storage::{self, lease::ApplicationLease},

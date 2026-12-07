@@ -1761,6 +1761,7 @@ fn prepared_preview_poll_distinguishes_busy_from_absent() {
     assert!(matches!(handle.try_prepared_preview_data(), Some(None)));
 }
 use super::*;
+use std::io::Read;
 
 fn upload_context() -> PlanarJobContext {
     PlanarJobContext {
@@ -4036,6 +4037,7 @@ fn owner_head_test() -> ReviewedInstalledHead {
     }
 }
 #[test]
+#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn retained_placement_fake_peer_dynamic_bundle_local_adoption_and_refresh() {
     use crate::device::{ConnectionState, IdentityState};
     let (endpoint, rx, server) = crate::transport::retained_bundle_peer_for_test(false);
@@ -4279,6 +4281,7 @@ fn retained_placement_fake_peer_dynamic_bundle_local_adoption_and_refresh() {
     assert_eq!(requests[9]["data"]["offset"], "2");
 }
 #[test]
+#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn retained_placement_partial_peer_failure_publishes_no_live_record() {
     use crate::device::ConnectionState;
     let (endpoint, rx, server) = crate::transport::retained_bundle_peer_for_test(true);
@@ -5990,6 +5993,7 @@ fn server_stopped_partial_request_does_not_acquire_document_state() {
     assert_eq!(client.read(&mut [0; 1]).unwrap(), 0);
 }
 
+#[cfg(unix)]
 #[test]
 fn server_shutdown_interrupts_idle_and_partial_clients_and_allows_restart() {
     let handle_owner = crate::session::SessionOwner::new().unwrap();
@@ -6105,6 +6109,7 @@ fn toolkit_neutral_notifier_observes_committed_state_without_document_lock() {
     assert_eq!(handle.metadata().revision, 1);
 }
 
+#[cfg(unix)]
 #[test]
 fn discovery_reports_stale_entry_without_hiding_live_session() {
     let handle_owner = crate::session::SessionOwner::new().unwrap();

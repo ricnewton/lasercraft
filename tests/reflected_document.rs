@@ -279,7 +279,6 @@ fn portable_fragments_require_current_artwork_version() {
     }
 }
 
-#[cfg(unix)]
 fn assert_ordinary_native(document: &Document, contours: usize) {
     use lasercraft::process_preparation::{
         OrdinaryProcessSelection, ProcessMaterialSelection, ProcessPlacementSelection,
@@ -332,7 +331,6 @@ fn assert_ordinary_native(document: &Document, contours: usize) {
     assert!(sampling.fallback_counts.is_empty());
 }
 
-#[cfg(unix)]
 #[test]
 fn reflected_asymmetric_cubic_arc_and_ellipse_export_literal_world_commands_and_native_plan() {
     use lasercraft::curves::{CurveGeometry, CurveSegment};
@@ -508,7 +506,6 @@ fn reflected_near_full_arc_keeps_ordered_half_intervals_and_source_sweep() {
     }
 }
 
-#[cfg(unix)]
 #[test]
 fn reflected_editable_text_exports_source_contours_without_native_sampling_fallback() {
     use lasercraft::curves::CurveSegment;

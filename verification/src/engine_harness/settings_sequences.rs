@@ -148,9 +148,14 @@ impl Sequence {
         writeln!(self.journal,"{}",json!({"event":event,"fields":fields,"expected":self.truth.json(),"uncertainty":self.uncertainty,"connection":self.controller.connection_snapshot(),"settings":self.controller.settings_snapshot(),"resources":self.resources()})).unwrap();
         self.journal.flush().unwrap();
     }
+    #[cfg(target_os = "linux")]
     fn resources(&self) -> Value {
         let status = fs::read_to_string("/proc/self/status").unwrap();
         json!({"active_transport_timers":self.harness.clock().unwrap().active_timers(),"owned_bridge_workers":self.harness.connector.workers.lock().unwrap().len(),"process_fds":fs::read_dir("/proc/self/fd").unwrap().count(),"process_threads":fs::read_dir("/proc/self/task").unwrap().count(),"process_rss":status.lines().find(|l|l.starts_with("VmRSS:")).unwrap_or("unavailable"),"scope":"process values may include other parallel tests; bridge/timers owned by this harness"})
+    }
+    #[cfg(not(target_os = "linux"))]
+    fn resources(&self) -> Value {
+        json!({"unavailable": "process counters need Linux /proc"})
     }
     fn epoch(&self) -> u64 {
         self.controller.connection_snapshot().epoch

@@ -502,12 +502,17 @@ fn export_oracle_rejects_transforms_scale_and_hidden_extra_geometry() {
         assert!(std::panic::catch_unwind(|| check_export_ledger(&changed, &ledger)).is_err());
     }
 }
+#[cfg(target_os = "linux")]
 fn import_resources() -> Value {
     json!({"fds":fs::read_dir("/proc/self/fd").unwrap().count(),
         "threads":fs::read_dir("/proc/self/task").unwrap().count(),
         "memory":fs::read_to_string("/proc/self/status").unwrap().lines()
             .filter(|s|s.starts_with("VmRSS:")||s.starts_with("VmHWM:")).collect::<Vec<_>>(),
         "scope":"shared test process, not per-session allocation proof"})
+}
+#[cfg(not(target_os = "linux"))]
+fn import_resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 #[test]
 fn seeded_svg_import_export_history_refusals_and_recovery() {

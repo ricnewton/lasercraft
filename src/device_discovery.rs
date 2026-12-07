@@ -50,7 +50,12 @@ impl DiscoverySocket for UdpSearch {
             return Ok(None);
         }
         self.socket.recv_from(bytes).map(Some).map_err(|e| {
-            if e.kind() == io::ErrorKind::TimedOut {
+            // Windows reports a read timeout as TimedOut, and an ICMP port
+            // unreachable from an earlier unicast probe as ConnectionReset.
+            if matches!(
+                e.kind(),
+                io::ErrorKind::TimedOut | io::ErrorKind::ConnectionReset
+            ) {
                 io::ErrorKind::WouldBlock.into()
             } else {
                 e

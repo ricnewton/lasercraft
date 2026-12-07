@@ -232,25 +232,18 @@ fn network(m: &ArgMatches) -> Result<(Ipv4Addr, Ipv4Addr, bool), String> {
     } else if legacy {
         return Err("wildcard bind requires --advertise-address".into());
     } else {
-        #[cfg(not(target_os = "linux"))]
-        return Err(
-            "automatic interface selection is unsupported on this platform; use --loopback or an explicit assigned address".into(),
-        );
-        #[cfg(target_os = "linux")]
-        {
-            let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).map_err(|e| e.to_string())?;
-            if socket.connect((Ipv4Addr::new(192, 0, 2, 1), 9)).is_ok() {
-                match socket.local_addr().map_err(|e| e.to_string())?.ip() {
-                    std::net::IpAddr::V4(ip) => ip,
-                    _ => return Err("no local IPv4 address".into()),
-                }
-            } else {
-                // Host-only VM networks need not have a default route.
-                crate::discovery::interfaces()?
-                    .into_iter()
-                    .next()
-                    .ok_or("no active IPv4 interface; use --loopback for an isolated run")?
+        let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).map_err(|e| e.to_string())?;
+        if socket.connect((Ipv4Addr::new(192, 0, 2, 1), 9)).is_ok() {
+            match socket.local_addr().map_err(|e| e.to_string())?.ip() {
+                std::net::IpAddr::V4(ip) => ip,
+                _ => return Err("no local IPv4 address".into()),
             }
+        } else {
+            // Host-only VM networks need not have a default route.
+            crate::discovery::interfaces()?
+                .into_iter()
+                .next()
+                .ok_or("no active IPv4 interface; use --loopback for an isolated run")?
         }
     };
     if advertise.is_unspecified()
@@ -335,10 +328,10 @@ pub fn run() -> Result<(), String> {
         };
     }
     let gui = !m.get_flag("cli");
-    #[cfg(not(all(target_os = "linux", feature = "desktop")))]
+    #[cfg(not(feature = "desktop"))]
     if gui {
         return Err(
-            "the native simulator window requires Linux and the desktop feature; use --cli for headless operation".into(),
+            "the native simulator window needs the desktop feature; use --cli for headless operation".into(),
         );
     }
     let (bind, advertise, multicast) = network(&m).unwrap_or_else(|error| {
@@ -397,7 +390,7 @@ pub fn run() -> Result<(), String> {
     let stop = shutdown.clone();
     let (ready_tx, ready_rx) = std::sync::mpsc::sync_channel(1);
     let output = config.output.clone();
-    #[cfg(all(target_os = "linux", feature = "desktop"))]
+    #[cfg(feature = "desktop")]
     let manual_clock = config.manual_clock;
     // This runtime owns both server work and GUI preview client IO. Its normal
     // Drop drains blocking jobs before the existing worker join can succeed.
@@ -406,7 +399,7 @@ pub fn run() -> Result<(), String> {
         .enable_all()
         .build()
         .map_err(|e| e.to_string())?;
-    #[cfg(all(target_os = "linux", feature = "desktop"))]
+    #[cfg(feature = "desktop")]
     let preview_runtime = runtime.handle().clone();
     let worker = std::thread::spawn(move || {
         runtime.block_on(crate::runtime::run_with_operator_reply_hold(
@@ -427,7 +420,7 @@ pub fn run() -> Result<(), String> {
             return Err(format!("Simulator startup failed: {error}"));
         }
     };
-    #[cfg(all(target_os = "linux", feature = "desktop"))]
+    #[cfg(feature = "desktop")]
     let result = if gui {
         crate::ui::run_with_preview_receipts(
             ready,
@@ -440,7 +433,7 @@ pub fn run() -> Result<(), String> {
     } else {
         Ok(())
     };
-    #[cfg(not(all(target_os = "linux", feature = "desktop")))]
+    #[cfg(not(feature = "desktop"))]
     let result: Result<(), String> = {
         let _ = (ready, output);
         Ok(())
@@ -496,18 +489,5 @@ mod tests {
         assert_eq!(bind, std::net::Ipv4Addr::LOCALHOST);
         assert_eq!(advertise, std::net::Ipv4Addr::LOCALHOST);
         assert!(!multicast);
-    }
-
-    #[cfg(not(target_os = "linux"))]
-    #[test]
-    fn automatic_interface_selection_refuses_without_platform_support() {
-        let arguments = super::parser()
-            .try_get_matches_from(["simulator", "--cli"])
-            .unwrap();
-        assert!(
-            super::network(&arguments)
-                .unwrap_err()
-                .contains("automatic interface selection is unsupported")
-        );
     }
 }

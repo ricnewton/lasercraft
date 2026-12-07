@@ -1,5 +1,3 @@
-#![cfg(unix)]
-
 use lasercraft::device::ConnectionState;
 use lasercraft::transport::memory::{MemoryNetwork, MemoryStream};
 use serde_json::{Value, json};

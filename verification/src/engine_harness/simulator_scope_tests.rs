@@ -419,10 +419,9 @@ fn guest_scope_table_requires_live_matching_authority_and_never_invents_discover
         ),
     ] {
         let profile = if private {
-            use std::os::unix::fs::PermissionsExt;
             let path = out.join("synthetic-private-profile.json");
             fs::write(&path,serde_json::to_vec(&json!({"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../tests/fixtures/localhost-cert.der")),"origin":"atomm://renderer","user_id":"mk-guest","user_key":"bWFrZWJsb2NrLXh0b29s","timezone":"UTC","token":""})).unwrap()).unwrap();
-            fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+            lasercraft::platform::restrict_to_owner(&path).unwrap();
             Some(PrivateIdentityProfile::load(&path).unwrap())
         } else {
             None

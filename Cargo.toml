@@ -63,8 +63,6 @@ rusqlite = { version = "=0.32.1", features = ["bundled"] }
 clap = { workspace = true }
 base64 = { workspace = true }
 gpui-kit = { workspace = true, optional = true }
-gpui-pre-linux = { workspace = true, optional = true }
-ashpd = { version = "=0.13.13", default-features = false, features = ["async-io", "file_chooser", "raw_handle", "wayland"], optional = true }
 dirs = { version = "=5.0.1", optional = true }
 raw-window-handle = { version = "=0.6.2", optional = true }
 url = { version = "=2.5.8", optional = true }
@@ -84,7 +82,22 @@ tungstenite = { workspace = true }
 tokio = { version = "=1.53.2", default-features = false, features = ["sync", "rt-multi-thread"] }
 # The root cancellation token and the session work trackers (`TaskTracker`).
 tokio-util = { version = "=0.7.20", default-features = false, features = ["rt"] }
+# Canonical paths without the Windows `\\?\` prefix (std on Unix).
+dunce = "=1.0.5"
+# The local time zone for `{date}` text fields.
+chrono = { version = "=0.4.45", default-features = false, features = ["clock"] }
 zip = { workspace = true }
+
+# Linux only: the patched X11/Wayland backend (Windows and macOS use the stock
+# gpui-pre backends that gpui-kit already pulls in) and the XDG portal file
+# chooser.
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui-pre-linux = { workspace = true, optional = true }
+ashpd = { version = "=0.13.13", default-features = false, features = ["async-io", "file_chooser", "raw_handle", "wayland"], optional = true }
+
+# AF_UNIX session sockets on Windows (std has them only on Unix).
+[target.'cfg(windows)'.dependencies]
+uds_windows = "=1.2.1"
 
 [dev-dependencies]
 # Benchmarks only (`benches/`); no plotting or rayon.

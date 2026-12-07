@@ -336,6 +336,7 @@ fn editor_follows_published_snapshots_without_the_poll_clock(cx: &mut TestAppCon
     });
 }
 
+#[cfg(unix)]
 #[gpui::test]
 fn undo_queued_behind_a_busy_engine_applies_without_the_poll_clock(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, studio_with_preferences());
@@ -402,6 +403,7 @@ fn preferences_follow_published_snapshots_without_the_poll_clock(cx: &mut TestAp
     });
 }
 
+#[cfg(unix)]
 #[gpui::test]
 fn pen_begun_behind_a_busy_engine_applies_without_the_poll_clock(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Studio::new());
@@ -458,6 +460,7 @@ fn window_close_finishes_its_workspace_save_without_the_poll_clock(cx: &mut Test
     let _ = std::fs::remove_file(database);
 }
 
+#[cfg(unix)]
 #[gpui::test]
 fn sheet_add_queued_behind_a_busy_engine_applies_without_the_poll_clock(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Studio::new());
@@ -476,6 +479,7 @@ fn sheet_add_queued_behind_a_busy_engine_applies_without_the_poll_clock(cx: &mut
     });
 }
 
+#[cfg(unix)]
 #[gpui::test]
 fn numeric_apply_queued_behind_a_busy_engine_applies_without_the_poll_clock(
     cx: &mut TestAppContext,
@@ -4001,6 +4005,7 @@ fn align_menu_and_shortcuts_arrange_text_ellipses_and_groups(cx: &mut TestAppCon
     });
 }
 
+#[cfg(unix)]
 #[gpui::test]
 fn cut_option_queued_behind_a_busy_engine_applies_without_the_poll_clock(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Studio::new());
@@ -4315,6 +4320,7 @@ fn bitmap_panel_sets_mode_density_and_adjustments(cx: &mut TestAppContext) {
     assert_eq!(engrave(cx).mode, lasercraft::raster::BitmapMode::Floyd);
 }
 
+#[cfg(unix)]
 #[gpui::test]
 fn material_test_dialog_adds_a_labelled_grid_from_the_selected_settings(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Studio::new());

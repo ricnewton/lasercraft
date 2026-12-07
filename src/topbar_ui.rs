@@ -1477,6 +1477,7 @@ mod tests {
         assert!(studio.rename.as_ref().unwrap().error.is_some());
         assert!(studio.document.name.is_none());
     }
+    #[cfg(unix)]
     #[test]
     fn queued_rename_applies_once_or_refuses_an_edit_queued_ahead() {
         for outcome in 0..4 {

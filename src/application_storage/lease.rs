@@ -23,8 +23,8 @@ impl ApplicationLease {
             .filter(|p| !p.as_os_str().is_empty())
             .unwrap_or(Path::new("."));
         fs::create_dir_all(parent).map_err(|e| format!("Cannot create database directory: {e}"))?;
-        let parent = parent
-            .canonicalize()
+        // dunce keeps Windows paths in their usual form, not `\\?\` verbatim.
+        let parent = dunce::canonicalize(parent)
             .map_err(|e| format!("Cannot resolve database directory: {e}"))?;
         let database = parent.join(name);
         validate_file(&database, true)?;
@@ -43,7 +43,7 @@ impl ApplicationLease {
             .metadata()
             .map_err(|e| format!("Cannot inspect application lease: {e}"))?;
         let named = validate_file(&lock_path, false)?.ok_or("Application lease disappeared")?;
-        if !same_file(&opened, &named) {
+        if !crate::platform::same_file(&opened, &named) {
             return Err("Application lease changed while opening".into());
         }
         lock.try_lock().map_err(|e| {
@@ -52,7 +52,7 @@ impl ApplicationLease {
         // The winning process may have created the database since our first check.
         validate_file(&database, true)?;
         let named = validate_file(&lock_path, false)?.ok_or("Application lease disappeared")?;
-        if !same_file(&opened, &named) {
+        if !crate::platform::same_file(&opened, &named) {
             return Err("Application lease changed while locking".into());
         }
         Ok(Self {
@@ -80,25 +80,8 @@ fn validate_file(path: &Path, missing_ok: bool) -> Result<Option<Metadata>, supe
     if !metadata.file_type().is_file() {
         return Err("Application database and lease must be regular files, not symlinks".into());
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        if metadata.nlink() != 1 {
-            return Err("Application database and lease must not have hard links".into());
-        }
+    if crate::platform::has_hard_links(&metadata) {
+        return Err("Application database and lease must not have hard links".into());
     }
     Ok(Some(metadata))
-}
-
-#[cfg(unix)]
-fn same_file(a: &Metadata, b: &Metadata) -> bool {
-    use std::os::unix::fs::MetadataExt;
-    a.dev() == b.dev() && a.ino() == b.ino()
-}
-
-#[cfg(not(unix))]
-fn same_file(_a: &Metadata, _b: &Metadata) -> bool {
-    // std exposes no portable file identity. Directory replacement remains
-    // outside the trusted-directory contract on these platforms.
-    true
 }

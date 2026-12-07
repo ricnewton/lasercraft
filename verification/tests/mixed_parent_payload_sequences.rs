@@ -712,8 +712,13 @@ fn base() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/reliability"))
         .join("mixed-parent-payload")
 }
+#[cfg(target_os = "linux")]
 fn resources() -> Value {
     json!({"fds":fs::read_dir("/proc/self/fd").unwrap().count(),"tasks":fs::read_dir("/proc/self/task").unwrap().count(),"memory":fs::read_to_string("/proc/self/status").unwrap().lines().filter(|s|s.starts_with("VmRSS:")||s.starts_with("VmHWM:")).collect::<Vec<_>>(),"limit":"finite shared-process points, not plateau/allocator proof"})
+}
+#[cfg(not(target_os = "linux"))]
+fn resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 #[test]
 fn oracle_rejects_valid_extra_wrapper_lost_settings_and_wrong_output() {

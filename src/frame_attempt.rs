@@ -1,5 +1,4 @@
 //! Immutable offline frame candidate bound to one prepared plan and its renderer output.
-#[cfg(unix)]
 use crate::frame_position::FramePositionRecord;
 use crate::upload::FrameSnapshot;
 use crate::{
@@ -66,7 +65,6 @@ pub struct PreparedFrameCandidate {
     candidate_id: String,
     plan: PreparedFramePlan,
     job: PreparedFrameJob,
-    #[cfg(unix)]
     observed_position: Option<FramePositionRecord>,
 }
 impl PreparedFrameCandidate {
@@ -79,12 +77,10 @@ impl PreparedFrameCandidate {
             candidate_id,
             plan,
             job,
-            #[cfg(unix)]
             observed_position: None,
         })
     }
 
-    #[cfg(unix)]
     pub(crate) fn new_observed(
         candidate_id: String,
         plan: PreparedFramePlan,
@@ -102,7 +98,6 @@ impl PreparedFrameCandidate {
         Ok(candidate)
     }
 
-    #[cfg(unix)]
     pub(crate) fn observed_position(&self) -> Option<&FramePositionRecord> {
         self.observed_position.as_ref()
     }
@@ -119,18 +114,10 @@ impl PreparedFrameCandidate {
             speed_mm_s: plan.speed_mm_s(),
             return_xy_mm: plan.return_xy_mm(),
             position_observation_sha256: plan.position_observation_sha256().to_owned(),
-            position_observation_id: {
-                #[cfg(unix)]
-                {
-                    self.observed_position
-                        .as_ref()
-                        .map(|record| record.summary().observation_id.clone())
-                }
-                #[cfg(not(unix))]
-                {
-                    None
-                }
-            },
+            position_observation_id: self
+                .observed_position
+                .as_ref()
+                .map(|record| record.summary().observation_id.clone()),
             position_observed_at_ms: plan.position_observed_at_ms(),
             connection_epoch: plan.connection_epoch(),
             plan_sha256: plan.plan_sha256().to_owned(),

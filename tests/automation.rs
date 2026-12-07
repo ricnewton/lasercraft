@@ -1457,6 +1457,7 @@ fn mcp_render_canvas_returns_a_bounded_png_picture() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn mcp_attach_offers_app_tools_and_says_when_the_app_is_not_running() {
     use std::os::unix::fs::PermissionsExt;

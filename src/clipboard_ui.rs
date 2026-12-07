@@ -1,15 +1,18 @@
 //! Native artwork clipboard boundary: immutable portable bytes, immediate admission,
 //! and publication authority kept separate from the core's one-use Cut ticket.
 use super::*;
+use crate::clipboard_transport::{
+    ClipboardPublication, MAX_VERIFIED_CLIPBOARD_BYTES, VerifiedClipboardError,
+    VerifiedClipboardHandle,
+};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use gpui_linux::{ClipboardPublication, VerifiedClipboardError, VerifiedClipboardHandle};
 use lasercraft::clipboard::{ClipboardFragment, CutReceipt, PastePlacement};
 use sha2::{Digest, Sha256};
 
 pub const PREFIX: &str = "LASERCRAFT-ARTWORK/1\n";
 pub const TRANSPORT_LIMIT: usize =
     PREFIX.len() + 4 * lasercraft::project::MAX_PROJECT_BYTES.div_ceil(3);
-const _: () = assert!(TRANSPORT_LIMIT <= gpui_linux::MAX_VERIFIED_CLIPBOARD_BYTES);
+const _: () = assert!(TRANSPORT_LIMIT <= MAX_VERIFIED_CLIPBOARD_BYTES);
 const DEADLINE: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -874,6 +877,7 @@ mod tests {
         studio.redo();
         assert_eq!(studio.document, pasted);
     }
+    #[cfg(unix)]
     #[test]
     fn cancelling_the_operation_withdraws_a_paste_queued_behind_a_busy_editor() {
         let mut studio = Studio::new_with_fixture(true);

@@ -1,4 +1,6 @@
 //! Public lifetime contracts; synthetic connector never creates a socket.
+// Reads /proc/thread-self to name the connecting worker.
+#![cfg(target_os = "linux")]
 use lasercraft::device_error::DeviceError::Refused;
 use lasercraft::machine::Machine;
 use lasercraft::session::SHUTDOWN_LIMIT;

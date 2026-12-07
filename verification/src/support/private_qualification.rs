@@ -2,12 +2,13 @@
 
 use serde::de::DeserializeOwned;
 use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
 #[cfg(target_os = "linux")]
 use std::{
     ffi::CString,
+    io::Write,
     os::{
         fd::{AsRawFd, FromRawFd},
         unix::ffi::OsStrExt,
@@ -161,6 +162,7 @@ impl RawReservation {
         }
     }
 
+    #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
     pub fn commit(mut self, bytes: &[u8]) -> Result<(), &'static str> {
         #[cfg(not(target_os = "linux"))]
         {

@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use lasercraft::{
     Controller,
     automation::{ActionResult, run_action_with_processing_clipboard},

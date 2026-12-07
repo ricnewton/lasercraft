@@ -4333,9 +4333,10 @@ fn exhausted_attempt_counter_cannot_start_or_change_state() {
     assert_eq!(controller.snapshot(), before);
 }
 
+#[cfg(unix)]
 #[test]
 fn private_profile_rejects_permissions_symlinks_unknown_fields_and_invalid_origin() {
-    use std::os::unix::fs::{OpenOptionsExt, symlink};
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt, symlink};
     let dir = std::env::temp_dir().join(format!(
         "identity-profile-{}-{}",
         std::process::id(),
@@ -4660,6 +4661,7 @@ fn guest_reconfiguration_rejects_old_completion_and_uuid_has_no_fallback() {
     );
 }
 #[test]
+#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn guest_production_controller_connect_runtime_mismatch_retires_without_extra_send() {
     use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
     use sha2::{Digest, Sha256};
@@ -4706,6 +4708,7 @@ fn guest_production_controller_connect_runtime_mismatch_retires_without_extra_se
                 Err(e) => panic!("synthetic accept {e}"),
             }
         };
+        tcp.set_nonblocking(false).unwrap();
         tcp.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
         tcp.set_write_timeout(Some(Duration::from_secs(2))).unwrap();
         let config = rustls::ServerConfig::builder_with_provider(Arc::new(

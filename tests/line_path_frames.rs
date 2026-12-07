@@ -1,4 +1,3 @@
-#![cfg(unix)]
 //! Retained local Line/Path frames keep positive source padding attached to geometry.
 use lasercraft::{
     Controller,

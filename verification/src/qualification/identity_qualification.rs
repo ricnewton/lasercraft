@@ -2,16 +2,16 @@
 //!
 //! This example is intentionally separate from the GUI and ordinary CLI/MCP.
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use lasercraft_verification::support::private_qualification;
 
-#[cfg(not(unix))]
+#[cfg(not(target_os = "linux"))]
 fn main() {
-    eprintln!("identity qualification requires Unix private-file permissions");
+    eprintln!("identity qualification needs Linux (private files through /proc)");
     std::process::exit(2);
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn main() {
     match unix::run() {
         Ok(outcome) => {
@@ -32,7 +32,7 @@ fn main() {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 mod unix {
     use super::private_qualification::{RawReservation, output_state, parse_pin, read_config};
     use lasercraft::identity::{IdentityResponse, project_public_identity};

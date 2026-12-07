@@ -6,6 +6,7 @@ mod bed_photo_ui;
 mod bitmap_ui;
 mod canvas_gesture_ui;
 mod canvas_pan_ui;
+mod clipboard_transport;
 mod clipboard_ui;
 mod code_ui;
 mod corners_ui;
@@ -139,8 +140,6 @@ use std::collections::HashSet;
 #[cfg(not(test))]
 use std::io::Read;
 use std::net::SocketAddr;
-#[cfg(not(test))]
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -1038,14 +1037,14 @@ fn synthetic_capability(
 #[cfg(not(test))]
 fn load_synthetic_capability(path: &PathBuf) -> Result<SyntheticLoopbackCapability, &'static str> {
     let before = std::fs::symlink_metadata(path).map_err(|_| "simulator profile unavailable")?;
-    if !before.file_type().is_file() || before.permissions().mode() & 0o077 != 0 {
+    if !before.file_type().is_file() || !lasercraft::platform::private_mode(&before) {
         return Err("simulator profile must be a private regular file");
     }
     let file = std::fs::File::open(path).map_err(|_| "simulator profile unavailable")?;
     let after = file
         .metadata()
         .map_err(|_| "simulator profile unavailable")?;
-    if before.dev() != after.dev() || before.ino() != after.ino() {
+    if !lasercraft::platform::same_file(&before, &after) {
         return Err("simulator profile changed while opening");
     }
     let mut bytes = Vec::new();
@@ -23356,8 +23355,7 @@ fn main() -> std::process::ExitCode {
     );
     let width = *args.get_one::<f32>("width").expect("defaulted");
     let height = *args.get_one::<f32>("height").expect("defaulted");
-    let (platform, clipboard_backend) =
-        gpui_linux::linux_platform_with_verified_clipboard(WindowingModes::all());
+    let (platform, clipboard_backend) = clipboard_transport::platform();
     let startup_failed = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let failed_window = startup_failed.clone();
     Application::with_platform(platform).run(move |cx| {
@@ -24335,6 +24333,7 @@ mod tests {
         assert!(studio.text_armed.is_none());
         assert!(studio.handle.document_snapshot().0.shapes.is_empty());
     }
+    #[cfg(unix)]
     #[test]
     fn text_entry_survives_session_contention_without_rebasing_changed_document() {
         use std::io::Write;
@@ -28590,6 +28589,7 @@ mod tests {
             .unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn pending_ordinary_preparation_back_still_cancels_before_late_completion() {
         let (mut studio, token, _selection, selection_revision, generation) =
@@ -29793,6 +29793,7 @@ mod tests {
         assert_eq!(request.discard_document_id, None);
         assert_eq!(request.expected_revision, Some(guard.revision));
     }
+    #[cfg(unix)]
     #[test]
     fn real_session_file_read_contention_preserves_choice_then_checks_actual_revision() {
         use std::io::Write;
@@ -29866,6 +29867,7 @@ mod tests {
         assert!(!path.exists());
         assert!(!studio.file_busy);
     }
+    #[cfg(unix)]
     fn bitmap_retry_studio() -> Studio {
         let mut studio = Studio::new_with_fixture(false);
         let path = test_path("png");
@@ -29891,6 +29893,7 @@ mod tests {
         studio.replace_processing_value(0, "40");
         studio
     }
+    #[cfg(unix)]
     #[test]
     fn bitmap_commit_real_lock_retry_is_once_and_external_revision_cancels() {
         use std::io::Write;
@@ -29949,6 +29952,7 @@ mod tests {
             }
         }
     }
+    #[cfg(unix)]
     fn bitmap_retry_ticket(studio: &Studio, revision: u64) -> super::BitmapCommitTicket {
         let draft = studio.bitmap_draft.clone().unwrap();
         super::BitmapCommitTicket {
@@ -29965,6 +29969,7 @@ mod tests {
             draft,
         }
     }
+    #[cfg(unix)]
     #[test]
     fn bitmap_commit_typing_escape_and_terminal_refusal_do_not_replay() {
         let mut studio = bitmap_retry_studio();
@@ -30006,6 +30011,7 @@ mod tests {
             original.2.revision
         );
     }
+    #[cfg(unix)]
     #[test]
     fn bitmap_commit_stale_context_preserves_new_feedback() {
         for change in 0..5 {
@@ -30538,6 +30544,7 @@ mod tests {
         assert_eq!(studio.metadata.revision, reply.session.revision);
         assert!(studio.message.contains("Document changed"));
     }
+    #[cfg(unix)]
     #[test]
     fn preview_opens_while_another_reader_holds_the_session() {
         // E2E-015: background status reads hold the Session lock briefly on
@@ -31581,6 +31588,7 @@ mod tests {
         studio.undo();
         assert_eq!(studio.document, mode_changed);
     }
+    #[cfg(unix)]
     #[test]
     fn drafts_stay_frozen_while_queued_settings_wait_on_the_editor() {
         let mut studio = group_processing_studio();
@@ -31831,6 +31839,7 @@ mod tests {
             Some(ProcessingMode::Cut)
         );
     }
+    #[cfg(unix)]
     #[test]
     fn group_processing_mixed_invalid_and_stale_drafts_cannot_retarget() {
         for stale in [
@@ -33659,6 +33668,7 @@ mod tests {
         assert!(studio.metadata.can_undo);
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_history_waits_then_applies_the_click_once() {
         let mut studio = Studio::new_with_handle_mode(false, SessionOwner::new().unwrap(), false);
@@ -33678,6 +33688,7 @@ mod tests {
         assert_eq!(studio.metadata.revision, original.2.revision + 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_history_blocks_local_selection_drawing_and_text_entry() {
         let mut studio = Studio::new_with_handle_mode(false, SessionOwner::new().unwrap(), false);
@@ -33706,6 +33717,7 @@ mod tests {
         assert!(studio.document.shapes.is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn document_replacement_queued_first_refuses_history_without_newer_feedback_loss() {
         let mut studio = Studio::new_with_handle_mode(false, SessionOwner::new().unwrap(), false);
@@ -33797,6 +33809,7 @@ mod tests {
             assert!(studio.document.shapes.is_empty());
         }
     }
+    #[cfg(unix)]
     #[test]
     fn output_switch_uses_immutable_selection_revision_and_generation() {
         use lasercraft::output::{OutputScope, OutputState};
@@ -34336,6 +34349,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_delete_applies_original_targets_exactly_once() {
         use super::CompositionAction as A;
@@ -34364,6 +34378,7 @@ mod tests {
         assert_eq!(studio.document, before.0);
     }
 
+    #[cfg(unix)]
     #[test]
     fn cancelled_queued_delete_never_applies_and_other_commands_stay_queued() {
         use super::CompositionAction as A;
@@ -34386,6 +34401,7 @@ mod tests {
         assert_eq!(studio.document.groups.len(), 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_delete_behind_a_change_never_deletes_new_selection() {
         use super::CompositionAction as A;
@@ -34414,6 +34430,7 @@ mod tests {
             assert_eq!(studio.handle.editor_snapshot(), changed);
         }
     }
+    #[cfg(unix)]
     #[test]
     fn queued_flip_captures_axis_and_cannot_retarget_after_selection_change() {
         use lasercraft::flip::FlipAxis;
@@ -34588,6 +34605,7 @@ mod tests {
         assert!(Observed::composition_reply(&reply, &wrong).is_none());
     }
 
+    #[cfg(unix)]
     #[test]
     fn object_tree_queued_edits_apply_original_request_once() {
         for action in ["rename_object", "move_objects"] {
@@ -34613,6 +34631,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn general_selection_queued_group_applies_original_click_once() {
         use super::CompositionAction as A;
@@ -34642,6 +34661,7 @@ mod tests {
         assert_eq!(studio.metadata.revision, before.2.revision + 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn processing_mode_queued_click_applies_once_and_preserves_selection() {
         let mut studio = numeric_studio();
@@ -34673,6 +34693,7 @@ mod tests {
         assert_eq!(studio.document, before.0);
     }
 
+    #[cfg(unix)]
     #[test]
     fn processing_mode_queued_click_cannot_retarget_or_outlive_cancel() {
         for cancel in [false, true] {
@@ -34700,6 +34721,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn processing_mode_newer_click_replaces_queued_mode() {
         let mut studio = numeric_studio();
@@ -34730,6 +34752,7 @@ mod tests {
             ProcessingMode::Score
         );
     }
+    #[cfg(unix)]
     pub(super) fn hold_selection_session(
         studio: &Studio,
     ) -> (
@@ -34754,6 +34777,7 @@ mod tests {
         assert!(studio.handle.try_document_snapshot().is_none());
         (writer, reader, fifo)
     }
+    #[cfg(unix)]
     /// Queues a command ahead of the GUI's next click, as another client would.
     pub(super) fn submit_ahead(
         studio: &Studio,
@@ -34768,6 +34792,7 @@ mod tests {
             expected_revision: Some(studio.metadata.revision),
         })
     }
+    #[cfg(unix)]
     /// Waits until the engine finished every command queued so far.
     pub(super) fn drain_commands(studio: &mut Studio) {
         let mut done = submit_ahead(studio, "list_projects", json!({}));
@@ -34787,6 +34812,7 @@ mod tests {
             studio.poll_command_replies();
         }
     }
+    #[cfg(unix)]
     pub(super) fn release_selection_session(
         held: (
             std::fs::File,
@@ -34802,6 +34828,7 @@ mod tests {
         std::fs::remove_file(fifo).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_selection_under_real_contention_applies_original_click_exactly_once() {
         let mut studio = numeric_studio();
@@ -34830,6 +34857,7 @@ mod tests {
         assert_eq!(after.1.selection_epoch, before.1.selection_epoch + 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_selection_behind_epoch_revision_or_replacement_never_retargets() {
         for change in 0..3 {
@@ -34869,6 +34897,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn escape_drops_queued_selection_without_replay() {
         let mut studio = numeric_studio();
@@ -34885,6 +34914,7 @@ mod tests {
         assert_eq!(studio.handle.editor_snapshot(), before);
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_selection_noop_and_controller_refusal_are_terminal() {
         for refused in [false, true] {
@@ -34937,6 +34967,7 @@ mod tests {
         assert!(studio.selection.observed.targets.is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn select_and_move_retains_pointer_through_queued_admission() {
         let mut studio = numeric_studio();
@@ -34959,6 +34990,7 @@ mod tests {
         assert!(studio.canvas_gesture.is_none());
     }
 
+    #[cfg(unix)]
     #[test]
     fn select_and_move_queued_behind_a_change_cancels() {
         let mut studio = numeric_studio();
@@ -34980,6 +35012,7 @@ mod tests {
         assert_eq!(studio.handle.editor_snapshot(), changed);
     }
 
+    #[cfg(unix)]
     #[test]
     fn completed_move_queued_while_busy_applies_once_with_original_guards() {
         let mut studio = numeric_studio();

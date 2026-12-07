@@ -46,12 +46,7 @@ pub fn application_path() -> Option<PathBuf> {
     std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .or_else(|| {
-            std::env::var_os("HOME")
-                .map(PathBuf::from)
-                .filter(|p| p.is_absolute())
-                .map(|p| p.join(".local/share"))
-        })
+        .or_else(crate::platform::default_data_home)
         .map(|p| p.join("lasercraft/library.sqlite3"))
 }
 // Supported schema identity is the SQLite catalog produced by this initializer.
@@ -332,7 +327,7 @@ fn read_recent_projects(connection: &Connection) -> Result<Vec<String>, StorageE
     Ok(paths)
 }
 pub fn remember_project(database: &Path, project: &str) -> Result<Vec<String>, StorageError> {
-    let canonical = std::fs::canonicalize(project)?;
+    let canonical = dunce::canonicalize(project)?;
     let path = canonical
         .to_str()
         .filter(|s| s.len() <= 4096)
@@ -705,6 +700,7 @@ mod tests {
         std::fs::remove_dir_all(directory).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn concurrent_first_workspace_saves_initialize_once_and_recover() {
         let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -753,6 +749,7 @@ mod tests {
         assert_eq!(recent_projects(&db).unwrap(), vec![next.to_str().unwrap()]);
     }
 
+    #[cfg(unix)]
     #[test]
     fn workspace_initialization_refuses_unknown_corrupt_and_partial_schema_atomically() {
         let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -817,6 +814,7 @@ mod tests {
         std::fs::remove_dir_all(directory).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn saved_workspace_round_trip_bounds_and_empty_session() {
         let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

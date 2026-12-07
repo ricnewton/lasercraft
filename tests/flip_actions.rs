@@ -1,4 +1,3 @@
-#![cfg(unix)]
 //! Shared Flip controller/adapters and native nonblocking admission; not GUI usability.
 use lasercraft::{
     Controller,

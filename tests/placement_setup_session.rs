@@ -1,5 +1,3 @@
-#![cfg(unix)]
-
 use lasercraft::{
     command::names,
     device::ConnectionState,

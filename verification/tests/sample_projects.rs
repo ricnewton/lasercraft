@@ -1,4 +1,7 @@
 //! Tracked examples and project fixtures must match their native generators.
+// They are generated on Linux; other platforms' maths libraries can differ in
+// the last bit of a curve point.
+#![cfg(target_os = "linux")]
 fn check(program: &str) {
     let output = std::process::Command::new(program)
         .arg("--check")

@@ -1,5 +1,4 @@
 //! Actual named CLI and MCP subprocesses; shared isolated SessionServer only.
-#![cfg(unix)]
 use lasercraft::{
     session::{
         LiveRequest, NetworkServices, SessionDependencies, SessionHandle, SessionMetadata,
@@ -149,11 +148,9 @@ impl Fixture {
             }
         }
         let server = SessionServer::start(handle.clone(), None).unwrap();
-        assert!(
-            server
-                .socket_path()
-                .starts_with(std::env::var_os("XDG_RUNTIME_DIR").unwrap())
-        );
+        if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") {
+            assert!(server.socket_path().starts_with(runtime));
+        }
         let trace = File::create(root.join("actions.jsonl")).unwrap();
         let mut f = Self {
             owner: handle_owner,

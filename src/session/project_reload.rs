@@ -1,5 +1,6 @@
 //! Poll disk off the UI thread; publish only into the same clean, idle project.
 use super::*;
+use crate::platform::FileStamp;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProjectReloadOutcome {
@@ -15,29 +16,12 @@ pub struct ProjectReloadMonitor {
     checked: Option<(String, u64, String, FileStamp)>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct FileStamp {
-    device: u64,
-    inode: u64,
-    size: u64,
-    modified: (i64, i64),
-    changed: (i64, i64),
-}
-
-impl FileStamp {
-    fn read(path: &str) -> std::io::Result<Self> {
-        let m = fs::metadata(path)?;
-        if !m.is_file() {
-            return Err(std::io::Error::other("Project path is not a regular file"));
-        }
-        Ok(Self {
-            device: m.dev(),
-            inode: m.ino(),
-            size: m.len(),
-            modified: (m.mtime(), m.mtime_nsec()),
-            changed: (m.ctime(), m.ctime_nsec()),
-        })
+fn read_stamp(path: &str) -> std::io::Result<FileStamp> {
+    let m = fs::metadata(path)?;
+    if !m.is_file() {
+        return Err(std::io::Error::other("Project path is not a regular file"));
     }
+    Ok(FileStamp::of(&m))
 }
 
 impl ProjectReloadMonitor {
@@ -52,7 +36,7 @@ impl ProjectReloadMonitor {
         let Some(path) = expected.path.as_deref() else {
             return Unchanged;
         };
-        let stamp = match FileStamp::read(path) {
+        let stamp = match read_stamp(path) {
             Ok(stamp) => stamp,
             Err(error) => return Failed(error.to_string()),
         };
@@ -86,7 +70,7 @@ impl ProjectReloadMonitor {
         })();
         // A writer may truncate/rewrite or atomically replace during the read.
         // Do not publish a torn observation, even if it happened to decode.
-        if FileStamp::read(path).ok().as_ref() != Some(&stamp) {
+        if read_stamp(path).ok().as_ref() != Some(&stamp) {
             return Deferred;
         }
         let content = match decoded {

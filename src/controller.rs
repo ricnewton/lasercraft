@@ -708,13 +708,7 @@ pub fn local_now() -> i64 {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs() as i64);
-    let time = now as libc::time_t;
-    // SAFETY: an all-zero `tm` is valid, and localtime_r writes only to it.
-    let mut local: libc::tm = unsafe { std::mem::zeroed() };
-    if unsafe { libc::localtime_r(&time, &mut local) }.is_null() {
-        return now;
-    }
-    now + local.tm_gmtoff
+    now + crate::platform::utc_offset_seconds(now).unwrap_or(0)
 }
 /// A dated text made without a time shows the current local time.
 fn stamp_date(spec: &mut TextSpec) {

@@ -64,6 +64,7 @@ impl Peer {
                     Err(e) => return Err(e.to_string()),
                 }
             };
+            tcp.set_nonblocking(false).map_err(|e| e.to_string())?;
             tcp.set_read_timeout(Some(Duration::from_secs(5)))
                 .map_err(|e| e.to_string())?;
             tcp.set_write_timeout(Some(Duration::from_secs(5)))

@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use lasercraft::{
     command::Command,
     mcp,
@@ -169,7 +168,7 @@ fn a_subscription_fails_when_the_session_closes_or_stalls_before_its_snapshots()
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir(&folder).unwrap();
         let path = folder.join("session.sock");
-        let listener = std::os::unix::net::UnixListener::bind(&path).unwrap();
+        let listener = lasercraft::platform::UnixListener::bind(&path).unwrap();
         // One of the snapshots, then the session closes (or goes quiet).
         std::thread::spawn(move || {
             for stream in listener.incoming() {

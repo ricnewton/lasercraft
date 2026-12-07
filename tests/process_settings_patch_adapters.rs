@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use lasercraft::{
     Controller,
     automation::run_action,

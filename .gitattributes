@@ -1,0 +1,3 @@
+# Keep every file byte-for-byte as committed on every platform: fixtures are
+# hashed, and Windows checkouts would otherwise turn LF into CRLF.
+* -text

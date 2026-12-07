@@ -1,4 +1,3 @@
-#![cfg(unix)]
 #[path = "device_enrollment/process_review_authority.rs"]
 mod process_review_authority;
 #[path = "../verification/src/support/unverified_device.rs"]

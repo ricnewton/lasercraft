@@ -1,5 +1,4 @@
 //! One GUI-owned offline document session and its bounded local attachment socket.
-#![cfg(unix)]
 
 use crate::ErrorCode;
 use crate::automatic_distance::{
@@ -38,6 +37,7 @@ use crate::placement_setup::{
     AdoptedPlacementSetup, LocalDistanceObservation, LocalDistanceReview, PlacementCandidateReview,
     PlacementSetupSummary,
 };
+use crate::platform::{UnixListener, UnixStream};
 use crate::playback::PreparedPlayback;
 use crate::process_preparation::{
     OrdinaryProcessSelection, ProcessPlacementSelection, ResolvedProcessPreparation,
@@ -57,10 +57,8 @@ use crate::{
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::fs::{self, DirBuilder, File};
-use std::io::{BufRead, BufReader, Read, Write};
-use std::os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt, PermissionsExt};
-use std::os::unix::net::{UnixListener, UnixStream};
+use std::fs;
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender};
@@ -1207,6 +1205,7 @@ mod owner;
 mod server;
 pub use owner::{SHUTDOWN_LIMIT, SessionOwner, ShutdownIncomplete};
 #[cfg(test)]
+#[cfg_attr(not(unix), allow(unused_imports))]
 use server::{
     ActiveSessionClient, decode_session_reply, private_dir, runtime_base, serve_one,
     serve_one_controlled, serve_one_with_timeout,
@@ -3083,8 +3082,7 @@ fn placement_error(error: DeviceError) -> ActionError {
 }
 
 fn random_id() -> std::io::Result<String> {
-    let mut bytes = [0_u8; 16];
-    File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    let bytes: [u8; 16] = rand::random();
     Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
 

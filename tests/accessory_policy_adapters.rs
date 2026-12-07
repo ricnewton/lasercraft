@@ -1,4 +1,3 @@
-#![cfg(unix)]
 //! Real attached CLI/MCP process boundaries for ordinary accessory selection.
 use lasercraft::{
     accessory_policy::ProcessAccessoryPolicy,

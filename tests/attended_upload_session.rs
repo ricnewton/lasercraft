@@ -1,4 +1,3 @@
-#![cfg(unix)]
 use crate::support::attended_fixture;
 
 use lasercraft::{

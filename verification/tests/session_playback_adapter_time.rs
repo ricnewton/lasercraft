@@ -203,14 +203,17 @@ impl Fixture {
         let source = std::env::var_os("LASERCRAFT_ADAPTER_BIN_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|| target().join("debug"))
-            .join(name);
+            .join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
         assert!(
             source.is_file(),
             "Build explicit current adapter binary {}",
             source.display()
         );
         fs::create_dir_all(self.root.join("binaries")).unwrap();
-        let path = self.root.join("binaries").join(name);
+        let path = self
+            .root
+            .join("binaries")
+            .join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
         fs::copy(&source, &path).unwrap();
         let mut mode = fs::metadata(&path).unwrap().permissions();
         mode.set_readonly(true);

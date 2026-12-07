@@ -1,8 +1,8 @@
 # Lasercraft engineering guide
 
-Lasercraft is a native Linux editor and controller for the xTool M1 Ultra,
-written in Rust with GPUI. The GUI, `lasercraft-cli` and `lasercraft-mcp` drive
-the same engine. An independent simulator stands in for the device in tests.
+Lasercraft is a native editor and controller for the xTool M1 Ultra on Linux,
+Windows and macOS, written in Rust with GPUI. The GUI, `lasercraft-cli` and
+`lasercraft-mcp` drive the same engine. An independent simulator stands in for the device in tests.
 
 ## Build and test
 
@@ -27,7 +27,10 @@ scripts/isolated.sh cargo test --release --bin lasercraft ui_bench -- --ignored 
   GUI benchmarks in `src/ui_bench.rs` (startup to first frame, canvas frames
   of the busy design in a GPUI test window: layout and paint, no GPU),
   failing when a benchmark is over 30% slower than earlier nights; coverage
-  is the manual `coverage.yml`.
+  is the manual `coverage.yml`. `.github/workflows/platforms.yml` runs Clippy
+  and the unit and in-process `it` suites on Windows and macOS for every PR.
+  OS differences live in `src/platform.rs`; tests that need FIFOs, `/proc` or
+  Unix permissions are `#[cfg(unix)]` or `#[cfg(target_os = "linux")]`.
 - `scripts/isolated.sh <command>` runs anything with a private HOME, XDG
   directories and a loopback-only network. Use it for tests that bind the
   discovery port or launch adapters.

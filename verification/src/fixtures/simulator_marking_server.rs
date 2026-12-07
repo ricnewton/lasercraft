@@ -1,5 +1,4 @@
 //! Attached backend marking fixture host. No GUI, device or point injection.
-#![cfg(unix)]
 
 use lasercraft::{
     device::{GuestProfileSetup, SyntheticLoopbackCapability},

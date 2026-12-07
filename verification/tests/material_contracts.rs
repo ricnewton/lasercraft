@@ -3,6 +3,7 @@
 use lasercraft::{
     material_catalogue::{RecipeKey, Thickness},
     output::OutputScope,
+    platform::UnixStream,
     session::{LiveRequest, NetworkServices, SessionDependencies, SessionHandle, SessionServer},
     text::FontRegistry,
 };
@@ -13,7 +14,6 @@ use std::{
     collections::BTreeMap,
     fs::{self, File},
     io::{Read, Write},
-    os::unix::net::UnixStream,
     path::PathBuf,
     process::{Child, Command},
     sync::mpsc,
@@ -362,7 +362,7 @@ impl Fixture {
         let source = std::env::var_os("LASERCRAFT_ADAPTER_BIN_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|| target().join("debug"))
-            .join(name);
+            .join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
         assert!(
             source.is_file(),
             "Build explicit adapter binary: {}",
@@ -370,7 +370,7 @@ impl Fixture {
         );
         let directory = self.root.join("binaries");
         fs::create_dir_all(&directory).unwrap();
-        let binary = directory.join(name);
+        let binary = directory.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
         // Independent copies survive later source-binary rebuilds. copy retains
         // executable mode; readonly removes writes without changing execute bits.
         fs::copy(&source, &binary).unwrap();

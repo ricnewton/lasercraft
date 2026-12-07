@@ -134,7 +134,7 @@ impl PendingByteStream for PendingTcp {
             .map_err(|_| TransportError::InvalidConfiguration("invalid TLS server name"))?;
         let mut connection = ClientConnection::new(Arc::new(tls_config), server_name)
             .map_err(TransportError::Tls)?;
-        let mut tcp = tcp;
+        let mut tcp = Tcp(tcp);
         while connection.is_handshaking() {
             set_socket_timeout(&control, io_timeout, deadline)?;
             connection
@@ -142,6 +142,31 @@ impl PendingByteStream for PendingTcp {
                 .map_err(|error| io_error(error, deadline))?;
         }
         Ok(Box::new(StreamOwned::new(connection, tcp)))
+    }
+}
+
+/// A socket read or write past its timeout fails with WouldBlock on Unix and
+/// TimedOut on Windows. The transport retries WouldBlock and keeps its
+/// TLS and WebSocket state, so report both that way.
+struct Tcp(TcpStream);
+fn timeout_as_would_block(error: io::Error) -> io::Error {
+    if error.kind() == io::ErrorKind::TimedOut {
+        io::ErrorKind::WouldBlock.into()
+    } else {
+        error
+    }
+}
+impl io::Read for Tcp {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.0.read(buf).map_err(timeout_as_would_block)
+    }
+}
+impl io::Write for Tcp {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.0.write(buf).map_err(timeout_as_would_block)
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush().map_err(timeout_as_would_block)
     }
 }
 

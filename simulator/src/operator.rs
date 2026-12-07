@@ -164,7 +164,12 @@ mod tests {
                 let until = std::time::Instant::now() + Duration::from_secs(3);
                 let mut stream = loop {
                     match listener.accept() {
-                        Ok((stream, _)) => break stream,
+                        Ok((stream, _)) => {
+                            break {
+                                stream.set_nonblocking(false).unwrap();
+                                stream
+                            };
+                        }
                         Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                             assert!(std::time::Instant::now() < until, "missing page request");
                             std::thread::sleep(Duration::from_millis(1));

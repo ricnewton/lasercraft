@@ -1,4 +1,3 @@
-#![cfg(unix)]
 #![allow(clippy::result_large_err)] // Tungstenite's handshake callback fixes this error type.
 use lasercraft::device_error::DeviceError::{self, Refused};
 use lasercraft::machine::Machine;

@@ -1,4 +1,3 @@
-#![cfg(unix)]
 #[path = "../verification/src/support/unverified_device.rs"]
 mod unverified_device;
 use lasercraft::{

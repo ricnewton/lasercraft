@@ -474,8 +474,13 @@ fn choose(l: &Ledger, rng: &mut StdRng, seed: u64, step: usize, recover: bool) -
         _ => unreachable!(),
     }
 }
+#[cfg(target_os = "linux")]
 fn resources() -> Value {
     json!({"fds":fs::read_dir("/proc/self/fd").unwrap().count(),"threads":fs::read_dir("/proc/self/task").unwrap().count(),"memory":fs::read_to_string("/proc/self/status").unwrap().lines().filter(|l|l.starts_with("VmRSS:")||l.starts_with("VmHWM:")).collect::<Vec<_>>(),"limits":"shared process samples, no leak or performance proof"})
+}
+#[cfg(not(target_os = "linux"))]
+fn resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 #[test]
 fn seeded_public_sheet_history_sequences() {

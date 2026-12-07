@@ -208,7 +208,7 @@ impl SessionServer {
         let listener = UnixListener::bind(&socket_path).inspect_err(|_| {
             let _ = fs::remove_dir(&session_dir);
         })?;
-        if let Err(error) = fs::set_permissions(&socket_path, fs::Permissions::from_mode(0o600))
+        if let Err(error) = crate::platform::restrict_to_owner(&socket_path)
             .and_then(|()| listener.set_nonblocking(true))
         {
             let _ = fs::remove_file(&socket_path);
@@ -271,6 +271,11 @@ impl SessionServer {
                             Ok((stream, _)) => {
                                 if stop_accept.load(Ordering::Relaxed) {
                                     break;
+                                }
+                                // Windows sockets inherit the listener's
+                                // non-blocking mode; clients use blocking I/O.
+                                if stream.set_nonblocking(false).is_err() {
+                                    continue;
                                 }
                                 if active.fetch_add(1, Ordering::AcqRel) >= MAX_CLIENTS {
                                     active.fetch_sub(1, Ordering::AcqRel);
@@ -688,10 +693,7 @@ pub fn discover_sessions() -> anyhow::Result<Vec<SessionDescriptor>> {
             check_private_dir(&entry.path())?;
             let metadata = fs::symlink_metadata(&socket_path)
                 .map_err(|e| anyhow::anyhow!("Stale session {}: {e}", socket_path.display()))?;
-            if !metadata.file_type().is_socket()
-                || metadata.uid() != current_uid()
-                || metadata.mode() & 0o077 != 0
-            {
+            if !crate::platform::is_socket(&metadata) || !crate::platform::owner_only(&metadata) {
                 anyhow::bail!("Unsafe session socket {}", socket_path.display());
             }
             let mut client = SessionClient::connect(&socket_path)?;
@@ -716,28 +718,46 @@ pub fn discover_sessions() -> anyhow::Result<Vec<SessionDescriptor>> {
 }
 
 pub(super) fn runtime_base() -> anyhow::Result<PathBuf> {
-    if let Some(root) = std::env::var_os("XDG_RUNTIME_DIR") {
-        let root = PathBuf::from(root);
-        check_private_dir(&root)?;
-        let preferred = root.join(format!("lasercraft-{}", current_uid()));
-        match private_dir(&preferred) {
-            Ok(()) => {
-                let probe = preferred.join(format!(".probe-{}", random_id()?));
-                if private_dir(&probe).is_ok() {
-                    let _ = fs::remove_dir(&probe);
-                    return Ok(preferred);
-                }
-            }
-            Err(error) if preferred.exists() => return Err(error),
-            Err(_) => (), // A read-only runtime root can occur in a sandboxed launch.
-        }
+    // Windows has no owner-only mode bits or peer credentials to check, so the
+    // socket lives only in the user's own profile, whose ACL keeps other users
+    // out. Environment-chosen folders such as XDG_RUNTIME_DIR are not trusted.
+    #[cfg(windows)]
+    {
+        let profile = crate::platform::default_data_home()
+            .ok_or_else(|| anyhow::anyhow!("LOCALAPPDATA is not set to an absolute path"))?;
+        let fallback = profile.join("lasercraft").join("runtime");
+        fs::create_dir_all(profile.join("lasercraft"))?;
+        private_dir(&fallback)?;
+        Ok(fallback)
     }
-    let fallback = PathBuf::from(format!("/tmp/lasercraft-{}", current_uid()));
-    private_dir(&fallback)?;
-    Ok(fallback)
+    #[cfg(unix)]
+    {
+        if let Some(root) = std::env::var_os("XDG_RUNTIME_DIR") {
+            let root = PathBuf::from(root);
+            check_private_dir(&root)?;
+            let preferred = root.join(format!("lasercraft-{}", crate::platform::current_uid()));
+            match private_dir(&preferred) {
+                Ok(()) => {
+                    let probe = preferred.join(format!(".probe-{}", random_id()?));
+                    if private_dir(&probe).is_ok() {
+                        let _ = fs::remove_dir(&probe);
+                        return Ok(preferred);
+                    }
+                }
+                Err(error) if preferred.exists() => return Err(error),
+                Err(_) => (), // A read-only runtime root can occur in a sandboxed launch.
+            }
+        }
+        // /tmp, not macOS's per-user temp_dir(): that path is long enough to push
+        // the socket past the 104-byte sun_path limit.
+        let fallback =
+            PathBuf::from("/tmp").join(format!("lasercraft-{}", crate::platform::current_uid()));
+        private_dir(&fallback)?;
+        Ok(fallback)
+    }
 }
 pub(super) fn private_dir(path: &Path) -> anyhow::Result<()> {
-    match DirBuilder::new().mode(0o700).create(path) {
+    match crate::platform::create_private_dir(path) {
         Ok(()) => (),
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => (),
         Err(e) => anyhow::bail!("Cannot create {}: {e}", path.display()),
@@ -747,11 +767,7 @@ pub(super) fn private_dir(path: &Path) -> anyhow::Result<()> {
 fn check_private_dir(path: &Path) -> anyhow::Result<()> {
     let m = fs::symlink_metadata(path)
         .map_err(|e| anyhow::anyhow!("Cannot inspect {}: {e}", path.display()))?;
-    if !m.file_type().is_dir()
-        || m.file_type().is_symlink()
-        || m.uid() != current_uid()
-        || m.mode() & 0o077 != 0
-    {
+    if !m.file_type().is_dir() || m.file_type().is_symlink() || !crate::platform::owner_only(&m) {
         anyhow::bail!(
             "Session directory is not private and owned by this user: {}",
             path.display()
@@ -760,50 +776,7 @@ fn check_private_dir(path: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[cfg(target_os = "linux")]
-fn current_uid() -> u32 {
-    unsafe extern "C" {
-        fn geteuid() -> u32;
-    }
-    unsafe { geteuid() }
-}
-#[cfg(not(target_os = "linux"))]
-fn current_uid() -> u32 {
-    std::process::id()
-}
-
-#[cfg(target_os = "linux")]
-fn check_peer(stream: &UnixStream) -> std::io::Result<()> {
-    use std::os::fd::AsRawFd;
-    #[repr(C)]
-    struct PeerCred {
-        pid: i32,
-        uid: u32,
-        gid: u32,
-    }
-    unsafe extern "C" {
-        fn getsockopt(fd: i32, level: i32, name: i32, value: *mut PeerCred, len: *mut u32) -> i32;
-    }
-    let mut cred = PeerCred {
-        pid: 0,
-        uid: 0,
-        gid: 0,
-    };
-    let mut len = std::mem::size_of::<PeerCred>() as u32;
-    let result = unsafe { getsockopt(stream.as_raw_fd(), 1, 17, &mut cred, &mut len) };
-    if result != 0 || len != std::mem::size_of::<PeerCred>() as u32 || cred.uid != current_uid() {
-        return Err(std::io::Error::other(
-            "Session peer is not the current user",
-        ));
-    }
-    Ok(())
-}
-#[cfg(not(target_os = "linux"))]
-fn check_peer(_stream: &UnixStream) -> std::io::Result<()> {
-    Err(std::io::Error::other(
-        "Same-user peer verification requires Linux",
-    ))
-}
+use crate::platform::check_peer;
 
 pub(super) fn decode_session_reply(bytes: &[u8]) -> Result<LiveReply, SessionClientError> {
     #[derive(Deserialize)]

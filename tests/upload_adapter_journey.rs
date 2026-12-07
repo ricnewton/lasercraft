@@ -1,5 +1,4 @@
 //! Attached synthetic upload journey. The peer checks wire bytes independently.
-#![cfg(unix)]
 
 use lasercraft::device::SyntheticLoopbackCapability;
 use lasercraft::session::SessionServer;

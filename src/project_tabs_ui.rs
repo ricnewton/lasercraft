@@ -891,7 +891,7 @@ fn saved_workspace_from_tabs(
         let Some(path) = tab
             .path
             .as_ref()
-            .and_then(|path| std::fs::canonicalize(path).ok())
+            .and_then(|path| dunce::canonicalize(path).ok())
             .and_then(|path| path.to_str().map(str::to_owned))
         else {
             continue;
@@ -1215,7 +1215,7 @@ mod tests {
             );
         }
         studio.refresh();
-        let previous_path = std::fs::canonicalize(&previous)
+        let previous_path = dunce::canonicalize(&previous)
             .unwrap()
             .to_str()
             .unwrap()
@@ -1278,7 +1278,7 @@ mod tests {
         assert!(!studio.workspace_close_requested && studio.workspace_save_result.is_none());
         assert_eq!(studio.handle.editor_snapshot(), before);
         let saved = lasercraft::application_storage::saved_workspace(&database).unwrap();
-        let current_path = std::fs::canonicalize(&current)
+        let current_path = dunce::canonicalize(&current)
             .unwrap()
             .to_str()
             .unwrap()
@@ -1289,6 +1289,7 @@ mod tests {
         std::fs::remove_dir_all(directory).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn workspace_save_cancel_then_new_close_uses_only_new_ticket() {
         use std::time::{Duration, Instant};
@@ -1337,6 +1338,7 @@ mod tests {
         std::fs::remove_dir_all(directory).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn workspace_save_owner_drains_after_close_intent_cancel() {
         use std::{
@@ -1407,6 +1409,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn remembered_workspace_preserves_saved_discarded_tabs_and_excludes_unsaved_tabs() {
         let mut studio =
@@ -1505,6 +1508,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn clean_window_closes_immediately_and_a_queued_review_waits_for_the_engine() {
         let mut studio =
@@ -1524,6 +1528,7 @@ mod tests {
         assert_eq!(studio.handle.document().shapes.len(), 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn rejected_close_save_clears_continuation_and_allows_a_fresh_quit_request() {
         use std::os::unix::ffi::OsStringExt;
@@ -1626,6 +1631,7 @@ mod tests {
         assert!(studio.close_project_origin.is_none());
         assert_ne!(studio.metadata.document_id, confirmed.0);
     }
+    #[cfg(unix)]
     #[test]
     fn queued_group_does_not_include_artwork_added_ahead_of_it() {
         let mut studio =

@@ -3,7 +3,6 @@
 //! Arguments: absolute simulator guest.json, absolute gate file under the repo,
 //! optional scenario (finish, controller-stop, operator-stop, fault-*).
 //! The gate lets separate CLI/MCP processes inspect the configured live socket.
-#![cfg(unix)]
 
 use lasercraft::{
     device::{ConnectionState, GuestProfileSetup, SyntheticLoopbackCapability},
@@ -18,7 +17,6 @@ use std::{
     env, fs,
     io::{BufRead, BufReader, Write},
     net::{IpAddr, SocketAddr, TcpStream},
-    os::unix::fs::{MetadataExt, PermissionsExt},
     path::{Path, PathBuf},
     thread,
     time::{Duration, Instant},
@@ -72,8 +70,7 @@ fn private_runtime() -> Result<PathBuf, String> {
     if !path.is_absolute()
         || !metadata.is_dir()
         || metadata.file_type().is_symlink()
-        || metadata.uid() != unsafe { libc::geteuid() }
-        || metadata.permissions().mode() & 0o777 != 0o700
+        || !lasercraft::platform::owner_only(&metadata)
     {
         return Err("isolated real 0700 XDG_RUNTIME_DIR required".into());
     }

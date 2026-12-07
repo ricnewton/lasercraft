@@ -1,4 +1,3 @@
-#![cfg(unix)]
 //! Attached process boundaries for typed device-setting edits.
 use lasercraft::{device::ConnectionState, session::SessionServer};
 use lasercraft_verification::engine_harness::Harness;

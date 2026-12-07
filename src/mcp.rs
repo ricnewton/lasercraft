@@ -1,12 +1,13 @@
 //! MCP 2025-11-25 server core for standalone or explicitly attached sessions;
 //! `lasercraft-mcp` serves it over stdio.
+use crate::platform::UnixStream;
 use crate::{
     Controller, ErrorCode, automation,
     command::{self, Command},
     session::{LiveRequest, SessionClient, SessionClientError, SnapshotKind},
 };
 use serde_json::{Value, json};
-use std::{collections::HashSet, os::unix::net::UnixStream, sync::Arc};
+use std::{collections::HashSet, sync::Arc};
 
 /// Writes one server-initiated message (a notification) to the client.
 pub type Notify = Arc<dyn Fn(Value) + Send + Sync>;
@@ -714,6 +715,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn subscriptions_resume_when_a_restarted_app_is_attached() {
         let first = SessionOwner::new().unwrap();
         let first_server = SessionServer::start(first.client(), None).unwrap();

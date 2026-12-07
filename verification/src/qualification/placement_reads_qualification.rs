@@ -1,13 +1,13 @@
 //! Private one-attempt guest placement observation. Run only after review.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use lasercraft_verification::support::private_qualification;
 
-#[cfg(not(unix))]
+#[cfg(not(target_os = "linux"))]
 fn main() {
-    eprintln!("requires Unix private-file permissions");
+    eprintln!("needs Linux (private files through /proc)");
     std::process::exit(1);
 }
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn main() {
     match unix::run() {
         Ok((status, phase, saved, code)) => {
@@ -21,7 +21,7 @@ fn main() {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 mod unix {
     use super::private_qualification::{RawReservation, parse_pin, read_config};
     use lasercraft::{
@@ -288,7 +288,7 @@ mod unix {
     }
 }
 
-#[cfg(all(test, unix))]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::unix::run_paths;
     use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};

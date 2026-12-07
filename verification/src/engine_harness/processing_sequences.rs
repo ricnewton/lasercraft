@@ -40,8 +40,13 @@ fn pending_runtime(f: &Fixture, poll: super::super::time::TimerReceipt) -> Value
     json!({"armed":armed,"fired":fired,"actual_runtime_request":request})
 }
 
+#[cfg(target_os = "linux")]
 fn resources() -> Value {
     json!({"fds":fs::read_dir("/proc/self/fd").unwrap().count(),"tasks":fs::read_dir("/proc/self/task").unwrap().count(),"memory":fs::read_to_string("/proc/self/status").unwrap().lines().filter(|s|s.starts_with("VmRSS:")||s.starts_with("VmHWM:")).collect::<Vec<_>>(),"limit":"shared-process point observations; no plateau/per-session allocation claim"})
+}
+#[cfg(not(target_os = "linux"))]
+fn resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 fn expect_state(f: &Fixture, state: &str, attempt: u64, epoch: u64, ack: Option<&str>) {
     let s = f.status().unwrap();

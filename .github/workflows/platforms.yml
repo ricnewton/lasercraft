@@ -1,0 +1,48 @@
+name: platforms
+# Windows and macOS: build everything, then run the unit tests and the
+# in-process `it` suites (UI tests use GPUI's test platform, devices the
+# in-memory simulator). The real-socket lane (scripts/netns-runner.sh), the
+# native journeys and the Studio tools stay Linux only, in nightly.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: platforms
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: taiki-e/install-action@nextest
+      - run: cargo clippy --workspace --locked --all-targets --all-features -- -D warnings
+      - run: cargo check -p lasercraft --locked --lib --bins --no-default-features
+      - run: cargo nextest run --workspace --locked --all-features --lib --bins --test it
+        # macOS: 21 known failures (Cmd shortcuts, closed-socket EINVAL), #75.
+        continue-on-error: ${{ matrix.os == 'macos-latest' }}

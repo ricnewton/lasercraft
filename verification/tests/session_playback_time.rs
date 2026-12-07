@@ -34,7 +34,8 @@ fn record(kind: &str, value: Value) {
         .join(std::process::id().to_string());
     std::fs::create_dir_all(&dir).unwrap();
     let thread = std::thread::current();
-    let path = dir.join(format!("{}.jsonl", thread.name().unwrap_or("unnamed")));
+    let name = thread.name().unwrap_or("unnamed").replace("::", "-");
+    let path = dir.join(format!("{name}.jsonl"));
     let mut out = std::fs::OpenOptions::new()
         .create(true)
         .append(true)

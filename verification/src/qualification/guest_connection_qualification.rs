@@ -1,14 +1,14 @@
 //! Explicit, one-attempt guest parity/identity qualification; no runtime or jobs.
 //! Root alone runs real qualification after review. Tests use local synthetic TLS.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use lasercraft_verification::support::private_qualification;
 
-#[cfg(not(unix))]
+#[cfg(not(target_os = "linux"))]
 fn main() {
-    eprintln!("guest qualification requires Unix private-file permissions");
+    eprintln!("guest qualification needs Linux (private files through /proc)");
     std::process::exit(1);
 }
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn main() {
     match unix::run() {
         Ok((status, phase, saved, code)) => {
@@ -21,7 +21,7 @@ fn main() {
         }
     }
 }
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 mod unix {
     use super::private_qualification::{RawReservation, read_config};
     use lasercraft::machine::Machine;

@@ -1941,10 +1941,13 @@ pub(crate) fn run_with_preview_receipts(
     ui_runtime: tokio::runtime::Handle,
 ) -> Result<(), String> {
     let receipts = crate::ui_preview_receipts::Receipts::open(&output, enabled)?;
+    #[cfg(target_os = "linux")]
     let (platform, _) = gpui_linux::linux_platform_with_verified_clipboard_and_background_limit(
         WindowingModes::all(),
         gpui_linux::BackgroundThreadLimit::new(4).expect("fixed simulator worker ceiling"),
     );
+    #[cfg(not(target_os = "linux"))]
+    let platform = gpui_kit::platform::current_platform(false);
     let startup_error = Arc::new(Mutex::new(None::<String>));
     let error_slot = startup_error.clone();
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

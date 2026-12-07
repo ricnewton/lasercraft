@@ -409,7 +409,10 @@ mod tests {
             .join(format!(
                 "{}-{}",
                 std::process::id(),
-                std::thread::current().name().unwrap_or("unnamed")
+                std::thread::current()
+                    .name()
+                    .unwrap_or("unnamed")
+                    .replace("::", "-")
             ));
         fs::create_dir_all(&directory).unwrap();
         let manifest_path = directory.join("LOCAL-REPEAT-manifest.json");

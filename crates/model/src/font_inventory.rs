@@ -1,14 +1,19 @@
-//! Bounded local fontconfig discovery. No shell, download or substitution.
+//! Bounded local font discovery: fontconfig on Linux, the system and user font
+//! folders on macOS and Windows. No shell, download or substitution.
 use crate::text::{Face, FontFaceInput, FontRegistry, MAX_FACE_BYTES, MAX_FACES, MAX_FONT_BYTES};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeSet, HashSet},
     io::Read,
+};
+#[cfg(target_os = "linux")]
+use std::{
     process::{Command, Stdio},
     thread,
     time::{Duration, Instant},
 };
 const MAX_OUTPUT: usize = 1024 * 1024;
+#[cfg(target_os = "linux")]
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(2);
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -42,21 +47,16 @@ fn discover_faces(bundled: Vec<FontFaceInput>) -> (Vec<Face>, InventoryDiagnosti
         loaded_faces: faces.len(),
         ..Default::default()
     };
-    #[cfg(not(target_os = "linux"))]
-    {
-        diagnostics.notice("Local font inventory adapter is unavailable on this platform; bundled Lato remains available");
-        return (faces, diagnostics);
-    }
     #[cfg(target_os = "linux")]
-    {
-        let output = match fontconfig_output() {
-            Ok(v) => v,
-            Err(message) => {
-                diagnostics.notice(message);
-                return (faces, diagnostics);
-            }
-        };
-        inventory_from_output(faces, diagnostics, &output)
+    let output = fontconfig_output();
+    #[cfg(not(target_os = "linux"))]
+    let output = font_folder_output();
+    match output {
+        Ok(output) => inventory_from_output(faces, diagnostics, &output),
+        Err(message) => {
+            diagnostics.notice(message);
+            (faces, diagnostics)
+        }
     }
 }
 fn inventory_from_output(
@@ -251,6 +251,88 @@ fn fontconfig_output() -> Result<Vec<u8>, &'static str> {
     };
     Ok(bytes)
 }
+/// The font files under the system and user font folders, as fontconfig
+/// would list them: one `path<TAB>face index` line per face.
+#[cfg(not(target_os = "linux"))]
+fn font_folder_output() -> Result<Vec<u8>, &'static str> {
+    let mut output = String::new();
+    let mut pending: Vec<(std::path::PathBuf, usize)> = font_folders()
+        .into_iter()
+        .map(|folder| (folder, 0))
+        .collect();
+    while let Some((folder, depth)) = pending.pop() {
+        let Ok(entries) = std::fs::read_dir(&folder) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            if kind.is_dir() && depth < 3 {
+                pending.push((path, depth + 1));
+                continue;
+            }
+            let extension = path
+                .extension()
+                .map(|extension| extension.to_string_lossy().to_ascii_lowercase());
+            if !kind.is_file()
+                || !matches!(extension.as_deref(), Some("ttf" | "otf" | "ttc" | "otc"))
+            {
+                continue;
+            }
+            let Some(file) = path.to_str().filter(|file| !file.contains(['\t', '\n'])) else {
+                continue;
+            };
+            for index in 0..collection_faces(&path) {
+                output.push_str(&format!("{file}\t{index}\n"));
+                if output.len() > MAX_OUTPUT {
+                    return Err(
+                        "Local font inventory output limit reached; bundled Lato remains available",
+                    );
+                }
+            }
+        }
+    }
+    Ok(output.into_bytes())
+}
+
+/// Faces in one font file: a TrueType collection's count, else one.
+#[cfg(not(target_os = "linux"))]
+fn collection_faces(path: &std::path::Path) -> u32 {
+    let mut header = [0u8; 12];
+    let read = std::fs::File::open(path).and_then(|mut file| file.read_exact(&mut header));
+    if read.is_ok() && header[..4] == *b"ttcf" {
+        u32::from_be_bytes([header[8], header[9], header[10], header[11]]).min(256)
+    } else {
+        1
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn font_folders() -> Vec<std::path::PathBuf> {
+    let mut folders = vec![
+        std::path::PathBuf::from("/System/Library/Fonts"),
+        std::path::PathBuf::from("/Library/Fonts"),
+    ];
+    if let Some(home) = std::env::var_os("HOME") {
+        folders.push(std::path::Path::new(&home).join("Library/Fonts"));
+    }
+    folders
+}
+
+#[cfg(windows)]
+fn font_folders() -> Vec<std::path::PathBuf> {
+    let mut folders = Vec::new();
+    if let Some(windows) = std::env::var_os("WINDIR") {
+        folders.push(std::path::Path::new(&windows).join("Fonts"));
+    }
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        folders.push(std::path::Path::new(&local).join("Microsoft\\Windows\\Fonts"));
+    }
+    folders
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -292,6 +374,7 @@ mod tests {
         assert!(d.notices.len() <= 32);
         assert!(d.listed_records <= MAX_FACES + 1);
     }
+    #[cfg(unix)]
     #[test]
     fn nonregular_and_resident_bound_reject_before_read() {
         assert_eq!(

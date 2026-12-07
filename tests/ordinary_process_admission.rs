@@ -1,5 +1,3 @@
-#![cfg(unix)]
-
 use lasercraft::session::LiveRequest;
 use serde_json::json;
 

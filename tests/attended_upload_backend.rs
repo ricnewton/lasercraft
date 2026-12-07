@@ -1,5 +1,4 @@
 //! Local attended authority exercised against the existing retained TLS pump.
-#![cfg(unix)]
 #![allow(clippy::result_large_err)] // Tungstenite fixes the handshake callback error type.
 use crate::support::attended_fixture;
 

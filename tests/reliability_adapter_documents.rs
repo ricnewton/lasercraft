@@ -1,6 +1,5 @@
 //! Real subprocess adapters sharing an isolated SessionServer. Never launches
 //! desktop or a device transport.
-#![cfg(unix)]
 use lasercraft::{
     session::{
         NetworkServices, SessionDependencies, SessionHandle, SessionMetadata, SessionServer,
@@ -65,11 +64,9 @@ impl Fixture {
             .unwrap();
         let handle = handle_owner.client();
         let server = SessionServer::start(handle.clone(), None).unwrap();
-        assert!(
-            server
-                .socket_path()
-                .starts_with(std::env::var_os("XDG_RUNTIME_DIR").unwrap())
-        );
+        if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") {
+            assert!(server.socket_path().starts_with(runtime));
+        }
         let trace = File::create(root.join("actions.jsonl")).unwrap();
         let mut f = Self {
             owner: handle_owner,

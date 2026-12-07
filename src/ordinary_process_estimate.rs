@@ -1,5 +1,4 @@
 //! Typed, source-bound ordinary Process estimate; no upload or device authority.
-#![cfg(unix)]
 
 use crate::automatic_distance::{DistanceCandidateSnapshot, DistanceProvenance};
 use crate::job::{MaterialCategory, PlanarSetupProfile, PreparedPlanarJob};

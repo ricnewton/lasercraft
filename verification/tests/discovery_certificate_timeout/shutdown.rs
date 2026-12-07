@@ -108,7 +108,12 @@ impl CertificatePeer {
                     return Ok(0);
                 }
                 match listener.accept() {
-                    Ok((tcp, _)) => break tcp,
+                    Ok((tcp, _)) => {
+                        break {
+                            tcp.set_nonblocking(false).unwrap();
+                            tcp
+                        };
+                    }
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                         if Instant::now() >= end {
                             return Err(std::io::Error::new(

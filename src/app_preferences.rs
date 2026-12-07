@@ -267,24 +267,21 @@ pub(crate) struct Preferences {
     snapshot: PreferenceSnapshot,
 }
 
-/// Absolute XDG paths only; a relative XDG_CONFIG_HOME does not override HOME.
+/// Absolute XDG paths only; a relative XDG_CONFIG_HOME does not override the
+/// platform default (`~/.config`, or `%APPDATA%` on Windows).
 pub fn application_path() -> Option<PathBuf> {
     configuration_path(
         std::env::var_os("XDG_CONFIG_HOME"),
-        std::env::var_os("HOME"),
+        crate::platform::default_config_home(),
     )
 }
 fn configuration_path(
     xdg: Option<std::ffi::OsString>,
-    home: Option<std::ffi::OsString>,
+    default: Option<PathBuf>,
 ) -> Option<PathBuf> {
     xdg.map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .or_else(|| {
-            home.map(PathBuf::from)
-                .filter(|p| p.is_absolute())
-                .map(|p| p.join(".config"))
-        })
+        .or(default)
         .map(|p| p.join("lasercraft/svg-import-preference.json"))
 }
 /// `keymap.json` beside the application preferences.
@@ -1056,13 +1053,16 @@ mod tests {
     }
     #[test]
     fn preferences_config_paths_are_absolute_and_narrow() {
+        let xdg = std::env::temp_dir().join("xdg");
+        let default = std::env::temp_dir().join("config");
+        let file = "lasercraft/svg-import-preference.json";
         assert_eq!(
-            configuration_path(Some("/xdg".into()), Some("/home/test".into())).unwrap(),
-            PathBuf::from("/xdg/lasercraft/svg-import-preference.json")
+            configuration_path(Some(xdg.clone().into()), Some(default.clone())).unwrap(),
+            xdg.join(file)
         );
         assert_eq!(
-            configuration_path(Some("relative".into()), Some("/home/test".into())).unwrap(),
-            PathBuf::from("/home/test/.config/lasercraft/svg-import-preference.json")
+            configuration_path(Some("relative".into()), Some(default.clone())).unwrap(),
+            default.join(file)
         );
         assert!(configuration_path(None, None).is_none());
     }
