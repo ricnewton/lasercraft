@@ -7695,6 +7695,67 @@ fn bed_photo_is_marked_on_the_photo_and_shown_under_the_artwork(cx: &mut TestApp
             && studio.bed_photo.straightened_ready()
     });
     bounds(cx, "bed-photo-layer");
+    let placed = view.read_with(cx, |studio, _| {
+        studio.document.bed_photo.as_ref().unwrap().corners.unwrap()
+    });
+    // A new photo from the same spot (same size) keeps the corners, both as a
+    // replacement and after the photo was removed, with no clicks.
+    let second = dir.join(format!("{}-bed-2.png", std::process::id()));
+    image::RgbaImage::from_pixel(80, 60, image::Rgba([90, 120, 150, 255]))
+        .save(&second)
+        .unwrap();
+    let choose = |cx: &mut VisualTestContext, path: &std::path::Path| {
+        view.update(cx, |studio, cx| {
+            let guard = studio.guard();
+            studio.accept_file_choice(
+                super::FileAction::ImportBedPhoto,
+                guard,
+                Some(path.to_path_buf()),
+                cx,
+            );
+        });
+    };
+    let sha = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |studio, _| {
+            studio
+                .document
+                .bed_photo
+                .as_ref()
+                .map(|p| p.asset.info.sha256.clone())
+        })
+    };
+    let first_sha = sha(cx);
+    choose(cx, &second);
+    settle(
+        cx,
+        &view,
+        "second photo placed at the same corners",
+        |studio| {
+            studio.document.bed_photo.as_ref().is_some_and(|photo| {
+                Some(&photo.asset.info.sha256) != first_sha.as_ref()
+                    && photo.corners == Some(placed)
+            }) && studio.bed_photo.marking.is_none()
+        },
+    );
+    click(cx, "bed-photo-remove");
+    settle(cx, &view, "photo removed before re-adding", |studio| {
+        studio.document.bed_photo.is_none()
+    });
+    choose(cx, &file);
+    settle(
+        cx,
+        &view,
+        "re-added photo reuses the last corners",
+        |studio| {
+            studio
+                .document
+                .bed_photo
+                .as_ref()
+                .is_some_and(|photo| photo.corners == Some(placed))
+                && studio.bed_photo.marking.is_none()
+        },
+    );
+    let _ = std::fs::remove_file(&second);
     click(cx, "bed-photo-opacity-25");
     settle(cx, &view, "opacity changed", |studio| {
         studio.document.bed_photo.as_ref().unwrap().opacity == 0.25
