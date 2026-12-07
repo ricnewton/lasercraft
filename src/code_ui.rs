@@ -17,7 +17,7 @@ impl Studio {
 
     pub(super) fn add_code(&mut self) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         self.change_draw_tool(Tool::Select);
@@ -41,7 +41,7 @@ impl Studio {
 
     fn edit_code(&mut self, change: impl FnOnce(&mut CodeSpec)) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let Some((id, spec)) = self.selected_code() else {

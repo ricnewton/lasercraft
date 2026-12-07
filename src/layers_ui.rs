@@ -26,13 +26,13 @@ impl Studio {
     /// Send a layer command; the reply refreshes the document.
     fn layer_command(&mut self, action: &str, arguments: serde_json::Value) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let command = match cmd::Command::parse(action, arguments) {
             Ok(command) => command,
             Err(error) => {
-                self.message = error.message;
+                self.message = Notice::error(error.message);
                 return;
             }
         };
@@ -45,11 +45,13 @@ impl Studio {
         self.submit_edit(request, |studio, reply| {
             studio.refresh();
             studio.message = if reply.ok {
-                "Layers updated".into()
+                Notice::done("Layers updated")
             } else {
-                reply
-                    .error
-                    .unwrap_or_else(|| "Layer change rejected".into())
+                Notice::error(
+                    reply
+                        .error
+                        .unwrap_or_else(|| "Layer change rejected".into()),
+                )
             };
         });
     }

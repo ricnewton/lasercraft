@@ -93,7 +93,7 @@ impl Studio {
             (_, None) => return false,
         }
         if let Some(m) = self.measurement {
-            self.message = m.label(self.display_units);
+            self.message = Notice::info(m.label(self.display_units));
         }
         true
     }

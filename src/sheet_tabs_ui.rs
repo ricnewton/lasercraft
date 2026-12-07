@@ -441,7 +441,7 @@ impl Studio {
         match self.sheet_action_at(action, args, &self.metadata.clone()) {
             Ok(()) => true,
             Err(error) => {
-                self.message = error;
+                self.message = Notice::error(error);
                 false
             }
         }
@@ -731,7 +731,7 @@ impl Studio {
         {
             dialog.error = Some(message.clone());
         }
-        self.message = message;
+        self.message = Notice::error(message);
     }
 
     fn begin_sheet_intent(
@@ -747,7 +747,7 @@ impl Studio {
         let ticket = match self.sheet_ticket(origin, intent) {
             Ok(ticket) => ticket,
             Err(error) => {
-                self.message = error.message();
+                self.message = Notice::error(error.message());
                 return SheetDispatch::Refused;
             }
         };
@@ -771,7 +771,7 @@ impl Studio {
                     dialog.error = None;
                 }
                 self.sheets.pending = Some(ticket);
-                self.message = SHEET_WAITING.into();
+                self.message = Notice::progress(SHEET_WAITING);
                 SheetDispatch::Deferred(serial)
             }
             Err(error) => {
@@ -792,7 +792,7 @@ impl Studio {
         match self.sheet_intent(origin, control) {
             Ok(intent) => self.begin_sheet_intent(origin, intent),
             Err(error) => {
-                self.message = error.message();
+                self.message = Notice::error(error.message());
                 SheetDispatch::Refused
             }
         }
@@ -834,7 +834,7 @@ impl Studio {
             self.sheets.overview_loading = false;
         }
         if pending && self.message == SHEET_WAITING {
-            self.message = "Sheet action cancelled".into();
+            self.message = Notice::done("Sheet action cancelled");
         }
         pending || focus
     }
@@ -1035,7 +1035,8 @@ impl Studio {
             Ok(overview) => {
                 let Some(generation) = ticket.intent.owner else {
                     self.sheets.overview_loading = false;
-                    self.message = "Sheet overview is unavailable; open Sheets again".into();
+                    self.message =
+                        Notice::error("Sheet overview is unavailable; open Sheets again");
                     return;
                 };
                 let request = OverviewRequest {
@@ -1075,7 +1076,7 @@ impl Studio {
         self.cancel_queued_selection();
         self.cancel_process_intent();
         let Some(generation) = self.sheets.dialog_generation.checked_add(1) else {
-            self.message = "Sheet dialog limit reached; reopen the design".into();
+            self.message = Notice::warning("Sheet dialog limit reached; reopen the design");
             return;
         };
         self.sheets.dialog_generation = generation;
@@ -1111,7 +1112,7 @@ impl Studio {
             continuation.dialog_generation = generation;
             let serial = continuation.serial;
             self.sheets.pending = Some(continuation);
-            self.message = SHEET_WAITING.into();
+            self.message = Notice::progress(SHEET_WAITING);
             self.load_sheet_overview(serial, window, cx);
         }
     }

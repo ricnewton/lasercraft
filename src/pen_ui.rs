@@ -250,7 +250,7 @@ impl Studio {
 
     pub(crate) fn begin_node_edit(&mut self) {
         let Some(id) = self.node_editable() else {
-            self.message = "Select one vector shape to edit its nodes".into();
+            self.message = Notice::info("Select one vector shape to edit its nodes");
             return;
         };
         self.change_draw_tool(Tool::Select);
@@ -259,7 +259,7 @@ impl Studio {
             id,
             ..Default::default()
         });
-        self.message = "Editing nodes · Done or Escape to finish".into();
+        self.message = Notice::progress("Editing nodes · Done or Escape to finish");
     }
 
     /// Studio's Done: every edit is already applied, one undo step each.
@@ -279,13 +279,13 @@ impl Studio {
         then: impl FnOnce(&mut Studio) + 'static,
     ) {
         if !self.queued_edits.is_empty() {
-            self.message = "Waiting for the editor…".into();
+            self.message = Notice::progress("Waiting for the editor…");
             return;
         }
         let command = match cmd::Command::parse(action, arguments) {
             Ok(command) => command,
             Err(error) => {
-                self.message = error.message;
+                self.message = Notice::error(error.message);
                 return;
             }
         };
@@ -301,7 +301,8 @@ impl Studio {
                 studio.message.clear();
                 then(studio);
             } else {
-                studio.message = reply.error.unwrap_or_else(|| "Edit refused".into());
+                studio.message =
+                    Notice::error(reply.error.unwrap_or_else(|| "Edit refused".into()));
             }
         });
     }
@@ -356,8 +357,9 @@ impl Studio {
                 },
             },
             _ => {
-                self.message =
-                    "Select two end nodes to join, or a node of an open path to close it".into();
+                self.message = Notice::info(
+                    "Select two end nodes to join, or a node of an open path to close it",
+                );
                 return;
             }
         };
@@ -369,7 +371,7 @@ impl Studio {
         self.pen.press = None;
         match self.pen.draft.as_ref().map(|d| d.nodes.len()) {
             Some(n) if n >= 2 => self.pen_command("vector_finish", json!({}), |studio| {
-                studio.message = "Path created".into();
+                studio.message = Notice::done("Path created");
             }),
             Some(_) => self.pen_command("vector_discard", json!({}), |_| {}),
             None => {}
@@ -512,7 +514,7 @@ impl Studio {
                 json!({"point": point, "handle": handle}),
                 |studio| {
                     if studio.pen.draft.is_none() {
-                        studio.message = "Path created".into();
+                        studio.message = Notice::done("Path created");
                     }
                 },
             );

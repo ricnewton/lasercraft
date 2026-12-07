@@ -53,11 +53,13 @@ impl Studio {
             let reply = task.await;
             let _ = view.update(cx, |studio, cx| {
                 studio.message = if reply.ok {
-                    "Unsaved work from the last session discarded".into()
+                    Notice::done("Unsaved work from the last session discarded")
                 } else {
-                    reply
-                        .error
-                        .unwrap_or_else(|| "Could not discard unsaved work".into())
+                    Notice::error(
+                        reply
+                            .error
+                            .unwrap_or_else(|| "Could not discard unsaved work".into()),
+                    )
                 };
                 cx.notify();
             });

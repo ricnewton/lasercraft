@@ -20,7 +20,7 @@ impl Studio {
     }
     pub(super) fn open_trace_dialog(&mut self) {
         if !self.trace_enabled() || self.trace_dialog.is_some_and(|d| d.tracing) {
-            self.message = "Select one image first".into();
+            self.message = Notice::info("Select one image first");
             return;
         }
         self.trace_dialog = Some(TraceDialog {
@@ -40,13 +40,13 @@ impl Studio {
         });
         let Some(asset) = asset else {
             self.trace_dialog = None;
-            self.message = "Select one image first".into();
+            self.message = Notice::info("Select one image first");
             return;
         };
         dialog.tracing = true;
         let running = *dialog;
         let origin = (self.metadata.document_id.clone(), self.metadata.revision);
-        self.message = "Tracing image…".into();
+        self.message = Notice::progress("Tracing image…");
         cx.spawn(async move |view, cx| {
             let traced = cx
                 .background_executor()
@@ -71,13 +71,13 @@ impl Studio {
         }
         self.trace_dialog = None;
         if self.metadata.document_id != document_id || self.metadata.revision != revision {
-            self.message = "The design changed while tracing; nothing was added".into();
+            self.message = Notice::warning("The design changed while tracing; nothing was added");
             return;
         }
         let outline = match traced {
             Ok(outline) => outline,
             Err(error) => {
-                self.message = error.to_string();
+                self.message = Notice::error(error.to_string());
                 return;
             }
         };
@@ -92,7 +92,7 @@ impl Studio {
             Transition::Composed,
         );
         if self.message.is_empty() {
-            self.message = "Image traced; the new path is selected".into();
+            self.message = Notice::done("Image traced; the new path is selected");
         }
     }
     pub(super) fn trace_overlay(&self, cx: &mut Context<Self>) -> Div {

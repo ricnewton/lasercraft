@@ -36,11 +36,11 @@ pub(super) struct NestingDialog {
 impl Studio {
     pub(super) fn open_nesting(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.composition_enabled(CompositionAction::Duplicate) {
-            self.message = "Select the artwork to nest first".into();
+            self.message = Notice::info("Select the artwork to nest first");
             return;
         }
         let inputs = [0., 0., self.document.width_mm, self.document.height_mm, 1.]
@@ -102,7 +102,7 @@ impl Studio {
             .is_some_and(|queued| queued.dialog_create());
         if !queued && let Some(dialog) = self.nesting.as_mut().filter(|d| d.pending) {
             dialog.pending = false;
-            dialog.error = Some(std::mem::take(&mut self.message));
+            dialog.error = Some(std::mem::take(&mut self.message).text);
         }
     }
 
@@ -135,10 +135,10 @@ impl Studio {
                         "; {n} objects did not fit and stayed where they were"
                     )),
                 }
-                self.message = message;
+                self.message = Notice::done(message);
                 self.nesting = None;
             }
-            Some((false, _)) => dialog.error = Some(std::mem::take(&mut self.message)),
+            Some((false, _)) => dialog.error = Some(std::mem::take(&mut self.message).text),
             None => {}
         }
     }
@@ -201,7 +201,7 @@ impl Studio {
                 );
                 if x1 - x0 < MIN_AREA_MM || y1 - y0 < MIN_AREA_MM {
                     *picking = None;
-                    self.message = "Drag a box on the canvas for the nesting area".into();
+                    self.message = Notice::info("Drag a box on the canvas for the nesting area");
                     return;
                 }
                 let dialog = self.nesting.as_mut().unwrap();

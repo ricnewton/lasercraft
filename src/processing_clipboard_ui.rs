@@ -27,7 +27,7 @@ impl Studio {
             return false;
         };
         queued.cancel();
-        self.message = "Settings clipboard action cancelled".into();
+        self.message = Notice::done("Settings clipboard action cancelled");
         true
     }
     pub(super) fn processing_clipboard_enabled(&self, command: Command) -> bool {
@@ -46,13 +46,15 @@ impl Studio {
             return;
         }
         if !self.processing_clipboard_enabled(command) {
-            self.message =
-                if command == Command::Paste && !self.processing_clipboard.status.available {
-                    "Copy processing settings before Paste settings".into()
-                } else {
-                    "Finish the active edit and select artwork before copying or pasting settings"
-                        .into()
-                };
+            self.message = if command == Command::Paste
+                && !self.processing_clipboard.status.available
+            {
+                Notice::info("Copy processing settings before Paste settings")
+            } else {
+                Notice::info(
+                    "Finish the active edit and select artwork before copying or pasting settings",
+                )
+            };
             return;
         }
         let origin = &self.selection.observed;
@@ -78,7 +80,7 @@ impl Studio {
             discard_document_id: None,
         });
         self.processing_clipboard.queued = Some((command, reply));
-        self.message = "Waiting for editor to update settings…".into();
+        self.message = Notice::progress("Waiting for editor to update settings…");
         self.poll_processing_clipboard();
     }
     /// Applies the queued settings Copy or Paste reply once the engine has one.
@@ -96,13 +98,15 @@ impl Studio {
             return true;
         };
         self.message = if !reply.ok {
-            reply
-                .error
-                .unwrap_or_else(|| "Processing settings action rejected".into())
+            Notice::error(
+                reply
+                    .error
+                    .unwrap_or_else(|| "Processing settings action rejected".into()),
+            )
         } else if command == Command::Copy {
-            "Processing settings copied".into()
+            Notice::done("Processing settings copied")
         } else {
-            paste_feedback(reply.result.as_ref())
+            Notice::done(paste_feedback(reply.result.as_ref()))
         };
         true
     }

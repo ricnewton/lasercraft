@@ -55,11 +55,12 @@ impl Studio {
     /// Remove the piece under the pointer in one undo step.
     pub(super) fn trim_click(&mut self, position: (f32, f32)) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let Some(hover) = self.trim_under(position) else {
-            self.message = "Click a vector between the places where it crosses others".into();
+            self.message =
+                Notice::info("Click a vector between the places where it crosses others");
             return;
         };
         self.trim_hover = None;
