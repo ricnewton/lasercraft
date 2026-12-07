@@ -15,6 +15,8 @@ pub const LIFETIME: Duration = Duration::from_secs(5 * 60);
 pub const MAX_BYTES: usize = lasercraft::bed_photo::MAX_PHOTO_FILE_BYTES;
 /// How long one request may take to arrive.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+/// How often a waiting read checks for Stop.
+const POLL: Duration = Duration::from_millis(250);
 const MAX_HEAD: usize = 16 * 1024;
 
 /// A running upload page; dropping it stops the server.
@@ -66,7 +68,12 @@ pub fn start(
             while !stopped.load(Ordering::Relaxed) && Instant::now() < deadline {
                 match listener.accept() {
                     Ok((stream, _)) => {
-                        if let Some(photo) = answer(stream, &path, max_bytes) {
+                        let until = deadline.min(Instant::now() + REQUEST_TIMEOUT);
+                        let limits = Limits {
+                            stop: &stopped,
+                            until,
+                        };
+                        if let Some(photo) = answer(stream, &path, max_bytes, &limits) {
                             let _ = send.send(photo);
                             return;
                         }
@@ -78,14 +85,54 @@ pub fn start(
     Ok((PhoneUpload { url, stop }, receive))
 }
 
+/// When a request must give up: on Stop, or once its time is over.
+struct Limits<'a> {
+    stop: &'a AtomicBool,
+    until: Instant,
+}
+
+impl Limits<'_> {
+    /// Read some bytes, waiting no longer than the limits allow. A client
+    /// that trickles bytes cannot keep the request open past `until`.
+    fn read(&self, stream: &mut TcpStream, buffer: &mut [u8]) -> Option<usize> {
+        loop {
+            if self.stop.load(Ordering::Relaxed) || Instant::now() >= self.until {
+                return None;
+            }
+            match stream.read(buffer) {
+                Ok(n) => return Some(n),
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        io::ErrorKind::WouldBlock
+                            | io::ErrorKind::TimedOut
+                            | io::ErrorKind::Interrupted
+                    ) => {}
+                Err(_) => return None,
+            }
+        }
+    }
+
+    fn read_exact(&self, stream: &mut TcpStream, mut buffer: &mut [u8]) -> Option<()> {
+        while !buffer.is_empty() {
+            let n = self.read(stream, buffer)?;
+            if n == 0 {
+                return None;
+            }
+            buffer = &mut buffer[n..];
+        }
+        Some(())
+    }
+}
+
 /// Answer one request; a photo posted with the token is returned.
-fn answer(mut stream: TcpStream, path: &str, max_bytes: usize) -> Option<Vec<u8>> {
+fn answer(mut stream: TcpStream, path: &str, max_bytes: usize, limits: &Limits) -> Option<Vec<u8>> {
     stream.set_nonblocking(false).ok()?;
-    stream.set_read_timeout(Some(REQUEST_TIMEOUT)).ok()?;
+    stream.set_read_timeout(Some(POLL)).ok()?;
     let mut buffer = Vec::new();
     let mut chunk = [0; 8192];
     let (post, target_ok, length, head) = loop {
-        let n = stream.read(&mut chunk).ok()?;
+        let n = limits.read(&mut stream, &mut chunk)?;
         if n == 0 {
             return None;
         }
@@ -129,7 +176,7 @@ fn answer(mut stream: TcpStream, path: &str, max_bytes: usize) -> Option<Vec<u8>
     if body.len() < length {
         let start = body.len();
         body.resize(length, 0);
-        stream.read_exact(&mut body[start..]).ok()?;
+        limits.read_exact(&mut stream, &mut body[start..])?;
     }
     if !matches!(
         image::guess_format(&body),
@@ -277,5 +324,34 @@ mod tests {
         let (_upload, received) =
             start(Ipv4Addr::LOCALHOST.into(), 1024, Duration::from_millis(100)).unwrap();
         assert!(received.blocking_recv().is_err());
+    }
+
+    #[test]
+    fn phone_upload_stop_cuts_off_a_slow_request() {
+        let (upload, received) = start(Ipv4Addr::LOCALHOST.into(), 1024, LIFETIME).unwrap();
+        let host = upload
+            .url
+            .trim_start_matches("http://")
+            .split('/')
+            .next()
+            .unwrap()
+            .to_string();
+        let mut stream = TcpStream::connect(&host).unwrap();
+        // A client that sends a byte now and then, never finishing its request.
+        let drip = std::thread::spawn(move || {
+            for _ in 0..200 {
+                if stream.write_all(b"G").is_err() {
+                    return true;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            false
+        });
+        std::thread::sleep(Duration::from_millis(200));
+        let stopped = Instant::now();
+        drop(upload);
+        assert!(received.blocking_recv().is_err());
+        assert!(stopped.elapsed() < Duration::from_secs(2));
+        assert!(drip.join().unwrap(), "the slow request was not cut off");
     }
 }

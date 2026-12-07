@@ -8144,6 +8144,35 @@ fn bed_photo_from_a_phone_paste_or_drop_opens_corner_marking(cx: &mut TestAppCon
     );
     assert_ne!(photo_hash(cx), pasted);
     let _ = std::fs::remove_file(file);
+
+    // A page opened for one project closes when another project opens, so
+    // its photo can't land in the wrong project.
+    view.update(cx, |studio, cx| {
+        studio.start_phone_upload(std::net::Ipv4Addr::LOCALHOST.into(), cx);
+        cx.notify();
+    });
+    let url = view.read_with(cx, |studio, _| {
+        studio.bed_photo.phone.as_ref().unwrap().upload.url.clone()
+    });
+    let reply = view.read_with(cx, |studio, _| {
+        studio.handle.action("new_project", json!({}), false)
+    });
+    assert!(reply.ok, "{reply:?}");
+    settle(
+        cx,
+        &view,
+        "phone page closed with the project change",
+        |studio| studio.bed_photo.phone.is_none() && studio.document.bed_photo.is_none(),
+    );
+    let host = url.trim_start_matches("http://").split('/').next().unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while std::net::TcpStream::connect(host).is_ok() {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "phone page still served"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
 }
 
 #[gpui::test]
