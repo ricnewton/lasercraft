@@ -789,10 +789,14 @@ fn compile_document(
         total_outline_length_mm,
         total_processing_length_mm,
     };
-    let mut counter = BoundedPlanCounter {
-        remaining: budget.limit(),
-    };
-    serde_json::to_writer(&mut counter, &preview).map_err(|_| budget.error())?;
+    // Only a reply is sent as JSON. A job plan stays in memory, bounded by
+    // its motion bodies above and the job's own byte limit.
+    if let ProcessingBudget::Reply = budget {
+        let mut counter = BoundedPlanCounter {
+            remaining: budget.limit(),
+        };
+        serde_json::to_writer(&mut counter, &preview).map_err(|_| budget.error())?;
+    }
     Ok(preview)
 }
 
