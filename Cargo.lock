@@ -3677,6 +3677,7 @@ dependencies = [
  "gpui-kit",
  "gpui-pre",
  "gpui-pre-linux",
+ "httparse",
  "image",
  "insta",
  "kurbo",
