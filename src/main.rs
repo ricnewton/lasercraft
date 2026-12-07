@@ -1593,6 +1593,8 @@ struct Studio {
     processing_feedback: Option<(u64, u64, &'static str)>,
     process_preview: Option<PreviewBinding>,
     attempt_picture: Option<(u64, PreviewBinding)>,
+    /// The processing attempt whose Processing page has been shown, once.
+    processing_shown: Option<(u64, u64)>,
     process_action_focus: Option<[FocusHandle; 6]>,
     processing_repeat: Option<(u64, u64)>,
     repeat_reconnect: Option<(u64, lasercraft::upload_attempt::UploadAttemptSnapshot)>,
@@ -4471,6 +4473,7 @@ impl Studio {
             processing_feedback: None,
             process_preview: None,
             attempt_picture: None,
+            processing_shown: None,
             process_action_focus: None,
             processing_repeat: None,
             repeat_reconnect: None,
@@ -19864,6 +19867,42 @@ impl Studio {
                         && attempt.candidate.revision == self.metadata.revision
                 })
         })
+    }
+
+    /// The Processing page follows the shared session: a job begun by another
+    /// client (CLI or MCP) opens it as one begun here does, once per attempt.
+    fn show_session_processing(&mut self) {
+        if self.upload.begin_pending || self.active_process_intent.is_some() {
+            return;
+        }
+        let device = self.handle.device();
+        let (Some(status), Some(attempt)) = (device.processing.as_ref(), device.upload.as_ref())
+        else {
+            return;
+        };
+        let key = (attempt.attempt_id, attempt.connection_epoch);
+        if key != (status.attempt_id, status.connection_epoch)
+            || !process_command_available("stop", &status.state)
+            || attempt.candidate.document_id != self.metadata.document_id
+            || attempt.candidate.revision != self.metadata.revision
+            || self.processing_shown.replace(key) == Some(key)
+            || self.scene == Scene::Process
+        {
+            return;
+        }
+        // The other client consumed the shared candidate; a local review of it is stale.
+        self.upload.invalidate_candidate();
+        self.upload.message.clear();
+        self.attempt_picture = self
+            .handle
+            .job()
+            .preview()
+            .and_then(|view| {
+                PreviewBinding::new(&attempt.candidate, self.upload.context_generation, view)
+            })
+            .map(|picture| (attempt.attempt_id, picture));
+        self.upload.attempt = Some(attempt.clone());
+        self.scene = Scene::Process;
     }
 
     fn process_connection_recovery(&self) -> Option<ProcessConnectionRecovery> {

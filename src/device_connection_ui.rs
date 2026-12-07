@@ -1648,6 +1648,7 @@ impl Studio {
         }
         self.synthetic_simulator = device.simulator_authorized;
         self.observe_processing_status(device.processing.clone());
+        self.show_session_processing();
         self.upload.observe_connection(connection.clone());
         self.observe_hardware_position();
         self.observe_placement();
