@@ -334,7 +334,7 @@ impl Fixture {
                 .progress
                 .unwrap()
                 .outcome,
-            Some(FrameOutcome::SimulatedCompleted)
+            Some(FrameOutcome::StopAcknowledgedIdleObserved)
         );
         self.next_read();
     }

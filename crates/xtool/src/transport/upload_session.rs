@@ -875,9 +875,7 @@ fn frame_admitted_guest_inner(
         None,
         &control.transfer,
         &|snapshot| {
-            if let SessionSnapshot::Frame(mut snapshot) = snapshot
-                && snapshot.outcome != Some(upload::FrameOutcome::SimulatedCompleted)
-            {
+            if let SessionSnapshot::Frame(mut snapshot) = snapshot {
                 if matches!(
                     retention,
                     FrameRetention::Simulator | FrameRetention::Physical { .. }
@@ -912,22 +910,7 @@ fn frame_admitted_guest_inner(
                 on_progress(snapshot.clone());
                 return Ok((snapshot, Some(instruction)));
             }
-            let retained = if retain_simulator
-                && snapshot.outcome == Some(upload::FrameOutcome::SimulatedCompleted)
-            {
-                let instruction = completed.into_retained_instruction().inspect_err(|_| {
-                    let mut unknown = snapshot.clone();
-                    unknown.outcome = Some(upload::FrameOutcome::RemoteOutcomeUnknown);
-                    on_progress(unknown);
-                })?;
-                Some(instruction)
-            } else {
-                None
-            };
-            if retained.is_some() {
-                on_progress(snapshot.clone());
-            }
-            Ok((snapshot, retained))
+            Ok((snapshot, None))
         }
         SessionSnapshot::Normal(_) => Err(UploadSessionError::Protocol),
     }
@@ -2953,14 +2936,21 @@ fn run_pair_inner<'a, 'capture>(
                 && !observed.stopped
                 && let Some(frame_control) = pump.frame_control
             {
-                let mut gate = frame_control.state.lock();
-                if !gate.stop_pending && !gate.cancel_pending {
-                    machine.observe_simulated_lifecycle(observed.started, observed.finished);
-                    if machine.snapshot().outcome == Some(upload::FrameOutcome::SimulatedCompleted)
-                    {
-                        gate.gate = FrameGate::Terminal;
+                let gate = frame_control.state.lock();
+                if !gate.stop_pending && !gate.cancel_pending && observed.started {
+                    machine.observe_simulated_start();
+                    if observed.finished {
+                        machine.observe_device_finished();
                     }
                 }
+            }
+            // The device finished tracing: end the frame with the same guarded
+            // Stop the user's button sends. A Stop already accepted wins.
+            if let SessionMachine::Frame(machine) = &pump.machine
+                && let Some(frame_control) = pump.frame_control
+                && machine.snapshot().device_finished
+            {
+                frame_control.request_stop(machine.snapshot().identity);
             }
             let snapshot = pump.machine.snapshot();
             if let Some(frame_control) = pump.frame_control
@@ -3087,6 +3077,18 @@ fn run_pair_inner<'a, 'capture>(
     // ordinary callers read the terminal snapshot and then drop the pump.
     result?;
     Ok(pump)
+}
+
+/// A pushed end-of-work report: the simulator's REPORT /work/mode
+/// WORK_FINISHED (mode P_WORK_DONE), or the NOTIFY /work/result WORK_FINISHED
+/// a real job ended with. Real frames carry no fresh task id, so the frame
+/// machine takes this only after its configuration was acknowledged.
+/// Unconfirmed for real frames until one attended frame is captured.
+fn work_finished_report(event: &serde_json::Value) -> bool {
+    event["type"] == "request"
+        && matches!(event["method"].as_str(), Some("REPORT" | "NOTIFY"))
+        && (event["data"]["type"] == "WORK_FINISHED"
+            || event["data"]["info"]["mode"] == "P_WORK_DONE")
 }
 
 fn processing_state(mode: Option<&str>, sub_mode: Option<&str>) -> &'static str {
@@ -4162,6 +4164,21 @@ impl Pump<'_, '_> {
             && let Some(completion) = &mut self.pair._instruction.simulated_completion
         {
             completion.observe(frame);
+        }
+        if role == SocketRole::Instruction
+            && let SessionMachine::Frame(machine) = &mut self.machine
+        {
+            machine.record_packet(frame);
+            // The simulator path correlates its task's reports instead.
+            if self.policy != CompletionPolicy::SimulatedCut
+                && machine
+                    .snapshot()
+                    .received_packets
+                    .last()
+                    .is_some_and(work_finished_report)
+            {
+                machine.observe_device_finished();
+            }
         }
         let event = if frame.get(5).is_some_and(|kind| kind & 127 == 33) {
             if role != SocketRole::File {

@@ -238,11 +238,7 @@ fn frame(harness: &Harness, handle: &SessionHandle, epoch: u64, stop: bool) {
     });
     assert_eq!(
         handle.frame_status().unwrap().progress.unwrap().outcome,
-        Some(if stop {
-            FrameOutcome::StopAcknowledgedIdleObserved
-        } else {
-            FrameOutcome::SimulatedCompleted
-        })
+        Some(FrameOutcome::StopAcknowledgedIdleObserved)
     );
 }
 

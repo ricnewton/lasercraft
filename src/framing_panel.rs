@@ -122,7 +122,7 @@ impl Studio {
         self.start_frame_queue();
     }
 
-    fn start_frame_queue(&mut self) {
+    pub(super) fn start_frame_queue(&mut self) {
         let dismiss_attempt = self
             .framing
             .attempt
@@ -133,8 +133,7 @@ impl Studio {
                         matches!(
                             progress.outcome,
                             Some(
-                                lasercraft::upload::FrameOutcome::SimulatedCompleted
-                                    | lasercraft::upload::FrameOutcome::StopAcknowledgedIdleObserved
+                                lasercraft::upload::FrameOutcome::StopAcknowledgedIdleObserved
                                     | lasercraft::upload::FrameOutcome::DeviceNotIdle
                                     | lasercraft::upload::FrameOutcome::HomingInterrupted
                                     | lasercraft::upload::FrameOutcome::PositionChanged
@@ -256,7 +255,7 @@ impl Studio {
         )
     }
 
-    fn frame_presentation(&self) -> FramePresentation {
+    pub(super) fn frame_presentation(&self) -> FramePresentation {
         if self.frame_queue.is_some()
             && (self.framing.attempt.is_none()
                 || self
@@ -431,6 +430,7 @@ impl Studio {
     ) -> Stateful<Div> {
         div()
             .id(id)
+            .debug_selector(move || id.into())
             .px(px(16.))
             .h(px(34.))
             .flex_shrink_0()
@@ -658,10 +658,8 @@ impl Studio {
         }
         if self.framing.attempt.as_ref().is_some_and(|attempt| {
             attempt.stage == lasercraft::frame_attempt::FrameAttemptStage::Terminal
-                && !attempt.progress.as_ref().is_some_and(|p| {
-                    p.outcome == Some(lasercraft::upload::FrameOutcome::SimulatedCompleted)
-                })
-        }) {
+        }) && !self.framing.device_finished()
+        {
             body = body.child(div().text_color(rgb(palette().text_muted)).child(
                 if connection.is_some_and(|state| {
                     state.state == lasercraft::device::ConnectionState::Connected

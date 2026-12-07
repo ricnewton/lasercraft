@@ -1030,6 +1030,67 @@ fn shows_progress_of_a_job_begun_by_another_client(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(output);
 }
 
+/// Framing ends on its own when the simulator reports the outline traced, and
+/// the button goes back to Start framing without the user pressing Stop.
+#[gpui::test]
+fn framing_ends_on_its_own_and_returns_to_start_framing(cx: &mut TestAppContext) {
+    use super::framing_ui::PrimaryAction;
+    use lasercraft::upload::{FrameOutcome, FramePhase};
+    // Studio events carry the device's end-of-work report.
+    let (simulator, owner, output) = connected_simulator(HarnessOptions {
+        studio_events: true,
+    });
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    draw_rectangle(cx, &view);
+    view.update(cx, |studio, cx| {
+        studio.open_framing();
+        cx.notify();
+    });
+    let start_framing = |studio: &Studio| {
+        let view = studio.frame_presentation();
+        view.action == PrimaryAction::ConfigureFrame && view.action_enabled
+    };
+    settle(cx, &view, "Start framing offered", start_framing);
+    click(cx, "frame-primary");
+    settle(cx, &view, "frame set up on the machine", |studio| {
+        studio.framing.attempt.as_ref().is_some_and(|attempt| {
+            attempt.progress.as_ref().is_some_and(|progress| {
+                progress.phase == FramePhase::ConfigurationAcknowledgedExecutionUnknown
+            })
+        }) && studio.frame_presentation().action == PrimaryAction::Stop
+    });
+    simulator.operator(json!({"action":"start"})).unwrap();
+    settle(cx, &view, "tracing", |studio| {
+        studio.framing.attempt.as_ref().is_some_and(|attempt| {
+            attempt
+                .progress
+                .as_ref()
+                .is_some_and(|progress| progress.phase == FramePhase::SimulatedWorking)
+        })
+    });
+    // The trace runs to its end; nobody presses Stop.
+    simulator
+        .operator(json!({"action":"advance","ms":120_000}))
+        .unwrap();
+    settle(cx, &view, "back to Start framing", |studio| {
+        studio.scene == Scene::Framing && studio.framing.attempt.is_none() && start_framing(studio)
+    });
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let receipt = handle.frame_status().unwrap().progress.unwrap();
+    assert_eq!(
+        receipt.outcome,
+        Some(FrameOutcome::StopAcknowledgedIdleObserved)
+    );
+    assert!(receipt.device_finished);
+    assert_eq!(
+        simulator.operator(json!({"action":"query"})).unwrap()["state"]["status"],
+        "WORK_STOPED"
+    );
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
 /// Imports a DXF through the file chooser path, shows what was skipped and cuts it on the
 /// simulator.
 #[gpui::test]
