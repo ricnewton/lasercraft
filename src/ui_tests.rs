@@ -14,6 +14,7 @@ use lasercraft::{
     session::{NetworkServices, SessionDependencies, SessionHandle, SessionOwner},
     text::FontRegistry,
 };
+use lasercraft_ui_model::text::TextDrawer;
 use lasercraft_verification::engine_harness::{Harness, HarnessOptions};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -2509,7 +2510,7 @@ fn more_sets_alignment_case_letter_spacing_and_leading(cx: &mut TestAppContext) 
     });
     cx.simulate_input("Laser");
     click(cx, "text-more-toggle");
-    assert!(view.read_with(cx, |studio, _| studio.text_more_open));
+    assert!(view.read_with(cx, |studio, _| studio.text_panel.is_open(TextDrawer::More)));
     click(cx, "text-align-center");
     // The preview redraws in capitals as soon as the case changes.
     let width = |studio: &Studio| {
@@ -2556,7 +2557,9 @@ fn more_sets_alignment_case_letter_spacing_and_leading(cx: &mut TestAppContext) 
     // The selected label shows its settings when More is opened again.
     click(cx, "text-more-toggle");
     settle(cx, &view, "edit draft open", |studio| {
-        studio.text_creation.active && !studio.text_creation.busy && studio.text_more_open
+        studio.text_creation.active
+            && !studio.text_creation.busy
+            && studio.text_panel.is_open(TextDrawer::More)
     });
     view.read_with(cx, |studio, _| {
         assert_eq!(
@@ -2639,7 +2642,9 @@ fn more_switches_the_text_layout_between_auto_width_and_auto_height(cx: &mut Tes
     // Back to auto width: one line, centred on the old box's centre.
     click(cx, "text-more-toggle");
     settle(cx, &view, "edit draft open", |studio| {
-        studio.text_creation.active && !studio.text_creation.busy && studio.text_more_open
+        studio.text_creation.active
+            && !studio.text_creation.busy
+            && studio.text_panel.is_open(TextDrawer::More)
     });
     assert!(view.read_with(cx, |studio, _| matches!(
         studio.text_creation.text_box,
@@ -2707,7 +2712,7 @@ fn a_single_line_font_is_chosen_in_the_font_picker(cx: &mut TestAppContext) {
     click(cx, "text-font-search-row");
     cx.simulate_input("Hershey");
     settle(cx, &view, "searched", |studio| {
-        studio.text_font_search == "Hershey"
+        studio.text_panel.font_search == "Hershey"
     });
     let index = view.read_with(cx, |studio, _| {
         studio
@@ -2946,7 +2951,7 @@ fn a_project_in_a_missing_font_warns_and_waits_for_another_font(cx: &mut TestApp
         studio.text_creation.active && studio.text_creation.missing_font().is_some()
     });
     view.read_with(cx, |studio, _| {
-        assert!(studio.text_fonts_open);
+        assert!(studio.text_panel.is_open(TextDrawer::Fonts));
         assert!(studio.text_creation.locked(0));
         assert!(
             studio

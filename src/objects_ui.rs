@@ -4,6 +4,10 @@ pub use lasercraft_ui_model::objects::*;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lasercraft::{
+        composition::SelectionTarget, material_context::VectorOperation, model::GroupMember,
+    };
+    use std::collections::HashSet;
     #[test]
     fn rows_keep_mixed_root_order_and_persistent_names() {
         let mut c = lasercraft::Controller::new();

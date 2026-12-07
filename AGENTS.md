@@ -77,7 +77,7 @@ description. Lower a limit when the measured value stays well under it.
 | --- | --- |
 | `crates/model` | `lasercraft-model`: document model, geometry, text, SVG import, project files |
 | `crates/plan` | `lasercraft-plan`: processing, vector planning, frame planning and planar job preparation |
-| `crates/ui-model` | `lasercraft-ui-model`: GPUI-free view models: the panel registry and the docking layout |
+| `crates/ui-model` | `lasercraft-ui-model`: GPUI-free view models: the panel registry, the docking layout, and panel view models (Objects tree and filter, text drawers and font drawer). New panel state goes here, not in `Studio` |
 | `crates/xtool` | `lasercraft-xtool`: xTool M1 Ultra protocol, codecs, firmware and TLS/WebSocket transport |
 | `src/lib.rs` and modules | Engine: session services, device service and controllers; re-exports the model, plan and xtool modules |
 | `src/main.rs` and `*_ui.rs` | GPUI desktop app |

@@ -6,3 +6,4 @@
 pub mod layout;
 pub mod objects;
 pub mod panels;
+pub mod text;
