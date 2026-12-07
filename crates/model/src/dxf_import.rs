@@ -26,6 +26,7 @@ const MAX_SPLINE_DEGREE: usize = 10;
 const MAX_SPLINE_POINTS: usize = 262_144;
 const TEXT: &str = "Text was skipped; convert text to outlines before importing";
 const HIDDEN_LAYER: &str = "Objects on hidden or frozen layers were skipped";
+const EDGE_ON: &str = "Shapes standing edge-on to the top view were skipped";
 
 /// Parse model-space geometry, expanding block references. Unsupported entities are
 /// skipped with a note; only an unreadable file or exceeded limits refuse the import.
@@ -92,40 +93,119 @@ struct DxfImport<'a> {
 }
 
 /// Upper-cased names of frozen layers. The dxf crate drops the LAYER flags (code 70,
-/// bit 1 = frozen), so ASCII files are scanned for them; binary DXF is not.
+/// bit 1 = frozen), so the file's code pairs are scanned for them.
 fn frozen_layers(bytes: &[u8]) -> Vec<String> {
-    let text = String::from_utf8_lossy(bytes);
-    let mut lines = text.lines().map(str::trim);
     let mut frozen = Vec::new();
     let (mut in_layer, mut name, mut flags) = (false, String::new(), 0);
-    while let (Some(code), Some(value)) = (lines.next(), lines.next()) {
-        match code {
-            "0" => {
-                if in_layer && flags & 1 != 0 {
-                    frozen.push(name.to_uppercase());
-                }
-                (in_layer, flags) = (value == "LAYER", 0);
-                name.clear();
+    let mut pair = |code: i32, value: &str| match code {
+        0 => {
+            if in_layer && flags & 1 != 0 {
+                frozen.push(name.to_uppercase());
             }
-            "2" if in_layer => value.clone_into(&mut name),
-            "70" if in_layer => flags = value.parse().unwrap_or(0),
-            _ => {}
+            (in_layer, flags) = (value == "LAYER", 0);
+            name.clear();
+        }
+        2 if in_layer => value.clone_into(&mut name),
+        70 if in_layer => flags = value.parse().unwrap_or(0),
+        _ => {}
+    };
+    if let Some(body) = bytes.strip_prefix(BINARY_SENTINEL) {
+        binary_pairs(body, &mut pair);
+    } else {
+        let text = String::from_utf8_lossy(bytes);
+        let mut lines = text.lines().map(str::trim);
+        while let (Some(code), Some(value)) = (lines.next(), lines.next()) {
+            pair(code.parse().unwrap_or(-1), value);
         }
     }
     frozen
+}
+
+const BINARY_SENTINEL: &[u8] = b"AutoCAD Binary DXF\r\n\x1a\0";
+
+/// Feed the text and short-integer code pairs of a binary DXF to `pair`, stopping at the
+/// end or at the first malformed pair. R13 and later write two-byte codes.
+fn binary_pairs(mut body: &[u8], pair: &mut impl FnMut(i32, &str)) -> Option<()> {
+    fn take<'b>(body: &mut &'b [u8], n: usize) -> Option<&'b [u8]> {
+        let (head, rest) = body.split_at_checked(n)?;
+        *body = rest;
+        Some(head)
+    }
+    let short = |b: &[u8]| i16::from_le_bytes([b[0], b[1]]);
+    let wide = body.starts_with(&[0, 0]);
+    loop {
+        let code = match *take(&mut body, if wide { 2 } else { 1 })? {
+            [low, high] => i32::from(short(&[low, high])),
+            [255] => i32::from(short(take(&mut body, 2)?)),
+            [code] => i32::from(code),
+            _ => return None,
+        };
+        let size = match dxf::ExpectedType::new(code)? {
+            dxf::ExpectedType::Str => {
+                let end = body.iter().position(|&b| b == 0)?;
+                pair(
+                    code,
+                    &String::from_utf8_lossy(&take(&mut body, end + 1)?[..end]),
+                );
+                continue;
+            }
+            dxf::ExpectedType::Short => {
+                pair(code, &short(take(&mut body, 2)?).to_string());
+                continue;
+            }
+            dxf::ExpectedType::Boolean if wide => 1,
+            dxf::ExpectedType::Boolean => 2,
+            dxf::ExpectedType::Integer => 4,
+            dxf::ExpectedType::Long | dxf::ExpectedType::Double => 8,
+            dxf::ExpectedType::Binary => 1 + usize::from(*body.first()?),
+        };
+        take(&mut body, size)?;
+    }
 }
 
 fn point(p: &dxf::Point) -> Point {
     Point { x: p.x, y: p.y }
 }
 
-/// 2D entities live in their object coordinate system; a -Z extrusion mirrors X.
-fn ocs(normal: &Vector) -> Affine {
-    if normal.z < 0.0 {
-        Affine::scale(-1.0, 1.0)
+/// The unit normal of an extrusion direction, if it has one.
+fn unit(normal: &Vector) -> Option<[f64; 3]> {
+    let length = (normal.x * normal.x + normal.y * normal.y + normal.z * normal.z).sqrt();
+    (length.is_finite() && length > 0.0)
+        .then(|| [normal.x / length, normal.y / length, normal.z / length])
+}
+
+fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+/// 2D entities live in their object coordinate system, whose axes follow from the
+/// extrusion direction by the DXF arbitrary axis algorithm and which sits `elevation`
+/// along it. Seen from above it projects onto XY; `None` when it is edge-on.
+fn ocs(normal: &Vector, elevation: f64) -> Option<Affine> {
+    let n = unit(normal)?;
+    let world = if n[0].abs() < 1.0 / 64.0 && n[1].abs() < 1.0 / 64.0 {
+        [0.0, 1.0, 0.0]
     } else {
-        Affine::IDENTITY
-    }
+        [0.0, 0.0, 1.0]
+    };
+    let x = cross(world, n);
+    let length = x[0].hypot(x[1]).hypot(x[2]);
+    let x = x.map(|v| v / length);
+    let y = cross(n, x);
+    let affine = Affine {
+        a: x[0],
+        b: x[1],
+        c: y[0],
+        d: y[1],
+        e: elevation * n[0],
+        f: elevation * n[1],
+    };
+    // Nearly edge-on planes would cut as slivers far thinner than the beam.
+    (n[2].abs() > 1e-6).then_some(affine)
 }
 
 impl<'a> DxfImport<'a> {
@@ -137,6 +217,15 @@ impl<'a> DxfImport<'a> {
             return Err(SvgImportError::TooLarge);
         }
         Ok(())
+    }
+
+    /// `affine` after the entity's object coordinate system, or `None` with a note.
+    fn plane(&mut self, affine: Affine, normal: &Vector, elevation: f64) -> Option<Affine> {
+        let placed = ocs(normal, elevation).and_then(|ocs| affine.compose(ocs).ok());
+        if placed.is_none() {
+            self.warnings.note(EDGE_ON);
+        }
+        placed
     }
 
     fn entity(
@@ -167,11 +256,8 @@ impl<'a> DxfImport<'a> {
                 let (c, r) = (point(&circle.center), circle.radius);
                 let (u, v) = (Point { x: r, y: 0.0 }, Point { x: 0.0, y: r });
                 let start = arc_start(c, u, v, 0.0);
-                Some((
-                    start,
-                    arc_segments(c, u, v, 0.0, TAU, Some(start)),
-                    affine.compose(ocs(&circle.normal))?,
-                ))
+                self.plane(affine, &circle.normal, circle.center.z)
+                    .map(|affine| (start, arc_segments(c, u, v, 0.0, TAU, Some(start)), affine))
             }
             EntityType::Arc(arc) => {
                 let (c, r) = (point(&arc.center), arc.radius);
@@ -181,11 +267,13 @@ impl<'a> DxfImport<'a> {
                     0.0 => TAU,
                     degrees => degrees.to_radians(),
                 };
-                Some((
-                    arc_start(c, u, v, start),
-                    arc_segments(c, u, v, start, sweep, None),
-                    affine.compose(ocs(&arc.normal))?,
-                ))
+                self.plane(affine, &arc.normal, arc.center.z).map(|affine| {
+                    (
+                        arc_start(c, u, v, start),
+                        arc_segments(c, u, v, start, sweep, None),
+                        affine,
+                    )
+                })
             }
             EntityType::Ellipse(ellipse) => {
                 let c = point(&ellipse.center);
@@ -193,11 +281,17 @@ impl<'a> DxfImport<'a> {
                     x: ellipse.major_axis.x,
                     y: ellipse.major_axis.y,
                 };
-                // The minor axis is the normal crossed with the major axis.
-                let ratio = ellipse.minor_axis_ratio * ellipse.normal.z.signum();
+                // Centre and axes are in world space: the minor axis is the normal crossed
+                // with the major axis, and both are seen from above.
+                let Some(n) = unit(&ellipse.normal).filter(|n| n[2].abs() > 1e-6) else {
+                    self.warnings.note(EDGE_ON);
+                    return Ok(());
+                };
+                let (m, ratio) = (&ellipse.major_axis, ellipse.minor_axis_ratio);
+                let minor = cross(n, [m.x, m.y, m.z]);
                 let v = Point {
-                    x: -u.y * ratio,
-                    y: u.x * ratio,
+                    x: minor[0] * ratio,
+                    y: minor[1] * ratio,
                 };
                 let start = ellipse.start_parameter;
                 let sweep = match (ellipse.end_parameter - start).rem_euclid(TAU) {
@@ -214,14 +308,10 @@ impl<'a> DxfImport<'a> {
                     .iter()
                     .map(|v| (Point { x: v.x, y: v.y }, v.bulge))
                     .collect();
-                bulge_polyline(&vertices, polyline.is_closed()).map(|(start, segments)| {
-                    (
-                        start,
-                        segments,
-                        affine
-                            .compose(ocs(&polyline.extrusion_direction))
-                            .unwrap_or(affine),
-                    )
+                let elevation = entity.common.elevation;
+                bulge_polyline(&vertices, polyline.is_closed()).and_then(|(start, segments)| {
+                    self.plane(affine, &polyline.extrusion_direction, elevation)
+                        .map(|affine| (start, segments, affine))
                 })
             }
             EntityType::Polyline(polyline) => {
@@ -229,12 +319,9 @@ impl<'a> DxfImport<'a> {
                     .vertices()
                     .map(|v| (point(&v.location), v.bulge))
                     .collect();
-                bulge_polyline(&vertices, polyline.is_closed()).map(|(start, segments)| {
-                    (
-                        start,
-                        segments,
-                        affine.compose(ocs(&polyline.normal)).unwrap_or(affine),
-                    )
+                bulge_polyline(&vertices, polyline.is_closed()).and_then(|(start, segments)| {
+                    self.plane(affine, &polyline.normal, polyline.location.z)
+                        .map(|affine| (start, segments, affine))
                 })
             }
             EntityType::Spline(spline) => match spline_points(
@@ -317,16 +404,17 @@ impl<'a> DxfImport<'a> {
                 .note("Some block references point to missing blocks and were skipped");
             return Ok(());
         };
+        let Some(affine) = self.plane(affine, &insert.extrusion_direction, insert.location.z)
+        else {
+            return Ok(());
+        };
         let rows = insert.row_count.max(1) as usize;
         let columns = insert.column_count.max(1) as usize;
         for row in 0..rows {
             for column in 0..columns {
                 self.visit()?;
                 let placed = affine
-                    .compose(ocs(&insert.extrusion_direction))
-                    .and_then(|a| {
-                        a.compose(Affine::translate(insert.location.x, insert.location.y))
-                    })
+                    .compose(Affine::translate(insert.location.x, insert.location.y))
                     .and_then(|a| a.compose(Affine::rotate(insert.rotation.to_radians())))
                     .and_then(|a| {
                         a.compose(Affine::translate(
@@ -475,6 +563,28 @@ mod tests {
         text.push_str(entities);
         text.push_str("0\nENDSEC\n0\nEOF\n");
         text.into_bytes()
+    }
+    /// The binary DXF (R13 and later) form of an ASCII DXF.
+    fn binary(ascii: &str) -> Vec<u8> {
+        let mut out = BINARY_SENTINEL.to_vec();
+        let mut lines = ascii.lines();
+        while let (Some(code), Some(value)) = (lines.next(), lines.next()) {
+            let code: i16 = code.trim().parse().unwrap();
+            out.extend(code.to_le_bytes());
+            match dxf::ExpectedType::new(code.into()).unwrap() {
+                dxf::ExpectedType::Str => out.extend(value.bytes().chain([0])),
+                dxf::ExpectedType::Short => out.extend(value.parse::<i16>().unwrap().to_le_bytes()),
+                dxf::ExpectedType::Integer => {
+                    out.extend(value.parse::<i32>().unwrap().to_le_bytes())
+                }
+                dxf::ExpectedType::Double => {
+                    out.extend(value.parse::<f64>().unwrap().to_le_bytes())
+                }
+                dxf::ExpectedType::Boolean => out.push(value.parse().unwrap()),
+                _ => unreachable!(),
+            }
+        }
+        out
     }
     const LINE: &str = "0\nLINE\n8\n0\n10\n0\n20\n0\n11\n10\n21\n5\n";
 
@@ -660,13 +770,16 @@ mod tests {
         let input = String::from_utf8(dxf("", blocks, &entities))
             .unwrap()
             .replacen("0\nENDSEC\n", &format!("0\nENDSEC\n{tables}"), 1);
-        let design = parse_dxf(input.as_bytes()).unwrap();
-        // The visible line and the block's layer-0 line from the visible INSERT.
-        assert_eq!(design.leaves.len(), 2);
-        assert_eq!(
-            design.warnings.messages(),
-            vec![format!("{HIDDEN_LAYER} (4)")]
-        );
+        // The same drawing saved as binary DXF keeps its frozen layer hidden too.
+        for bytes in [input.as_bytes().to_vec(), binary(&input)] {
+            let design = parse_dxf(&bytes).unwrap();
+            // The visible line and the block's layer-0 line from the visible INSERT.
+            assert_eq!(design.leaves.len(), 2);
+            assert_eq!(
+                design.warnings.messages(),
+                vec![format!("{HIDDEN_LAYER} (4)")]
+            );
+        }
         let only_hidden = String::from_utf8(dxf("", "", &LINE.replace("8\n0\n", "8\nOFF\n")))
             .unwrap()
             .replacen("0\nENDSEC\n", &format!("0\nENDSEC\n{tables}"), 1);
@@ -674,6 +787,30 @@ mod tests {
             parse_dxf(only_hidden.as_bytes()),
             Err(SvgImportError::Empty)
         );
+    }
+
+    #[test]
+    fn tilted_and_mirrored_planes_are_seen_from_above() {
+        // A radius 10 circle, 5 up a plane tilted about X (normal 0, 0.6, 0.8): its
+        // OCS Y axis is (0, 0.8, -0.6), so it looks 20 x 16, centred 3 up in Y.
+        let tilted = "0\nCIRCLE\n8\n0\n10\n0\n20\n0\n30\n5\n40\n10\n210\n0\n220\n0.6\n230\n0.8\n";
+        let design = parse_dxf(&dxf("", "", tilted)).unwrap();
+        assert!(close(bounds(&design.leaves), (-10.0, -11.0, 10.0, 5.0)));
+        // A world-space ellipse on that plane: its minor axis is (0, 8, -6) / 2.
+        let ellipse = "0\nELLIPSE\n8\n0\n10\n0\n20\n0\n11\n10\n21\n0\n\
+            210\n0\n220\n0.6\n230\n0.8\n40\n0.5\n41\n0\n42\n6.283185307179586\n";
+        let design = parse_dxf(&dxf("", "", ellipse)).unwrap();
+        assert!(close(bounds(&design.leaves), (-10.0, -4.0, 10.0, 4.0)));
+        // A -Z extrusion mirrors X.
+        let mirrored = "0\nCIRCLE\n8\n0\n10\n10\n20\n0\n40\n10\n210\n0\n220\n0\n230\n-1\n";
+        let design = parse_dxf(&dxf("", "", mirrored)).unwrap();
+        assert!(close(bounds(&design.leaves), (-20.0, -10.0, 0.0, 10.0)));
+        // A circle standing edge-on is skipped with a note, not imported or refused.
+        let edge_on =
+            format!("{LINE}0\nCIRCLE\n8\n0\n10\n0\n20\n0\n40\n10\n210\n1\n220\n0\n230\n0\n");
+        let design = parse_dxf(&dxf("", "", &edge_on)).unwrap();
+        assert_eq!(design.leaves.len(), 1);
+        assert_eq!(design.warnings.messages(), vec![EDGE_ON]);
     }
 
     #[test]
