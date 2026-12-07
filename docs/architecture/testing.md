@@ -71,7 +71,7 @@ loopback-only simulator, every night. See the
 | `verification/src/runner/request_window_close.py` | `native-runner`'s `window_close` module sends WM_DELETE_WINDOW through x11rb |
 | `verification/tests/startup_errors.py` | `tests/startup_errors.rs`; insecure runtime, overlong runtime and invalid simulator profile refuse cleanly with no control socket |
 | `lab/verify-device-userspace.py` | `device-service/tests/stdio_peer.rs` in [lasercraft-research](https://github.com/ricnewton/lasercraft-research); independent framing oracle over the frozen F0F7 and supervision corpora through the real process |
-| `packaging/install-desktop.py`, `assets/templates/render-previews.py` | `cargo xtask install-desktop` and `cargo xtask render-previews` |
+| `packaging/install-desktop.py` | `cargo xtask install-desktop` |
 | `lab/guest-exec.py`, `lab/guest-file.py`, `lab/vm-click.py` | `studio-guest exec/push/pull` for the supervised Studio VM and `lab/vm-click.sh` for console clicks, both in [lasercraft-research](https://github.com/ricnewton/lasercraft-research) |
 
 The archive reader uses general-purpose ZIP/JSON libraries and its own expected
