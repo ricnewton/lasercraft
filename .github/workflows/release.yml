@@ -43,7 +43,7 @@ jobs:
           -p lasercraft -p lasercraft-simulator --bin lasercraft --bin lasercraft-cli
           --bin lasercraft-mcp --bin lasercraft-simulator
       - id: package
-        run: scripts/package-release.sh ${{ matrix.target }} "${GITHUB_REF_NAME}"
+        run: cargo xtask package-release ${{ matrix.target }} "${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         with:
           name: lasercraft-${{ matrix.target }}
