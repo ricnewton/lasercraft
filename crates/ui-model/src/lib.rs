@@ -6,6 +6,7 @@
 pub mod history;
 pub mod layers;
 pub mod layout;
+pub mod material;
 pub mod objects;
 pub mod panels;
 pub mod process;

@@ -125,7 +125,7 @@ use manual_setup_ui::{NumericField, TranslationChoice, accept_native_draft, acce
 use marking_ui::{MarkingUi, Modal as MarkingModal, Shape as MarkingShape};
 #[cfg(test)]
 use material_ui::attribution_lines;
-use material_ui::{MaterialUi, RequestKind, material_label};
+use material_ui::{MaterialUi, OriginRequest, RequestKind, material_label};
 use notice_ui::Notice;
 use ordinary_process_estimate_ui::{
     ViewBinding, matches_current_connection, matches_current_distance,
@@ -23372,6 +23372,7 @@ fn main() -> std::process::ExitCode {
 
 #[cfg(test)]
 mod tests {
+    use crate::material_ui::OriginRequest;
     use crate::notice_ui::Notice;
     use lasercraft_ui_model::text::TextDrawer;
     #[test]
