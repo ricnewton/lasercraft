@@ -182,6 +182,7 @@ actions! {
     DisplayUnits "view.units" [] "Switch mm / inches" View Editor [],
     ObjectsPanel "view.objects_panel" [] "Objects panel" View Editor ["ctrl-b"],
     PropertiesPanel "view.properties_panel" [] "Properties panel" View Editor ["ctrl-alt-b"],
+    HistoryPanel "view.history_panel" [] "History panel" View Editor [],
     SwapPanels "view.swap_panels" [] "Swap side panels" View Editor [],
     ResetLayout "view.reset_layout" [] "Reset panel layout" View Editor [],
     EditMenu "view.edit_menu" ["edit_menu"] "Open the Edit menu" View Global ["alt-e"],

@@ -90,6 +90,7 @@ pub(super) fn menu_id(action: Action) -> Option<&'static str> {
         | A::QuickOpen
         | A::ObjectsPanel
         | A::PropertiesPanel
+        | A::HistoryPanel
         | A::SwapPanels
         | A::ResetLayout
         | A::ConnectDevice
@@ -169,9 +170,9 @@ impl Studio {
             A::SnapGrid => Some(self.snap_aids.snapping.grid),
             A::Autosave => Some(self.autosave_enabled),
             A::AlignToBed => Some(self.align_to_bed),
-            A::ObjectsPanel => Some(self.panels.is_open(Panel::Objects)),
-            A::PropertiesPanel => Some(self.panels.is_open(Panel::Properties)),
-            A::SwapPanels => Some(self.panels.swapped),
+            A::ObjectsPanel => Some(self.panels.is_visible(Panel::Objects)),
+            A::PropertiesPanel => Some(self.panels.is_visible(Panel::Properties)),
+            A::HistoryPanel => Some(self.panels.is_visible(Panel::History)),
             _ => None,
         };
         let disabled = self.action_disabled(action, menus);
@@ -194,7 +195,7 @@ impl Studio {
             | A::EditMenu
             | A::QuickOpen
             | A::ShowMenuBar => true,
-            A::ObjectsPanel | A::PropertiesPanel | A::SwapPanels => true,
+            A::ObjectsPanel | A::PropertiesPanel | A::HistoryPanel | A::SwapPanels => true,
             A::ResetLayout => self.panels != Default::default(),
             A::ConnectDevice => self.selection_blocker().is_none(),
             A::HomeDevice | A::MoveHead | A::MarkArea | A::Preview | A::Framing | A::Process => {
@@ -417,20 +418,12 @@ impl Studio {
             A::ToggleLocked => self.object_state_action("toggle-locked"),
             A::ToggleHidden => self.object_state_action("toggle-hidden"),
             A::SnapObjects => self.toggle_snapping(cx),
-            A::ObjectsPanel | A::PropertiesPanel => {
-                let panel = if action == A::ObjectsPanel {
-                    Panel::Objects
-                } else {
-                    Panel::Properties
-                };
-                if panel == Panel::Objects && self.panels.is_open(panel) {
-                    self.tree_close(window, cx);
-                }
-                self.set_panel_open(panel, !self.panels.is_open(panel), cx);
-            }
+            A::ObjectsPanel => self.toggle_panel(Panel::Objects, window, cx),
+            A::PropertiesPanel => self.toggle_panel(Panel::Properties, window, cx),
+            A::HistoryPanel => self.toggle_panel(Panel::History, window, cx),
             A::SwapPanels => {
                 let mut layout = self.panels.clone();
-                layout.swapped = !layout.swapped;
+                layout.swap_sides();
                 self.set_panel_layout(layout, cx);
             }
             A::ResetLayout => self.set_panel_layout(Default::default(), cx),
@@ -498,7 +491,7 @@ impl Studio {
             (self.cheat_sheet_open, "shortcut_cheat_sheet"),
             (self.shortcuts_panel.is_some(), "keyboard_shortcuts"),
             (self.editor_menu.is_some(), "menu"),
-            (self.panels.is_open(Panel::Objects), "objects"),
+            (self.panels.is_visible(Panel::Objects), "objects"),
             (self.jog_open, "move_head"),
             (self.templates_open, "templates"),
             (self.material_test.is_some(), "material_test"),

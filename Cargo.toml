@@ -50,6 +50,7 @@ path = "tests/trusted_devices.rs"
 [dependencies]
 lasercraft-model = { path = "crates/model" }
 lasercraft-plan = { path = "crates/plan" }
+lasercraft-ui-model = { path = "crates/ui-model" }
 lasercraft-xtool = { path = "crates/xtool" }
 schemars = { workspace = true }
 parking_lot = { workspace = true }
@@ -106,7 +107,7 @@ lasercraft-verification = { path = "verification" }
 gpui-pre-linux = { git = "https://github.com/ricnewton/gpui-pre-linux", rev = "5402dafa763fc6974556da050654e4e3cd24d487" }
 
 [workspace]
-members = [".", "crates/model", "crates/plan", "crates/xtool", "simulator", "verification", "xtask"]
+members = [".", "crates/model", "crates/plan", "crates/ui-model", "crates/xtool", "simulator", "verification", "xtask"]
 default-members = ["."]
 resolver = "3"
 
