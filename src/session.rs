@@ -998,6 +998,8 @@ impl SessionState {
         };
         let before_material = self.distance_material();
         let before_revision = self.document.revision;
+        let material_had_distance = matches!(request.command, Command::ApplyCanvasMaterial(_))
+            && self.job.preparation_distance.value_mm.is_some();
         let before_retained_history = self.document.controller.retained_edit_history_revision();
         let before_prepared_slot = self.document.controller.prepared_slot_revision();
         let before_json = self
@@ -1022,7 +1024,7 @@ impl SessionState {
         {
             unit_profile.get_or_insert(self.library.preferences.snapshot().svg_import_profile);
         }
-        let result = if let Some(fragment) = fragment {
+        let mut result = if let Some(fragment) = fragment {
             let Command::PasteFragment(args) = command else {
                 return Err(ActionError::new(
                     "invalid_arguments",
@@ -1100,6 +1102,14 @@ impl SessionState {
         }
         if !replacement {
             self.transition_distance(before_material, sheets::DistanceChange::Edit);
+            if material_had_distance
+                && self.job.preparation_distance.value_mm.is_none()
+                && let Some(changes) = result["changes"].as_array_mut()
+            {
+                changes.push(
+                    "Distance cleared: it was measured for another material or thickness. Measure it again.".into(),
+                );
+            }
         }
         if self.document.revision != before_revision
             || before_vector.selection_epoch != after_vector.selection_epoch

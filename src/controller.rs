@@ -6993,15 +6993,31 @@ impl Controller {
             }
         };
         let mut next = self.document().clone();
+        let material_id = context.material.as_ref().map(|m| m.id);
         for binding in &mut next.processing_settings {
             if let Some(defaults) = &context.defaults {
-                use crate::material_context::ProfileOrigin;
-                if matches!(defaults.score.origin, ProfileOrigin::OfficialRecipe { .. }) {
+                use crate::material_context::{ProfileOrigin, VectorOperation};
+                // A recipe picked for this same material stays, unless this
+                // request picks another one for that operation.
+                let keep = |origin: &ProfileOrigin, operation: VectorOperation| {
+                    matches!(origin, ProfileOrigin::OfficialRecipe { provenance }
+                        if Some(provenance.recipe_key.material_id) == material_id)
+                        && !request
+                            .explicit_variants
+                            .iter()
+                            .any(|c| c.operation == operation)
+                };
+                let keep_score = keep(&binding.score.origin, VectorOperation::Score);
+                let keep_fill = keep(&binding.fill.origin, VectorOperation::Fill);
+                let keep_cut = keep(&binding.cut.origin, VectorOperation::Cut);
+                if keep_score {
+                } else if matches!(defaults.score.origin, ProfileOrigin::OfficialRecipe { .. }) {
                     binding.score = defaults.score.clone();
                 } else if matches!(binding.score.origin, ProfileOrigin::OfficialRecipe { .. }) {
                     binding.score.origin = ProfileOrigin::Custom;
                 }
-                if matches!(defaults.fill.origin, ProfileOrigin::OfficialRecipe { .. }) {
+                if keep_fill {
+                } else if matches!(defaults.fill.origin, ProfileOrigin::OfficialRecipe { .. }) {
                     let style = binding.fill.settings.engraving_style;
                     let width = binding.fill.settings.outline_width_mm;
                     binding.fill = defaults.fill.clone();
@@ -7015,7 +7031,8 @@ impl Controller {
                 } else if matches!(binding.fill.origin, ProfileOrigin::OfficialRecipe { .. }) {
                     binding.fill.origin = ProfileOrigin::Custom;
                 }
-                if matches!(defaults.cut.origin, ProfileOrigin::OfficialRecipe { .. }) {
+                if keep_cut {
+                } else if matches!(defaults.cut.origin, ProfileOrigin::OfficialRecipe { .. }) {
                     binding.cut = defaults.cut.clone();
                 } else if matches!(binding.cut.origin, ProfileOrigin::OfficialRecipe { .. }) {
                     binding.cut.origin = ProfileOrigin::Custom;
@@ -7030,6 +7047,95 @@ impl Controller {
         self.validate_document_candidate(&mut next)?;
         Ok(next)
     }
+    /// Plain sentences for what applying `next`'s material changes: the
+    /// material, and the recipes of objects that used another material's.
+    fn material_changes(&self, next: &Document) -> Vec<String> {
+        use crate::material_context::{ProfileOrigin, VectorOperation};
+        let name = |doc: &Document| {
+            doc.material_contexts
+                .first()
+                .and_then(|c| c.material.as_ref())
+                .map(|m| (m.id, m.name.clone()))
+        };
+        let (old, new) = (name(self.document()), name(next));
+        let mut changes = Vec::new();
+        match (&old, &new) {
+            (Some(a), Some(b)) if a.0 != b.0 => {
+                changes.push(format!("Material changed from {} to {}.", a.1, b.1));
+            }
+            (None, Some(b)) => changes.push(format!("Material set to {}.", b.1)),
+            (Some(a), None) => changes.push(format!("Material {} removed.", a.1)),
+            _ => {}
+        }
+        let Some((new_id, new_name)) = new else {
+            return changes;
+        };
+        let recipe = |origin: &ProfileOrigin| match origin {
+            ProfileOrigin::OfficialRecipe { provenance } => {
+                Some((provenance.recipe_key.material_id, provenance.variant_id))
+            }
+            _ => None,
+        };
+        for operation in [
+            VectorOperation::Score,
+            VectorOperation::Fill,
+            VectorOperation::Cut,
+        ] {
+            let mut replaced = std::collections::BTreeSet::new();
+            let mut count = 0;
+            for binding in next
+                .processing_settings
+                .iter()
+                .filter(|b| b.active_operation == operation)
+            {
+                let Ok(before) = self.document().vector_assignment(binding.shape_id) else {
+                    continue;
+                };
+                let same_settings = match operation {
+                    VectorOperation::Score => before.score.settings == binding.score.settings,
+                    VectorOperation::Fill => before.fill.settings == binding.fill.settings,
+                    VectorOperation::Cut => before.cut.settings == binding.cut.settings,
+                };
+                let was = recipe(before.origin(operation));
+                if same_settings && was == recipe(binding.origin(operation)) {
+                    continue;
+                }
+                count += 1;
+                if let Some((id, _)) = was.filter(|(id, _)| *id != new_id) {
+                    replaced.insert(id);
+                }
+            }
+            if count == 0 {
+                continue;
+            }
+            let objects = if count == 1 {
+                "1 object".to_owned()
+            } else {
+                format!("{count} objects")
+            };
+            let label = operation.label();
+            if replaced.is_empty() {
+                changes.push(format!(
+                    "{label} settings of {objects} now use the {new_name} recipe."
+                ));
+            } else {
+                let names: Vec<_> = replaced
+                    .into_iter()
+                    .map(|id| {
+                        self.material_catalogue()
+                            .and_then(|(c, _)| c.material(id))
+                            .and_then(crate::material_context::material_name)
+                            .unwrap_or_else(|| "another material".into())
+                    })
+                    .collect();
+                changes.push(format!(
+                    "{label} recipe of {objects} changed from {} to {new_name}, because a recipe is made for one material.",
+                    names.join(", ")
+                ));
+            }
+        }
+        changes
+    }
     pub fn preview_canvas_material(
         &self,
         request: &crate::material_context::ApplyCanvasMaterial,
@@ -7038,7 +7144,7 @@ impl Controller {
         let defaults = self.material_defaults_candidate(&next)?;
         self.validate_profile_candidate(&next, &defaults.profile)?;
         Ok(
-            serde_json::json!({"changed":next!=*self.document || defaults.profile!=*self.active_processing_defaults(),"context":next.material_contexts.first(),"bindings":next.processing_settings,"context_fingerprint":next.material_context_fingerprint()}),
+            serde_json::json!({"changed":next!=*self.document || defaults.profile!=*self.active_processing_defaults(),"changes":self.material_changes(&next),"context":next.material_contexts.first(),"bindings":next.processing_settings,"context_fingerprint":next.material_context_fingerprint()}),
         )
     }
     pub fn apply_canvas_material(
@@ -7051,6 +7157,7 @@ impl Controller {
         self.validate_profile_candidate(&next, &next_profile)?;
         let document_changed = next != *self.document;
         let changed = document_changed || next_profile != *self.active_processing_defaults();
+        let changes = self.material_changes(&next);
         let history_stamp = if changed {
             Some(self.reserve_history_stamp()?)
         } else {
@@ -7074,6 +7181,7 @@ impl Controller {
         }
         let mut result = self.canvas_material_state();
         result["changed"] = serde_json::json!(changed);
+        result["changes"] = serde_json::json!(changes);
         Ok(result)
     }
     pub fn set_vector_operation(

@@ -6394,6 +6394,74 @@ fn the_automatically_selected_catalogue_settings_can_be_starred(cx: &mut TestApp
     bounds(cx, "catalogue-favourite-0");
 }
 
+/// The attended session: the canvas material was another material while the
+/// artwork had a Birch recipe. Material says before Apply, and the editor
+/// after it, that the Birch recipe gives way; the measured Distance stays.
+#[gpui::test]
+fn applying_a_material_says_what_it_changes_and_keeps_the_distance(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, Studio::new());
+    draw_rectangle(cx, &view);
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let id = handle.document().shapes[0].id();
+    action(
+        &handle,
+        "load_material_catalogue",
+        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/assets/materials/starter-m1-ultra-20w.json")}),
+    );
+    view.update(cx, |studio, cx| studio.open_materials(cx));
+    settle(cx, &view, "materials listed", |studio| {
+        !studio.material.opening && !studio.material.busy && !studio.material.materials.is_empty()
+    });
+    click(cx, "material-900001");
+    settle(cx, &view, "MDF applied", |studio| !studio.material.open);
+    // The artwork gets Birch's Cut recipe from the library.
+    let page = action(
+        &handle,
+        "material_recipes",
+        json!({"material_id":1137,"offset":0,"limit":20}),
+    );
+    let cut = page["recipes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| {
+            r["key"]["processing_type"] == "VECTOR_CUTTING" && r["key"]["laser_power_code"] == "20"
+        })
+        .unwrap();
+    action(
+        &handle,
+        "apply_material_recipe",
+        json!({"targets":[{"kind":"shape","id":id}],"expected_catalogue_sha256":page["snapshot_sha256"],
+            "recipe_key":cut["key"],"variant_id":cut["id"]}),
+    );
+    let revision = handle.job().preparation_distance.revision;
+    action(
+        &handle,
+        "set_preparation_distance",
+        json!({"value_mm":10.,"expected_preparation_revision":revision}),
+    );
+    let revision = handle.metadata().revision;
+    settle(cx, &view, "recipe observed", |studio| {
+        studio.metadata.revision == revision
+    });
+    let expected = "Cut recipe of 1 object changed from 1/8\"(3mm) Birch Plywood to 1/8\"(3mm) MDF (estimated settings), because a recipe is made for one material.";
+    view.update(cx, |studio, cx| studio.open_materials(cx));
+    settle(cx, &view, "change previewed", |studio| {
+        studio
+            .material
+            .ready_to_apply(studio.material_origin_current())
+            && crate::material_ui::changes(studio.material.preview.as_ref()).as_deref()
+                == Some(expected)
+    });
+    bounds(cx, "material-changes");
+    click(cx, "material-apply");
+    settle(cx, &view, "applied", |studio| !studio.material.open);
+    view.read_with(cx, |studio, _| {
+        assert_eq!(studio.message, format!("Material applied. {expected}"));
+    });
+    assert_eq!(handle.job().preparation_distance.value_mm, Some(10.));
+}
+
 /// Flip from the Reflect menu and with Shift+H / Shift+V: the text keeps its
 /// ink box (Studio), focus stays in the editor so the next shortcut works,
 /// the flip survives Save and reopen, and Process plans the flipped outline

@@ -6529,7 +6529,9 @@ impl Studio {
             material_ui::CompletionDisposition::CurrentSuccess => {
                 self.material.close();
                 if self.message == completion.prior_feedback {
-                    self.message = Notice::done("Material applied");
+                    self.message = Notice::done(material_ui::applied_message(
+                        completion.reply.result.as_ref(),
+                    ));
                 }
             }
             material_ui::CompletionDisposition::CurrentFailure => {
@@ -7325,7 +7327,7 @@ impl Studio {
                             .child(
                                 div()
                                     .font_weight(FontWeight::SEMIBOLD)
-                                    .child(material_ui::operation_label(operation)),
+                                    .child(operation.label()),
                             )
                             .child(
                                 div()
@@ -7523,6 +7525,7 @@ impl Studio {
             .child(
                 div()
                     .id("material-apply")
+                    .debug_selector(|| "material-apply".into())
                     .focusable()
                     .tab_stop(true)
                     .focus_visible(|s| s.border_color(rgb(palette().accent)))
@@ -7621,6 +7624,18 @@ impl Studio {
                             .child(description),
                     )
                     .child(footer)
+                    .when_some(
+                        material_ui::changes(self.material.preview.as_ref()),
+                        |d, changes| {
+                            d.child(
+                                div()
+                                    .id("material-changes")
+                                    .debug_selector(|| "material-changes".into())
+                                    .text_size(px(12.))
+                                    .child(changes),
+                            )
+                        },
+                    )
                     .when_some(self.material.choice_status(current), |d, status| {
                         d.child(
                             div()
@@ -7645,7 +7660,7 @@ impl Studio {
                                                     .text_color(rgb(palette().success_text))
                                                     .child(format!(
                                                         "Choose {} settings ↓",
-                                                        material_ui::operation_label(operation)
+                                                        operation.label()
                                                     )),
                                             )
                                             .on_click(cx.listener(move |_, _, window, cx| {
@@ -16882,9 +16897,12 @@ impl Studio {
                 continue;
             }
             empty = false;
-            let label = op.map_or("All", objects_ui::label);
+            let label = op.map_or("All", VectorOperation::label);
             let active = self.active_objects_filter() == op;
-            let id = format!("objects-subset-{}", op.map_or("all", objects_ui::label));
+            let id = format!(
+                "objects-subset-{}",
+                op.map_or("all", VectorOperation::label)
+            );
             buttons = buttons.child(
                 div()
                     .id(SharedString::from(id.clone()))
