@@ -957,6 +957,79 @@ fn stopped_job_shows_the_head_parked_at_the_origin(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(output);
 }
 
+/// A job begun on the shared session by another client (as `lasercraft-cli`
+/// and MCP do over the socket) opens the same Processing page and progress as
+/// one begun with the Process button.
+#[gpui::test]
+fn shows_progress_of_a_job_begun_by_another_client(cx: &mut TestAppContext) {
+    let (simulator, owner, output) = connected_simulator(HarnessOptions {
+        studio_events: true,
+    });
+    let client = owner.client();
+    action(
+        &client,
+        "set_preparation_distance",
+        json!({"value_mm":10.,"expected_preparation_revision":0}),
+    );
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    draw_rectangle(cx, &view);
+    settle(cx, &view, "Distance accepted", |studio| {
+        studio
+            .automatic_distance
+            .ready(studio.upload.setup.distance_mm().ok())
+    });
+    let context = json!({"profile":"m1_ultra20_w_neutral_offline","material_category":"wood",
+        "manual_distance_mm":10.0,
+        "translation":{"x_offset_mm":0,"y_offset_mm":0,"provenance":"document_coordinates"}});
+    action(
+        &client,
+        "begin_prepared_preview",
+        json!({"context":context}),
+    );
+    let candidate = action(&client, "prepare_upload", json!({"context":context}));
+    // Passive position reads keep the device briefly busy; a refused begin sent nothing.
+    loop {
+        settle(cx, &view, "device ready", |_| {
+            client.device().upload_admission_readiness
+                == lasercraft::device::UploadAdmissionReadiness::Ready
+        });
+        let begin = client.action(
+            "begin_upload",
+            json!({"candidate_id":candidate["candidate_id"],
+                "expected_connection_epoch":client.device_connection_snapshot().epoch,
+                "completion_policy":"simulated_cut"}),
+            false,
+        );
+        if begin.ok {
+            break;
+        }
+        assert_eq!(begin.code.as_deref(), Some("device_busy"), "{begin:?}");
+    }
+    settle(
+        cx,
+        &view,
+        "Processing page for the other client's job",
+        |studio| {
+            studio.scene == Scene::Process
+                && studio
+                    .current_processing_status()
+                    .is_some_and(|status| status.state == "prepared")
+        },
+    );
+    assert!(view.read_with(cx, |studio, _| studio.retained_attempt_picture().is_some()));
+    simulator.operator(json!({"action":"start"})).unwrap();
+    settle(cx, &view, "progress shown", |studio| {
+        studio
+            .current_processing_status()
+            .is_some_and(|status| status.state == "working")
+            && studio.running_job_progress().is_some()
+    });
+    assert!(cx.debug_bounds("processing-progress").is_some());
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
 /// Imports a DXF through the file chooser path, shows what was skipped and cuts it on the
 /// simulator.
 #[gpui::test]
