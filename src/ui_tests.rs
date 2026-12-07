@@ -926,10 +926,7 @@ fn imports_a_dxf_and_processes_it_to_the_simulator(cx: &mut TestAppContext) {
             studio.message,
             "Import notes · Text was skipped; convert text to outlines before importing"
         );
-        assert_eq!(
-            super::notice_ui::severity(&studio.message),
-            super::notice_ui::Severity::Warning
-        );
+        assert_eq!(studio.message.kind, super::notice_ui::Kind::Warning);
         assert!(studio.metadata.can_undo);
     });
     click(cx, "process");
@@ -2716,10 +2713,7 @@ fn a_project_in_a_missing_font_warns_and_waits_for_another_font(cx: &mut TestApp
             "{}",
             studio.message
         );
-        assert_eq!(
-            super::notice_ui::severity(&studio.message),
-            super::notice_ui::Severity::Warning
-        );
+        assert_eq!(studio.message.kind, super::notice_ui::Kind::Warning);
     });
     // Selecting the text badges its font.
     let (id, centre) = view.read_with(cx, |studio, _| {

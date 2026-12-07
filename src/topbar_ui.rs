@@ -1056,7 +1056,7 @@ impl Studio {
             .file_action_blocker(FileAction::Save)
             .or_else(|| self.composition_blocker())
         {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }
@@ -1200,7 +1200,7 @@ impl Studio {
                 self.rename_input = None;
                 self.rename_subscription = None;
                 self.refresh();
-                self.message = "Project renamed".into();
+                self.message = Notice::done("Project renamed");
             }
             reply => {
                 draft.error = Some(

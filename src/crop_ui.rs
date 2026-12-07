@@ -30,7 +30,7 @@ impl Studio {
             _ => None,
         });
         let (Some([width, height]), true) = (size, self.trace_enabled()) else {
-            self.message = "Select one image first".into();
+            self.message = Notice::info("Select one image first");
             return;
         };
         let fields: Vec<_> = [0, 0, width, height]
@@ -111,7 +111,8 @@ impl Studio {
 
     fn confirm_crop(&mut self, cx: &App) {
         let Some(rect) = self.crop_rect(cx) else {
-            self.message = "Enter whole numbers of pixels, with a width and height above 0".into();
+            self.message =
+                Notice::info("Enter whole numbers of pixels, with a width and height above 0");
             return;
         };
         let Some(dialog) = self.crop_dialog.take() else {
@@ -127,7 +128,7 @@ impl Studio {
             Transition::Composed,
         );
         if self.message.is_empty() {
-            self.message = "Image cropped".into();
+            self.message = Notice::done("Image cropped");
         }
     }
 
@@ -169,11 +170,12 @@ impl Studio {
         };
         if !enabled {
             self.message = if make {
-                "Select a closed shape in front of the images or shapes it should clip"
+                Notice::info(
+                    "Select a closed shape in front of the images or shapes it should clip",
+                )
             } else {
-                "Select a clipping mask or an object it clips"
-            }
-            .into();
+                Notice::info("Select a clipping mask or an object it clips")
+            };
             return;
         }
         self.dispatch_selection(

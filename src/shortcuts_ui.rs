@@ -138,7 +138,7 @@ impl Studio {
             }
             Ok(_) => (),
             Err(error) => {
-                self.message = format!("keymap.json not applied: {error}");
+                self.message = Notice::error(format!("keymap.json not applied: {error}"));
                 cx.notify();
             }
         }

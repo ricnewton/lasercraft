@@ -41,7 +41,7 @@ impl Studio {
         // Close first so a refusal shows in the status bar, not behind the panel.
         self.templates_open = false;
         if let Some(reason) = self.file_action_blocker(FileAction::Import) {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let template = &lasercraft::templates::TEMPLATES[index];

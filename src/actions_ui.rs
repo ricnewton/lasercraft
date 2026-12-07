@@ -359,7 +359,8 @@ impl Studio {
                     || self.canvas_marquee.is_some()
                     || self.selection_drag.is_some()
                 {
-                    self.message = "Finish or cancel the canvas gesture before Undo or Redo".into();
+                    self.message =
+                        Notice::info("Finish or cancel the canvas gesture before Undo or Redo");
                 } else if action == A::Redo {
                     self.redo();
                 } else {
@@ -391,7 +392,7 @@ impl Studio {
             }
             A::ZoomIn | A::ZoomOut | A::FitView => {
                 if let Some(reason) = self.fit_view_blocker() {
-                    self.message = reason.into();
+                    self.message = Notice::info(reason);
                     return false;
                 }
                 match action {
@@ -464,7 +465,7 @@ impl Studio {
                     return false;
                 };
                 if let Some(reason) = self.action_status(action).disabled {
-                    self.message = reason;
+                    self.message = Notice::info(reason);
                     return false;
                 }
                 self.run_menu_command(id, window, cx);
@@ -545,7 +546,7 @@ impl Studio {
                 .collect::<Vec<_>>(),
             "panel_layout": self.panels,
             "selected_objects": self.selection.observed.targets.len(),
-            "message": self.message,
+            "message": self.message.as_str(),
             "last_action": self.last_ui_action,
             "actions": actions,
         })

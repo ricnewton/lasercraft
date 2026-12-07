@@ -893,7 +893,7 @@ impl Studio {
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }
@@ -1040,7 +1040,7 @@ impl Studio {
 
     pub(super) fn open_devices(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }
@@ -1905,7 +1905,7 @@ impl Studio {
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }

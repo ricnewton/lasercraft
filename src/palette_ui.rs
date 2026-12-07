@@ -206,7 +206,7 @@ impl Studio {
         if let PaletteItem::Action(action) = item
             && let Some(reason) = self.action_status(action).disabled
         {
-            self.message = reason;
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }

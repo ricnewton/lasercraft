@@ -167,13 +167,13 @@ impl Studio {
         done: &'static str,
     ) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let command = match cmd::Command::parse(action, arguments) {
             Ok(command) => command,
             Err(error) => {
-                self.message = error.message;
+                self.message = Notice::error(error.message);
                 return;
             }
         };
@@ -186,11 +186,13 @@ impl Studio {
         self.submit_edit(request, move |studio, reply| {
             studio.refresh();
             studio.message = if reply.ok {
-                done.into()
+                Notice::done(done)
             } else {
-                reply
-                    .error
-                    .unwrap_or_else(|| "Bed photo change rejected".into())
+                Notice::error(
+                    reply
+                        .error
+                        .unwrap_or_else(|| "Bed photo change rejected".into()),
+                )
             };
         });
     }
