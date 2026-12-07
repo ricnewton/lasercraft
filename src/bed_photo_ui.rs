@@ -4,6 +4,7 @@
 //! the user clicks the work area's four corners on the photo. Pictures are
 //! made off the GUI thread, once per photo and marking.
 use super::*;
+use lasercraft::app_preferences::BedPhotoCorners;
 use lasercraft::bed_photo::BedRect;
 use lasercraft::model::Point as BedPoint;
 use std::cell::Cell;
@@ -37,18 +38,9 @@ pub(super) struct BedPhotoView {
     pub marking: Option<Vec<BedPoint>>,
     /// Where the photo shows while marking: its window origin and scale.
     pub marker_place: Rc<Cell<(f32, f32, f32)>>,
-    /// The corners last marked in any project this session, with the photo
-    /// size and bed they were marked for: a photo from the same spot reuses
-    /// them instead of asking for four clicks again.
-    pub last_corners: Option<LastCorners>,
-}
-
-#[derive(Clone, Copy, PartialEq)]
-pub(super) struct LastCorners {
-    pixels: (u32, u32),
-    bed: (f64, f64),
-    corners: [BedPoint; 4],
-    area: BedRect,
+    /// The corners last marked in this session; the saved preference
+    /// covers earlier sessions.
+    last_corners: Option<BedPhotoCorners>,
 }
 
 impl BedPhotoView {
@@ -85,13 +77,33 @@ impl Studio {
             self.bed_photo.marking = None;
             return;
         };
+        // Remember the marked corners as an app preference, so a photo from
+        // the same spot is placed without marking, even after a restart.
         if let Some(corners) = photo.corners {
-            self.bed_photo.last_corners = Some(LastCorners {
-                pixels: (photo.asset.info.pixel_width, photo.asset.info.pixel_height),
-                bed: (self.document.width_mm, self.document.height_mm),
+            let marked = Some(BedPhotoCorners {
+                pixel_width: photo.asset.info.pixel_width,
+                pixel_height: photo.asset.info.pixel_height,
+                bed_width_mm: self.document.width_mm,
+                bed_height_mm: self.document.height_mm,
                 corners,
                 area: photo.area,
             });
+            self.bed_photo.last_corners = marked;
+            let (available, saved) = {
+                let editor = self.handle.editor();
+                (
+                    editor.preferences.persistence_available,
+                    editor.preferences.bed_photo_corners,
+                )
+            };
+            if available && marked != saved {
+                self.save_preference(
+                    "set_bed_photo_corners",
+                    json!({"bed_photo_corners": marked}),
+                    "",
+                    cx,
+                );
+            }
         }
         let source = photo.corners.map(|corners| Source {
             sha256: photo.asset.info.sha256.clone(),
@@ -180,7 +192,7 @@ impl Studio {
         )
     }
 
-    fn bed_photo_command(
+    pub(super) fn bed_photo_command(
         &mut self,
         action: &str,
         arguments: serde_json::Value,
@@ -388,10 +400,18 @@ impl Studio {
         if photo.corners.is_some() {
             return Notice::done(REUSED);
         }
-        let pixels = (photo.asset.info.pixel_width, photo.asset.info.pixel_height);
-        let bed = (self.document.width_mm, self.document.height_mm);
-        match self.bed_photo.last_corners {
-            Some(last) if last.pixels == pixels && last.bed == bed => {
+        let info = &photo.asset.info;
+        let (bed_width, bed_height) = (self.document.width_mm, self.document.height_mm);
+        let last =
+            self.bed_photo
+                .last_corners
+                .or(self.handle.editor().preferences.bed_photo_corners);
+        match last {
+            Some(last)
+                if (last.pixel_width, last.pixel_height)
+                    == (info.pixel_width, info.pixel_height)
+                    && (last.bed_width_mm, last.bed_height_mm) == (bed_width, bed_height) =>
+            {
                 self.bed_photo_command(
                     "set_bed_photo",
                     json!({"corners": last.corners, "area": last.area}),

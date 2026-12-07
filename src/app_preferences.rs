@@ -86,6 +86,34 @@ impl DisplayUnits {
     }
 }
 
+/// Where the bed's corners were last marked on a bed photo, so the next photo
+/// from the same camera spot (same size, same bed) needs no marking.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BedPhotoCorners {
+    pub pixel_width: u32,
+    pub pixel_height: u32,
+    pub bed_width_mm: f64,
+    pub bed_height_mm: f64,
+    /// Photo pixels of the area's top-left, top-right, bottom-right and
+    /// bottom-left corners.
+    pub corners: [crate::model::Point; 4],
+    pub area: crate::bed_photo::BedRect,
+}
+impl BedPhotoCorners {
+    fn valid(&self) -> bool {
+        let finite = |v: f64| v.is_finite();
+        self.pixel_width > 0
+            && self.pixel_height > 0
+            && finite(self.bed_width_mm)
+            && finite(self.bed_height_mm)
+            && self.corners.iter().all(|p| finite(p.x) && finite(p.y))
+            && [self.area.x, self.area.y, self.area.width, self.area.height]
+                .into_iter()
+                .all(finite)
+    }
+}
+
 /// Light or dark colours for the app; `system` follows the desktop.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
@@ -157,6 +185,9 @@ pub struct PreferenceSnapshot {
     pub snapping: Snapping,
     pub autosave: Autosave,
     pub appearance: Appearance,
+    /// The last marked bed photo corners.
+    #[serde(default)]
+    pub bed_photo_corners: Option<BedPhotoCorners>,
     /// Ruler guides, kept for this session only (Studio saves none).
     pub guides: Vec<crate::snapping::Guide>,
     /// Which side panels are hidden and whether the sides are swapped.
@@ -192,6 +223,8 @@ struct StoredPreferences {
     panel_layout: PanelLayout,
     #[serde(default, skip_serializing_if = "is_default")]
     appearance: Appearance,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    bed_photo_corners: Option<BedPhotoCorners>,
 }
 /// A saved layout this build can't read starts from the default layout
 /// rather than losing every other preference.
@@ -237,6 +270,7 @@ fn decode(bytes: &[u8]) -> Result<StoredPreferences, String> {
                 autosave: Autosave::default(),
                 panel_layout: PanelLayout::default(),
                 appearance: Appearance::default(),
+                bed_photo_corners: None,
             })
         }
         2 => {
@@ -254,6 +288,9 @@ fn decode(bytes: &[u8]) -> Result<StoredPreferences, String> {
                 return Err("Autosave interval is out of range".into());
             }
             Keymap::new(&stored.shortcuts)?;
+            if stored.bed_photo_corners.is_some_and(|c| !c.valid()) {
+                return Err("Bed photo corners are out of range".into());
+            }
             Ok(stored)
         }
         _ => Err("Unsupported application preference schema version".into()),
@@ -398,6 +435,7 @@ impl Preferences {
                     preferences.snapshot.autosave = stored.autosave;
                     preferences.snapshot.panel_layout = stored.panel_layout;
                     preferences.snapshot.appearance = stored.appearance;
+                    preferences.snapshot.bed_photo_corners = stored.bed_photo_corners;
                     preferences.snapshot.diagnostic = None;
                 }
                 None if preferences.snapshot.diagnostic.is_none() => {
@@ -429,6 +467,7 @@ impl Preferences {
             snapping: Snapping::default(),
             autosave: Autosave::default(),
             appearance: Appearance::default(),
+            bed_photo_corners: None,
             guides: vec![],
             panel_layout: PanelLayout::default(),
             keymap_file: None,
@@ -449,6 +488,7 @@ impl Preferences {
                     snapshot.autosave = stored.autosave;
                     snapshot.panel_layout = stored.panel_layout;
                     snapshot.appearance = stored.appearance;
+                    snapshot.bed_photo_corners = stored.bed_photo_corners;
                 }
                 Ok(None) => (),
                 Err(error) => {
@@ -594,6 +634,21 @@ impl Preferences {
         next.appearance = appearance;
         self.store(next)
     }
+    /// Remember (or with `None` forget) the last marked bed photo corners.
+    pub(crate) fn set_bed_photo_corners(
+        &mut self,
+        corners: Option<BedPhotoCorners>,
+    ) -> Result<PreferenceSnapshot, ActionError> {
+        if corners.is_some_and(|c| !c.valid()) {
+            return Err(ActionError::new(
+                "invalid_arguments",
+                "Bed photo corners need a photo size and finite positions",
+            ));
+        }
+        let mut next = self.snapshot();
+        next.bed_photo_corners = corners;
+        self.store(next)
+    }
     /// Replace the session's ruler guides; nothing is written to disk.
     pub(crate) fn set_guides(
         &mut self,
@@ -622,6 +677,7 @@ impl Preferences {
             && self.snapshot.autosave == next.autosave
             && self.snapshot.panel_layout == next.panel_layout
             && self.snapshot.appearance == next.appearance
+            && self.snapshot.bed_photo_corners == next.bed_photo_corners
         {
             return Ok(self.snapshot());
         }
@@ -679,6 +735,7 @@ impl From<&PreferenceSnapshot> for StoredPreferences {
             autosave: snapshot.autosave,
             panel_layout: snapshot.panel_layout.clone(),
             appearance: snapshot.appearance,
+            bed_photo_corners: snapshot.bed_photo_corners,
         }
     }
 }
@@ -995,6 +1052,47 @@ mod tests {
         assert!(owner.snapshot().shortcuts.is_empty());
     }
 
+    #[test]
+    fn bed_photo_corners_survive_a_restart_and_can_be_forgotten() {
+        let dir = directory();
+        let path = dir.join("settings.json");
+        let mut owner = Preferences::load(Some(path.clone()));
+        assert_eq!(owner.snapshot().bed_photo_corners, None);
+        let point = |x, y| crate::model::Point { x, y };
+        let corners = BedPhotoCorners {
+            pixel_width: 80,
+            pixel_height: 60,
+            bed_width_mm: 300.0,
+            bed_height_mm: 300.0,
+            corners: [
+                point(4., 3.),
+                point(76., 3.),
+                point(76., 57.),
+                point(4., 57.),
+            ],
+            area: crate::bed_photo::BedRect {
+                x: 0.0,
+                y: 0.0,
+                width: 300.0,
+                height: 300.0,
+            },
+        };
+        owner.set_bed_photo_corners(Some(corners)).unwrap();
+        assert_eq!(
+            Preferences::load(Some(path.clone()))
+                .snapshot()
+                .bed_photo_corners,
+            Some(corners)
+        );
+        let mut bad = corners;
+        bad.corners[0].x = f64::NAN;
+        assert!(owner.set_bed_photo_corners(Some(bad)).is_err());
+        owner.set_bed_photo_corners(None).unwrap();
+        let stored: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert!(stored.get("bed_photo_corners").is_none());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn appearance_defaults_to_system_and_survives_a_restart() {
         let dir = directory();

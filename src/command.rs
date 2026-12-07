@@ -1167,6 +1167,10 @@ commands! {
     /// Draw the app light, dark or following the desktop (`system`, the default). An application
     /// preference; no document guards.
     SetAppearance(AppearanceArgs) = SET.attached(),
+    /// Remember where the bed's corners were marked on a bed photo, so the next photo of the
+    /// same size on the same bed is placed without marking; null forgets them. An application
+    /// preference; no document guards.
+    SetBedPhotoCorners(BedPhotoCornersArgs) = SET.attached(),
     /// Read the shared bounded network search results; UDP identities are unauthenticated.
     DeviceDiscovery(NoArgs) = PEEK.attached(),
     /// Start a bounded source-derived network search, optionally by IPv4. Requires current
@@ -2985,6 +2989,11 @@ pub struct AutosaveArgs {
 #[serde(deny_unknown_fields)]
 pub struct AppearanceArgs {
     pub appearance: crate::app_preferences::Appearance,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BedPhotoCornersArgs {
+    pub bed_photo_corners: Option<crate::app_preferences::BedPhotoCorners>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

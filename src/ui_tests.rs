@@ -7941,6 +7941,75 @@ fn bed_photo_is_marked_on_the_photo_and_shown_under_the_artwork(cx: &mut TestApp
     let _ = std::fs::remove_file(file);
 }
 
+/// Bed photo corners are an app preference: a photo from the same spot is
+/// placed at the corners marked in an earlier session, and newly marked
+/// corners are saved for the next one.
+#[gpui::test]
+fn bed_photo_corners_marked_in_an_earlier_session_are_reused(cx: &mut TestAppContext) {
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/ui-bed-photo");
+    std::fs::create_dir_all(&dir).unwrap();
+    let id = format!("{}-{:016x}", std::process::id(), rand::random::<u64>());
+    let path = dir.join(format!("{id}-settings.json"));
+    let file = dir.join(format!("{id}-bed.png"));
+    image::RgbaImage::from_pixel(80, 60, image::Rgba([150, 120, 90, 255]))
+        .save(&file)
+        .unwrap();
+    let corners =
+        json!([{"x":4.0,"y":3.0},{"x":76.0,"y":3.0},{"x":76.0,"y":57.0},{"x":4.0,"y":57.0}]);
+    // An earlier session marked these corners on an 80 x 60 photo.
+    {
+        let earlier = SessionOwner::new_with_preferences(path.clone()).unwrap();
+        let handle = earlier.client();
+        let bed = handle.document();
+        action(
+            &handle,
+            "set_bed_photo_corners",
+            json!({"bed_photo_corners": {"pixel_width":80,"pixel_height":60,
+                "bed_width_mm":bed.width_mm,"bed_height_mm":bed.height_mm,"corners":corners,
+                "area":{"x":0.0,"y":0.0,"width":bed.width_mm,"height":bed.height_mm}}}),
+        );
+    }
+    let owner = SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
+    view.update(cx, |studio, cx| {
+        let guard = studio.guard();
+        studio.accept_file_choice(
+            super::FileAction::ImportBedPhoto,
+            guard,
+            Some(file.clone()),
+            cx,
+        );
+    });
+    settle(cx, &view, "photo placed at the saved corners", |studio| {
+        studio.bed_photo.marking.is_none()
+            && studio.document.bed_photo.as_ref().is_some_and(|photo| {
+                photo
+                    .corners
+                    .is_some_and(|c| c[2].x == 76.0 && c[2].y == 57.0)
+            })
+    });
+    // Marking again saves the new corners for the next session.
+    view.update(cx, |studio, _| {
+        studio.bed_photo_command(
+            "set_bed_photo",
+            json!({"corners": [{"x":5.0,"y":4.0},{"x":75.0,"y":4.0},{"x":75.0,"y":56.0},{"x":5.0,"y":56.0}]}),
+            "Bed photo placed",
+        );
+    });
+    settle(cx, &view, "new corners saved", |studio| {
+        studio
+            .handle
+            .editor()
+            .preferences
+            .bed_photo_corners
+            .is_some_and(|saved| saved.corners[2].x == 75.0)
+    });
+    let stored: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(stored["bed_photo_corners"]["corners"][2]["x"], 75.0);
+    let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_file(file);
+}
+
 #[gpui::test]
 fn settings_switch_the_app_to_dark_and_keep_it(cx: &mut TestAppContext) {
     use lasercraft::app_preferences::Appearance;
