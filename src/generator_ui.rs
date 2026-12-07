@@ -1,8 +1,8 @@
-//! Applications menu (left rail) and the box, puzzle and tag dialogs. Each
-//! dialog edits a `Generator` and adds it with the shared `generate` command;
-//! checks and geometry live in the engine.
+//! Applications menu (left rail) and the box, joint fit test, puzzle and tag
+//! dialogs. Each dialog edits a `Generator` and adds it with the shared
+//! `generate` command; checks and geometry live in the engine.
 use super::*;
-use lasercraft::generators::{BoxParams, Generator, PuzzleParams, TagParams};
+use lasercraft::generators::{BoxParams, FitTestParams, Generator, PuzzleParams, TagParams};
 use serde_json::Value;
 
 /// Typed fields per kind: the parameter's JSON name and its label.
@@ -18,6 +18,13 @@ fn fields(generator: &Generator) -> &'static [(&'static str, &'static str)] {
             ("width_dividers", "Dividers across the width"),
             ("depth_dividers", "Dividers across the depth"),
             ("sheet", "Sheet (when parts need several)"),
+        ],
+        Generator::FitTest(_) => &[
+            ("thickness_mm", "Material thickness (mm)"),
+            ("finger_mm", "Finger width (mm, blank: auto)"),
+            ("kerf_from_mm", "First kerf (mm)"),
+            ("kerf_step_mm", "Kerf step (mm)"),
+            ("pairs", "Pairs"),
         ],
         Generator::Puzzle(_) => &[
             ("width_mm", "Width (mm)"),
@@ -68,8 +75,8 @@ impl GeneratorDialog {
             };
         }
         serde_json::from_value(value).map_err(|_| {
-            "Enter whole numbers for rows, columns, seed, dividers and sheet (up to 30 rows and \
-             columns, 255 dividers or sheets)"
+            "Enter whole numbers for rows, columns, seed, dividers, sheet and pairs (up to 30 rows \
+             and columns, 255 dividers, sheets or pairs)"
                 .into()
         })
     }
@@ -169,6 +176,10 @@ impl Studio {
                          add a sheet and open Box again",
                         p.sheet
                     ),
+                    Generator::FitTest(_) => format!(
+                        "{title} added: pieces set to Cut, labels to Score. Cut it in scrap and \
+                         use the kerf of the pair that fits snugly"
+                    ),
                     _ => format!("{title} added, set to Cut; Undo removes it"),
                 });
                 // Box opens again with these values, on the next sheet.
@@ -206,6 +217,11 @@ impl Studio {
                 "applications-box",
                 "Box",
                 Some(Generator::Box(self.last_box.clone().unwrap_or_default())),
+            ),
+            (
+                "applications-fit-test",
+                "Joint fit test",
+                Some(Generator::FitTest(FitTestParams::default())),
             ),
             (
                 "applications-puzzle",
