@@ -3,6 +3,7 @@
 //! lays these out and turns pointer input into calls on them, so the layout
 //! rules are tested here with plain unit tests and can be driven from the CLI
 //! and MCP without a window.
+pub mod history;
 pub mod layout;
 pub mod objects;
 pub mod panels;

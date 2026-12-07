@@ -1363,7 +1363,7 @@ struct Studio {
     panel_grab: std::rc::Rc<std::cell::Cell<Point<Pixels>>>,
     /// Where a floating panel's resize began, and its size then.
     float_resize_from: Option<(Point<Pixels>, f32, f32)>,
-    history_panel: history_ui::HistoryPanel,
+    history_panel: lasercraft_ui_model::history::HistoryPanel,
     object_tree: object_tree_ui::ObjectTreeUi,
     object_selection_anchor: Option<(String, SelectionTarget)>,
     recent_projects: Vec<String>,
