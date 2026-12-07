@@ -65,6 +65,7 @@ mod snapping_ui;
 mod templates_ui;
 mod text_creation_ui;
 mod theme;
+mod toolbars_ui;
 mod topbar_ui;
 mod trace_ui;
 mod transform_ui;
@@ -1317,8 +1318,11 @@ struct Studio {
     panels_persist: bool,
     /// A layout change waits for an earlier preference save to finish.
     panels_pending: bool,
-    /// The drag under way, if any, moves a panel (not a dock edge).
-    panel_drag_started: std::rc::Rc<std::cell::Cell<bool>>,
+    /// What the drag under way, if any, moves.
+    drag_kind: std::rc::Rc<std::cell::Cell<toolbars_ui::DragKind>>,
+    tool_bounds: toolbars_ui::ToolBounds,
+    /// Height the top strip was drawn at last.
+    top_strip_measured: std::rc::Rc<std::cell::Cell<f32>>,
     center_bounds: panels_ui::CenterBounds,
     /// Where the panel being dragged is held, from its tab's top left.
     panel_grab: std::rc::Rc<std::cell::Cell<Point<Pixels>>>,
@@ -4481,7 +4485,9 @@ impl Studio {
             applied_panels: Default::default(),
             panels_persist: false,
             panels_pending: false,
-            panel_drag_started: Default::default(),
+            drag_kind: Default::default(),
+            tool_bounds: Default::default(),
+            top_strip_measured: Default::default(),
             center_bounds: Default::default(),
             panel_grab: Default::default(),
             float_resize_from: None,
@@ -13940,18 +13946,21 @@ impl Studio {
         cx.stop_propagation();
         true
     }
-    /// The left rail. Every control has a tooltip; Studio's slots for tools
-    /// Lasercraft does not have yet are left out until they exist.
-    fn toolbar(&self, cx: &mut Context<Self>) -> Div {
+    /// The drawing tools, in a column or a row. Every control has a
+    /// tooltip; Studio's slots for tools Lasercraft does not have yet are
+    /// left out until they exist.
+    fn tool_buttons(&self, vertical: bool, cx: &mut Context<Self>) -> Div {
         let mut col = div()
-            .w(px(editor_chrome::TOOL_RAIL_WIDTH))
-            .h_full()
+            .debug_selector(|| "tools-toolbar".into())
             .flex()
-            .flex_col()
             .items_center()
-            .bg(rgb(palette().panel))
-            .border_r_1()
-            .border_color(rgb(palette().border));
+            .map(|col| {
+                if vertical {
+                    col.flex_col()
+                } else {
+                    col.flex_row()
+                }
+            });
         let shapes = match self.shape_menu_choice {
             Tool::Line => Icon::Line,
             Tool::Circle => Icon::Circle,
@@ -14112,19 +14121,18 @@ impl Studio {
                         }
                         cx.notify();
                     }))
-                    .child(icon(glyph, palette().text)),
+                    .child(icon(glyph, palette().text))
+                    .when(matches!(i, 6 | 9), |control| {
+                        control.child(self.record_tool_bounds(i))
+                    }),
             );
         }
         col.child(self.trim_tool_button(cx))
-            .child(div().flex_1())
-            .child(self.activity_bar(cx))
     }
 
     fn shape_menu_overlay(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut menu = div()
-            .absolute()
-            .left(px(53.))
-            .top(px(48. + 4. * 42.))
+        let mut menu = self
+            .place_tool_menu(div().absolute(), 6, 158.)
             .w(px(158.))
             .bg(rgb(palette().panel))
             .border_1()
@@ -14133,6 +14141,7 @@ impl Studio {
             .flex()
             .flex_col()
             .id("shape-menu")
+            .debug_selector(|| "shape-menu".into())
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation());
         for (tool, label, shortcut, id) in [
             (Tool::Line, "Line", "L", "shape-menu-line"),
@@ -16272,7 +16281,11 @@ impl Studio {
 
     fn canvas(&self, viewport: Size<Pixels>, cx: &mut Context<Self>) -> Div {
         let available_width = f32::from(viewport.width);
-        let extent = bed_extent(available_width, f32::from(viewport.height));
+        // A docked selection toolbar leaves the floating one's room to the bed.
+        let extent = bed_extent(
+            available_width,
+            f32::from(viewport.height) + CANVAS_BED_TOP - self.bed_top(),
+        );
         let camera = Viewport::new(&self.document, extent, self.zoom);
         let width = (available_width - 52.).max(1.);
         let height = (f32::from(viewport.height) - 48.).max(1.);
@@ -16340,7 +16353,7 @@ impl Studio {
             );
         for (position, value) in editor_chrome::ruler_ticks(
             camera.scale,
-            CANVAS_BED_TOP + self.pan_y as f32,
+            self.bed_top() + self.pan_y as f32,
             height,
             units,
         ) {
@@ -16456,7 +16469,7 @@ impl Studio {
             .child(
                 div()
                     .absolute()
-                    .top(px(CANVAS_BED_TOP + self.pan_y as f32))
+                    .top(px(self.bed_top() + self.pan_y as f32))
                     .left(px(bed_x))
                     .child(self.bed(extent, cx))
                     .children(self.head_cross(extent)),
@@ -22666,29 +22679,33 @@ impl Render for Studio {
             .flex()
             .flex_col()
             .child(self.topbar(window, cx))
+            .children(self.top_strip(cx))
             .child(
                 div()
                     .flex()
                     .flex_1()
                     .overflow_hidden()
                     .relative()
-                    .child(self.toolbar(cx))
+                    .child(self.left_rail(cx))
                     .child({
-                        use lasercraft::panels::Dock;
+                        use lasercraft::panels::{Dock, ToolbarPlace};
                         let mut viewport = editor_canvas_viewport(window.viewport_size());
                         let [left, right, bottom] = self.panels.fitted_extents(
-                            f32::from(viewport.width) - editor_chrome::TOOL_RAIL_WIDTH,
-                            f32::from(viewport.height),
+                            f32::from(viewport.width)
+                                - editor_chrome::TOOL_RAIL_WIDTH
+                                - self.side_toolbar_width(),
+                            f32::from(viewport.height) - self.top_strip_height(),
                             panels_ui::MIN_CANVAS,
                         );
-                        viewport.width -= px(left + right);
-                        viewport.height -= px(bottom);
+                        viewport.width -= px(left + right + self.side_toolbar_width());
+                        viewport.height -= px(bottom + self.top_strip_height());
                         div()
                             .flex()
                             .flex_1()
                             .min_h(px(0.))
                             .min_w(px(0.))
                             .children(self.dock_view(Dock::Left, left, cx))
+                            .children(self.side_toolbars(ToolbarPlace::Left, cx))
                             .child(
                                 div()
                                     .flex()
@@ -22711,14 +22728,17 @@ impl Render for Studio {
                                             .on_drag_move(self.float_resize_listener(cx))
                                             .child(self.sheet_tabs(cx))
                                             .child(self.canvas(viewport, cx))
-                                            .children(self.selection_toolbar(cx))
+                                            .children(self.floating_selection_toolbar(cx))
+                                            .children(self.floating_tools(cx))
                                             .children(self.jog_panel(cx))
                                             .children(self.canvas_area_overlays(cx)),
                                     )
                                     .children(self.dock_view(Dock::Bottom, bottom, cx)),
                             )
+                            .children(self.side_toolbars(ToolbarPlace::Right, cx))
                             .children(self.dock_view(Dock::Right, right, cx))
-                    }),
+                    })
+                    .children(self.toolbar_drop_zones(cx)),
             )
             .when(self.scene != Scene::Editor, |root| {
                 root.child(self.overlay(window.viewport_size(), cx))
@@ -23215,9 +23235,9 @@ mod tests {
     use super::Startup;
     use super::cmd;
     use super::{
-        CANVAS_BED_TOP, CANVAS_FIT_GAP, CANVAS_STATUS_HEIGHT, CANVAS_STATUS_INSET, FileAction,
-        Geometry, LocalUploadPhase, PrimitiveDraft, ProcessingDocumentOrdering, ProcessingDraft,
-        RequestKind, SHEET_TABS_HEIGHT, Scene, ShapeEscapeRoute, Studio, TextEntryControl, Tool,
+        CANVAS_FIT_GAP, CANVAS_STATUS_HEIGHT, CANVAS_STATUS_INSET, FileAction, Geometry,
+        LocalUploadPhase, PrimitiveDraft, ProcessingDocumentOrdering, ProcessingDraft, RequestKind,
+        SHEET_TABS_HEIGHT, Scene, ShapeEscapeRoute, Studio, TextEntryControl, Tool,
         TranslationChoice, Viewport, attribution_lines, bed_extent, canvas_escape_key,
         closed_text_stroke_contours, compact_typography_label, device_connection_label,
         distance_error_visible, distance_status_requires_candidate_invalidation,
@@ -30412,7 +30432,7 @@ mod tests {
                 assert!(studio.fit_view());
                 assert_eq!(studio.zoom_label(), "100% fit");
                 let bed = Viewport::new(&studio.document, extent, studio.zoom);
-                let bed_bottom = CANVAS_BED_TOP + studio.pan_y as f32 + bed.height;
+                let bed_bottom = studio.bed_top() + studio.pan_y as f32 + bed.height;
                 let status_top = canvas_height - CANVAS_STATUS_INSET - CANVAS_STATUS_HEIGHT;
                 assert!(
                     bed_bottom + CANVAS_FIT_GAP <= status_top + 0.01,

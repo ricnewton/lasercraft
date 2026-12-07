@@ -159,25 +159,33 @@ fn draw_rectangle(cx: &mut VisualTestContext, view: &Entity<Studio>) {
 }
 
 #[gpui::test]
-fn selection_toolbar_floats_over_the_canvas_only_while_something_is_selected(
-    cx: &mut TestAppContext,
-) {
+fn toolbars_dock_at_the_top_float_and_move_by_their_grips(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Toolbar, ToolbarPlace};
     let (view, cx) = open(cx, Studio::new());
-    // Wide enough for the rectangle tools on one row; narrower windows wrap.
     cx.simulate_resize(size(px(1600.), px(900.)));
     cx.run_until_parked();
-    assert!(cx.debug_bounds("selection-toolbar").is_none());
+    // Docked at the top by default, the selection toolbar keeps its strip
+    // while nothing is selected, so selecting never moves the bed.
+    let strip = bounds(cx, "top-strip");
+    assert!(bounds(cx, "selection-toolbar").bottom() <= bounds(cx, "canvas-area").top());
     let bed_before = bed_point(cx, &view, (0., 0.));
     draw_rectangle(cx, &view);
-    // A one-row toolbar sits between the ruler and the fitted bed, and
-    // selecting never moves the bed.
+    assert_eq!(bed_point(cx, &view, (0., 0.)), bed_before);
+    assert_eq!(bounds(cx, "top-strip"), strip);
+
+    // Floating, it shows only while something is selected and sits between
+    // the ruler and the fitted bed.
+    view.update_in(cx, |s, window, cx| {
+        s.perform_action(lasercraft::keymap::Action::DockSelectionToolbar, window, cx);
+    });
+    cx.run_until_parked();
+    let bed_floating = bed_point(cx, &view, (0., 0.));
     let toolbar = bounds(cx, "selection-toolbar");
     assert!(
-        toolbar.bottom() <= bed_before.y,
-        "{toolbar:?} {bed_before:?}"
+        toolbar.bottom() <= bed_floating.y,
+        "{toolbar:?} {bed_floating:?}"
     );
-    assert_eq!(bed_point(cx, &view, (0., 0.)), bed_before);
-    // The Objects segments select by operation; a click on empty bed clears.
+    assert!(toolbar.top() >= bounds(cx, "canvas-area").top());
     click(cx, "objects-subset-all");
     settle(cx, &view, "all selected", |studio| {
         studio.selection.observed.targets.len() == 1
@@ -189,6 +197,25 @@ fn selection_toolbar_floats_over_the_canvas_only_while_something_is_selected(
         studio.selection.observed.targets.is_empty()
     });
     assert!(cx.debug_bounds("selection-toolbar").is_none());
+
+    // Dragging the tools' grip to the right edge docks them there; to the
+    // top band, into the top strip.
+    let grip = center(cx, "grip-tools");
+    let window = bounds(cx, "canvas-area");
+    panel_drag(cx, grip, point(px(1590.), window.center().y));
+    let place = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |s, _| s.panels.toolbars.get(Toolbar::Tools))
+    };
+    assert_eq!(place(cx), ToolbarPlace::Right);
+    assert!(bounds(cx, "tools-toolbar").left() > bounds(cx, "canvas-area").right());
+    let grip = center(cx, "grip-tools");
+    let top = bounds(cx, "canvas-area").top();
+    panel_drag(cx, grip, point(px(800.), top + px(10.)));
+    assert_eq!(place(cx), ToolbarPlace::Top);
+    assert!(bounds(cx, "tools-toolbar").bottom() <= bounds(cx, "canvas-area").top());
+    // The shape menu opens below its button in the strip.
+    click(cx, "rail-6");
+    assert!(bounds(cx, "shape-menu").top() >= bounds(cx, "rail-6").bottom());
 }
 
 #[gpui::test]
@@ -5755,6 +5782,10 @@ fn object_filter_tabs_show_rows_and_ctrl_a_selects_what_is_shown(cx: &mut TestAp
     });
     // Shift-click range stays inside the filter: Score, Cut, Score filtered
     // to Score selects only the two Score rows.
+    // Draw the selection's toolbar, which may wrap the top strip onto a
+    // second row, before finding the next button.
+    view.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
     click(cx, "objects-subset-Score");
     let rows = view.read_with(cx, |studio, _| {
         studio
