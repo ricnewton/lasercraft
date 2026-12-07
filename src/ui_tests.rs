@@ -787,11 +787,15 @@ fn processes_a_design_to_the_simulator(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(output);
 }
 
-/// While the simulator runs a job, the processed part of the toolpath is drawn
-/// over the artwork and a progress bar fills; the device's finish completes it.
-#[gpui::test]
-fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
-    use super::prepared_preview_ui::{PreparedGeometry, processed_snapshot, stroke_runs};
+/// A drawn rectangle uploaded to the simulator, ready to start.
+fn rectangle_job_ready(
+    cx: &mut TestAppContext,
+) -> (
+    Harness,
+    Entity<Studio>,
+    &mut VisualTestContext,
+    std::path::PathBuf,
+) {
     // Studio events carry the finish that completes the attempt.
     let (simulator, owner, output) = connected_simulator(HarnessOptions {
         studio_events: true,
@@ -822,6 +826,15 @@ fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
             .as_ref()
             .is_some_and(|status| status.state == "prepared")
     });
+    (simulator, view, cx, output)
+}
+
+/// While the simulator runs a job, the processed part of the toolpath is drawn
+/// over the artwork and a progress bar fills; the device's finish completes it.
+#[gpui::test]
+fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
+    use super::prepared_preview_ui::{PreparedGeometry, processed_snapshot, stroke_runs};
+    let (simulator, view, cx, output) = rectangle_job_ready(cx);
     let handle = view.read_with(cx, |studio, _| studio.handle.clone());
     let ready = action(&handle, "job_progress", json!({}));
     assert_eq!(ready["fraction"], 0.0, "{ready}");
@@ -890,6 +903,55 @@ fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
         finished["done_path_length_mm"],
         finished["total_path_length_mm"]
     );
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
+/// After a confirmed Stop the head parks at the origin, so the progress head
+/// cross moves there; the processed part stays where the stop froze it.
+#[gpui::test]
+fn stopped_job_shows_the_head_parked_at_the_origin(cx: &mut TestAppContext) {
+    use super::prepared_preview_ui::processed_snapshot;
+    let (simulator, view, cx, output) = rectangle_job_ready(cx);
+    simulator.operator(json!({"action":"start"})).unwrap();
+    settle(cx, &view, "head moved off the origin", |studio| {
+        studio.running_job_progress().is_some_and(|progress| {
+            progress.state == "working"
+                && progress.done_path_length_mm > 0.
+                && (progress.position.x, progress.position.y) != (0., 0.)
+        })
+    });
+    let (handle, status) = view.read_with(cx, |studio, _| {
+        (
+            studio.handle.clone(),
+            studio.processing_status.clone().unwrap(),
+        )
+    });
+    action(
+        &handle,
+        "processing_command",
+        json!({"attempt_id":status.attempt_id,
+            "expected_connection_epoch":status.connection_epoch,"command":"stop"}),
+    );
+    settle(cx, &view, "stop confirmed", |studio| {
+        studio
+            .running_job_progress()
+            .is_some_and(|progress| progress.state == "stopped")
+    });
+    view.read_with(cx, |studio, _| {
+        let progress = studio.running_job_progress().unwrap();
+        assert!(progress.done_path_length_mm > 0., "{progress:?}");
+        let mut artwork = studio
+            .retained_attempt_picture()
+            .unwrap()
+            .view
+            .snapshot
+            .clone();
+        artwork.mode = lasercraft::playback::PlaybackMode::Artwork;
+        let head = processed_snapshot(&artwork, &progress).position.unwrap();
+        assert_eq!((head.x, head.y), (0., 0.));
+    });
     drop(view);
     drop(simulator);
     let _ = std::fs::remove_dir_all(output);
