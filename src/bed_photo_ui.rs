@@ -315,6 +315,25 @@ impl Studio {
                         cx.notify();
                     },
                 )),
+            )
+            .child(
+                button("bed-photo-markers", "Add corner markers".into(), false)
+                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
+                        this.hover_hint = (*on).then_some(
+                            "Engrave these at the bed's corners, or print them at 100 % and lay \
+                             them there: a photo showing all four places itself",
+                        );
+                        cx.notify();
+                    }))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.bed_photo_command(
+                            "add_bed_markers",
+                            json!({}),
+                            "Corner markers added at the bed's corners. Engrave them, or export \
+                             and print them at 100 %",
+                        );
+                        cx.notify();
+                    })),
             );
         let phone = self.phone_code(cx);
         let mut panel = div()
@@ -582,14 +601,20 @@ impl Studio {
         self.accept_file_choice(FileAction::ImportBedPhoto, guard, Some(path), cx);
     }
 
-    /// After a new photo is added: place it at the last marked corners when
-    /// it comes from the same spot, otherwise start marking. Returns the notice.
-    pub(super) fn place_new_bed_photo(&mut self) -> Notice {
+    /// After a new photo is added (`reply` is the import's): it is placed by
+    /// its corner markers when they show, else at the last marked corners
+    /// when it comes from the same spot, else marking starts. Returns the notice.
+    pub(super) fn place_new_bed_photo(&mut self, reply: Option<&serde_json::Value>) -> Notice {
         const REUSED: &str =
             "Bed photo added at your last corners. If it looks off, use Mark corners";
         let Some(photo) = self.document.bed_photo.as_ref() else {
             return Notice::info("Bed photo added");
         };
+        if reply.is_some_and(|r| r["found_markers"] == true) {
+            return Notice::done(
+                "Bed photo placed by its corner markers. If it looks off, use Mark corners",
+            );
+        }
         if photo.corners.is_some() {
             return Notice::done(REUSED);
         }
@@ -606,7 +631,9 @@ impl Studio {
             }
             _ => {
                 self.bed_photo.marking = Some(Vec::new());
-                Notice::info("Bed photo added; click the bed's four corners on it")
+                Notice::info(
+                    "No corner markers found in the photo; click the bed's four corners on it",
+                )
             }
         }
     }
