@@ -15,6 +15,9 @@ fn fields(generator: &Generator) -> &'static [(&'static str, &'static str)] {
             ("thickness_mm", "Material thickness (mm)"),
             ("finger_mm", "Finger width (mm, blank: auto)"),
             ("kerf_mm", "Kerf (mm)"),
+            ("width_dividers", "Dividers across the width"),
+            ("depth_dividers", "Dividers across the depth"),
+            ("sheet", "Sheet (when parts need several)"),
         ],
         Generator::Puzzle(_) => &[
             ("width_mm", "Width (mm)"),
@@ -35,14 +38,6 @@ fn fields(generator: &Generator) -> &'static [(&'static str, &'static str)] {
     }
 }
 
-fn title(generator: &Generator) -> &'static str {
-    match generator {
-        Generator::Box(_) => "Box",
-        Generator::Puzzle(_) => "Puzzle",
-        Generator::Tag(_) => "Tag",
-    }
-}
-
 pub(super) struct GeneratorDialog {
     /// The values as last read; the box's switches change it directly.
     pub generator: Generator,
@@ -51,6 +46,8 @@ pub(super) struct GeneratorDialog {
     pub error: Option<String>,
     /// Create was sent and its reply hasn't arrived yet.
     pub pending: bool,
+    /// How many sheets the parts need, as last created.
+    sheets: usize,
 }
 
 impl GeneratorDialog {
@@ -71,7 +68,9 @@ impl GeneratorDialog {
             };
         }
         serde_json::from_value(value).map_err(|_| {
-            "Enter whole numbers for rows, columns and seed (rows and columns up to 30)".into()
+            "Enter whole numbers for rows, columns, seed, dividers and sheet (up to 30 rows and \
+             columns, 255 dividers or sheets)"
+                .into()
         })
     }
 }
@@ -110,6 +109,7 @@ impl Studio {
             focus,
             error: None,
             pending: false,
+            sheets: 1,
         });
     }
 
@@ -117,14 +117,15 @@ impl Studio {
         let Some(dialog) = self.generator.as_mut().filter(|d| !d.pending) else {
             return;
         };
+        let bed = (self.document.width_mm, self.document.height_mm);
         let generator = dialog.read(cx).and_then(|generator| {
             generator
-                .outlines()
-                .map(|_| generator)
+                .parts(bed)
+                .map(|(_, sheets)| (generator, sheets))
                 .map_err(|e| e.to_string())
         });
-        let generator = match generator {
-            Ok(generator) => generator,
+        let (generator, sheets) = match generator {
+            Ok(created) => created,
             Err(error) => {
                 dialog.error = Some(error);
                 return;
@@ -135,6 +136,7 @@ impl Studio {
             return;
         }
         dialog.generator = generator.clone();
+        dialog.sheets = sheets;
         dialog.error = None;
         dialog.pending = true;
         let mut arguments = serde_json::to_value(&generator).unwrap_or_default();
@@ -159,10 +161,24 @@ impl Studio {
         dialog.pending = false;
         match ok {
             Some(true) => {
-                self.message = Notice::done(format!(
-                    "{} added; Undo removes it",
-                    title(&dialog.generator)
-                ));
+                let title = dialog.generator.title();
+                let sheets = dialog.sheets;
+                self.message = Notice::done(match &dialog.generator {
+                    Generator::Box(p) if sheets > 1 && usize::from(p.sheet) < sheets => format!(
+                        "{title} sheet {} of {sheets} added, set to Cut. For the next one, \
+                         add a sheet and open Box again",
+                        p.sheet
+                    ),
+                    _ => format!("{title} added, set to Cut; Undo removes it"),
+                });
+                // Box opens again with these values, on the next sheet.
+                if let Generator::Box(p) = &dialog.generator {
+                    let next = usize::from(p.sheet) < sheets;
+                    self.last_box = Some(BoxParams {
+                        sheet: if next { p.sheet + 1 } else { 1 },
+                        ..p.clone()
+                    });
+                }
                 self.generator = None;
             }
             Some(false) => dialog.error = Some(std::mem::take(&mut self.message).text),
@@ -189,7 +205,7 @@ impl Studio {
             (
                 "applications-box",
                 "Box",
-                Some(Generator::Box(BoxParams::default())),
+                Some(Generator::Box(self.last_box.clone().unwrap_or_default())),
             ),
             (
                 "applications-puzzle",
@@ -329,7 +345,7 @@ impl Studio {
             .id("generator-panel")
             .track_focus(&dialog.focus)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(div().text_size(px(14.)).child(title(&dialog.generator)))
+            .child(div().text_size(px(14.)).child(dialog.generator.title()))
             .child(grid)
             .when_some(
                 match &dialog.generator {

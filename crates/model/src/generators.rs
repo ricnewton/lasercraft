@@ -1,6 +1,8 @@
-//! Generators (Studio's Applications): a finger-joint box, a jigsaw puzzle and
-//! a tag, as compound outlines in millimetres with their top-left at (0, 0).
-//! Pure; the controller places them on the canvas.
+//! Generators (Studio's Applications): a finger-joint box with optional
+//! dividers, a jigsaw puzzle and a tag, as named compound outlines in
+//! millimetres with their top-left at (0, 0). A box's parts are packed onto
+//! as many bed-sized sheets as they need. Pure; the controller places them on
+//! the canvas.
 use crate::compound::{CompoundOutline, OutlineContour};
 use crate::curves::CurveSegment;
 use crate::model::{DocumentError, Point};
@@ -13,6 +15,9 @@ pub const MAX_FINGERS: usize = 99;
 pub const MAX_PUZZLE_SIDE: u8 = 30;
 /// Space between box panels laid out flat.
 const PANEL_GAP_MM: f64 = 4.;
+pub const MAX_DIVIDERS: u8 = 20;
+/// Narrowest compartment dividers may leave.
+const MIN_COMPARTMENT_MM: f64 = 5.;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -22,23 +27,37 @@ pub enum Generator {
     Tag(TagParams),
 }
 
-/// A closed box with finger joints on every edge, its panels laid out flat.
+/// A finger-joint box, its parts laid out flat, with optional dividers.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 pub struct BoxParams {
     pub width_mm: f64,
     pub depth_mm: f64,
     pub height_mm: f64,
-    /// The sizes are inside measurements (outer = inner + 2 × thickness).
+    /// The sizes are inside measurements (outer = inner + 2 × thickness, or
+    /// height + 1 × thickness for an open box).
     pub inner: bool,
     pub thickness_mm: f64,
     /// Nominal finger width; null picks 2.5 × thickness (less on short
     /// edges). Each edge gets an odd count of equal fingers at least this wide.
     pub finger_mm: Option<f64>,
-    /// Kerf compensation: outlines grow by half of it on every side.
+    /// Kerf compensation: outlines grow by half of it on every side and
+    /// holes shrink by half, so parts come out at their drawn size.
     pub kerf_mm: f64,
     /// Leave out the lid.
     pub open_top: bool,
+    /// Dividers running front to back, splitting the width into equal
+    /// compartments. They slot into the front and back walls.
+    #[schemars(range(max = 20))]
+    pub width_dividers: u8,
+    /// Dividers running side to side, splitting the depth into equal
+    /// compartments. They slot into the side walls and cross the other
+    /// dividers with half-depth slots.
+    #[schemars(range(max = 20))]
+    pub depth_dividers: u8,
+    /// When the parts need more than one bed, which bedful to add, from 1.
+    #[schemars(range(min = 1))]
+    pub sheet: u8,
 }
 impl Default for BoxParams {
     fn default() -> Self {
@@ -51,10 +70,12 @@ impl Default for BoxParams {
             finger_mm: None,
             kerf_mm: 0.,
             open_top: false,
+            width_dividers: 0,
+            depth_dividers: 0,
+            sheet: 1,
         }
     }
 }
-
 /// A jigsaw puzzle: the border and the cut lines between pieces, each line
 /// drawn once.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -110,35 +131,127 @@ impl Default for TagParams {
     }
 }
 
+/// One shape to add, with the name it gets in the object list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Part {
+    pub name: &'static str,
+    pub outline: CompoundOutline,
+}
+
 impl Generator {
-    /// One outline per shape to add, or a plain refusal of the parameters.
-    pub fn outlines(&self) -> Result<Vec<CompoundOutline>, DocumentError> {
+    /// What the objects list calls the added shapes (and their group).
+    pub fn title(&self) -> &'static str {
         match self {
-            Self::Box(p) => {
-                let gap = PANEL_GAP_MM + p.kerf_mm;
-                let (mut x, mut y, mut row_height) = (0., 0., 0f64);
-                let mut outlines = Vec::new();
-                for (index, panel) in box_panels(p)?.into_iter().enumerate() {
-                    // Two panels a row: the matching pairs side by side, so
-                    // a box up to about 145 mm wide fits a 300 mm bed.
-                    if index > 0 && index % 2 == 0 {
-                        (x, y, row_height) = (0., y + row_height + gap, 0.);
-                    }
-                    let (left, top, right, bottom) = extent(&panel);
-                    let at: Vec<_> = panel
-                        .iter()
-                        .map(|q| point(q.x - left + x, q.y - top + y))
-                        .collect();
-                    outlines.push(polygon(&at));
-                    x += right - left + gap;
-                    row_height = row_height.max(bottom - top);
-                }
-                Ok(outlines)
-            }
-            Self::Puzzle(p) => puzzle(p),
-            Self::Tag(p) => tag(p).map(|outline| vec![outline]),
+            Self::Box(_) => "Box",
+            Self::Puzzle(_) => "Puzzle",
+            Self::Tag(_) => "Tag",
         }
     }
+
+    /// The parts to add, for a bed `bed` (width, height) mm, and how many
+    /// bedfuls ("sheets") the parts need; a box adds the sheet its
+    /// parameters ask for. Or a plain refusal of the parameters.
+    pub fn parts(&self, bed: (f64, f64)) -> Result<(Vec<Part>, usize), DocumentError> {
+        let named = |names: &[&'static str], outlines: Vec<CompoundOutline>| {
+            let parts = names
+                .iter()
+                .zip(outlines)
+                .map(|(&name, outline)| Part { name, outline });
+            (parts.collect(), 1)
+        };
+        match self {
+            Self::Box(p) => box_sheet(p, bed),
+            Self::Puzzle(p) => Ok(named(&["Puzzle border", "Puzzle cuts"], puzzle(p)?)),
+            Self::Tag(p) => Ok(named(&["Tag"], vec![tag(p)?])),
+        }
+    }
+}
+
+/// Lay the box's parts out on as few beds as a simple shelf packing finds,
+/// tallest first, and return the asked-for sheet in part order.
+fn box_sheet(p: &BoxParams, bed: (f64, f64)) -> Result<(Vec<Part>, usize), DocumentError> {
+    let parts = box_parts(p)?;
+    let gap = PANEL_GAP_MM + p.kerf_mm;
+    let sizes: Vec<_> = parts
+        .iter()
+        .map(|(name, contours)| {
+            let (l, t, r, b) = extent(&contours[0]);
+            (*name, r - l, b - t)
+        })
+        .collect();
+    if let Some((name, w, h)) = sizes.iter().find(|(_, w, h)| *w > bed.0 || *h > bed.1) {
+        return Err(format!(
+            "The {} is {w:.0} × {h:.0} mm, larger than the {:.0} × {:.0} mm bed; make the box smaller",
+            name.to_lowercase(),
+            bed.0,
+            bed.1
+        )
+        .into());
+    }
+    let mut order: Vec<usize> = (0..parts.len()).collect();
+    order.sort_by(|&a, &b| sizes[b].2.total_cmp(&sizes[a].2));
+    // Per sheet: its shelves as (top, height, next free x).
+    let mut sheets: Vec<Vec<(f64, f64, f64)>> = Vec::new();
+    let mut placed = vec![(0, 0., 0.); parts.len()];
+    for index in order {
+        let (_, w, h) = sizes[index];
+        // The first shelf with room, else a new shelf on the first sheet with
+        // room, else a new sheet.
+        let fits = |&(_, height, x): &(f64, f64, f64)| h <= height && x + w <= bed.0;
+        let (sheet, row) = match sheets
+            .iter()
+            .enumerate()
+            .find_map(|(s, shelves)| shelves.iter().position(fits).map(|row| (s, row)))
+        {
+            Some(found) => found,
+            None => {
+                let top = |shelves: &Vec<(f64, f64, f64)>| {
+                    shelves.last().map_or(0., |(y, height, _)| y + height + gap)
+                };
+                let sheet = match sheets.iter().position(|s| top(s) + h <= bed.1) {
+                    Some(sheet) => sheet,
+                    None => {
+                        sheets.push(Vec::new());
+                        sheets.len() - 1
+                    }
+                };
+                let y = top(&sheets[sheet]);
+                sheets[sheet].push((y, h, 0.));
+                (sheet, sheets[sheet].len() - 1)
+            }
+        };
+        let shelf = &mut sheets[sheet][row];
+        placed[index] = (sheet, shelf.2, shelf.0);
+        shelf.2 += w + gap;
+    }
+    let count = sheets.len();
+    if !(1..=count).contains(&usize::from(p.sheet)) {
+        return Err(format!("The parts fit on {count} sheet(s); pick sheet 1 to {count}").into());
+    }
+    let parts = parts
+        .into_iter()
+        .zip(placed)
+        .filter(|(_, (sheet, _, _))| sheet + 1 == usize::from(p.sheet))
+        .map(|((name, contours), (_, x, y))| {
+            let (left, top, _, _) = extent(&contours[0]);
+            // Holes first, so a job in drawing order cuts them before the
+            // outline frees the part.
+            let contours = contours[1..].iter().chain(&contours[..1]).map(|contour| {
+                let at: Vec<_> = contour
+                    .iter()
+                    .map(|q| point(q.x - left + x, q.y - top + y))
+                    .collect();
+                polygon(&at).contours.remove(0)
+            });
+            Part {
+                name,
+                outline: CompoundOutline {
+                    contours: contours.collect(),
+                },
+            }
+        })
+        .collect();
+    Ok((parts, count))
 }
 
 fn point(x: f64, y: f64) -> Point {
@@ -183,11 +296,61 @@ enum Edge {
     Slots(usize),
 }
 
-/// Panels in local coordinates, kerf applied: front, back, left, right,
-/// bottom, then the top unless the box is open. Front and back hold tabs on
+/// An odd count (at least 3, at most [`MAX_FINGERS`]) of fingers at least
+/// `finger` wide along `length`, or what to change.
+fn finger_count(name: &str, length: f64, finger: f64) -> Result<usize, DocumentError> {
+    let count = (length / finger + 1e-9).floor().max(0.) as usize;
+    let count = count.saturating_sub(1 - count % 2);
+    if count < 3 {
+        return Err(format!(
+            "{name} is too short for 3 fingers of {finger:.1} mm; make it larger or the fingers narrower"
+        )
+        .into());
+    }
+    if count > MAX_FINGERS {
+        return Err(format!(
+            "{name} would need {count} fingers (at most {MAX_FINGERS}); use wider fingers"
+        )
+        .into());
+    }
+    Ok(count)
+}
+
+/// Auto finger width: 2.5 × thickness, narrower (down to the thickness) so
+/// `length` still takes 3 fingers.
+fn finger_width(p: &BoxParams, length: f64) -> f64 {
+    let t = p.thickness_mm;
+    p.finger_mm.unwrap_or((2.5 * t).min(length / 3.).max(t))
+}
+
+/// Centres of `count` dividers `t` thick that split the inside of an outer
+/// side `outer` into equal compartments, or what to change.
+fn divider_centres(name: &str, outer: f64, t: f64, count: u8) -> Result<Vec<f64>, DocumentError> {
+    let n = f64::from(count);
+    let compartment = (outer - 2. * t - n * t) / (n + 1.);
+    if count > MAX_DIVIDERS || compartment < MIN_COMPARTMENT_MM {
+        return Err(format!(
+            "{count} {name} dividers leave compartments {compartment:.1} mm wide; use fewer \
+             (compartments need at least {MIN_COMPARTMENT_MM} mm, and at most {MAX_DIVIDERS} dividers)"
+        )
+        .into());
+    }
+    Ok((1..=count)
+        .map(|i| t + f64::from(i) * compartment + (f64::from(i) - 0.5) * t)
+        .collect())
+}
+
+/// A part's name and its outline (clockwise on screen) then its holes.
+type NamedContours = (&'static str, Vec<Vec<Point>>);
+
+/// Parts in local coordinates, kerf applied, each as its outline (clockwise
+/// on screen) then its holes: front, back, left, right, bottom, the top
+/// unless the box is open, then the dividers. Front and back hold tabs on
 /// every edge and own the box corners; left and right hold tabs against
-/// bottom and top; bottom and top hold slots only.
-fn box_panels(p: &BoxParams) -> Result<Vec<Vec<Point>>, DocumentError> {
+/// bottom and top; bottom and top hold slots only. Dividers stand on the
+/// bottom, reach the top of an open box (the lid otherwise), push tabs
+/// through holes in the walls and cross each other with half-height slots.
+fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
     let t = p.thickness_mm;
     if !(t.is_finite() && (0.5..=20.).contains(&t)) {
         return Err("Material thickness must be between 0.5 and 20 mm".into());
@@ -200,82 +363,168 @@ fn box_panels(p: &BoxParams) -> Result<Vec<Vec<Point>>, DocumentError> {
     if !(p.kerf_mm.is_finite() && (0. ..=1.).contains(&p.kerf_mm)) {
         return Err("Kerf must be between 0 and 1 mm".into());
     }
-    let grow = if p.inner { 2. * t } else { 0. };
+    let lids = if p.open_top { 1. } else { 2. };
     let mut sizes = [0.; 3];
     let mut fingers = [0; 3];
-    for (i, (name, size)) in [
-        ("Width", p.width_mm),
-        ("Depth", p.depth_mm),
-        ("Height", p.height_mm),
+    for (i, (name, size, grow)) in [
+        ("Width", p.width_mm, 2. * t),
+        ("Depth", p.depth_mm, 2. * t),
+        ("Height", p.height_mm, lids * t),
     ]
     .into_iter()
     .enumerate()
     {
-        let outer = size + grow;
+        let outer = size + if p.inner { grow } else { 0. };
         if !size_ok(outer, 10.) {
             return Err(format!("{name} must be between 10 and {MAX_SIZE_MM} mm outside").into());
         }
-        // Auto: 2.5 × thickness, narrower (down to the thickness) on short edges.
-        let finger = p
-            .finger_mm
-            .unwrap_or((2.5 * t).min((outer - 2. * t) / 3.).max(t));
-        let count = ((outer - 2. * t) / finger + 1e-9).floor().max(0.) as usize;
-        let count = count.saturating_sub(1 - count % 2);
-        if count < 3 {
-            return Err(format!(
-                "{name} is too short for 3 fingers of {finger} mm; make it larger or the fingers narrower"
-            )
-            .into());
-        }
-        if count > MAX_FINGERS {
-            return Err(format!(
-                "{name} would need {count} fingers (at most {MAX_FINGERS}); use wider fingers"
-            )
-            .into());
-        }
-        (sizes[i], fingers[i]) = (outer, count);
+        let length = outer - 2. * t;
+        (sizes[i], fingers[i]) = (outer, finger_count(name, length, finger_width(p, length))?);
     }
     let [w, d, h] = sizes;
     let [nx, ny, nz] = fingers;
+    let across = divider_centres("front-to-back", w, t, p.width_dividers)?;
+    let along = divider_centres("side-to-side", d, t, p.depth_dividers)?;
+    // Dividers: their height, the wall's y at their top, and the tab rows
+    // (y ranges from their top) their ends push through the walls.
+    let divider = h - lids * t;
+    let top = if p.open_top { 0. } else { t };
+    let tabs: Vec<(f64, f64)> = if across.is_empty() && along.is_empty() {
+        Vec::new()
+    } else {
+        let count = finger_count("Divider height", divider, finger_width(p, divider))?;
+        let step = divider / count as f64;
+        (1..count)
+            .step_by(2)
+            .map(|i| (i as f64 * step, (i + 1) as f64 * step))
+            .collect()
+    };
     let lid = |edge| if p.open_top { Edge::Free } else { edge };
-    let front = (
+    let wall = |a, edges, centres: &[f64]| {
+        let mut contours = vec![panel(a, h, t, edges)];
+        for &x in centres {
+            for &(y0, y1) in &tabs {
+                let (x0, x1, y0, y1) = (x - t / 2., x + t / 2., top + y0, top + y1);
+                contours.push(vec![
+                    point(x0, y0),
+                    point(x0, y1),
+                    point(x1, y1),
+                    point(x1, y0),
+                ]);
+            }
+        }
+        contours
+    };
+    let front = wall(
         w,
-        h,
         [
             lid(Edge::Tabs(nx)),
             Edge::Tabs(nz),
             Edge::Tabs(nx),
             Edge::Tabs(nz),
         ],
+        &across,
     );
-    let side = (
+    let side = wall(
         d,
-        h,
         [
             lid(Edge::Tabs(ny)),
             Edge::Slots(nz),
             Edge::Tabs(ny),
             Edge::Slots(nz),
         ],
+        &along,
     );
-    let bottom = (
+    let bottom = vec![panel(
         w,
         d,
+        t,
         [
             Edge::Slots(nx),
             Edge::Slots(ny),
             Edge::Slots(nx),
             Edge::Slots(ny),
         ],
-    );
-    let mut panels = vec![front, front, side, side, bottom];
+    )];
+    let mut parts = vec![
+        ("Front", front.clone()),
+        ("Back", front),
+        ("Left side", side.clone()),
+        ("Right side", side),
+        ("Bottom", bottom.clone()),
+    ];
     if !p.open_top {
-        panels.push(bottom);
+        parts.push(("Lid", bottom));
     }
-    Ok(panels
+    let cross = |length, crossings: &[f64], from_top| {
+        vec![divider_panel(
+            length, divider, t, &tabs, crossings, from_top,
+        )]
+    };
+    for _ in &across {
+        parts.push(("Front-to-back divider", cross(d, &along, true)));
+    }
+    for _ in &along {
+        parts.push(("Side-to-side divider", cross(w, &across, false)));
+    }
+    let k = p.kerf_mm / 2.;
+    Ok(parts
         .into_iter()
-        .map(|(a, b, edges)| grown(&panel(a, b, t, edges), p.kerf_mm / 2.))
+        .map(|(name, contours)| {
+            // Outlines grow and holes (drawn the other way round) shrink.
+            let contours = contours.iter().map(|c| grown(c, k)).collect();
+            (name, contours)
+        })
         .collect())
+}
+
+/// A divider `length` long (end tabs included) and `height` tall, clockwise
+/// on screen from its top-left: `tabs` on both ends `t` deep, and a slot
+/// `t` wide and half the height at every crossing, from the top or bottom.
+fn divider_panel(
+    length: f64,
+    height: f64,
+    t: f64,
+    tabs: &[(f64, f64)],
+    crossings: &[f64],
+    from_top: bool,
+) -> Vec<Point> {
+    let half = height / 2.;
+    let mut out = vec![point(t, 0.)];
+    let slot = |out: &mut Vec<Point>, x0: f64, x1: f64, edge: f64| {
+        out.extend([
+            point(x0, edge),
+            point(x0, half),
+            point(x1, half),
+            point(x1, edge),
+        ]);
+    };
+    if from_top {
+        for &x in crossings {
+            slot(&mut out, x - t / 2., x + t / 2., 0.);
+        }
+    }
+    out.push(point(length - t, 0.));
+    for &(y0, y1) in tabs {
+        let x = length - t;
+        out.extend([
+            point(x, y0),
+            point(length, y0),
+            point(length, y1),
+            point(x, y1),
+        ]);
+    }
+    out.push(point(length - t, height));
+    if !from_top {
+        for &x in crossings.iter().rev() {
+            slot(&mut out, x + t / 2., x - t / 2., height);
+        }
+    }
+    out.push(point(t, height));
+    for &(y0, y1) in tabs.iter().rev() {
+        out.extend([point(t, y1), point(0., y1), point(0., y0), point(t, y0)]);
+    }
+    simplify(out)
 }
 
 /// A rectangular panel `a` × `b` with fingers `t` deep, clockwise on screen
@@ -519,6 +768,18 @@ fn tag(p: &TagParams) -> Result<CompoundOutline, DocumentError> {
 mod tests {
     use super::*;
 
+    const BED: (f64, f64) = (300., 300.);
+
+    trait Outlines {
+        fn outlines(&self) -> Result<Vec<CompoundOutline>, DocumentError>;
+    }
+    impl Outlines for Generator {
+        fn outlines(&self) -> Result<Vec<CompoundOutline>, DocumentError> {
+            let (parts, _) = self.parts(BED)?;
+            Ok(parts.into_iter().map(|part| part.outline).collect())
+        }
+    }
+
     fn inside(polygon: &[Point], x: f64, y: f64) -> bool {
         let mut inside = false;
         for (i, a) in polygon.iter().enumerate() {
@@ -530,11 +791,16 @@ mod tests {
         inside
     }
 
+    /// Whether a part (outline then holes) has material at a point.
+    fn material(part: &[Vec<Point>], x: f64, y: f64) -> bool {
+        inside(&part[0], x, y) && !part[1..].iter().any(|hole| inside(hole, x, y))
+    }
+
     /// Walk the shared bar of two mating edges: at every point exactly one
-    /// panel has material. Returns how many separate tabs the first one has.
+    /// part has material. Returns how many separate tabs the first one has.
     fn mate(
-        (a, at_a): (&[Point], impl Fn(f64) -> (f64, f64)),
-        (b, at_b): (&[Point], impl Fn(f64) -> (f64, f64)),
+        (a, at_a): (&[Vec<Point>], impl Fn(f64) -> (f64, f64)),
+        (b, at_b): (&[Vec<Point>], impl Fn(f64) -> (f64, f64)),
         length: f64,
     ) -> usize {
         let (mut tabs, mut previous) = (0, false);
@@ -542,18 +808,22 @@ mod tests {
             let s = (i as f64 + 0.5) / 2000. * length;
             let (ax, ay) = at_a(s);
             let (bx, by) = at_b(s);
-            let here = inside(a, ax, ay);
-            assert_ne!(here, inside(b, bx, by), "both or neither panel at {s} mm");
+            let here = material(a, ax, ay);
+            assert_ne!(here, material(b, bx, by), "both or neither part at {s} mm");
             tabs += usize::from(here && !previous);
             previous = here;
         }
         tabs
     }
 
+    fn contours(p: &BoxParams) -> Vec<Vec<Vec<Point>>> {
+        box_parts(p).unwrap().into_iter().map(|(_, c)| c).collect()
+    }
+
     #[test]
     fn box_joints_mate_on_every_edge() {
         let p = BoxParams::default();
-        let panels = box_panels(&p).unwrap();
+        let panels = contours(&p);
         assert_eq!(panels.len(), 6);
         let (w, d, h, t) = (80., 60., 40., 3.);
         let [front, _, left, _, bottom, top] = &panels[..] else {
@@ -578,53 +848,184 @@ mod tests {
     }
 
     #[test]
-    fn box_panels_lay_out_two_a_row() {
+    fn dividers_push_through_the_walls_and_cross_each_other() {
+        let (t, w, d, h) = (3., 120., 90., 50.);
+        let p = BoxParams {
+            width_mm: w,
+            depth_mm: d,
+            height_mm: h,
+            open_top: true,
+            width_dividers: 2,
+            depth_dividers: 1,
+            ..BoxParams::default()
+        };
+        let parts = box_parts(&p).unwrap();
+        let names: Vec<_> = parts.iter().map(|(name, _)| *name).collect();
+        assert_eq!(
+            names,
+            [
+                "Front",
+                "Back",
+                "Left side",
+                "Right side",
+                "Bottom",
+                "Front-to-back divider",
+                "Front-to-back divider",
+                "Side-to-side divider"
+            ]
+        );
+        let parts: Vec<_> = parts.into_iter().map(|(_, c)| c).collect();
+        let [front, _, left, _, bottom, across, _, along] = &parts[..] else {
+            unreachable!()
+        };
+        // Three equal compartments across 114 mm less two 3 mm dividers,
+        // two across 84 mm less one.
+        let compartment = (w - 2. * t - 2. * t) / 3.;
+        let x1 = t + compartment + t / 2.;
+        let y1 = d / 2.;
+        // An open box's dividers stand on the bottom and reach the top.
+        let height = h - t;
+        let (l, top, r, b) = extent(&across[0]);
+        assert!((r - l - d).abs() < 1e-9 && (b - top - height).abs() < 1e-9);
+        assert_eq!(extent(&along[0]).2, w);
+        // Divider ends against the walls: along the middle of the wall's
+        // thickness, the divider has material exactly where the wall has a
+        // hole, and the holes are inside the wall, clear of its fingers.
+        let holes = mate((across, |s| (t / 2., s)), (front, |s| (x1, s)), height);
+        assert_eq!(holes, 2, "5 fingers on 47 mm: 2 tabs");
+        assert_eq!(front.len(), 1 + 2 * 2, "two holes per divider");
+        mate((along, |s| (t / 2., s)), (left, |s| (y1, s)), height);
+        for hole in &front[1..] {
+            let (l, top, r, b) = extent(hole);
+            assert!(
+                (r - l - t).abs() < 1e-9,
+                "a hole is as wide as the material"
+            );
+            assert!(l > t && r < w - t && top > 0. && b < h - t);
+        }
+        // Where they cross, exactly one divider has material at every height:
+        // the front-to-back one is slotted from the top, the other from the
+        // bottom, each half way and as wide as the material.
+        mate((across, |s| (y1, s)), (along, |s| (x1, s)), height);
+        for (x, open) in [(y1 + t / 2. - 0.01, true), (y1 + t / 2. + 0.01, false)] {
+            assert_eq!(!material(across, x, 1.), open);
+        }
+        // Dividers rest on the bottom without holes in it.
+        assert_eq!(bottom.len(), 1);
+    }
+
+    #[test]
+    fn kerf_grows_outlines_and_shrinks_holes() {
+        let (t, kerf) = (3., 0.2);
+        let p = BoxParams {
+            kerf_mm: kerf,
+            width_dividers: 1,
+            ..BoxParams::default()
+        };
+        let parts = contours(&p);
+        let (l, top, r, b) = extent(&parts[0][0]);
+        assert!((r - l - 80.2).abs() < 1e-9 && (b - top - 40.2).abs() < 1e-9);
+        let hole = extent(&parts[0][1]);
+        assert!((hole.2 - hole.0 - (t - kerf)).abs() < 1e-9, "{hole:?}");
+        // A closed box's divider stops under the lid; its end tabs grow
+        // by the kerf like any outline.
+        let divider = extent(&parts[6][0]);
+        assert!((divider.2 - divider.0 - 60.2).abs() < 1e-9);
+        assert!((divider.3 - divider.1 - (40. - 2. * t + kerf)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn box_parts_share_beds_and_report_the_sheets() {
         let coaster_box = BoxParams {
             width_mm: 92.,
             depth_mm: 92.,
             height_mm: 32.,
             ..BoxParams::default()
         };
-        let outlines = Generator::Box(coaster_box).outlines().unwrap();
-        let bounds: Vec<_> = outlines
+        let (parts, sheets) = Generator::Box(coaster_box).parts(BED).unwrap();
+        assert_eq!((parts.len(), sheets), (6, 1));
+        let bounds: Vec<_> = parts
             .iter()
-            .map(|o| o.analytic_bounds(Default::default()).unwrap())
+            .map(|p| p.outline.analytic_bounds(Default::default()).unwrap())
             .collect();
         let right = bounds.iter().map(|b| b.x + b.width).fold(0., f64::max);
         let bottom = bounds.iter().map(|b| b.y + b.height).fold(0., f64::max);
-        assert!(right < 200. && bottom < 200., "{right} × {bottom}");
-        for pair in bounds.chunks(2) {
-            assert_eq!(pair[0].y, pair[1].y, "a pair shares its row");
+        assert!(right <= 300. && bottom <= 300., "{right} × {bottom}");
+        // A shoe-box-sized open box with dividers needs several beds: every
+        // part lands on exactly one, inside it, apart from the others.
+        let shoe = BoxParams {
+            width_mm: 250.,
+            depth_mm: 150.,
+            height_mm: 100.,
+            open_top: true,
+            width_dividers: 1,
+            depth_dividers: 1,
+            ..BoxParams::default()
+        };
+        let (_, sheets) = Generator::Box(shoe.clone()).parts(BED).unwrap();
+        assert!(sheets > 1);
+        let mut names = Vec::new();
+        for sheet in 1..=sheets {
+            let p = BoxParams {
+                sheet: sheet as u8,
+                ..shoe.clone()
+            };
+            let (parts, count) = Generator::Box(p).parts(BED).unwrap();
+            assert_eq!(count, sheets);
+            let bounds: Vec<_> = parts
+                .iter()
+                .map(|p| p.outline.analytic_bounds(Default::default()).unwrap())
+                .collect();
+            for (i, a) in bounds.iter().enumerate() {
+                assert!(a.x >= -1e-9 && a.x + a.width <= 300. && a.y + a.height <= 300.);
+                for b in &bounds[i + 1..] {
+                    let apart = a.x + a.width < b.x
+                        || b.x + b.width < a.x
+                        || a.y + a.height < b.y
+                        || b.y + b.height < a.y;
+                    assert!(apart, "parts overlap: {a:?} {b:?}");
+                }
+            }
+            names.extend(parts.iter().map(|p| p.name));
         }
+        assert_eq!(names.len(), 7, "five panels and two dividers");
+        let past = BoxParams {
+            sheet: sheets as u8 + 1,
+            ..shoe.clone()
+        };
+        let error = Generator::Box(past).parts(BED).unwrap_err().to_string();
+        assert!(
+            error.contains(&format!("pick sheet 1 to {sheets}")),
+            "{error}"
+        );
+        let wide = BoxParams {
+            width_mm: 320.,
+            ..shoe
+        };
+        let error = Generator::Box(wide).parts(BED).unwrap_err().to_string();
+        assert_eq!(
+            error,
+            "The front is 320 × 100 mm, larger than the 300 × 300 mm bed; make the box smaller"
+        );
     }
 
     #[test]
-    fn box_sizes_kerf_and_open_top() {
+    fn inside_sizes_add_the_walls_once_for_an_open_box() {
         let inner = BoxParams {
             inner: true,
-            kerf_mm: 0.2,
             open_top: true,
             ..BoxParams::default()
         };
-        let panels = box_panels(&inner).unwrap();
+        let panels = contours(&inner);
         assert_eq!(panels.len(), 5);
-        let (l, t, r, b) = extent(&panels[0]);
-        assert!((r - l - 86.2).abs() < 1e-9 && (b - t - 46.2).abs() < 1e-9);
-        let outlines = Generator::Box(inner).outlines().unwrap();
-        assert_eq!(outlines.len(), 5);
-        let bounds: Vec<_> = outlines
-            .iter()
-            .map(|o| o.analytic_bounds(Default::default()).unwrap())
-            .collect();
-        for (i, a) in bounds.iter().enumerate() {
-            for b in &bounds[i + 1..] {
-                let apart = a.x + a.width < b.x
-                    || b.x + b.width < a.x
-                    || a.y + a.height < b.y
-                    || b.y + b.height < a.y;
-                assert!(apart, "panels overlap: {a:?} {b:?}");
-            }
-        }
+        let (l, t, r, b) = extent(&panels[0][0]);
+        assert!((r - l - 86.).abs() < 1e-9 && (b - t - 43.).abs() < 1e-9);
+        let closed = BoxParams {
+            open_top: false,
+            ..inner
+        };
+        let (_, t, _, b) = extent(&contours(&closed)[0][0]);
+        assert!((b - t - 46.).abs() < 1e-9);
     }
 
     #[test]
@@ -653,6 +1054,13 @@ mod tests {
             ..BoxParams::default()
         };
         assert!(error(Generator::Box(huge)).contains("between 10 and 1000"));
+        let crowded = BoxParams {
+            width_dividers: 9,
+            ..BoxParams::default()
+        };
+        assert!(
+            error(Generator::Box(crowded)).contains("9 front-to-back dividers leave compartments")
+        );
         let one = PuzzleParams {
             rows: 1,
             columns: 1,
