@@ -11473,6 +11473,13 @@ impl Studio {
         if let Some(attempt) = device.frame.clone() {
             self.local_frame.observe_attempt(&attempt);
             changed |= self.framing.observe_shared_attempt(attempt);
+            // The device finished the outline: go back to Start framing.
+            if self.scene == Scene::Framing
+                && self.frame_queue.is_none()
+                && self.framing.device_finished()
+            {
+                self.start_frame_queue();
+            }
         }
         let connection = device.connection.clone();
         if self.local_frame.token_current(&job) == Some(false)
@@ -11664,8 +11671,7 @@ impl Studio {
                             studio.local_frame.observe_attempt(&attempt);
                         }
                         studio.framing.observe_shared_attempt(attempt);
-                        studio.framing.message =
-                            "Framing setup started. Use Stop when finished.".into();
+                        studio.framing.message = "Framing setup started.".into();
                     }
                     Err(error) => {
                         studio.observe_frame();

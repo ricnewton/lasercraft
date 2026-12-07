@@ -231,6 +231,21 @@ fn declared(header: &[u8]) -> Result<usize, ProtocolError> {
     }
     Ok(n + 10)
 }
+/// Keeps the last 64 received packets, decoded, as bounded diagnostics.
+pub fn record_packet(trace: &mut Vec<Value>, frame: &[u8]) {
+    if trace.len() == 64 {
+        trace.remove(0);
+    }
+    let value = if frame.len() <= 2048 {
+        body(frame, 4)
+            .ok()
+            .and_then(|body| serde_json::from_slice(body).ok())
+            .unwrap_or_else(|| json!({"invalid_frame_bytes":frame.len()}))
+    } else {
+        json!({"oversized_diagnostic_bytes":frame.len()})
+    };
+    trace.push(value);
+}
 pub fn body(frame: &[u8], kind: u8) -> Result<&[u8], ProtocolError> {
     if frame.len() > MAX_FRAME_BYTES {
         return Err(ProtocolError::ResourceLimit);

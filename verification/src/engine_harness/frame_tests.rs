@@ -191,7 +191,7 @@ fn begin(handle: &SessionHandle) -> lasercraft::frame_attempt::FrameAttemptSnaps
 }
 
 #[test]
-fn synthetic_frame_natural_completion_retains_owner_for_marking_and_settings() {
+fn synthetic_frame_ends_on_its_own_with_the_guarded_stop_and_retains_owner() {
     use lasercraft::upload::{FrameOutcome, FramePhase};
     let (harness, handle, _, owner) = fixture();
     handle.add_rectangle(10., 10., 20., 20.).unwrap();
@@ -213,15 +213,32 @@ fn synthetic_frame_natural_completion_retains_owner_for_marking_and_settings() {
     harness
         .operator(json!({"action":"advance","ms":60000}))
         .unwrap();
+    // No Stop from the user: the device's end-of-work report ends the frame.
     wait(&handle, "frame finished", || {
         handle
             .device_connection_snapshot()
             .pending_operation
             .is_none()
     });
+    let progress = handle.frame_status().unwrap().progress.unwrap();
     assert_eq!(
-        handle.frame_status().unwrap().progress.unwrap().outcome,
-        Some(FrameOutcome::SimulatedCompleted)
+        progress.outcome,
+        Some(FrameOutcome::StopAcknowledgedIdleObserved)
+    );
+    assert!(progress.device_finished && progress.stop_requested);
+    // The pushed events were recorded, end report included.
+    assert!(
+        progress
+            .received_packets
+            .iter()
+            .any(|packet| packet["data"]["type"] == "WORK_FINISHED"),
+        "{:?}",
+        progress.received_packets
+    );
+    // The device took the Stop: it is stopped, not left finished.
+    assert_eq!(
+        harness.operator(json!({"action":"query"})).unwrap()["state"]["status"],
+        "WORK_STOPED"
     );
     retained_next_read(&handle, epoch);
     open(&handle, epoch);
@@ -261,10 +278,12 @@ fn synthetic_frame_stop_retains_healthy_owner_for_next_read() {
             .pending_operation
             .is_none()
     });
+    let progress = handle.frame_status().unwrap().progress.unwrap();
     assert_eq!(
-        handle.frame_status().unwrap().progress.unwrap().outcome,
+        progress.outcome,
         Some(FrameOutcome::StopAcknowledgedIdleObserved)
     );
+    assert!(!progress.device_finished);
     retained_next_read(&handle, epoch);
     finish(harness, &owner);
 }
