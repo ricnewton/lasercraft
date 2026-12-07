@@ -41,6 +41,9 @@ pub(super) struct BedPhotoView {
     /// The corners last marked in this session; the saved preference
     /// covers earlier sessions.
     last_corners: Option<BedPhotoCorners>,
+    /// The corners last sent to be saved: a failed save is not retried on
+    /// every render, only when the corners change again.
+    save_attempted: Option<BedPhotoCorners>,
 }
 
 impl BedPhotoView {
@@ -96,7 +99,12 @@ impl Studio {
                     editor.preferences.bed_photo_corners,
                 )
             };
-            if available && marked != saved {
+            if available
+                && marked != saved
+                && marked != self.bed_photo.save_attempted
+                && !self.preference_busy
+            {
+                self.bed_photo.save_attempted = marked;
                 self.save_preference(
                     "set_bed_photo_corners",
                     json!({"bed_photo_corners": marked}),
