@@ -1355,6 +1355,9 @@ struct Studio {
     /// Height the top strip was drawn at last.
     top_strip_measured: std::rc::Rc<std::cell::Cell<f32>>,
     center_bounds: panels_ui::CenterBounds,
+    /// Windows of panels the layout puts in a window of their own (None while
+    /// one is opening).
+    panel_windows: std::collections::HashMap<lasercraft::panels::Panel, Option<AnyWindowHandle>>,
     /// Where the panel being dragged is held, from its tab's top left.
     panel_grab: std::rc::Rc<std::cell::Cell<Point<Pixels>>>,
     /// Where a floating panel's resize began, and its size then.
@@ -4534,6 +4537,7 @@ impl Studio {
             tool_bounds: Default::default(),
             top_strip_measured: Default::default(),
             center_bounds: Default::default(),
+            panel_windows: Default::default(),
             panel_grab: Default::default(),
             float_resize_from: None,
             history_panel: Default::default(),
@@ -22240,6 +22244,16 @@ impl Render for Studio {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.publish_ui_state(window, cx);
         theme::apply(theme::is_dark(self.appearance, window.appearance()), cx);
+        // A layout loaded from preferences or set by an attached session
+        // opens or closes panel windows; windows can't open mid-draw.
+        if self.panels.windowed().count() != self.panel_windows.len()
+            || self
+                .panels
+                .windowed()
+                .any(|f| !self.panel_windows.contains_key(&f.panel))
+        {
+            cx.defer_in(window, |this, _, cx| this.sync_panel_windows(cx));
+        }
         if self.appearance_subscription.is_none() {
             self.appearance_subscription =
                 Some(cx.observe_window_appearance(window, |_, _, cx| cx.notify()));

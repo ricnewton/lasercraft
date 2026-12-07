@@ -51,6 +51,7 @@ pub enum Icon {
     ArrowRight,
     Home,
     Grip,
+    PopOut,
 }
 
 /// A consistent 20-unit line icon. Paths are independently authored here.
@@ -153,6 +154,11 @@ pub fn icon(kind: Icon, color: u32) -> impl IntoElement {
                     &[(3.5, 10.), (10., 4.), (16.5, 10.)],
                     &[(5.5, 8.5), (5.5, 16.), (14.5, 16.), (14.5, 8.5)],
                     &[(8.5, 16.), (8.5, 12.), (11.5, 12.), (11.5, 16.)],
+                ],
+                Icon::PopOut => &[
+                    &[(11., 4.), (16., 4.), (16., 9.)],
+                    &[(16., 4.), (9.5, 10.5)],
+                    &[(8.5, 5.), (4., 5.), (4., 16.), (15., 16.), (15., 11.5)],
                 ],
                 Icon::Grip => &[
                     &[(7.5, 6.), (7.5, 7.)],

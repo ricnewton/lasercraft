@@ -138,6 +138,7 @@ impl Studio {
         let can_close = self.request_workspace_close(cx);
         if can_close {
             self.handle.close_recovery_cleanly();
+            self.close_panel_windows(cx);
         }
         can_close
     }

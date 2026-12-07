@@ -7476,6 +7476,65 @@ fn attached_sessions_arrange_the_panels_and_read_the_layout(cx: &mut TestAppCont
 }
 
 #[gpui::test]
+fn a_panel_opens_in_its_own_window_and_docks_back_when_it_closes(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Dock, Panel};
+    let (view, cx) = open(cx, Studio::new_with_fixture(false));
+    draw_rectangle(cx, &view);
+    let main_windows = cx.windows().len();
+
+    click(cx, "panel-window-history");
+    settle(cx, &view, "history window open", |s| {
+        s.panel_windows
+            .get(&Panel::History)
+            .is_some_and(Option::is_some)
+    });
+    cx.run_until_parked();
+    assert_eq!(cx.windows().len(), main_windows + 1);
+    assert!(cx.debug_bounds("panel-tab-history").is_none());
+    let handle = view.read_with(cx, |s, _| s.panel_windows[&Panel::History].unwrap());
+
+    // The window shows the same history as the docked panel would, and
+    // follows edits made in the main window.
+    let mut window_cx = VisualTestContext::from_window(handle, cx);
+    window_cx.run_until_parked();
+    let rows = |w: &mut VisualTestContext| {
+        (0..20)
+            .filter(|i| w.debug_bounds(format!("history-step-{i}").leak()).is_some())
+            .count()
+    };
+    let before = rows(&mut window_cx);
+    assert!(before >= 2, "history rows in the panel window: {before}");
+    draw_rectangle(cx, &view);
+    window_cx.run_until_parked();
+    assert_eq!(rows(&mut window_cx), before + 1);
+
+    // Its Dock button puts it back in the left dock and closes the window.
+    click(&mut window_cx, "panel-dock-history");
+    settle(cx, &view, "history docked", |s| {
+        s.panels.dock_of(Panel::History) == Some(Dock::Left) && s.panel_windows.is_empty()
+    });
+    cx.run_until_parked();
+    assert_eq!(cx.windows().len(), main_windows);
+    bounds(cx, "panel-tab-history");
+
+    // Closing the window by its title bar docks the panel too.
+    click(cx, "panel-window-objects");
+    settle(cx, &view, "objects window open", |s| {
+        s.panel_windows
+            .get(&Panel::Objects)
+            .is_some_and(Option::is_some)
+    });
+    cx.run_until_parked();
+    let handle = view.read_with(cx, |s, _| s.panel_windows[&Panel::Objects].unwrap());
+    let mut window_cx = VisualTestContext::from_window(handle, cx);
+    window_cx.run_until_parked();
+    assert!(window_cx.simulate_close());
+    settle(cx, &view, "objects docked", |s| {
+        s.panels.dock_of(Panel::Objects) == Some(Dock::Left) && s.panel_windows.is_empty()
+    });
+}
+
+#[gpui::test]
 fn layout_presets_fit_small_and_big_windows_and_reset_to_the_default(cx: &mut TestAppContext) {
     use lasercraft::panels::{Dock, Panel, PanelLayout, Preset, Toolbar, ToolbarPlace};
     let (view, cx) = open(cx, Studio::new_with_fixture(false));

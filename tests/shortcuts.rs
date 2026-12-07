@@ -149,6 +149,13 @@ fn panel_commands_open_close_move_and_refuse_a_dock_a_panel_cannot_use() {
         false,
     ));
     assert_eq!(floated.dock_of(Panel::History), None);
+    let windowed = layout(handle.action(
+        "move_panel",
+        json!({"panel": "history", "target": {"kind": "window", "width": 300}}),
+        false,
+    ));
+    let window: Vec<_> = windowed.windowed().collect();
+    assert_eq!((window.len(), window[0].width), (1, 300.));
     let toolbar = layout(handle.action(
         "move_toolbar",
         json!({"toolbar": "tools", "place": "top"}),
