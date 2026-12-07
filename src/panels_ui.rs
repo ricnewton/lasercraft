@@ -157,7 +157,7 @@ impl Studio {
     }
 
     /// The panel's content, filling whatever slot holds it.
-    fn panel_body(&self, panel: Panel, cx: &mut Context<Self>) -> Div {
+    pub(super) fn panel_body(&self, panel: Panel, cx: &mut Context<Self>) -> Div {
         match panel {
             Panel::Objects => self.objects_panel(cx),
             Panel::History => self.history_panel(cx),
@@ -411,7 +411,7 @@ impl Studio {
         }
         bar = bar
             .child(div().flex_1())
-            .child(self.panel_close_button(shown, cx));
+            .child(self.panel_title_buttons(shown, cx));
         let mut body = div()
             .relative()
             .text_size(px(11.))
@@ -494,12 +494,66 @@ impl Studio {
             .child(body)
     }
 
-    fn panel_close_button(&self, panel: Panel, cx: &mut Context<Self>) -> impl IntoElement {
+    /// The buttons at the right of a panel's title: open it in a window of
+    /// its own, and close it.
+    fn panel_title_buttons(&self, panel: Panel, cx: &mut Context<Self>) -> Div {
+        let (window_hint, close_hint) = match panel {
+            Panel::Objects => ("Open Objects in its own window", "Close Objects panel"),
+            Panel::History => ("Open History in its own window", "Close History panel"),
+            Panel::Properties => (
+                "Open Properties in its own window",
+                "Close Properties panel",
+            ),
+        };
         div()
-            .id(SharedString::from(format!("panel-close-{}", panel.id())))
-            .debug_selector(move || format!("panel-close-{}", panel.id()))
-            .size(px(24.))
+            .flex()
+            .flex_shrink_0()
             .mr(px(4.))
+            .child(self.panel_title_button(
+                format!("panel-window-{}", panel.id()),
+                Icon::PopOut,
+                window_hint,
+                cx.listener(move |this, _, _, cx| {
+                    this.drop_panel(
+                        panel,
+                        Target::Window {
+                            width: None,
+                            height: None,
+                        },
+                        cx,
+                    );
+                    cx.stop_propagation();
+                }),
+                cx,
+            ))
+            .child(self.panel_title_button(
+                format!("panel-close-{}", panel.id()),
+                Icon::Close,
+                close_hint,
+                cx.listener(move |this, _, window, cx| {
+                    if this.panels.is_visible(panel) {
+                        this.toggle_panel(panel, window, cx);
+                    }
+                    cx.stop_propagation();
+                    cx.notify();
+                }),
+                cx,
+            ))
+    }
+
+    fn panel_title_button(
+        &self,
+        id: String,
+        kind: Icon,
+        hint: &'static str,
+        on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let selector = id.clone();
+        div()
+            .id(SharedString::from(id))
+            .debug_selector(move || selector.clone())
+            .size(px(24.))
             .flex_shrink_0()
             .rounded(px(4.))
             .flex()
@@ -507,13 +561,8 @@ impl Studio {
             .justify_center()
             .cursor_pointer()
             .hover(|s| s.bg(rgb(palette().window)))
-            .child(icon(Icon::Close, palette().text_muted))
+            .child(icon(kind, palette().text_muted))
             .on_hover(cx.listener(move |this, on: &bool, _, cx| {
-                let hint = match panel {
-                    Panel::Objects => "Close Objects panel",
-                    Panel::History => "Close History panel",
-                    Panel::Properties => "Close Properties panel",
-                };
                 if *on {
                     this.hover_hint = Some(hint);
                 } else if this.hover_hint == Some(hint) {
@@ -521,13 +570,7 @@ impl Studio {
                 }
                 cx.notify();
             }))
-            .on_click(cx.listener(move |this, _, window, cx| {
-                if this.panels.is_visible(panel) {
-                    this.toggle_panel(panel, window, cx);
-                }
-                cx.stop_propagation();
-                cx.notify();
-            }))
+            .on_click(on_click)
     }
 
     /// Panels floating over the canvas, and, while a panel is dragged, the
@@ -549,7 +592,7 @@ impl Studio {
             .into_any_element(),
         );
         for floating in self.panels.floating.iter().copied() {
-            if self.panels.hidden.contains(&floating.panel) {
+            if floating.window || self.panels.hidden.contains(&floating.panel) {
                 continue;
             }
             out.push(self.floating_panel(floating, area, cx).into_any_element());
@@ -650,7 +693,7 @@ impl Studio {
                     .cursor_grab()
                     .child(panel.title())
                     .child(div().flex_1())
-                    .child(self.panel_close_button(panel, cx))
+                    .child(self.panel_title_buttons(panel, cx))
                     .on_mouse_down(MouseButton::Left, {
                         let held = self.panel_grab.clone();
                         move |event: &MouseDownEvent, _, _| held.set(event.position)
@@ -751,6 +794,7 @@ impl Studio {
         self.selection_drag = None;
         self.canvas_marquee = None;
         self.refresh_history_panel();
+        self.sync_panel_windows(cx);
         if self.panels_persist {
             self.panels_pending = true;
             self.flush_panel_layout(cx);
@@ -771,4 +815,229 @@ impl Studio {
             cx,
         );
     }
+}
+
+/// A panel in an operating-system window of its own. It draws the panel from
+/// `Studio`, so it shows the same state and edits go through the same paths
+/// as when the panel is docked.
+pub(super) struct PanelWindow {
+    studio: Entity<Studio>,
+    panel: Panel,
+    _subscriptions: [Subscription; 2],
+}
+
+impl PanelWindow {
+    fn new(
+        studio: Entity<Studio>,
+        panel: Panel,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let studio_changed = cx.observe(&studio, |_, _, cx| cx.notify());
+        // A resized window keeps its size across restarts.
+        let resized = cx.observe_window_bounds(window, |this: &mut Self, window, cx| {
+            let size = window.viewport_size();
+            let panel = this.panel;
+            this.studio.update(cx, |s, cx| {
+                let Some(f) = s.panels.windowed().find(|f| f.panel == panel) else {
+                    return;
+                };
+                let (width, height) = (f32::from(size.width), f32::from(size.height));
+                if (f.width - width).abs() < 1. && (f.height - height).abs() < 1. {
+                    return;
+                }
+                let mut next = s.panels.clone();
+                next.set_float_bounds(panel, f.x, f.y, width, height);
+                s.set_panel_layout(next, cx);
+            });
+        });
+        Self {
+            studio,
+            panel,
+            _subscriptions: [studio_changed, resized],
+        }
+    }
+}
+
+impl Render for PanelWindow {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let panel = self.panel;
+        let dark = self.studio.read(cx).appearance;
+        theme::apply(theme::is_dark(dark, window.appearance()), cx);
+        // The Objects tree's menu and rename box open where the tree is.
+        let (body, overlays) = self.studio.update(cx, |s, cx| {
+            let mut overlays: Vec<AnyElement> = Vec::new();
+            if panel == Panel::Objects {
+                if s.object_tree.input.is_some() {
+                    overlays.push(s.object_rename_popover(cx).into_any_element());
+                }
+                if s.object_tree.menu.is_some() {
+                    overlays.push(s.object_tree_menu(window, cx).into_any_element());
+                }
+            }
+            (s.panel_body(panel, cx), overlays)
+        });
+        let studio = self.studio.downgrade();
+        div()
+            .relative()
+            .size_full()
+            .flex()
+            .flex_col()
+            .font_family(UI_FONT)
+            .text_size(px(13.))
+            .text_color(rgb(palette().text))
+            .bg(rgb(palette().panel))
+            .child(
+                div()
+                    .h(px(TAB_BAR_HEIGHT))
+                    .flex_shrink_0()
+                    .pl(px(10.))
+                    .flex()
+                    .items_center()
+                    .border_b_1()
+                    .border_color(rgb(palette().border))
+                    .text_size(px(12.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(panel.title())
+                    .child(div().flex_1())
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("panel-dock-{}", panel.id())))
+                            .debug_selector(move || format!("panel-dock-{}", panel.id()))
+                            .px(px(8.))
+                            .mr(px(4.))
+                            .h(px(24.))
+                            .flex()
+                            .items_center()
+                            .rounded(px(4.))
+                            .cursor_pointer()
+                            .font_weight(FontWeight::NORMAL)
+                            .text_color(rgb(palette().text_muted))
+                            .hover(|s| s.bg(rgb(palette().window)))
+                            .child("Dock")
+                            .on_click(move |_, _, cx| {
+                                let _ = studio.update(cx, |s, cx| s.dock_back(panel, cx));
+                            }),
+                    ),
+            )
+            .child(
+                div()
+                    .relative()
+                    .text_size(px(11.))
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_hidden()
+                    .child(body),
+            )
+            .children(overlays)
+    }
+}
+
+impl Studio {
+    /// Whether `panel` is in a window of its own.
+    pub(super) fn panel_in_window(&self, panel: Panel) -> bool {
+        self.panels.windowed().any(|f| f.panel == panel)
+    }
+
+    /// Puts a panel back in the dock it belongs to by default.
+    pub(super) fn dock_back(&mut self, panel: Panel, cx: &mut Context<Self>) {
+        let dock = panel.spec().default_dock;
+        self.drop_panel(
+            panel,
+            Target::Split {
+                dock,
+                index: usize::MAX,
+            },
+            cx,
+        );
+    }
+
+    /// Opens a window for each panel the layout puts in one and closes
+    /// windows the layout no longer wants. Runs after every layout change.
+    pub(super) fn sync_panel_windows(&mut self, cx: &mut Context<Self>) {
+        let wanted: Vec<_> = self.panels.windowed().collect();
+        let stale: Vec<Panel> = self
+            .panel_windows
+            .keys()
+            .copied()
+            .filter(|p| !wanted.iter().any(|f| f.panel == *p))
+            .collect();
+        for panel in stale {
+            if let Some(Some(handle)) = self.panel_windows.remove(&panel) {
+                cx.defer(move |cx| {
+                    let _ = handle.update(cx, |_, window, _| window.remove_window());
+                });
+            }
+        }
+        let studio = cx.entity();
+        for f in wanted {
+            if self.panel_windows.contains_key(&f.panel) {
+                continue;
+            }
+            // Opening a window draws it, and its first draw reads Studio, so
+            // it opens once this update is over. None marks it as opening.
+            self.panel_windows.insert(f.panel, None);
+            let studio = studio.clone();
+            cx.defer(move |cx| open_panel_window(studio, f, cx));
+        }
+    }
+
+    /// Closes every panel window, as the main window closes.
+    pub(super) fn close_panel_windows(&mut self, cx: &mut Context<Self>) {
+        for handle in self.panel_windows.drain().filter_map(|(_, h)| h) {
+            cx.defer(move |cx| {
+                let _ = handle.update(cx, |_, window, _| window.remove_window());
+            });
+        }
+    }
+}
+
+fn open_panel_window(studio: Entity<Studio>, f: lasercraft::panels::Floating, cx: &mut App) {
+    let panel = f.panel;
+    let options = WindowOptions {
+        show: true,
+        focus: true,
+        app_id: Some("lasercraft".into()),
+        window_min_size: Some(size(px(160.), px(120.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+            None,
+            size(px(f.width), px(f.height)),
+            cx,
+        ))),
+        ..Default::default()
+    };
+    let view = studio.clone();
+    let opened = gpui_kit::open_window(options, cx, move |window, cx| {
+        window.set_window_title(&format!("{} – Lasercraft", panel.title()));
+        let weak = view.downgrade();
+        // Closing the window docks the panel again.
+        window.on_window_should_close(cx, move |_, cx| {
+            let _ = weak.update(cx, |s, cx| {
+                s.panel_windows.remove(&panel);
+                s.dock_back(panel, cx);
+                cx.notify();
+            });
+            true
+        });
+        cx.new(|cx| PanelWindow::new(view, panel, window, cx))
+    });
+    studio.update(cx, |s, cx| match opened {
+        // The layout may have moved the panel out while the window opened.
+        Ok((handle, _)) if s.panel_windows.get(&panel) == Some(&None) => {
+            s.panel_windows.insert(panel, Some(handle));
+        }
+        Ok((handle, _)) => {
+            cx.defer(move |cx| {
+                let _ = handle.update(cx, |_, window, _| window.remove_window());
+            });
+        }
+        Err(error) => {
+            s.panel_windows.remove(&panel);
+            s.message = Notice::info(format!(
+                "Couldn't open a window for {}: {error:#}",
+                panel.title()
+            ));
+            cx.notify();
+        }
+    });
 }

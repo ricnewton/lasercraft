@@ -1131,8 +1131,9 @@ commands! {
     /// Move an editor panel: `target` {"kind":"tab","dock":"left|right|bottom","group":N} adds it as
     /// a tab of group N (a new group when there are fewer), {"kind":"split","dock":..,"index":N}
     /// puts it in a new group before group N, {"kind":"float","x":..,"y":..} floats it over the
-    /// canvas at that many pixels from the canvas area's top left (optional width, height).
-    /// Properties docks only left or right. No document guards.
+    /// canvas at that many pixels from the canvas area's top left (optional width, height), and
+    /// {"kind":"window"} opens it in a window of its own (optional width, height); closing that
+    /// window docks it again. Properties docks only left or right. No document guards.
     MovePanel(MovePanelArgs) = SET.attached(),
     /// Put a toolbar ("tools" or "selection") in the top strip, down the left or right edge, or
     /// floating over the canvas ("top", "left", "right", "float"). No document guards.
