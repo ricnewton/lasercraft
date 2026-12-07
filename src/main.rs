@@ -4803,8 +4803,11 @@ impl Studio {
         if sheet_context_changed {
             // The node editor is bound to the shape in the sheet it was opened in.
             self.pen.edit = None;
-            // So is marking the bed photo.
+            // So is marking the bed photo, and a phone page waiting to send one.
             self.bed_photo.marking = None;
+            if self.bed_photo.phone.take().is_some() {
+                self.message = Notice::warning("Project changed; phone photo page closed");
+            }
             self.sheets.dismiss_stale(&metadata);
             self.hover_hint = None;
             self.project_views.insert(
