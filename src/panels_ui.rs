@@ -729,7 +729,7 @@ impl Studio {
         let mut next = self.panels.clone();
         match next.move_panel(panel, target) {
             Ok(()) => self.set_panel_layout(next, cx),
-            Err(refusal) => self.message = refusal,
+            Err(refusal) => self.message = Notice::info(refusal),
         }
         cx.notify();
     }

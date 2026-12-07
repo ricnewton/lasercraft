@@ -7082,7 +7082,7 @@ impl Controller {
             VectorOperation::Cut,
         ] {
             let mut replaced = std::collections::BTreeSet::new();
-            let mut count = 0;
+            let (mut count, mut kept) = (0, 0);
             for binding in next
                 .processing_settings
                 .iter()
@@ -7096,8 +7096,16 @@ impl Controller {
                     VectorOperation::Fill => before.fill.settings == binding.fill.settings,
                     VectorOperation::Cut => before.cut.settings == binding.cut.settings,
                 };
-                let was = recipe(before.origin(operation));
-                if same_settings && was == recipe(binding.origin(operation)) {
+                let (was, now) = (
+                    recipe(before.origin(operation)),
+                    recipe(binding.origin(operation)),
+                );
+                if same_settings && was == now {
+                    continue;
+                }
+                // No recipe of the new material fits: the old numbers stay.
+                if same_settings && now.is_none() {
+                    kept += 1;
                     continue;
                 }
                 count += 1;
@@ -7105,15 +7113,24 @@ impl Controller {
                     replaced.insert(id);
                 }
             }
+            let objects = |count: usize| {
+                if count == 1 {
+                    "1 object".to_owned()
+                } else {
+                    format!("{count} objects")
+                }
+            };
+            let label = operation.label();
+            if kept > 0 {
+                changes.push(format!(
+                    "{label} settings of {} kept as custom settings: {new_name} has no {label} recipe for them. Check them before processing.",
+                    objects(kept)
+                ));
+            }
             if count == 0 {
                 continue;
             }
-            let objects = if count == 1 {
-                "1 object".to_owned()
-            } else {
-                format!("{count} objects")
-            };
-            let label = operation.label();
+            let objects = objects(count);
             if replaced.is_empty() {
                 changes.push(format!(
                     "{label} settings of {objects} now use the {new_name} recipe."

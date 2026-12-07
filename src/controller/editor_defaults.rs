@@ -827,6 +827,45 @@ mod tests {
         );
     }
 
+    /// A material with no Cut recipe keeps the old numbers as custom settings
+    /// and says so, instead of claiming its recipe was applied.
+    #[test]
+    fn a_material_without_a_matching_recipe_reports_kept_custom_settings() {
+        let mut c = Controller::new();
+        birch_and_walnut(&mut c);
+        let (mut catalogue, _) = c.material_catalogue.take().unwrap();
+        let catalogue_mut = Arc::make_mut(&mut catalogue);
+        let mut oak = catalogue_mut.materials[1].clone();
+        oak.id = 1139;
+        oak.raw_detail["id"] = 1139.into();
+        oak.raw_detail["name"] = "Oak".into();
+        let rows = oak.raw_detail["machineParas"].as_array_mut().unwrap();
+        rows.retain(|row| row["processingType"]["code"] != "VECTOR_CUTTING");
+        for row in rows.iter_mut() {
+            row["id"] = (row["id"].as_i64().unwrap() + 1_000_000).into();
+            row["materialId"] = 1139.into();
+        }
+        catalogue_mut.materials.push(oak);
+        let digest = catalogue_mut.snapshot_sha256().unwrap();
+        c.material_catalogue = Some((catalogue, digest));
+        let id = c.add_rectangle(0., 0., 10., 10.).unwrap();
+        pick_cut(&mut c, id, BIRCH, 1087248);
+        let before = c.document().vector_assignment(id).unwrap().cut.settings;
+        let result = apply(&mut c, 1139, None);
+        assert_eq!(
+            c.document().vector_assignment(id).unwrap().cut.settings,
+            before
+        );
+        let changes = result["changes"].to_string();
+        assert!(
+            changes.contains(
+                "Cut settings of 1 object kept as custom settings: Oak has no Cut recipe"
+            ),
+            "{changes}"
+        );
+        assert!(!changes.contains("Cut recipe of"), "{changes}");
+    }
+
     #[test]
     fn applying_the_same_material_keeps_the_recipe_the_user_picked() {
         let mut c = Controller::new();
