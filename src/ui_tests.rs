@@ -4856,12 +4856,31 @@ fn panels_toggle_tab_split_float_resize_and_come_back_after_a_restart(cx: &mut T
     panel_drag(cx, corner, corner + point(px(100.), px(40.)));
     let grown = bounds(cx, "float-objects");
     assert!((grown.size.width - card.size.width - px(100.)).abs() < px(2.));
+    // Dragged by its title, it keeps the point it was held by.
+    let title = center(cx, "panel-tab-objects");
+    panel_drag(cx, title, title - point(px(80.), px(60.)));
+    let moved = bounds(cx, "float-objects");
+    assert!(
+        (grown.left() - moved.left() - px(80.)).abs() < px(6.),
+        "{grown:?} {moved:?}"
+    );
+    assert!(
+        (grown.top() - moved.top() - px(60.)).abs() < px(6.),
+        "{grown:?} {moved:?}"
+    );
 
     // Dragging the right dock's edge widens it.
     let edge = center(cx, "dock-edge-right");
     let width = bounds(cx, "dock-right").size.width;
     panel_drag(cx, edge, edge - point(px(60.), px(0.)));
     assert!((bounds(cx, "dock-right").size.width - width - px(60.)).abs() < px(2.));
+    // A window too small for the docks shrinks them, never the canvas below
+    // its minimum.
+    cx.simulate_resize(size(px(700.), px(600.)));
+    cx.run_until_parked();
+    assert!(bounds(cx, "canvas-area").size.width >= px(239.));
+    cx.simulate_resize(size(px(1400.), px(860.)));
+    cx.run_until_parked();
     settle(cx, &view, "layout saved", |s| {
         !s.preference_busy && !s.panels_pending
     });

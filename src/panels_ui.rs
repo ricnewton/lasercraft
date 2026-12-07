@@ -12,6 +12,8 @@ const TAB_BAR_HEIGHT: f32 = 30.;
 const HANDLE: f32 = 6.;
 /// Room a drop zone for an empty dock takes over the canvas while dragging.
 const EMPTY_DOCK_ZONE: f32 = 56.;
+/// Smallest canvas, across and down, the docks always leave.
+pub(super) const MIN_CANVAS: f32 = 240.;
 
 /// A panel being dragged by its tab or floating title bar. `grab` is where
 /// the pointer holds it, from the dragged element's top left corner.
@@ -168,8 +170,13 @@ impl Studio {
         self.panel_drag_started.get() && cx.has_active_drag()
     }
 
-    /// One dock, or nothing when it shows no panel.
-    pub(super) fn dock_view(&self, dock: Dock, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+    /// One dock, `extent` across, or nothing when it shows no panel.
+    pub(super) fn dock_view(
+        &self,
+        dock: Dock,
+        extent: f32,
+        cx: &mut Context<Self>,
+    ) -> Option<Stateful<Div>> {
         let shown = self.panels.shown_groups(dock);
         if shown.is_empty() {
             return None;
@@ -186,9 +193,9 @@ impl Studio {
             .bg(rgb(palette().panel))
             .border_color(rgb(palette().border))
             .map(|view| match dock {
-                Dock::Left => view.flex_col().h_full().w(px(layout.size)).border_r_1(),
-                Dock::Right => view.flex_col().h_full().w(px(layout.size)).border_l_1(),
-                Dock::Bottom => view.flex_row().w_full().h(px(layout.size)).border_t_1(),
+                Dock::Left => view.flex_col().h_full().w(px(extent)).border_r_1(),
+                Dock::Right => view.flex_col().h_full().w(px(extent)).border_l_1(),
+                Dock::Bottom => view.flex_row().w_full().h(px(extent)).border_t_1(),
             })
             .on_drag_move(
                 cx.listener(move |this, event: &DragMoveEvent<DockResize>, _, cx| {
@@ -325,9 +332,13 @@ impl Studio {
         &self,
     ) -> impl Fn(&PanelDrag, Point<Pixels>, &mut Window, &mut App) -> Entity<PanelDrag> + 'static
     {
-        let started = self.panel_drag_started.clone();
-        move |drag, grab, _, cx| {
+        let (started, held) = (self.panel_drag_started.clone(), self.panel_grab.clone());
+        move |drag, offset, window, cx| {
             started.set(true);
+            // GPUI measures `offset` where the drag began, a few pixels after
+            // the press; hold the panel where it was pressed instead.
+            let grab = held.get() - window.mouse_position() + offset;
+            held.set(grab);
             let drag = PanelDrag {
                 panel: drag.panel,
                 grab,
@@ -385,6 +396,10 @@ impl Studio {
                         this.set_panel_layout(next, cx);
                         cx.notify();
                     }))
+                    .on_mouse_down(MouseButton::Left, {
+                        let held = self.panel_grab.clone();
+                        move |event: &MouseDownEvent, _, _| held.set(event.position)
+                    })
                     .on_drag(
                         PanelDrag {
                             panel,
@@ -549,7 +564,7 @@ impl Studio {
             .inset_0()
             .on_drop(cx.listener(|this, drag: &PanelDrag, window, cx| {
                 let origin = this.center_bounds.0.get().origin;
-                let at = window.mouse_position() - origin - drag.grab;
+                let at = window.mouse_position() - origin - this.panel_grab.get();
                 let target = Target::Float {
                     x: f32::from(at.x),
                     y: f32::from(at.y),
@@ -636,6 +651,10 @@ impl Studio {
                     .child(panel.title())
                     .child(div().flex_1())
                     .child(self.panel_close_button(panel, cx))
+                    .on_mouse_down(MouseButton::Left, {
+                        let held = self.panel_grab.clone();
+                        move |event: &MouseDownEvent, _, _| held.set(event.position)
+                    })
                     .on_drag(
                         PanelDrag {
                             panel,

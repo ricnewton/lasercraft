@@ -300,6 +300,22 @@ impl PanelLayout {
         }
     }
 
+    /// Room each dock takes when docks and canvas share `width` by `height`
+    /// pixels: a canvas at least `min_canvas` square is kept, shrinking the
+    /// side docks together and the bottom dock as needed, so a dock widened
+    /// in a big window never squeezes the canvas out of a small one.
+    pub fn fitted_extents(&self, width: f32, height: f32, min_canvas: f32) -> [f32; 3] {
+        let (left, right) = (self.extent(Dock::Left), self.extent(Dock::Right));
+        let room = (width - min_canvas).max(0.);
+        let scale = if left + right > room {
+            room / (left + right)
+        } else {
+            1.
+        };
+        let bottom = self.extent(Dock::Bottom).min((height - min_canvas).max(0.));
+        [left * scale, right * scale, bottom]
+    }
+
     /// Shows or closes a panel. Showing one also expands its dock and makes
     /// it the shown tab of its group.
     pub fn set_open(&mut self, panel: Panel, open: bool) {
@@ -723,6 +739,32 @@ mod tests {
         assert!(!layout.is_open(Panel::History));
         layout.set_open(Panel::History, true);
         assert!(!layout.left.collapsed);
+    }
+
+    #[test]
+    fn docks_shrink_to_leave_the_canvas_room_in_a_small_window() {
+        let mut layout = PanelLayout::default();
+        layout.resize_dock(Dock::Left, 600.);
+        layout.resize_dock(Dock::Right, 600.);
+        layout
+            .move_panel(
+                Panel::History,
+                Target::Split {
+                    dock: Dock::Bottom,
+                    index: 0,
+                },
+            )
+            .unwrap();
+        layout.resize_dock(Dock::Bottom, 600.);
+        assert_eq!(
+            layout.fitted_extents(2000., 1200., 240.),
+            [600., 600., 600.]
+        );
+        let [left, right, bottom] = layout.fitted_extents(800., 500., 240.);
+        assert_eq!(left + right, 560.);
+        assert_eq!(left, right);
+        assert_eq!(bottom, 260.);
+        assert_eq!(layout.fitted_extents(100., 100., 240.), [0., 0., 0.]);
     }
 
     #[test]

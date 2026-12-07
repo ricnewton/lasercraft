@@ -1320,6 +1320,8 @@ struct Studio {
     /// The drag under way, if any, moves a panel (not a dock edge).
     panel_drag_started: std::rc::Rc<std::cell::Cell<bool>>,
     center_bounds: panels_ui::CenterBounds,
+    /// Where the panel being dragged is held, from its tab's top left.
+    panel_grab: std::rc::Rc<std::cell::Cell<Point<Pixels>>>,
     /// Where a floating panel's resize began, and its size then.
     float_resize_from: Option<(Point<Pixels>, f32, f32)>,
     history_panel: history_ui::HistoryPanel,
@@ -4481,6 +4483,7 @@ impl Studio {
             panels_pending: false,
             panel_drag_started: Default::default(),
             center_bounds: Default::default(),
+            panel_grab: Default::default(),
             float_resize_from: None,
             history_panel: Default::default(),
             object_selection_anchor: None,
@@ -22673,15 +22676,19 @@ impl Render for Studio {
                     .child({
                         use lasercraft::panels::Dock;
                         let mut viewport = editor_canvas_viewport(window.viewport_size());
-                        viewport.width -=
-                            px(self.panels.extent(Dock::Left) + self.panels.extent(Dock::Right));
-                        viewport.height -= px(self.panels.extent(Dock::Bottom));
+                        let [left, right, bottom] = self.panels.fitted_extents(
+                            f32::from(viewport.width) - editor_chrome::TOOL_RAIL_WIDTH,
+                            f32::from(viewport.height),
+                            panels_ui::MIN_CANVAS,
+                        );
+                        viewport.width -= px(left + right);
+                        viewport.height -= px(bottom);
                         div()
                             .flex()
                             .flex_1()
                             .min_h(px(0.))
                             .min_w(px(0.))
-                            .children(self.dock_view(Dock::Left, cx))
+                            .children(self.dock_view(Dock::Left, left, cx))
                             .child(
                                 div()
                                     .flex()
@@ -22708,9 +22715,9 @@ impl Render for Studio {
                                             .children(self.jog_panel(cx))
                                             .children(self.canvas_area_overlays(cx)),
                                     )
-                                    .children(self.dock_view(Dock::Bottom, cx)),
+                                    .children(self.dock_view(Dock::Bottom, bottom, cx)),
                             )
-                            .children(self.dock_view(Dock::Right, cx))
+                            .children(self.dock_view(Dock::Right, right, cx))
                     }),
             )
             .when(self.scene != Scene::Editor, |root| {
