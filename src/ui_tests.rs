@@ -8133,6 +8133,87 @@ fn bed_photo_is_marked_on_the_photo_and_shown_under_the_artwork(cx: &mut TestApp
     let _ = std::fs::remove_file(file);
 }
 
+/// "Add corner markers" puts the four markers on the canvas at the bed's
+/// corners; a pasted photo showing them is placed with no clicks.
+#[gpui::test]
+fn bed_photo_with_corner_markers_places_itself(cx: &mut TestAppContext) {
+    use lasercraft::{bed_markers, model::Point as BedPoint};
+    let (view, cx) = open(cx, Studio::new());
+    click(cx, "bed-photo-button");
+    click(cx, "bed-photo-markers");
+    settle(cx, &view, "markers added", |studio| {
+        studio.document.shapes.len() == 14
+    });
+    let (w, h) = view.read_with(cx, |studio, _| {
+        (studio.document.width_mm, studio.document.height_mm)
+    });
+    // A slightly tilted photo of the bed with the markers, 2 px per mm.
+    let bed = [(0., 0.), (w, 0.), (w, h), (0., h)].map(|(x, y)| BedPoint { x, y });
+    let seen = [
+        (30., 20.),
+        (2. * w - 10., 40.),
+        (2. * w + 10., 2. * h),
+        (10., 2. * h + 20.),
+    ]
+    .map(|(x, y)| BedPoint { x, y });
+    let to_bed = lasercraft::bed_photo::Homography::between(seen, bed).unwrap();
+    let img = image::RgbaImage::from_fn((2. * w + 40.) as u32, (2. * h + 40.) as u32, |x, y| {
+        let at = to_bed
+            .apply(BedPoint {
+                x: f64::from(x) + 0.5,
+                y: f64::from(y) + 0.5,
+            })
+            .unwrap();
+        image::Rgba([
+            if bed_markers::inked(w, h, at) {
+                30
+            } else {
+                190
+            },
+            180,
+            170,
+            255,
+        ])
+    });
+    let mut png = Vec::new();
+    img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .unwrap();
+    cx.write_to_clipboard(gpui::ClipboardItem::new_image(&gpui::Image {
+        format: gpui::ImageFormat::Png,
+        bytes: png,
+        id: 0,
+    }));
+    click(cx, "bed-photo-paste");
+    settle(cx, &view, "pasted photo placed by its markers", |studio| {
+        studio
+            .document
+            .bed_photo
+            .as_ref()
+            .is_some_and(|photo| photo.corners.is_some())
+            && studio.bed_photo.straightened_ready()
+    });
+    view.read_with(cx, |studio, _| {
+        assert!(studio.bed_photo.marking.is_none());
+        let photo = studio.document.bed_photo.as_ref().unwrap();
+        assert_eq!(photo.area, bed_markers::area(w, h));
+        let to_photo = lasercraft::bed_photo::Homography::between(bed, seen).unwrap();
+        let a = photo.area;
+        let want = [
+            (a.x, a.y),
+            (a.x + a.width, a.y),
+            (a.x + a.width, a.y + a.height),
+            (a.x, a.y + a.height),
+        ];
+        for (got, (x, y)) in photo.corners.unwrap().iter().zip(want) {
+            let want = to_photo.apply(BedPoint { x, y }).unwrap();
+            assert!(
+                (got.x - want.x).hypot(got.y - want.y) < 2.,
+                "{got:?} {want:?}"
+            );
+        }
+    });
+}
+
 /// "From phone…" shows a QR code for a page this computer serves; a photo
 /// the phone posts there is added and opens corner marking. A pasted photo
 /// and a file dropped on the panel go the same way.

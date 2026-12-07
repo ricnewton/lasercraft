@@ -6240,7 +6240,7 @@ impl Studio {
                 match action {
                     FileAction::Import => import_notice(reply.result.as_ref(), "Artwork"),
                     FileAction::ImportBitmap => Notice::done("Image imported"),
-                    FileAction::ImportBedPhoto => self.place_new_bed_photo(),
+                    FileAction::ImportBedPhoto => self.place_new_bed_photo(reply.result.as_ref()),
                     FileAction::Open if reply.result.as_ref().is_some_and(|r| r.is_object()) => {
                         import_notice(reply.result.as_ref(), "Studio project")
                     }

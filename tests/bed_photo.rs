@@ -102,3 +102,57 @@ fn bed_photo_needs_an_image_and_a_photo_to_mark() {
     assert!(c.document().bed_photo.is_none());
     let _ = std::fs::remove_file(path);
 }
+
+/// The corner markers are artwork at the bed's corners, and a photo of them
+/// places itself by their centres.
+#[test]
+fn corner_markers_are_added_at_the_bed_corners_and_place_a_photo() {
+    use lasercraft::bed_markers;
+    use lasercraft::model::Point;
+    let mut c = Controller::new();
+    let (w, h) = (c.document().width_mm, c.document().height_mm);
+    let added = run_action(&mut c, "add_bed_markers", json!({})).unwrap();
+    assert_eq!(added["shape_ids"].as_array().unwrap().len(), 14, "{added}");
+    let bounds = run_action(
+        &mut c,
+        "group_bounds",
+        json!({"group_id": added["group_id"]}),
+    )
+    .unwrap();
+    let edge = 22. - 18.;
+    for (key, want) in [
+        ("x", edge),
+        ("y", edge),
+        ("width", w - 2. * edge),
+        ("height", h - 2. * edge),
+    ] {
+        let got = bounds[key].as_f64().unwrap_or(f64::NAN);
+        assert!((got - want).abs() < 0.01, "{key}: {bounds}");
+    }
+
+    // A straight photo of the bed, 2 px per mm.
+    let img = image::RgbImage::from_fn((w * 2.) as u32, (h * 2.) as u32, |x, y| {
+        let at = Point {
+            x: (f64::from(x) + 0.5) / 2.,
+            y: (f64::from(y) + 0.5) / 2.,
+        };
+        image::Rgb(
+            [if bed_markers::inked(w, h, at) {
+                20
+            } else {
+                200
+            }; 3],
+        )
+    });
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("{}-markers.png", std::process::id()));
+    img.save(&path).unwrap();
+    let imported = run_action(&mut c, "import_bed_photo", json!({"path": path})).unwrap();
+    assert_eq!(imported["found_markers"], true, "{imported}");
+    let photo = c.document().bed_photo.clone().unwrap();
+    assert_eq!(photo.area, bed_markers::area(w, h));
+    let corners = photo.corners.unwrap();
+    assert!((corners[2].x - (w - 22.) * 2.).abs() < 1., "{corners:?}");
+    assert!((corners[2].y - (h - 22.) * 2.).abs() < 1., "{corners:?}");
+    let _ = std::fs::remove_file(path);
+}

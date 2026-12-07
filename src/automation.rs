@@ -1464,9 +1464,12 @@ fn run_labelled_command(
         Command::ImportBedPhoto(args) => {
             bitmap_path(&args.path)?;
             let bytes = file_io::read_photo(&args.path)?;
-            controller.import_bed_photo(&bytes)?;
-            Ok(bed_photo_reply(controller, true))
+            let found = controller.import_bed_photo(&bytes)?;
+            let mut reply = bed_photo_reply(controller, true);
+            reply["found_markers"] = json!(found);
+            Ok(reply)
         }
+        Command::AddBedMarkers(_) => Ok(json!(controller.add_bed_markers()?)),
         Command::SetBedPhoto(args) => {
             let changed = controller.set_bed_photo(&args)?;
             Ok(bed_photo_reply(controller, changed))

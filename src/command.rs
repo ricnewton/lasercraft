@@ -847,9 +847,14 @@ commands! {
     MoveLayer(MoveLayerArgs) = SET.guarded(),
     /// Put a photo of the machine bed (PNG, JPEG or WebP, up to 32 MB) under the artwork to place
     /// designs on scrap; replaces an earlier one. Large photos are scaled to 1600 px on the long
-    /// side. Then mark its corners with set_bed_photo. A picture only: jobs never include it. One
-    /// undoable edit.
+    /// side. A photo showing all four corner markers (add_bed_markers) places itself and replies
+    /// found_markers: true; otherwise mark its corners with set_bed_photo. A picture only: jobs
+    /// never include it. One undoable edit.
     ImportBedPhoto(FileArgs) = EDIT.guarded(),
+    /// Add four corner markers as artwork at the bed's corners: engrave them on scrap, or export
+    /// and print them at 100 %. A bed photo showing all four places itself on import. One undoable
+    /// edit.
+    AddBedMarkers(NoArgs) = EDIT.guarded(),
     /// Mark the bed photo: the stored photo's pixels of the area's four corners (top-left,
     /// top-right, bottom-right, bottom-left), the bed area they mark (mm; whole bed by default),
     /// opacity and whether it shows. The photo is straightened onto the bed. One undoable edit.

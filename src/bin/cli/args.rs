@@ -339,6 +339,12 @@ const COMMANDS: &[(&str, &str, &str, &str)] = &[
     ),
     (
         "project",
+        "bed-markers",
+        "add_bed_markers",
+        "Add corner markers at the bed's corners for placing bed photos",
+    ),
+    (
+        "project",
         "mark-bed-photo",
         "set_bed_photo",
         "Mark the bed photo's corners, or change its opacity or visibility",

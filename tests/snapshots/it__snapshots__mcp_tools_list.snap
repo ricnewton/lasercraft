@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-167 tools (* marks a required argument), full list sha256 40d3d7c571c982d57462d8c266641012259606f0ca14495d185bb9fca507580e
+168 tools (* marks a required argument), full list sha256 ec6fbb6d5fc260dd5bdd9af2df84bccccfb7e6c49ae1f69c4cc4a76f58fd2809
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -587,10 +587,16 @@ annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false
 schema sha256: 9858430f9b7cf3fd
 
 ## import_bed_photo
-Put a photo of the machine bed (PNG, JPEG or WebP, up to 32 MB) under the artwork to place designs on scrap; replaces an earlier one. Large photos are scaled to 1600 px on the long side. Then mark its corners with set_bed_photo. A picture only: jobs never include it. One undoable edit.
+Put a photo of the machine bed (PNG, JPEG or WebP, up to 32 MB) under the artwork to place designs on scrap; replaces an earlier one. Large photos are scaled to 1600 px on the long side. A photo showing all four corner markers (add_bed_markers) places itself and replies found_markers: true; otherwise mark its corners with set_bed_photo. A picture only: jobs never include it. One undoable edit.
 arguments: path*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
 schema sha256: 5bb7620b687c561c
+
+## add_bed_markers
+Add four corner markers as artwork at the bed's corners: engrave them on scrap, or export and print them at 100 %. A bed photo showing all four places itself on import. One undoable edit.
+arguments: 
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: c06c6a266aedb0ff
 
 ## set_bed_photo
 Mark the bed photo: the stored photo's pixels of the area's four corners (top-left, top-right, bottom-right, bottom-left), the bed area they mark (mm; whole bed by default), opacity and whether it shows. The photo is straightened onto the bed. One undoable edit.
