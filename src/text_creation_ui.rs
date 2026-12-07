@@ -7,6 +7,8 @@ use lasercraft::text::{FontRef, TextAlign, TextBox, TextOrientation, TextPlaceme
 use lasercraft::text_variables::{CsvTable, TextVariables};
 use lasercraft::warp::Warp;
 
+pub use lasercraft_ui_model::text::drawer_sections;
+
 pub const DEFAULT_FONT: &str = "e82542aed8293f49fc83c4aaea566b1f6b4fc7a9ab5da11e6fb9bc0973b5324b";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -175,72 +177,6 @@ pub fn size_mm_label(size_pt: Option<f64>) -> String {
     size_pt
         .filter(|pt| pt.is_finite() && *pt > 0.)
         .map_or_else(String::new, |pt| format!("{:.1} mm", pt * 25.4 / 72.))
-}
-
-/// The font drawer's sections: starred families in starring order, then
-/// families this project uses, then every other family, each listed once.
-/// Empty sections are left out.
-pub fn drawer_sections(
-    fonts: &[FontRef],
-    query: &str,
-    favorites: &[String],
-    used: &[String],
-) -> Vec<(&'static str, Vec<usize>)> {
-    let rows = family_rows(fonts, query);
-    let row = |family: &String| rows.iter().copied().find(|i| &fonts[*i].family == family);
-    let starred: Vec<usize> = favorites.iter().filter_map(row).collect();
-    let mut in_project: Vec<usize> = vec![];
-    for index in used.iter().filter_map(row) {
-        if !starred.contains(&index) && !in_project.contains(&index) {
-            in_project.push(index);
-        }
-    }
-    let rest = rows
-        .iter()
-        .copied()
-        .filter(|i| !starred.contains(i) && !in_project.contains(i))
-        .collect();
-    [
-        ("Favourites", starred),
-        ("In this project", in_project),
-        ("All fonts", rest),
-    ]
-    .into_iter()
-    .filter(|(_, rows)| !rows.is_empty())
-    .collect()
-}
-
-/// One row per family for the font drawer, in inventory order: the index of
-/// its Regular face, or its first face, for each family with a face that
-/// matches the search. Styles are chosen separately.
-pub fn family_rows(fonts: &[FontRef], query: &str) -> Vec<usize> {
-    let mut rows: Vec<usize> = vec![];
-    for (index, font) in fonts.iter().enumerate() {
-        if !font_matches(font, query) {
-            continue;
-        }
-        match rows
-            .iter_mut()
-            .find(|row| fonts[**row].family == font.family)
-        {
-            Some(row) if fonts[*row].style != "Regular" && font.style == "Regular" => *row = index,
-            Some(_) => {}
-            None => rows.push(index),
-        }
-    }
-    rows
-}
-pub fn font_matches(font: &FontRef, query: &str) -> bool {
-    let query = query.trim().to_lowercase();
-    query.is_empty()
-        || [
-            font.family.as_str(),
-            font.style.as_str(),
-            font.postscript_name.as_str(),
-            font.sha256.as_str(),
-        ]
-        .into_iter()
-        .any(|value| value.to_lowercase().contains(&query))
 }
 
 impl ArmedText {
@@ -820,6 +756,7 @@ impl TextCreationUi {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lasercraft_ui_model::text::{family_rows, font_matches};
     fn ready() -> TextCreationUi {
         let mut ui = TextCreationUi::default();
         let generation = ui.begin();

@@ -15,6 +15,7 @@ pub mod flip;
 pub mod font_inventory;
 pub mod generators;
 pub mod handles;
+pub mod history;
 pub mod io;
 pub mod layer_ordering;
 pub mod layers;

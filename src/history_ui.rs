@@ -1,13 +1,7 @@
 //! The History panel: every undo step by name, the current one marked; a
 //! click undoes or redoes to that step (LightBurn's Undo History).
 use super::*;
-use lasercraft::controller::{HistoryPositionArgs, UndoHistory};
-
-#[derive(Default)]
-pub(super) struct HistoryPanel {
-    /// The history read for this document, sheet and revision.
-    pub read: Option<((String, u64, u64), UndoHistory)>,
-}
+use lasercraft::controller::HistoryPositionArgs;
 
 impl Studio {
     /// Reads the history again when the open panel's document has changed.
@@ -20,10 +14,10 @@ impl Studio {
             self.metadata.active_sheet_id,
             self.metadata.revision,
         );
-        if self.history_panel.read.as_ref().map(|(read, _)| read) != Some(&key)
+        if self.history_panel.stale(&key)
             && let Some(history) = self.handle.try_undo_history()
         {
-            self.history_panel.read = Some((key, history));
+            self.history_panel.store(key, history);
         }
     }
 
@@ -34,25 +28,14 @@ impl Studio {
     }
 
     pub(super) fn history_panel(&self, cx: &mut Context<Self>) -> Div {
-        let Some((_, history)) = self.history_panel.read.as_ref() else {
-            return div();
-        };
         let mut list = div()
             .id("history-steps")
             .size_full()
             .overflow_y_scroll()
             .flex()
             .flex_col();
-        let rows = std::iter::once(("Original", true))
-            .chain(
-                history
-                    .steps
-                    .iter()
-                    .map(|step| (step.label.as_str(), step.done)),
-            )
-            .enumerate();
-        for (position, (label, done)) in rows {
-            let current = position == history.position;
+        for row in self.history_panel.rows() {
+            let (position, label, done, current) = (row.position, row.label, row.done, row.current);
             list = list.child(
                 div()
                     .id(SharedString::from(format!("history-step-{position}")))
