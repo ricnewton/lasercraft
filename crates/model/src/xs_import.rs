@@ -425,7 +425,7 @@ fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
         last_baseline_mm: 0.0,
         outline,
     };
-    let layout = fonts.resolve(&spec, Some(&saved)).ok()?;
+    let (layout, _) = fonts.resolve(&spec, Some(&saved)).ok()?;
     Some(Shape::Text {
         id,
         spec,

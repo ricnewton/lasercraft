@@ -2068,13 +2068,11 @@ impl Document {
                     if resolved_points >= curves::MAX_DOCUMENT_LAYOUT_POINTS {
                         return Err("Document layout limit reached before text resolution".into());
                     }
-                    *layout = fonts
+                    let points;
+                    (*layout, points) = fonts
                         .resolve(spec, outlines.get(&crate::text::outline_key(spec)))
                         .map_err(DocumentError::Text)?;
-                    layout
-                        .outline
-                        .layout_point_count()
-                        .map_err(|e| e.to_string())?
+                    points
                 }
                 Shape::CurvePath { geometry, .. } => {
                     curves::layout_point_count(geometry).map_err(|e| e.to_string())?

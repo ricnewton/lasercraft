@@ -1314,16 +1314,17 @@ impl FontRegistry {
     /// Lays out text from a project: shaped when the exact font file is
     /// installed (or nothing was saved), otherwise drawn from its saved
     /// outline so the artwork never changes or goes missing.
+    /// Also returns the layout's point count, as `layout_point_count` gives it.
     pub fn resolve(
         &self,
         spec: &TextSpec,
         saved: Option<&SavedOutline>,
-    ) -> Result<TextLayout, TextError> {
+    ) -> Result<(TextLayout, usize), TextError> {
         let exact = self.faces.iter().any(|f| {
             f.font.sha256 == spec.font.sha256 && f.font.face_index == spec.font.face_index
         });
         let Some(saved) = saved.filter(|_| !exact) else {
-            return self.shape(spec);
+            return self.shape_counted(spec);
         };
         let mut layout = TextLayout {
             advance_width_mm: saved.advance_width_mm,
@@ -1343,12 +1344,12 @@ impl FontRegistry {
             ..TextLayout::default()
         };
         let ink_bounds = layout.validate(spec, CurveTransform::default())?;
-        layout
+        let points = layout
             .outline
             .layout_point_count()
             .map_err(|e| TextError::ResourceLimit(e.to_string()))?;
         layout.ink_bounds = ink_bounds;
-        Ok(layout)
+        Ok((layout, points))
     }
     /// The full identity of the installed face a reference names, so a
     /// saved project records the exact face it was made with.
@@ -1365,6 +1366,10 @@ impl FontRegistry {
     /// between characters, leading between lines, and each line is aligned
     /// within the widest one.
     pub fn shape(&self, spec: &TextSpec) -> Result<TextLayout, TextError> {
+        Ok(self.shape_counted(spec)?.0)
+    }
+    /// [`Self::shape`] and the layout's point count.
+    fn shape_counted(&self, spec: &TextSpec) -> Result<(TextLayout, usize), TextError> {
         spec.validate()?;
         let primary = self.find(&spec.font)?;
         let mut fonts = FallbackChain::new(&self.faces, primary, self.fallbacks)?;
@@ -1560,29 +1565,26 @@ impl FontRegistry {
                 .map_err(|e| TextError::ResourceLimit(format!("Text can't be warped: {e}")))?;
             warp_source = Some(source);
         }
-        outline
+        let points = outline
             .layout_point_count()
             .map_err(|e| TextError::ResourceLimit(e.to_string()))?;
-        let ink_bounds = outline
-            .analytic_bounds(CurveTransform::default())
-            .map_err(|e| TextError::InvalidDocument(e.to_string()))?;
-        let layout = TextLayout {
+        let mut layout = TextLayout {
             advance_width_mm: widest,
             ascent_mm: units(ascent),
             descent_mm: units(descent),
             last_baseline_mm: (ranges.len() - 1) as f64 * line_pitch,
             glyphs,
             outline,
-            ink_bounds,
             warp_source,
             resolved: Some(Box::new(Resolved {
                 spec: spec.clone(),
                 lines: ranges,
                 bend,
             })),
+            ..TextLayout::default()
         };
-        layout.validate(spec, CurveTransform::default())?;
-        Ok(layout)
+        layout.ink_bounds = layout.validate(spec, CurveTransform::default())?;
+        Ok((layout, points))
     }
 
     /// Shapes a text; an auto fit text first takes the largest size, to
@@ -2437,10 +2439,11 @@ mod tests {
         let mut saved = shaped.saved();
         saved.advance_width_mm += 1.;
         // The exact file is installed: shaped again, the saved copy ignored.
-        assert_eq!(r.resolve(&spec, Some(&saved)).unwrap(), shaped);
+        assert_eq!(r.resolve(&spec, Some(&saved)).unwrap().0, shaped);
         let mut moved = spec.clone();
         moved.font.sha256 = "0".repeat(64);
-        let layout = r.resolve(&moved, Some(&saved)).unwrap();
+        let (layout, points) = r.resolve(&moved, Some(&saved)).unwrap();
+        assert_eq!(points, layout.outline.layout_point_count().unwrap());
         assert!(layout.is_saved_outline());
         assert_eq!(layout.saved(), saved);
         assert_eq!(layout.ink_bounds, shaped.ink_bounds);
@@ -2461,7 +2464,9 @@ mod tests {
             assert!(r.resolve(&moved, Some(&bad)).is_err());
         }
         // Nothing saved: found by name and shaped.
-        assert!(!r.resolve(&moved, None).unwrap().is_saved_outline());
+        let (layout, points) = r.resolve(&moved, None).unwrap();
+        assert!(!layout.is_saved_outline());
+        assert_eq!(points, layout.outline.layout_point_count().unwrap());
     }
     #[test]
     fn the_text_box_spans_every_line_including_blank_ones() {

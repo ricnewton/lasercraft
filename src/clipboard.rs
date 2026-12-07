@@ -76,7 +76,8 @@ impl ClipboardFragment {
             if let Shape::Text { spec, layout, .. } = shape {
                 *layout = fonts
                     .resolve(spec, Some(&layout.saved()))
-                    .map_err(|e| ClipboardError::Text(Box::new(e)))?;
+                    .map_err(|e| ClipboardError::Text(Box::new(e)))?
+                    .0;
             }
         }
         Ok(resolved)
