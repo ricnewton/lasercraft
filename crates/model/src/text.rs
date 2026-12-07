@@ -1161,6 +1161,28 @@ impl StrokeFont {
         (Self::UNITS_PER_EM, 25., -7., 0.)
     }
 }
+/// `text` in the bundled single-line font, `em_mm` to the em, as open
+/// strokes in millimetres from its baseline's left end (y down), and its
+/// width. Characters the font lacks are left out.
+pub fn single_line_strokes(text: &str, em_mm: f64) -> (Vec<Vec<Point>>, f64) {
+    let registry = FontRegistry::bundled();
+    let font = registry
+        .faces
+        .iter()
+        .find_map(|face| face.stroke.as_ref())
+        .expect("a bundled single-line font");
+    let scale = em_mm / f64::from(StrokeFont::UNITS_PER_EM);
+    let (mut strokes, mut pen) = (Vec::new(), 0.);
+    for (left, right, glyph) in text.chars().filter_map(|c| font.glyph(c)) {
+        let at = |&(x, y): &(i8, i8)| Point {
+            x: pen + (f64::from(x) - f64::from(*left)) * scale,
+            y: (f64::from(y) - f64::from(StrokeFont::BASELINE)) * scale,
+        };
+        strokes.extend(glyph.iter().map(|stroke| stroke.iter().map(at).collect()));
+        pen += (f64::from(*right) - f64::from(*left)) * scale;
+    }
+    (strokes, pen)
+}
 fn bundled_lato() -> FontFaceInput {
     FontFaceInput {
         bytes: include_bytes!("../../../assets/fonts/Lato-Regular.ttf").to_vec(),

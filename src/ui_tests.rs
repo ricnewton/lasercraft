@@ -4723,7 +4723,7 @@ fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext)
         .map(|n| n.name.as_str())
         .collect();
     assert!(
-        names.contains(&first[0].name) && names.contains(&"Box"),
+        names.contains(&first[0].name.as_str()) && names.contains(&"Box"),
         "{names:?}"
     );
     // Box opens again with the same box, on the next sheet.
@@ -4743,6 +4743,67 @@ fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext)
         let error = studio.generator.as_ref().unwrap().error.clone().unwrap();
         assert!(error.contains("dividers leave compartments"), "{error}");
     });
+}
+
+#[gpui::test]
+fn joint_fit_test_adds_scored_labels_and_cut_pairs(cx: &mut TestAppContext) {
+    use lasercraft::material_context::VectorOperation;
+    let (view, cx) = open(cx, Studio::new());
+    click(cx, "rail-9");
+    click(cx, "applications-fit-test");
+    view.read_with(cx, |studio, _| {
+        let dialog = studio.generator.as_ref().expect("dialog open");
+        assert_eq!(dialog.generator.title(), "Joint fit test");
+    });
+    // Three pairs from 0.1 mm in steps of 0.05 mm.
+    for (field, text) in [(2, "0.1"), (4, "3")] {
+        click(cx, &format!("generator-field-{field}"));
+        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_input(text);
+    }
+    click(cx, "generator-create");
+    settle(cx, &view, "fit test added", |studio| {
+        studio.generator.is_none() && studio.document.shapes.len() == 7
+    });
+    let handle = view.read_with(cx, |studio, _| {
+        assert_eq!(
+            studio.message,
+            "Joint fit test added: pieces set to Cut, labels to Score. Cut it in scrap and use \
+             the kerf of the pair that fits snugly"
+        );
+        studio.handle.clone()
+    });
+    let document = handle.document();
+    let name = |id: u64| {
+        document
+            .object_names
+            .iter()
+            .find(|n| n.target == lasercraft::model::GroupMember::Shape { id })
+            .map(|n| n.name.clone())
+            .unwrap()
+    };
+    let operations: Vec<_> = document
+        .processing_settings
+        .iter()
+        .map(|b| (name(b.shape_id), b.active_operation))
+        .collect();
+    assert_eq!(operations.len(), 7);
+    for (name, operation) in &operations {
+        let label = name == "Kerf labels";
+        assert_eq!(
+            *operation,
+            if label {
+                VectorOperation::Score
+            } else {
+                VectorOperation::Cut
+            },
+            "{name}"
+        );
+    }
+    assert!(
+        operations.iter().any(|(name, _)| name == "Kerf 0.20 slots"),
+        "{operations:?}"
+    );
 }
 
 #[gpui::test]

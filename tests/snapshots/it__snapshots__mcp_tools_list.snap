@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-167 tools (* marks a required argument), full list sha256 19c167a48b2ca87f4e1f9e8cbec31441fc3611a3bec7e4de4bfbbf99ee8b653d
+167 tools (* marks a required argument), full list sha256 9f00ecda9a593b5ecfab7b3bc6092c702ab38e89288a1e04f52969d25ad04551
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -719,10 +719,10 @@ annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false
 schema sha256: cf0405dd6b5d566a
 
 ## generate
-Generate a finger-joint box (panels laid out flat), a jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters take their defaults; unusable ones are refused with what to change.
+Generate a finger-joint box (panels laid out flat), a joint fit test (finger-joint pairs at several kerfs, labels set to Score), a jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters take their defaults; unusable ones are refused with what to change.
 arguments: center, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 9333b1232c3389b8
+schema sha256: 20c6280a391c48f9
 
 ## create_line
 Create and select one directed open Line from a start point and signed endpoint delta in one Undo step. A required selection epoch refuses changed selection; attached use also requires current document identity and revision.
