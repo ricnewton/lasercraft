@@ -573,10 +573,10 @@ fn queued_stop_is_not_sent_after_an_unrecognised_runtime_mode() {
     assert!(f.command(a.attempt_id, old, "stop").ok);
     no_stop_sent(&f);
     f.h.hold_output(false).unwrap();
-    wait(|| f.status().is_some_and(|s| s.state == "unknown"));
     // The task binding is lost, so the machine-wide Stop is never sent and
-    // the operator is told so.
-    assert_eq!(command_outcome(&f), Some(ProcessingCommandOutcome::Unsent));
+    // the operator is told so once monitoring ends.
+    wait(|| command_outcome(&f) == Some(ProcessingCommandOutcome::Unsent));
+    assert_eq!(f.status().unwrap().state, "unknown");
     no_stop_sent(&f);
     f.retire_next(old);
     f.finish(1);

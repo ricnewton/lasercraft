@@ -37,6 +37,18 @@ pub(super) struct BedPhotoView {
     pub marking: Option<Vec<BedPoint>>,
     /// Where the photo shows while marking: its window origin and scale.
     pub marker_place: Rc<Cell<(f32, f32, f32)>>,
+    /// The corners last marked in any project this session, with the photo
+    /// size and bed they were marked for: a photo from the same spot reuses
+    /// them instead of asking for four clicks again.
+    pub last_corners: Option<LastCorners>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) struct LastCorners {
+    pixels: (u32, u32),
+    bed: (f64, f64),
+    corners: [BedPoint; 4],
+    area: BedRect,
 }
 
 impl BedPhotoView {
@@ -73,6 +85,14 @@ impl Studio {
             self.bed_photo.marking = None;
             return;
         };
+        if let Some(corners) = photo.corners {
+            self.bed_photo.last_corners = Some(LastCorners {
+                pixels: (photo.asset.info.pixel_width, photo.asset.info.pixel_height),
+                bed: (self.document.width_mm, self.document.height_mm),
+                corners,
+                area: photo.area,
+            });
+        }
         let source = photo.corners.map(|corners| Source {
             sha256: photo.asset.info.sha256.clone(),
             corners,
@@ -355,6 +375,35 @@ impl Studio {
             )
             .child(opacities)
             .child(div().flex().child(choose))
+    }
+
+    /// After a new photo is added: place it at the last marked corners when
+    /// it comes from the same spot, otherwise start marking. Returns the notice.
+    pub(super) fn place_new_bed_photo(&mut self) -> Notice {
+        const REUSED: &str =
+            "Bed photo added at your last corners. If it looks off, use Mark corners";
+        let Some(photo) = self.document.bed_photo.as_ref() else {
+            return Notice::info("Bed photo added");
+        };
+        if photo.corners.is_some() {
+            return Notice::done(REUSED);
+        }
+        let pixels = (photo.asset.info.pixel_width, photo.asset.info.pixel_height);
+        let bed = (self.document.width_mm, self.document.height_mm);
+        match self.bed_photo.last_corners {
+            Some(last) if last.pixels == pixels && last.bed == bed => {
+                self.bed_photo_command(
+                    "set_bed_photo",
+                    json!({"corners": last.corners, "area": last.area}),
+                    REUSED,
+                );
+                Notice::done(REUSED)
+            }
+            _ => {
+                self.bed_photo.marking = Some(Vec::new());
+                Notice::info("Bed photo added; click the bed's four corners on it")
+            }
+        }
     }
 
     /// A click on the photo while marking, at a window position.
