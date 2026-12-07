@@ -1129,6 +1129,18 @@ impl RetainedInstructionSession {
             }
             // Home changes the actual head location. Read it below; never reuse
             // pre-home coordinates or invent a safe measurement position.
+        } else if self.vendor_distance_exchange(
+            Command::Homing,
+            "homing",
+            revoked,
+            &mut send,
+            diagnostics,
+        )?["state"]
+            .as_u64()
+            != Some(0)
+        {
+            // Like jog: a reset that is not interrupted can still be homing.
+            return Ok(outcome("homing_active", None, None, true, false));
         }
         let original = position(&self.vendor_distance_exchange(
             Command::Position,

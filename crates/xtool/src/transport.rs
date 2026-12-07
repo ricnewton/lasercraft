@@ -5461,6 +5461,11 @@ pub mod tests {
                                 {
                                     json!({"resetinterrupt":false})
                                 }
+                                "/v1/laser-head/parameter"
+                                    if request["data"]["action"] == "is_homeing" =>
+                                {
+                                    json!({"state":0})
+                                }
                                 "/v1/laser-head/parameter" => {
                                     assert_eq!(request["method"], "PUT");
                                     assert_eq!(request["data"]["action"], "go_to");
