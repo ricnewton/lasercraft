@@ -91,6 +91,7 @@ pub(super) fn menu_id(action: Action) -> Option<&'static str> {
         | A::ObjectsPanel
         | A::PropertiesPanel
         | A::HistoryPanel
+        | A::DockSelectionToolbar
         | A::SwapPanels
         | A::ResetLayout
         | A::ConnectDevice
@@ -173,6 +174,9 @@ impl Studio {
             A::ObjectsPanel => Some(self.panels.is_visible(Panel::Objects)),
             A::PropertiesPanel => Some(self.panels.is_visible(Panel::Properties)),
             A::HistoryPanel => Some(self.panels.is_visible(Panel::History)),
+            A::DockSelectionToolbar => {
+                Some(self.panels.toolbars.selection == lasercraft::panels::ToolbarPlace::Top)
+            }
             _ => None,
         };
         let disabled = self.action_disabled(action, menus);
@@ -195,7 +199,11 @@ impl Studio {
             | A::EditMenu
             | A::QuickOpen
             | A::ShowMenuBar => true,
-            A::ObjectsPanel | A::PropertiesPanel | A::HistoryPanel | A::SwapPanels => true,
+            A::ObjectsPanel
+            | A::PropertiesPanel
+            | A::HistoryPanel
+            | A::DockSelectionToolbar
+            | A::SwapPanels => true,
             A::ResetLayout => self.panels != Default::default(),
             A::ConnectDevice => self.selection_blocker().is_none(),
             A::HomeDevice | A::MoveHead | A::MarkArea | A::Preview | A::Framing | A::Process => {
@@ -421,6 +429,14 @@ impl Studio {
             A::ObjectsPanel => self.toggle_panel(Panel::Objects, window, cx),
             A::PropertiesPanel => self.toggle_panel(Panel::Properties, window, cx),
             A::HistoryPanel => self.toggle_panel(Panel::History, window, cx),
+            A::DockSelectionToolbar => {
+                use lasercraft::panels::{Toolbar, ToolbarPlace};
+                let place = match self.panels.toolbars.selection {
+                    ToolbarPlace::Top => ToolbarPlace::Float,
+                    _ => ToolbarPlace::Top,
+                };
+                self.move_toolbar(Toolbar::Selection, place, cx);
+            }
             A::SwapPanels => {
                 let mut layout = self.panels.clone();
                 layout.swap_sides();

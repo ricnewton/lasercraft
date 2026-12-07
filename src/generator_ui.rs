@@ -169,10 +169,8 @@ impl Studio {
 
     /// The Applications menu under the rail's Applications button.
     pub(super) fn applications_menu(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut menu = div()
-            .absolute()
-            .left(px(53.))
-            .top(px(48. + 7. * 42.))
+        let mut menu = self
+            .place_tool_menu(div().absolute(), 9, 158.)
             .w(px(158.))
             .bg(rgb(palette().panel))
             .border_1()

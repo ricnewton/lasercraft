@@ -167,7 +167,7 @@ impl Studio {
 
     /// A panel drag is under way.
     fn dragging_panel(&self, cx: &App) -> bool {
-        self.panel_drag_started.get() && cx.has_active_drag()
+        self.drag_kind.get() == toolbars_ui::DragKind::Panel && cx.has_active_drag()
     }
 
     /// One dock, `extent` across, or nothing when it shows no panel.
@@ -320,9 +320,9 @@ impl Studio {
         &self,
     ) -> impl Fn(&T, Point<Pixels>, &mut Window, &mut App) -> Entity<jog_ui::NoGhost> + 'static
     {
-        let started = self.panel_drag_started.clone();
+        let kind = self.drag_kind.clone();
         move |_, _, _, cx| {
-            started.set(false);
+            kind.set(toolbars_ui::DragKind::Other);
             cx.new(|_| jog_ui::NoGhost)
         }
     }
@@ -332,9 +332,9 @@ impl Studio {
         &self,
     ) -> impl Fn(&PanelDrag, Point<Pixels>, &mut Window, &mut App) -> Entity<PanelDrag> + 'static
     {
-        let (started, held) = (self.panel_drag_started.clone(), self.panel_grab.clone());
+        let (kind, held) = (self.drag_kind.clone(), self.panel_grab.clone());
         move |drag, offset, window, cx| {
-            started.set(true);
+            kind.set(toolbars_ui::DragKind::Panel);
             // GPUI measures `offset` where the drag began, a few pixels after
             // the press; hold the panel where it was pressed instead.
             let grab = held.get() - window.mouse_position() + offset;
@@ -725,7 +725,7 @@ impl Studio {
     }
 
     fn drop_panel(&mut self, panel: Panel, target: Target, cx: &mut Context<Self>) {
-        self.panel_drag_started.set(false);
+        self.drag_kind.set(toolbars_ui::DragKind::Other);
         let mut next = self.panels.clone();
         match next.move_panel(panel, target) {
             Ok(()) => self.set_panel_layout(next, cx),
