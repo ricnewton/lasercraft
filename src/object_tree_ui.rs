@@ -908,7 +908,7 @@ pub(super) fn operation_badge(operation: VectorOperation) -> Div {
         .bg(rgb(objects_ui::colour(operation)))
         .text_size(px(9.))
         .text_color(rgb(palette().on_accent))
-        .child(&objects_ui::label(operation)[..1])
+        .child(&operation.label()[..1])
 }
 
 /// The small Output switch on Objects and Layers rows.

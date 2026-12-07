@@ -16,6 +16,14 @@ pub enum VectorOperation {
     Cut,
 }
 impl VectorOperation {
+    /// The name Studio shows: Fill is "Engrave".
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Score => "Score",
+            Self::Fill => "Engrave",
+            Self::Cut => "Cut",
+        }
+    }
     pub fn executable(self) -> Result<ProcessingMode, DocumentError> {
         match self {
             Self::Score => Ok(ProcessingMode::Score),
@@ -427,6 +435,13 @@ impl VectorAssignment {
                 settings: crate::model::DEFAULT_CUT_PROCESS_SETTINGS,
                 origin: ProfileOrigin::SoftwareDefault,
             },
+        }
+    }
+    pub fn origin(&self, operation: VectorOperation) -> &ProfileOrigin {
+        match operation {
+            VectorOperation::Score => &self.score.origin,
+            VectorOperation::Fill => &self.fill.origin,
+            VectorOperation::Cut => &self.cut.origin,
         }
     }
     pub fn resolved(&self) -> Result<crate::model::ResolvedProcessing, DocumentError> {
@@ -870,6 +885,22 @@ fn project_fill(row: &serde_json::Value) -> Result<(FillSettings, Vec<String>), 
     excluded.sort();
     Ok((f, excluded))
 }
+/// The material's English display name, else its only or first name.
+pub fn material_name(record: &crate::material_catalogue::MaterialRecord) -> Option<String> {
+    let names = record
+        .raw_detail
+        .get("name")
+        .or_else(|| record.raw_list.get("name"))?;
+    names
+        .as_str()
+        .or_else(|| names.get("en").and_then(|v| v.as_str()))
+        .or_else(|| {
+            names
+                .as_object()
+                .and_then(|o| o.values().find_map(|v| v.as_str()))
+        })
+        .map(str::to_owned)
+}
 pub fn project_context(
     catalogue: &Catalogue,
     digest: &str,
@@ -907,6 +938,22 @@ pub fn project_context(
                 return Err("Duplicate operation choice".into());
             }
             choices.push(choice.clone());
+            continue;
+        }
+        // Applying the same material again keeps the recipe picked for it.
+        if let Some(ProfileOrigin::OfficialRecipe { provenance: p }) = old
+            .filter(|c| c.material.as_ref().is_some_and(|m| m.id == material_id))
+            .and_then(|c| c.defaults.as_ref())
+            .map(|d| d.origin(operation))
+            && variants
+                .iter()
+                .any(|v| v.id == p.variant_id && v.key == p.recipe_key)
+        {
+            choices.push(VariantChoice {
+                operation,
+                recipe_key: p.recipe_key.clone(),
+                variant_id: p.variant_id,
+            });
             continue;
         }
         let mut matching = variants
@@ -1044,20 +1091,7 @@ pub fn project_context(
             };
         }
     }
-    let names = raw
-        .get("name")
-        .or_else(|| record.raw_list.get("name"))
-        .ok_or("Missing material name")?;
-    let name = names
-        .as_str()
-        .or_else(|| names.get("en").and_then(|v| v.as_str()))
-        .or_else(|| {
-            names
-                .as_object()
-                .and_then(|o| o.values().find_map(|v| v.as_str()))
-        })
-        .ok_or("Missing material display name")?
-        .to_owned();
+    let name = material_name(record).ok_or("Missing material display name")?;
     context.material = Some(MaterialIdentity {
         id: material_id,
         name,

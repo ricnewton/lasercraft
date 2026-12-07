@@ -163,7 +163,7 @@ impl Studio {
                     format!(
                         "Layer {} · {} · {} objects",
                         row.layer,
-                        objects_ui::label(row.settings.active_operation),
+                        row.settings.active_operation.label(),
                         row.objects
                     ),
                 )
