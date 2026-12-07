@@ -264,7 +264,8 @@ pub struct JobProgress {
     /// Toolpath length done, including laser-off travel, in millimetres.
     pub done_path_length_mm: f64,
     pub total_path_length_mm: f64,
-    /// Modelled head position in job coordinates (millimetres).
+    /// Modelled head position in job coordinates (millimetres); the origin,
+    /// where the head parks, after a confirmed Stop.
     pub position: PlaybackPosition,
 }
 
@@ -338,7 +339,17 @@ impl ProgressTrack {
             current_segment_index: index,
             done_path_length_mm,
             total_path_length_mm: self.total_distance_mm,
-            position: PlaybackPosition { x, y, z: 0.0 },
+            // After a confirmed Stop the M1 Ultra parks the head at the origin;
+            // the processed share stays where the stop froze it.
+            position: if processing.state == "stopped" {
+                PlaybackPosition {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                }
+            } else {
+                PlaybackPosition { x, y, z: 0.0 }
+            },
         }
     }
 }
@@ -1262,7 +1273,11 @@ mod tests {
         assert_eq!(working.remaining_estimate_ms, Some(2_500));
         assert_eq!((working.attempt_id, working.connection_epoch), (3, 4));
         // A pause or a stop freezes progress; only the device finishes the job.
-        assert_eq!(at("stopped", Some(3_000)).fraction, working.fraction);
+        let stopped = at("stopped", Some(3_000));
+        assert_eq!(stopped.fraction, working.fraction);
+        assert_eq!(stopped.done_path_length_mm, working.done_path_length_mm);
+        // A confirmed Stop parks the head at the origin.
+        assert_eq!((stopped.position.x, stopped.position.y), (0.0, 0.0));
         let overdue = at("working", Some(60_000));
         assert!(overdue.fraction < 1.0 && overdue.done_path_length_mm < 5.0);
         let finished = at("finished", Some(5_400));
