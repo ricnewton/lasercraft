@@ -15625,9 +15625,13 @@ impl Studio {
             .as_ref()
             .map_or(self.display_units, |draft| draft.units)
             .label();
+        // Wraps only where the toolbar is narrower than one row of fields,
+        // as when it is docked down the left or right edge.
         let geometry = div()
             .flex_shrink_0()
+            .max_w_full()
             .flex()
+            .flex_wrap()
             .items_center()
             .gap(px(4.))
             .child(self.inline_transform_input(0, cx))

@@ -216,6 +216,27 @@ fn toolbars_dock_at_the_top_float_and_move_by_their_grips(cx: &mut TestAppContex
     // The shape menu opens below its button in the strip.
     click(cx, "rail-6");
     assert!(bounds(cx, "shape-menu").top() >= bounds(cx, "rail-6").bottom());
+    click(cx, "shape-menu-rectangle");
+    click(cx, "rail-0");
+
+    // Docked down the left edge, the geometry fields wrap to stay inside it.
+    view.update(cx, |s, cx| {
+        s.move_toolbar(Toolbar::Selection, ToolbarPlace::Left, cx);
+        s.composition_action(super::CompositionAction::SelectAll);
+    });
+    settle(cx, &view, "selected", |s| {
+        !s.selection.observed.targets.is_empty()
+    });
+    view.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    let strip = bounds(cx, "selection-toolbar");
+    for field in 0..5 {
+        let input = bounds(cx, &format!("transform-input-{field}"));
+        assert!(
+            input.right() <= strip.right(),
+            "{field}: {input:?} {strip:?}"
+        );
+    }
 }
 
 #[gpui::test]
