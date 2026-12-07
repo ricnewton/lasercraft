@@ -159,6 +159,18 @@ impl ProjectPersistence for FilesystemProjectPersistence {
 }
 
 /// The single write/sync/commit algorithm, shared with ordinary file consumers.
+/// Flush a directory's entries (a rename into it) to disk. Windows cannot
+/// open a directory as a file, and NTFS journals renames itself.
+pub fn sync_directory(path: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    return File::open(path)?.sync_all();
+    #[cfg(windows)]
+    {
+        let _ = path;
+        Ok(())
+    }
+}
+
 pub fn write_atomic_with_project_persistence(
     persistence: &dyn ProjectPersistence,
     path: &Path,

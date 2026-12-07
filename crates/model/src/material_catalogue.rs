@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashSet};
-use std::fs::{self, File};
+use std::fs;
 use std::path::{Path, PathBuf};
 
 const MAX_MATERIALS: usize = 10_000;
@@ -839,8 +839,6 @@ impl CatalogueCache {
         // The shared stage reserves a unique name and cleans up only a file it
         // successfully created. A collision must never unlink another writer.
         crate::io::write_atomic(&self.path, &bytes).map_err(|e| CatalogError::Io(e.to_string()))?;
-        File::open(parent)
-            .and_then(|directory| directory.sync_all())
-            .map_err(io)
+        crate::io::sync_directory(parent).map_err(io)
     }
 }
