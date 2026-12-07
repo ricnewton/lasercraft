@@ -7846,15 +7846,64 @@ fn quick_open_finds_objects_layers_and_actions_by_prefix(cx: &mut TestAppContext
     assert!(view.read_with(cx, |s, _| s.palette.is_none()));
 }
 
+/// The template browser finds starters by search and category, refuses
+/// options it can't build, adds the design ready to run, remembers it as
+/// recently used, and opens generators with their own options.
 #[gpui::test]
-fn adds_a_template_from_the_rail(cx: &mut TestAppContext) {
+fn template_browser_searches_adds_and_opens_generators(cx: &mut TestAppContext) {
+    use lasercraft::material_context::VectorOperation;
     let (view, cx) = open(cx, Studio::new());
     click(cx, "rail-8");
     settle(cx, &view, "templates open", |studio| studio.templates_open);
-    // Anywhere on the card adds it, not only its "Add to canvas" label.
-    click(cx, "template-add-coasters");
-    settle(cx, &view, "template added", |studio| {
-        !studio.templates_open && !studio.handle.document().shapes.is_empty()
+    bounds(cx, "template-placemat");
+    click(cx, "template-search");
+    cx.simulate_input("coaster");
+    cx.run_until_parked();
+    bounds(cx, "template-coasters-square");
+    assert!(cx.debug_bounds("template-placemat").is_none());
+
+    // A value it can't build is refused in the panel.
+    click(cx, "template-coasters-square");
+    click(cx, "template-field-1");
+    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_input("80");
+    click(cx, "template-add");
+    view.read_with(cx, |studio, _| {
+        assert!(studio.templates_open);
+        let error = studio.template_browser.as_ref().unwrap().error.clone();
+        assert_eq!(error.as_deref(), Some("Corner radius (mm) must be 0 to 30"));
+    });
+    click(cx, "template-field-1");
+    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_input("8");
+    click(cx, "template-add");
+    settle(cx, &view, "coasters added", |studio| {
+        !studio.templates_open && studio.document.shapes.len() == 8
+    });
+    view.read_with(cx, |studio, _| {
+        let operations: Vec<_> = (studio.document.processing_settings.iter())
+            .map(|binding| binding.active_operation)
+            .collect();
+        assert_eq!(operations.len(), 8);
+        assert!(operations.contains(&VectorOperation::Cut));
+        assert!(operations.contains(&VectorOperation::Score));
+    });
+
+    // Reopened, it shows the coasters as recently used; a generator tile
+    // opens the generator's own options.
+    click(cx, "rail-8");
+    settle(cx, &view, "templates open again", |studio| {
+        studio.templates_open
+    });
+    click(cx, "template-search");
+    cx.simulate_keystrokes("ctrl-a backspace");
+    cx.run_until_parked();
+    bounds(cx, "template-recent-coasters-square");
+    click(cx, "template-category-boxes");
+    assert!(cx.debug_bounds("template-coasters-round").is_none());
+    click(cx, "template-box");
+    settle(cx, &view, "box options open", |studio| {
+        !studio.templates_open && studio.generator.is_some()
     });
 }
 

@@ -1,8 +1,8 @@
 //! Repository maintenance tasks. Run with `cargo xtask <task>`.
 
 use clap::{Parser, Subcommand};
-use image::imageops::{self, FilterType};
-use image::{ImageReader, Rgba, RgbaImage};
+use image::ImageReader;
+use image::imageops::FilterType;
 use std::env;
 use std::error::Error;
 use std::fs;
@@ -25,8 +25,6 @@ enum Task {
         #[arg(long)]
         data_home: Option<PathBuf>,
     },
-    /// Render the starter template previews from their SVG sources.
-    RenderPreviews,
 }
 
 fn main() -> Result<()> {
@@ -35,7 +33,6 @@ fn main() -> Result<()> {
         .ok_or("xtask has no parent directory")?;
     match Cli::parse().task {
         Task::InstallDesktop { data_home } => install_desktop(root, data_home),
-        Task::RenderPreviews => render_previews(root),
     }
 }
 
@@ -173,63 +170,6 @@ fn install_desktop(root: &Path, data_home: Option<PathBuf>) -> Result<()> {
                 ],
             )?;
         }
-    }
-    Ok(())
-}
-
-const PREVIEW_WIDTH: u32 = 118;
-const PREVIEW_HEIGHT: u32 = 85;
-/// Render at 3x the preview width, then downscale, for clean thin strokes.
-const RENDER_WIDTH: u32 = 354;
-
-fn render_previews(root: &Path) -> Result<()> {
-    let templates = root.join("assets/templates");
-    let mut sources: Vec<PathBuf> = fs::read_dir(&templates)?
-        .map(|entry| entry.map(|entry| entry.path()))
-        .collect::<std::io::Result<_>>()?;
-    sources.retain(|path| path.extension().is_some_and(|ext| ext == "svg"));
-    sources.sort();
-    for source in sources {
-        let tree = resvg::usvg::Tree::from_data(&fs::read(&source)?, &Default::default())?;
-        let size = tree.size();
-        let scale = RENDER_WIDTH as f32 / size.width();
-        let height = (size.height() * scale).round().max(1.) as u32;
-        let mut pixmap =
-            resvg::tiny_skia::Pixmap::new(RENDER_WIDTH, height).ok_or("empty template")?;
-        resvg::render(
-            &tree,
-            resvg::tiny_skia::Transform::from_scale(scale, scale),
-            &mut pixmap.as_mut(),
-        );
-        // tiny-skia stores premultiplied alpha; compositing onto white below
-        // works on straight RGBA.
-        let pixels = pixmap
-            .pixels()
-            .iter()
-            .flat_map(|pixel| {
-                let pixel = pixel.demultiply();
-                [pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()]
-            })
-            .collect();
-        let rendered =
-            RgbaImage::from_raw(RENDER_WIDTH, height, pixels).ok_or("bad render buffer")?;
-        let fit =
-            (PREVIEW_WIDTH as f32 / RENDER_WIDTH as f32).min(PREVIEW_HEIGHT as f32 / height as f32);
-        let width = ((RENDER_WIDTH as f32 * fit).round() as u32).max(1);
-        let fitted_height = ((height as f32 * fit).round() as u32).max(1);
-        let image = imageops::resize(&rendered, width, fitted_height, FilterType::Lanczos3);
-        let mut canvas = RgbaImage::from_pixel(PREVIEW_WIDTH, PREVIEW_HEIGHT, Rgba([255; 4]));
-        imageops::overlay(
-            &mut canvas,
-            &image,
-            i64::from((PREVIEW_WIDTH - width) / 2),
-            i64::from((PREVIEW_HEIGHT - fitted_height) / 2),
-        );
-        let output = source.with_extension("png");
-        image::DynamicImage::ImageRgba8(canvas)
-            .into_rgb8()
-            .save(&output)?;
-        println!("{}", output.display());
     }
     Ok(())
 }

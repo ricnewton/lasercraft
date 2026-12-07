@@ -1677,7 +1677,9 @@ struct Studio {
     layer_menu_open: bool,
     recipe_form: Option<recipe_ui::RecipeForm>,
     templates_focus: Option<FocusHandle>,
-    template_controls: Vec<FocusHandle>,
+    template_browser: Option<templates_ui::TemplateBrowser>,
+    /// Template ids added or opened this session, newest first.
+    recent_templates: Vec<&'static str>,
     editor_menu: Option<EditorMenu>,
     editor_menu_focus: Option<FocusHandle>,
     editor_menu_index: usize,
@@ -4556,7 +4558,8 @@ impl Studio {
             layer_menu_open: false,
             recipe_form: None,
             templates_focus: None,
-            template_controls: Vec::new(),
+            template_browser: None,
+            recent_templates: Vec::new(),
             editor_menu: None,
             editor_menu_focus: None,
             editor_menu_index: 0,
@@ -22586,11 +22589,12 @@ impl Render for Studio {
                     return;
                 }
                 if this.templates_open {
+                    // Other keys go on to the search and option fields as text.
                     if event.keystroke.key == "escape" {
                         this.templates_open = false;
+                        cx.stop_propagation();
                         cx.notify();
                     }
-                    cx.stop_propagation();
                     return;
                 }
                 if this.recovery_prompt.is_some() {
@@ -23253,7 +23257,6 @@ fn init_app(cx: &mut App) {
     }
     cx.bind_keys(upload_details_key_bindings());
     cx.bind_keys(framing_panel::key_bindings());
-    cx.bind_keys(templates_ui::key_bindings());
     cx.bind_keys(sheet_tabs_ui::key_bindings());
 }
 
