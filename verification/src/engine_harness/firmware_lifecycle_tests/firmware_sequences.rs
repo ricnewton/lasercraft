@@ -37,9 +37,14 @@ struct Sequence {
     seen: BTreeMap<String, usize>,
     trace: fs::File,
 }
+#[cfg(target_os = "linux")]
 fn resources() -> Value {
     let status = fs::read_to_string("/proc/self/status").unwrap();
     json!({"fds":fs::read_dir("/proc/self/fd").unwrap().count(),"tasks":fs::read_dir("/proc/self/task").unwrap().count(),"memory":status.lines().filter(|s|s.starts_with("VmRSS:")||s.starts_with("VmHWM:")).collect::<Vec<_>>(),"limit":"shared-process point observations; not per-session allocation or plateau proof"})
+}
+#[cfg(not(target_os = "linux"))]
+fn resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 impl Sequence {
     fn check(&self) {

@@ -286,10 +286,15 @@ fn known_material(handle: &SessionHandle, output: &std::path::Path) {
     );
 }
 
+#[cfg(target_os = "linux")]
 fn resource_snapshot() -> Value {
     json!({"fds":std::fs::read_dir("/proc/self/fd").unwrap().count(),
         "tasks":std::fs::read_dir("/proc/self/task").unwrap().count(),
         "status":std::fs::read_to_string("/proc/self/status").unwrap().lines().filter(|l| l.starts_with("VmRSS:") || l.starts_with("VmHWM:")).collect::<Vec<_>>()})
+}
+#[cfg(not(target_os = "linux"))]
+fn resource_snapshot() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 
 #[test]

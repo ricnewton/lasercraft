@@ -81,6 +81,8 @@ tungstenite = { workspace = true }
 tokio = { version = "=1.53.2", default-features = false, features = ["sync", "rt-multi-thread"] }
 # The root cancellation token and the session work trackers (`TaskTracker`).
 tokio-util = { version = "=0.7.20", default-features = false, features = ["rt"] }
+# Canonical paths without the Windows `\\?\` prefix (std on Unix).
+dunce = "=1.0.5"
 # The local time zone for `{date}` text fields.
 chrono = { version = "=0.4.45", default-features = false, features = ["clock"] }
 zip = { workspace = true }

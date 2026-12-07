@@ -3673,6 +3673,7 @@ dependencies = [
  "clap",
  "criterion",
  "dirs",
+ "dunce",
  "gpui-kit",
  "gpui-pre",
  "gpui-pre-linux",

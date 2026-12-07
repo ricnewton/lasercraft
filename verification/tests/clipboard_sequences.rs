@@ -1,4 +1,6 @@
 //! In-memory clipboard workflows through public Session controllers, never OS clipboard.
+// Samples /proc/self for descriptor, task and memory counts.
+#![cfg(target_os = "linux")]
 use lasercraft::{
     clipboard::{ClipboardFragment, CutReceipt, PastePlacement},
     composition::SelectionTarget as T,

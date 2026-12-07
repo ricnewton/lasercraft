@@ -1,6 +1,7 @@
 //! Guarded sheet activation within one open design.
 use super::*;
 #[cfg(test)]
+#[cfg_attr(not(unix), allow(unused_imports))]
 use crate::mark_area_recovery::{RecoveryGeometry, recover_into, snapshot};
 
 #[derive(Clone, PartialEq)]
@@ -722,6 +723,7 @@ mod tests {
         assert!(!stale.ok);
     }
 
+    #[cfg(unix)]
     #[test]
     fn saved_workspace_regions_are_design_global_after_restart() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

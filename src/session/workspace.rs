@@ -148,10 +148,10 @@ impl SessionState {
         }
         let open_path = path
             .as_deref()
-            .map(|path| fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path)));
+            .map(|path| dunce::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path)));
         let matches_open_path = |path: Option<&str>| {
             path.is_some_and(|path| {
-                Some(fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path))) == open_path
+                Some(dunce::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path))) == open_path
             })
         };
         if matches!(request.command, Command::OpenProject(_))
@@ -513,7 +513,7 @@ fn workspace_marked_geometry(
     let mut append =
         |controller: &Controller, id: &str, path: Option<&str>, store: &MarkAreaStore| {
             let Some(path) = path
-                .and_then(|p| fs::canonicalize(p).ok())
+                .and_then(|p| dunce::canonicalize(p).ok())
                 .and_then(|p| p.to_str().map(str::to_owned))
             else {
                 return;
@@ -571,6 +571,7 @@ mod tests {
         })
     }
 
+    #[cfg(unix)]
     fn recover_rectangle(handle: &SessionHandle, x: f64) {
         let state = handle.state.lock();
         let request = CommandRequest {
@@ -590,6 +591,7 @@ mod tests {
         assert!(reply.ok, "{reply:?}");
     }
 
+    #[cfg(unix)]
     #[test]
     fn passive_marked_projects_restart_with_tab_isolation_and_no_authority() {
         let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -731,6 +733,7 @@ mod tests {
         fs::remove_dir_all(directory).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn historical_sheet_marking_is_skipped_while_global_passive_geometry_restores() {
         let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

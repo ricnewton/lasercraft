@@ -23,8 +23,8 @@ impl ApplicationLease {
             .filter(|p| !p.as_os_str().is_empty())
             .unwrap_or(Path::new("."));
         fs::create_dir_all(parent).map_err(|e| format!("Cannot create database directory: {e}"))?;
-        let parent = parent
-            .canonicalize()
+        // dunce keeps Windows paths in their usual form, not `\\?\` verbatim.
+        let parent = dunce::canonicalize(parent)
             .map_err(|e| format!("Cannot resolve database directory: {e}"))?;
         let database = parent.join(name);
         validate_file(&database, true)?;

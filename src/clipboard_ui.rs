@@ -879,6 +879,7 @@ mod tests {
         studio.redo();
         assert_eq!(studio.document, pasted);
     }
+    #[cfg(unix)]
     #[test]
     fn cancelling_the_operation_withdraws_a_paste_queued_behind_a_busy_editor() {
         let mut studio = Studio::new_with_fixture(true);

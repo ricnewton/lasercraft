@@ -5991,6 +5991,7 @@ fn server_stopped_partial_request_does_not_acquire_document_state() {
     assert_eq!(client.read(&mut [0; 1]).unwrap(), 0);
 }
 
+#[cfg(unix)]
 #[test]
 fn server_shutdown_interrupts_idle_and_partial_clients_and_allows_restart() {
     let handle_owner = crate::session::SessionOwner::new().unwrap();
@@ -6106,6 +6107,7 @@ fn toolkit_neutral_notifier_observes_committed_state_without_document_lock() {
     assert_eq!(handle.metadata().revision, 1);
 }
 
+#[cfg(unix)]
 #[test]
 fn discovery_reports_stale_entry_without_hiding_live_session() {
     let handle_owner = crate::session::SessionOwner::new().unwrap();

@@ -29,9 +29,11 @@ fn exercise(label: &str, initial_sql: &str) {
     let before = std::fs::read(&database).unwrap();
     std::fs::write(directory.join("before.sqlite3"), &before).unwrap();
     let before_schema = schema(&database);
+    let project = std::env::temp_dir().join("synthetic/requested.lcraft");
+    let project = project.to_str().unwrap().to_owned();
     let requested = SavedWorkspace {
-        paths: vec!["/synthetic/requested.lcraft".into()],
-        active_path: Some("/synthetic/requested.lcraft".into()),
+        paths: vec![project.clone()],
+        active_path: Some(project),
         ..Default::default()
     };
     let saved = save_workspace(&database, &requested).map_err(|e| e.to_string());

@@ -82,6 +82,7 @@ fn rectangle_oracle_rejects_duplicated_identity_and_missing_expected_shape() {
         .unwrap();
 }
 
+#[cfg(target_os = "linux")]
 fn resources() -> Value {
     json!({
         "fds":fs::read_dir("/proc/self/fd").unwrap().count(),
@@ -91,6 +92,10 @@ fn resources() -> Value {
             .collect::<Vec<_>>(),
         "scope":"shared test process observation, not an isolated per-session allocation counter"
     })
+}
+#[cfg(not(target_os = "linux"))]
+fn resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 
 #[test]

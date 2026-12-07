@@ -374,6 +374,7 @@ mod tests {
         assert!(d.notices.len() <= 32);
         assert!(d.listed_records <= MAX_FACES + 1);
     }
+    #[cfg(unix)]
     #[test]
     fn nonregular_and_resident_bound_reject_before_read() {
         assert_eq!(

@@ -584,8 +584,13 @@ const PREFIX: [Kind; 40] = [
     Kind::Begin,
     Kind::Finish,
 ];
+#[cfg(target_os = "linux")]
 fn resources() -> Value {
     json!({"fds":fs::read_dir("/proc/self/fd").unwrap().count(),"tasks":fs::read_dir("/proc/self/task").unwrap().count(),"memory":fs::read_to_string("/proc/self/status").unwrap().lines().filter(|s|s.starts_with("VmRSS:")||s.starts_with("VmHWM:")).collect::<Vec<_>>(),"limit":"shared-process endpoint observations, not plateau proof"})
+}
+#[cfg(not(target_os = "linux"))]
+fn resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 fn base() -> PathBuf {
     std::env::var_os("CARGO_TARGET_DIR")

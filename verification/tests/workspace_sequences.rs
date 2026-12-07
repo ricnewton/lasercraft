@@ -321,8 +321,13 @@ fn workspace_oracle_rejects_wrong_order_and_saved_geometry() {
         .shutdown(lasercraft::session::SHUTDOWN_LIMIT)
         .unwrap();
 }
+#[cfg(target_os = "linux")]
 fn resources() -> Value {
     json!({"fds":fs::read_dir("/proc/self/fd").unwrap().count(),"threads":fs::read_dir("/proc/self/task").unwrap().count()})
+}
+#[cfg(not(target_os = "linux"))]
+fn resources() -> Value {
+    json!({"unavailable": "process counters need Linux /proc"})
 }
 #[test]
 fn seeded_workspace_lifecycle() {

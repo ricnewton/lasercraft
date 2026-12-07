@@ -1162,6 +1162,7 @@ mod owner;
 mod server;
 pub use owner::{SHUTDOWN_LIMIT, SessionOwner, ShutdownIncomplete};
 #[cfg(test)]
+#[cfg_attr(not(unix), allow(unused_imports))]
 use server::{
     ActiveSessionClient, decode_session_reply, private_dir, runtime_base, serve_one,
     serve_one_controlled, serve_one_with_timeout,

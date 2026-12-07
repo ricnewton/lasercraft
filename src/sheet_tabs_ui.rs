@@ -888,7 +888,7 @@ impl Studio {
 
     /// Waits until the engine answered every command queued so far, then
     /// applies the pending control's reply.
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     fn retry_sheet_control(&mut self, serial: u64) -> bool {
         crate::tests::drain_commands(self);
         matches!(self.retry_sheet_intent(serial), SheetRetry::Waiting)
@@ -2082,6 +2082,7 @@ fn overview_geometry(
 
 #[cfg(test)]
 mod tests {
+    #[cfg_attr(not(unix), allow(unused_imports))]
     use super::{
         CommandRequest, DialogKind, LiveReply, OverviewRequest, Scene, SelectionTarget,
         SheetControl, SheetControlEffect, SheetDialog, SheetDispatch, SheetFailure, SheetIntent,
@@ -2431,11 +2432,13 @@ mod tests {
         assert!(matches!(&studio.sheets.dialog.as_ref().unwrap().kind,
             DialogKind::Rename { value, .. } if value == "Keep this draft"));
     }
+    #[cfg(unix)]
     type Held = (
         std::fs::File,
         std::thread::JoinHandle<LiveReply>,
         std::path::PathBuf,
     );
+    #[cfg(unix)]
     /// Dispatches `control` while the session is held, so it waits queued.
     fn defer_held(studio: &mut Studio, control: SheetControl) -> (u64, Held) {
         let origin = studio.metadata.clone();
@@ -2443,12 +2446,14 @@ mod tests {
         let dispatch = studio.begin_sheet_control(&origin, control);
         (deferred_serial(dispatch), held)
     }
+    #[cfg(unix)]
     fn defer(studio: &mut Studio, control: SheetControl) -> u64 {
         let (serial, held) = defer_held(studio, control);
         crate::tests::release_selection_session(held);
         serial
     }
 
+    #[cfg(unix)]
     #[test]
     fn repeated_dispatch_keeps_one_queued_intent_and_executes_once() {
         let mut studio = studio();
@@ -2467,6 +2472,7 @@ mod tests {
         assert_eq!(studio.handle.sheet_tabs().1.len(), 2);
     }
 
+    #[cfg(unix)]
     #[test]
     fn deferred_switch_and_navigation_preserve_the_original_target() {
         let mut studio = studio();
@@ -2488,6 +2494,7 @@ mod tests {
         assert_eq!(studio.metadata.active_sheet_id, second);
     }
 
+    #[cfg(unix)]
     #[test]
     fn fresh_native_input_replaces_pending_intent_before_the_engine_runs_it() {
         let mut studio = studio();
@@ -2508,6 +2515,7 @@ mod tests {
         assert_eq!(studio.handle.sheet_tabs().1.len(), 2);
     }
 
+    #[cfg(unix)]
     #[test]
     fn selection_queued_ahead_refuses_deferred_activation_without_revision_change() {
         let mut studio = studio();
@@ -2532,6 +2540,7 @@ mod tests {
         assert_eq!(studio.handle.sheet_tabs().1.len(), 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn deferred_origin_is_rejected_after_switch_back_even_if_native_cache_is_old() {
         let mut studio = studio();
@@ -2568,6 +2577,7 @@ mod tests {
         assert_eq!(studio.handle.sheet_tabs().1.len(), 2);
     }
 
+    #[cfg(unix)]
     #[test]
     fn pending_activation_cancels_on_editor_changes_before_execution() {
         for change in 0..3 {
@@ -2665,6 +2675,7 @@ mod tests {
         let snapshot = studio.handle.sheet_tabs();
         studio.sheets.observe(snapshot, &studio.metadata);
     }
+    #[cfg(unix)]
     fn owned_dialog(studio: &mut Studio, kind: DialogKind) {
         studio.cancel_pending_sheet_control();
         sync_tabs(studio);
@@ -2676,6 +2687,7 @@ mod tests {
             can_restore: true,
         });
     }
+    #[cfg(unix)]
     fn deferred_serial(dispatch: SheetDispatch) -> u64 {
         let SheetDispatch::Deferred(serial) = dispatch else {
             panic!("Expected contention");
@@ -2683,6 +2695,7 @@ mod tests {
         serial
     }
 
+    #[cfg(unix)]
     #[test]
     fn corrected_rename_waits_with_draft_intact_then_commits_exactly_once() {
         let mut studio = studio();
@@ -2710,6 +2723,7 @@ mod tests {
         assert_eq!(studio.handle.metadata(), accepted);
     }
 
+    #[cfg(unix)]
     #[test]
     fn edited_or_cancelled_queued_rename_never_applies_its_frozen_old_text() {
         for edit in [true, false] {
@@ -2743,6 +2757,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_dialog_duplicate_executes_once_and_move_keeps_original_index() {
         let mut studio = studio();
@@ -2770,6 +2785,7 @@ mod tests {
         assert_eq!(studio.handle.sheet_tabs().1[1].id, id);
     }
 
+    #[cfg(unix)]
     #[test]
     fn queued_confirmed_delete_cancelled_by_escape_never_removes_artwork() {
         let mut studio = studio();
@@ -2789,6 +2805,7 @@ mod tests {
         assert_eq!(studio.handle.sheet_tabs().1.len(), 2);
     }
 
+    #[cfg(unix)]
     #[test]
     fn changed_dialog_generation_and_stale_opening_read_cannot_apply_late() {
         let mut studio = studio();
@@ -2820,6 +2837,7 @@ mod tests {
         assert!(studio.sheets.dialog.is_none());
     }
 
+    #[cfg(unix)]
     #[test]
     fn opening_read_and_overview_load_share_one_token() {
         let mut studio = studio();

@@ -198,6 +198,7 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn public_shutdown_retains_blocked_sqlite_write_and_drains_after_release() {
         let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
