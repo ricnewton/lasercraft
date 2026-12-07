@@ -1594,6 +1594,13 @@ async fn instruction(
         data["curMode"]["taskId"] = json!("modelled-wrong-task");
         shared.event("runtime_wrong_task_injected",json!({"connection":c.id,"generation":owner.1,"transaction_id":id,"actual_task_id":actual_task,"reported_task_id":data["curMode"]["taskId"],"semantics":"modelled"}));
     }
+    if fault.as_deref() == Some("runtime-unknown-mode")
+        && code == 0
+        && r["url"] == "/v1/device/runtime-infos"
+    {
+        data["curMode"]["mode"] = json!("P_MODELLED_UNKNOWN");
+        shared.event("runtime_unknown_mode_injected",json!({"connection":c.id,"generation":owner.1,"transaction_id":id,"semantics":"modelled"}));
+    }
     if shared.config.automatic_network && code == 0 && r["url"] == "/v1/device/machineInfo" {
         data["ip"]["wlan0-ip"] = json!(c.local_address.to_string());
     }

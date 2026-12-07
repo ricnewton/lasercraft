@@ -27,6 +27,9 @@ const RETURN_POLL_INTERVAL: Duration = Duration::from_millis(100);
 // (+10 mm Y jog to 10.16 read 9.80; issue #236). Re-measure with 1, 10 and
 // 50 mm steps in both axes at the next attended session.
 const SETTLE_TOLERANCE_MM: f64 = 0.5;
+// How far outside the bed a position reading may be and still be trusted as
+// the head's start for a jog. A homed head reads about -0.06, -0.02.
+const START_TOLERANCE_MM: f64 = 1.0;
 const MAX_DIAGNOSTIC_EXCHANGES: usize = 64;
 const MAX_DIAGNOSTIC_RESPONSE_BYTES: usize = 2_048;
 
@@ -265,21 +268,33 @@ fn home_event(frame: &[u8], kind: &str) -> Result<bool, RetainedError> {
         && event["data"].get("info").is_some())
 }
 
-/// Where one jog step from `start` ends: clipped to the bed, or `None` when
-/// the head is already at the edge in the step's direction (it would move by
-/// less than 0.01 mm along it).
-fn jog_target(start: (f64, f64), step: JogStep) -> Option<(f64, f64)> {
+/// Where one jog step from `start` ends, clipped to the bed. Refused with
+/// `position_implausible` when the reading is not near the bed, since
+/// clipping would turn a small step into a large move; with `at_bed_edge`
+/// when the head is at the edge in the step's direction; and with
+/// `jog_too_short` for a step too small for the settled reading to confirm.
+fn jog_target(start: (f64, f64), step: JogStep) -> Result<(f64, f64), &'static str> {
     let clip = |v: f64| v.clamp(0.0, BED_MAX_MM);
-    if ![start.0, start.1, step.dx_mm, step.dy_mm]
-        .iter()
-        .all(|v| v.is_finite())
+    let near_bed = |v: f64| {
+        v.is_finite() && (-START_TOLERANCE_MM..=BED_MAX_MM + START_TOLERANCE_MM).contains(&v)
+    };
+    if !near_bed(start.0)
+        || !near_bed(start.1)
+        || !step.dx_mm.is_finite()
+        || !step.dy_mm.is_finite()
     {
-        return None;
+        return Err("position_implausible");
     }
     let target = (clip(start.0 + step.dx_mm), clip(start.1 + step.dy_mm));
     let sign = |d: f64| f64::from(i8::from(d > 0.0) - i8::from(d < 0.0));
     let along = (target.0 - start.0) * sign(step.dx_mm) + (target.1 - start.1) * sign(step.dy_mm);
-    (along >= 0.01).then_some(target)
+    if along >= SETTLE_TOLERANCE_MM {
+        Ok(target)
+    } else if step.dx_mm.abs().max(step.dy_mm.abs()) < SETTLE_TOLERANCE_MM {
+        Err("jog_too_short")
+    } else {
+        Err("at_bed_edge")
+    }
 }
 
 fn in_bed(xy: (f64, f64)) -> bool {
@@ -669,8 +684,9 @@ impl RetainedInstructionSession {
         // A step that would leave the bed stops at its edge. The start may
         // sit just outside the bed (a homed head reads about -0.06, -0.02),
         // so both axes are brought inside. At the edge already, nothing moves.
-        let Some(target) = jog_target(start, step) else {
-            return Ok(outcome("at_bed_edge", None, None, true, false));
+        let target = match jog_target(start, step) {
+            Ok(target) => target,
+            Err(refusal) => return Ok(outcome(refusal, None, None, true, false)),
         };
         let target = (
             to_fixed_number(target.0, 3).map_err(|_| failure(StageFailure::InvalidFrame))?,
@@ -963,6 +979,18 @@ impl RetainedInstructionSession {
         if !reset_clear(&get(Command::ResetInterrupt, "reset_interrupt")?)? {
             return Err(ProcessPreflightError::Refused("homing_interrupted"));
         }
+        self.vendor_interlock_preflight(revoked, authorize)
+    }
+
+    /// Fresh reads of the key, lid gap, support, head, homing and extraction
+    /// that every physical job needs, attended or not.
+    pub(super) fn vendor_interlock_preflight(
+        &mut self,
+        revoked: &AtomicBool,
+        authorize: &dyn Fn() -> Result<(), DeviceError>,
+    ) -> Result<(), ProcessPreflightError> {
+        let mut get =
+            |command, stage| self.vendor_preflight_read(command, stage, revoked, authorize);
         let key = get(Command::MachineLock, "machine_lock")?;
         let gap = get(Command::Gap, "gap")?;
         let drawer = get(Command::Drawer, "drawer")?;
@@ -1435,8 +1463,8 @@ mod tests {
         let step = |dx_mm, dy_mm| JogStep { dx_mm, dy_mm };
         // Just after Home the head reads slightly outside the bed: any step
         // into the bed goes, and the stray axis is brought to 0.
-        let near = |a: Option<(f64, f64)>, b: (f64, f64)| {
-            a.is_some_and(|a| (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9)
+        let near = |a: Result<(f64, f64), &str>, b: (f64, f64)| {
+            a.is_ok_and(|a| (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9)
         };
         assert!(near(
             jog_target((-0.06, -0.02), step(0.0, 10.0)),
@@ -1449,17 +1477,27 @@ mod tests {
         // A step past an edge stops at it.
         assert_eq!(
             jog_target((295.0, 100.0), step(10.0, 0.0)),
-            Some((300.0, 100.0))
+            Ok((300.0, 100.0))
         );
+        assert_eq!(jog_target((100.0, 5.0), step(0.0, -50.0)), Ok((100.0, 0.0)));
+        // Already at the edge in that direction: nothing to do. The last
+        // fraction before the edge is too short to confirm, so it is skipped.
+        let edge = Err("at_bed_edge");
+        assert_eq!(jog_target((-0.06, -0.02), step(-10.0, 0.0)), edge);
+        assert_eq!(jog_target((-0.06, -0.02), step(0.0, -1.0)), edge);
+        assert_eq!(jog_target((300.0, 50.0), step(1.0, 0.0)), edge);
+        assert_eq!(jog_target((299.7, 50.0), step(1.0, 0.0)), edge);
+        // A reading far off the bed on the other axis would turn a 1 mm X
+        // step into a long diagonal move back onto the bed.
+        let implausible = Err("position_implausible");
+        assert_eq!(jog_target((100.0, -40.0), step(1.0, 0.0)), implausible);
+        assert_eq!(jog_target((100.0, 301.5), step(1.0, 0.0)), implausible);
+        assert_eq!(jog_target((f64::NAN, 0.0), step(1.0, 0.0)), implausible);
+        // The settled reading cannot tell a 0.1 mm move from none.
         assert_eq!(
-            jog_target((100.0, 5.0), step(0.0, -50.0)),
-            Some((100.0, 0.0))
+            jog_target((100.0, 100.0), step(0.1, 0.0)),
+            Err("jog_too_short")
         );
-        // Already at the edge in that direction: nothing to do.
-        assert_eq!(jog_target((-0.06, -0.02), step(-10.0, 0.0)), None);
-        assert_eq!(jog_target((-0.06, -0.02), step(0.0, -1.0)), None);
-        assert_eq!(jog_target((300.0, 50.0), step(1.0, 0.0)), None);
-        assert_eq!(jog_target((f64::NAN, 0.0), step(1.0, 0.0)), None);
     }
 
     #[test]

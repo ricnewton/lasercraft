@@ -135,12 +135,16 @@ fn compile_curve(
 
 /// Cut an item's outlines at the bed edge. `None` when every outline is on
 /// the bed; otherwise the on-bed pieces, each keeping its source contour index.
+/// `CutOptionsOffBed` when the edge would open a closed outline whose kerf,
+/// overcut or tabs (`cut_options`) only apply to closed outlines.
 fn clip_outlines(
+    id: u64,
     contours: &Option<Vec<crate::compound::CompiledContour>>,
     emitted_points: &[Point],
     curve_approximation: Option<CurveApproximation>,
     bed: crate::bed_clip::BedRect,
-) -> Option<Vec<crate::compound::CompiledContour>> {
+    cut_options: bool,
+) -> Result<Option<Vec<crate::compound::CompiledContour>>, ProcessingError> {
     let sources: Vec<(u32, &[Point], Option<CurveApproximation>)> = match contours {
         Some(contours) => contours
             .iter()
@@ -159,7 +163,13 @@ fn clip_outlines(
         .map(|(_, points, _)| crate::bed_clip::clip_polyline(points, bed))
         .collect();
     if clipped.iter().all(Option::is_none) {
-        return None;
+        return Ok(None);
+    }
+    let opened_closed = |(&(_, points, _), clipped): (&(u32, &[Point], _), &Option<Vec<_>>)| {
+        crate::cut_path::closed(points) && clipped.as_ref().is_some_and(|p| !p.is_empty())
+    };
+    if cut_options && sources.iter().zip(&clipped).any(opened_closed) {
+        return Err(ProcessingError::CutOptionsOffBed { id });
     }
     // Record each source contour's nesting before clipping opens any of them:
     // Cut kerf offsets a hole inward.
@@ -187,7 +197,7 @@ fn clip_outlines(
             });
         }
     }
-    Some(pieces)
+    Ok(Some(pieces))
 }
 
 /// Independently tessellate and quantize contours without introducing bridges.
@@ -357,6 +367,10 @@ pub enum ProcessingError {
     EmptyDocument,
     #[error("Nothing to process is on the bed. Move the design onto the bed and try again.")]
     NothingOnBed,
+    #[error(
+        "Object #{id} hangs off the bed, so its kerf, overcut and tabs can't be cut. Move it onto the bed or turn those Cut options off."
+    )]
+    CutOptionsOffBed { id: u64 },
     #[error("Processing object #{id}: {cause}")]
     Item { id: u64, cause: ScoreError },
     #[error("Processing outline length exceeds finite numeric range")]
@@ -685,11 +699,14 @@ fn compile_document(
         .map_err(|cause| ProcessingError::Item { id, cause })?;
         let mut one_pass = one_pass;
         if let Some(clipped) = clip_outlines(
+            id,
             &contours,
             &one_pass.emitted_points,
             curve_approximation,
             bed,
-        ) {
+            resolved.active_mode == crate::model::ProcessingMode::Cut
+                && settings.cut_options.active(),
+        )? {
             if clipped.is_empty() {
                 off_bed_ids.push(id);
                 continue;
@@ -829,7 +846,13 @@ mod clip_tests {
             contour(0, -10., 10., 310., 100.),
             contour(1, 50., 30., 80., 60.),
         ];
-        let clipped = clip_outlines(&Some(contours.clone()), &[], None, bed).unwrap();
+        let clipped = clip_outlines(1, &Some(contours.clone()), &[], None, bed, false)
+            .unwrap()
+            .unwrap();
+        assert!(matches!(
+            clip_outlines(1, &Some(contours.clone()), &[], None, bed, true),
+            Err(ProcessingError::CutOptionsOffBed { id: 1 })
+        ));
         let outer: Vec<_> = clipped.iter().filter(|c| c.contour_index == 0).collect();
         let hole: Vec<_> = clipped.iter().filter(|c| c.contour_index == 1).collect();
         assert_eq!((outer.len(), hole.len()), (2, 1));

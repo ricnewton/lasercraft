@@ -5,7 +5,7 @@ set startup-with-shell off
 set breakpoint pending on
 set print thread-events off
 handle SIGPIPE nostop noprint pass
-break lasercraft::device_identity::log_connection_failure
+break lasercraft::device::log_connection_failure
 commands
 silent
 printf "\nLASERCRAFT_CONNECTION_FAILURE_STACK\n"

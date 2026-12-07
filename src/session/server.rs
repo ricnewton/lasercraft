@@ -17,7 +17,10 @@ pub enum SessionClientError {
 }
 impl ErrorCode for SessionClientError {
     fn code(&self) -> &'static str {
-        "transport_error"
+        match self {
+            Self::Session { failure, .. } => failure.code(),
+            Self::Transport(_) => "transport_error",
+        }
     }
 }
 impl From<std::io::Error> for SessionClientError {
@@ -60,10 +63,19 @@ impl SessionClient {
     /// Send a [`CommandRequest`], or a raw [`LiveRequest`] the session types itself.
     pub fn request(&mut self, request: impl Serialize) -> Result<LiveReply, SessionClientError> {
         let stream = self.send(request)?;
-        stream.set_read_timeout(Some(Duration::from_secs(30)))?;
+        // The request is out: without a reply it may still run.
+        let lost = |message: String| SessionClientError::Session {
+            failure: SessionTransportFailure::OutcomeUnknown,
+            message,
+        };
+        stream
+            .set_read_timeout(Some(Duration::from_secs(30)))
+            .map_err(|e| lost(e.to_string()))?;
         let mut reader = BufReader::new(stream);
-        let bytes = read_bounded_record(&mut reader, MAX_REPLY_BYTES)?
-            .ok_or_else(|| "Session closed before replying".to_string())??;
+        let bytes = read_bounded_record(&mut reader, MAX_REPLY_BYTES)
+            .map_err(|e| lost(format!("Session reply lost: {e}")))?
+            .ok_or_else(|| lost("Session closed before replying".into()))?
+            .map_err(lost)?;
         decode_session_reply(&bytes)
     }
     /// Follow the published snapshots: first the current sequence of each,

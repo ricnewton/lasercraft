@@ -766,3 +766,22 @@ fn stop_after_config_flush_does_not_wait_for_missing_config_ack() {
     );
     assert!(!m.snapshot().config_observed);
 }
+
+#[test]
+fn cancel_before_any_send_is_terminal_and_later_events_send_nothing() {
+    let mut m = machine();
+    assert_eq!(
+        m.handle(FrameEvent::CancelTransfer, 0).unwrap(),
+        Some(FrameEffect::Retire)
+    );
+    let cancelled = m.snapshot();
+    assert_eq!(cancelled.outcome, Some(FrameOutcome::CancelledBeforeSend));
+    assert!(cancelled.retired);
+    for late in [FrameEvent::Begin, FrameEvent::Stop, FrameEvent::Tick] {
+        assert!(!matches!(
+            m.handle(late, 1),
+            Ok(Some(FrameEffect::SendNegotiation { .. }))
+        ));
+    }
+    assert_eq!(m.snapshot(), cancelled);
+}

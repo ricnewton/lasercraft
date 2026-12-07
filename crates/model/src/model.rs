@@ -1904,7 +1904,9 @@ impl Document {
     /// reject any off-page text or outline geometry.
     pub fn validate_for_processing(&self) -> Result<(), DocumentError> {
         self.validate()?;
-        for shape in &self.shapes {
+        // Only the shapes that will be output: a text draft that is off the
+        // page but hidden or with Output off does not stop the job.
+        for shape in self.output_shapes(crate::output::OutputScope::PRIMARY) {
             if let Some((outline, transform)) = shape.compound() {
                 let bounds = outline
                     .analytic_bounds(transform)

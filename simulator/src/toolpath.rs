@@ -403,7 +403,6 @@ impl Parser {
                     } else {
                         self.xy[axis] + value * self.units
                     };
-                    bounded_coordinate(next[axis])?;
                 }
                 'F' => {
                     let feed = value * self.units;
@@ -422,6 +421,7 @@ impl Parser {
                 _ => {}
             }
         }
+        // Every X/Y past the bed, however far, is a travel-limit stop.
         bounded_bed_position(next)?;
         let distance = (next[0] - self.xy[0]).hypot(next[1] - self.xy[1]);
         if distance > 0.0 {
@@ -720,8 +720,16 @@ mod tests {
         assert!(moved.duration_ms < absolute.duration_ms);
         assert!(relative.rebased([300.0, 80.0]).is_err());
         assert!(relative.rebased([f64::NAN, 0.0]).is_err());
-        assert!(Preview::from_gcode(b"G0X301Y0\n").is_err());
-        assert!(Preview::from_gcode(b"G0X-1Y0\n").is_err());
+        for far in [
+            "G0X301Y0",
+            "G0X-1Y0",
+            "G0X10001Y0",
+            "G0X20000Y0",
+            "G0X0Y-50000",
+        ] {
+            let error = Preview::from_gcode(far.as_bytes()).unwrap_err();
+            assert!(error.ends_with(OUTSIDE_BED), "{far}: {error}");
+        }
         let serialized = serde_json::to_value(&moved).unwrap();
         assert!(serialized.get("source").is_none());
     }

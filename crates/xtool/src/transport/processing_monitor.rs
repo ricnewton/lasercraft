@@ -119,6 +119,7 @@ pub(super) fn monitor_processing(
         raw_mode: None,
         raw_sub_mode: None,
         command_acknowledged: None,
+        command: None,
         error: None,
         simulated,
         elapsed: None,
@@ -129,7 +130,11 @@ pub(super) fn monitor_processing(
             if instruction.interrupt.is_cancelled() || control.cancelled() {
                 return Err(UploadSessionError::Cancelled);
             }
-            let command = control.command.lock().clone();
+            // Claim the slot: a claimed command can no longer be replaced.
+            let command = control.command.lock().as_mut().map(|pending| {
+                pending.sent = true;
+                pending.name.clone()
+            });
             let commanded = command.is_some();
             if let Some(command) = command {
                 let deadline = time.now() + Duration::from_secs(3);
@@ -149,6 +154,13 @@ pub(super) fn monitor_processing(
                     .map_err(|_| UploadSessionError::Protocol)?,
                 )
                 .map_err(|_| UploadSessionError::Protocol)?;
+                // From here on the command may have reached the device.
+                snapshot.command = Some(ProcessingCommandStatus {
+                    command: command.clone(),
+                    outcome: ProcessingCommandOutcome::Sent,
+                    code: None,
+                });
+                control.update_processing(|processing| *processing = Some(snapshot.clone()));
                 instruction
                     .send_fixed(frame, deadline, RuntimePhase::Runtime)
                     .map_err(|_| UploadSessionError::Transport)?;
@@ -173,10 +185,24 @@ pub(super) fn monitor_processing(
                     {
                         Inbound::Reply {
                             kind: CommandKind::ProcessingStop,
-                            code: 0,
+                            code,
                             ..
                         } => {
-                            snapshot.command_acknowledged = Some(command);
+                            // A refusal is the command's outcome; the job
+                            // itself may well still be running, so keep
+                            // monitoring the same task.
+                            snapshot.command = Some(ProcessingCommandStatus {
+                                command: command.clone(),
+                                outcome: if code == 0 {
+                                    ProcessingCommandOutcome::Acknowledged
+                                } else {
+                                    ProcessingCommandOutcome::Refused
+                                },
+                                code: (code != 0).then_some(code),
+                            });
+                            if code == 0 {
+                                snapshot.command_acknowledged = Some(command);
+                            }
                             break;
                         }
                         Inbound::Reply { .. } => return Err(UploadSessionError::Protocol),
@@ -217,7 +243,13 @@ pub(super) fn monitor_processing(
                 control.update_processing(|processing| *processing = Some(snapshot.clone()));
                 return Err(UploadSessionError::Protocol);
             }
-            if !commanded && pending_command.as_deref() == Some("stop") {
+            // A queued Stop is sent on the next lap only while this read
+            // still binds an active state to this task; any other state is
+            // resolved below first.
+            if !commanded
+                && pending_command.as_ref().is_some_and(|c| c.name == "stop")
+                && matches!(snapshot.state.as_str(), "prepared" | "working" | "paused")
+            {
                 continue;
             }
             let completion =
@@ -259,13 +291,22 @@ pub(super) fn monitor_processing(
                     snapshot.state == "finished",
                 )?;
                 pending_command = control.command.lock();
-                if !commanded && pending_command.as_deref() == Some("stop") {
+                if !commanded && pending_command.as_ref().is_some_and(|c| c.name == "stop") {
                     continue;
                 }
             }
             snapshot.elapsed = elapsed_clock.observe(&snapshot.state, time.now());
+            if let Some(queued) = pending_command.as_ref().filter(|c| !c.sent) {
+                snapshot.command = Some(ProcessingCommandStatus {
+                    command: queued.name.clone(),
+                    outcome: ProcessingCommandOutcome::Queued,
+                    code: None,
+                });
+            }
             control.update_processing(|processing| *processing = Some(snapshot.clone()));
-            if commanded {
+            // Release only the claimed command: a Stop that replaced an
+            // unclaimed Pause meanwhile stays queued for the next lap.
+            if pending_command.as_ref().is_some_and(|c| c.sent) {
                 *pending_command = None;
             }
             drop(pending_command);
@@ -281,10 +322,26 @@ pub(super) fn monitor_processing(
             wait_poll(instruction, control)?;
         }
     })();
-    if let Err(error) = result {
-        snapshot.state = "unknown".into();
-        snapshot.error = Some(format!("{error:?}"));
-        snapshot.elapsed = elapsed_clock.observe(&snapshot.state, time.now());
+    // Monitoring is over: a command still waiting in the slot was never
+    // sent and never will be.
+    let unsent = control
+        .command
+        .lock()
+        .take_if(|pending| !pending.sent)
+        .map(|pending| ProcessingCommandStatus {
+            command: pending.name,
+            outcome: ProcessingCommandOutcome::Unsent,
+            code: None,
+        });
+    if result.is_err() || unsent.is_some() {
+        if unsent.is_some() {
+            snapshot.command = unsent;
+        }
+        if let Err(error) = &result {
+            snapshot.state = "unknown".into();
+            snapshot.error = Some(format!("{error:?}"));
+            snapshot.elapsed = elapsed_clock.observe(&snapshot.state, time.now());
+        }
         control.update_processing(|processing| *processing = Some(snapshot));
     }
     result

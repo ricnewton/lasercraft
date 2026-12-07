@@ -1233,6 +1233,7 @@ mod tests {
                 raw_mode: None,
                 raw_sub_mode: None,
                 command_acknowledged: None,
+                command: None,
                 error: None,
                 simulated: true,
                 elapsed: active_ms.map(|active_ms| ProcessingElapsedObservation {
@@ -1294,6 +1295,7 @@ mod tests {
                 raw_mode: None,
                 raw_sub_mode: None,
                 command_acknowledged: None,
+                command: None,
                 error: None,
                 simulated: true,
                 elapsed: Some(ProcessingElapsedObservation {

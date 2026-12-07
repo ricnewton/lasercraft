@@ -38,6 +38,10 @@ fn pending_runtime(
     wait_client_read(&f.h);
     json!({"armed":armed,"fired":fired,"actual_runtime_request":request})
 }
+use lasercraft::transport::upload_session::ProcessingCommandOutcome;
+fn command_outcome(f: &Fixture) -> Option<ProcessingCommandOutcome> {
+    f.status().and_then(|s| s.command).map(|c| c.outcome)
+}
 fn no_stop_sent(f: &Fixture) {
     assert!(
         f.requests()
@@ -63,6 +67,7 @@ fn stop_accepted_during_runtime_is_pending_until_existing_eight_second_failure()
     );
     assert_eq!(f.status().unwrap().state, "prepared");
     assert!(f.status().unwrap().command_acknowledged.is_none());
+    assert_eq!(command_outcome(&f), Some(ProcessingCommandOutcome::Queued));
     no_stop_sent(&f);
     f.h.advance(Duration::from_secs(3)).unwrap();
     wait_client_read(&f.h);
@@ -77,6 +82,8 @@ fn stop_accepted_during_runtime_is_pending_until_existing_eight_second_failure()
     f.h.advance(Duration::from_millis(1)).unwrap();
     wait(|| f.status().is_some_and(|s| s.state == "unknown"));
     assert_eq!(f.status().unwrap().error.as_deref(), Some("Transport"));
+    // The operator is told the Stop never went out.
+    assert_eq!(command_outcome(&f), Some(ProcessingCommandOutcome::Unsent));
     no_stop_sent(&f);
     fs::write(f.path.join("queued-stop-runtime.json"),serde_json::to_vec_pretty(&json!({"test_sha256":format!("{:x}",Sha256::digest(include_bytes!("processing_adversarial_tests.rs"))),"actual_runtime":runtime,"accepted":accepted,"duplicate":duplicate,"at_acceptance_ms":0,"at3000":three,"at7999":"prepared,noack,noStopwire","at8000":f.status(),"runtime_timer_id":timer.id,"semantics":"public acceptance queues Stop; its3s send deadline has not started behind current8s read"})).unwrap()).unwrap();
     f.retire_next(old);
@@ -246,6 +253,7 @@ fn queued_stop_cannot_skip_wrong_task_runtime_validation() {
         "unknown",
         "queued Stop bypassed active-task validation"
     );
+    assert_eq!(command_outcome(&f), Some(ProcessingCommandOutcome::Unsent));
     no_stop_sent(&f);
     f.retire_next(old);
     f.finish(1);
@@ -548,3 +556,67 @@ fn no_stop_transmitted(f: &Fixture) {
 
 #[path = "processing_ack_tests.rs"]
 mod processing_ack_tests;
+
+#[test]
+fn queued_stop_is_not_sent_after_an_unrecognised_runtime_mode() {
+    let mut f = Fixture::new(true);
+    let old = f.epoch();
+    let (a, rs) = f.begin();
+    let poll = f.cadence(&rs);
+    f.h.operator(json!({"action":"request_fault","kind":"runtime-unknown-mode","route":"/v1/device/runtime-infos"}))
+        .unwrap();
+    let activation = f.h.hold_output(true).unwrap();
+    f.h.advance(poll.deadline - f.h.clock().unwrap().now())
+        .unwrap();
+    f.h.held_output_receipt(activation).unwrap();
+    wait_client_read(&f.h);
+    assert!(f.command(a.attempt_id, old, "stop").ok);
+    no_stop_sent(&f);
+    f.h.hold_output(false).unwrap();
+    wait(|| f.status().is_some_and(|s| s.state == "unknown"));
+    // The task binding is lost, so the machine-wide Stop is never sent and
+    // the operator is told so.
+    assert_eq!(command_outcome(&f), Some(ProcessingCommandOutcome::Unsent));
+    no_stop_sent(&f);
+    f.retire_next(old);
+    f.finish(1);
+    no_stop_sent(&f);
+}
+
+#[test]
+fn refused_stop_is_reported_and_the_same_task_stays_monitored() {
+    let mut f = Fixture::new(true);
+    let old = f.epoch();
+    let (a, rs) = f.begin();
+    let _ = f.cadence(&rs);
+    f.h.operator(json!({"action":"fault","kind":"refuse"}))
+        .unwrap();
+    assert!(f.command(a.attempt_id, old, "stop").ok);
+    wait(|| command_outcome(&f) == Some(ProcessingCommandOutcome::Refused));
+    let status = f.status().unwrap();
+    assert_eq!(status.state, "prepared");
+    assert!(status.error.is_none(), "{status:?}");
+    assert_eq!(status.command.unwrap().code, Some(-1));
+    assert!(status.command_acknowledged.is_none());
+    // Monitoring goes on: the job runs and finishes as the same task.
+    let poll = f.cadence(&rs);
+    f.h.operator(json!({"action":"start"})).unwrap();
+    f.h.advance(poll.deadline - f.h.clock().unwrap().now())
+        .unwrap();
+    wait(|| f.status().is_some_and(|s| s.state == "working"));
+    let _ = f.cadence(&rs);
+    f.h.advance(Duration::from_secs(10)).unwrap();
+    wait(|| {
+        f.status().is_some_and(|s| s.state == "finished")
+            && f.s.device_connection_snapshot().pending_operation.is_none()
+    });
+    assert_eq!(
+        f.requests()
+            .iter()
+            .filter(|r| r["url"] == "/v1/processing/state")
+            .count(),
+        1
+    );
+    f.next_settings(old);
+    f.finish(2);
+}
