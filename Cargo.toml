@@ -163,6 +163,8 @@ opt-level = 2
 # CARGO_INCREMENTAL=0.
 [profile.release]
 incremental = true
+# Shipped binaries need no symbol table (about a fifth of their size).
+strip = "symbols"
 
 [profile.test]
 debug = "line-tables-only"

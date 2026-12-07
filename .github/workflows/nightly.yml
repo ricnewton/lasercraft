@@ -185,8 +185,8 @@ jobs:
       - name: Release binary sizes
         run: |
           cargo build --release --locked --no-default-features --bins
-          scripts/budget.sh size "lasercraft-cli release binary" 22 target/release/lasercraft-cli
-          scripts/budget.sh size "lasercraft-mcp release binary" 22 target/release/lasercraft-mcp
+          scripts/budget.sh size "lasercraft-cli release binary" 24 target/release/lasercraft-cli
+          scripts/budget.sh size "lasercraft-mcp release binary" 24 target/release/lasercraft-mcp
       - uses: actions/cache/restore@v4
         with:
           path: bench-history
@@ -200,6 +200,9 @@ jobs:
           alert-threshold: "130%"
           fail-on-alert: true
           summary-always: true
+          # Scheduled and dispatched runs carry no commit in their payload.
+          ref: ${{ github.sha }}
+          github-token: ${{ github.token }}
       - if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4
         with:

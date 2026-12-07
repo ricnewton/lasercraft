@@ -32,12 +32,15 @@ seed upload_protocol
 seed mcp_line
 
 toolchain=${FUZZ_TOOLCHAIN:-nightly}
-cargo "+$toolchain" fuzz build --release --debug-assertions
+# Prebuilt cargo-fuzz binaries are musl builds and default to a musl target,
+# where the address sanitizer cannot link; build for the toolchain's host.
+host=$(rustc "+$toolchain" -vV | sed -n 's/^host: //p')
+cargo "+$toolchain" fuzz build --release --debug-assertions --target "$host"
 failed=()
 for target in "${targets[@]}"; do
     echo "== $target (${seconds}s)"
     mkdir -p "fuzz/artifacts/$target"
-    if ! cargo "+$toolchain" fuzz run --release --debug-assertions "$target" "fuzz/corpus/$target" -- \
+    if ! cargo "+$toolchain" fuzz run --release --debug-assertions --target "$host" "$target" "fuzz/corpus/$target" -- \
         -max_total_time="$seconds" -timeout=25 -rss_limit_mb=2048 -print_final_stats=1; then
         failed+=("$target")
     fi

@@ -18,10 +18,11 @@ use std::{
     time::{Duration, Instant},
 };
 fn until(mut ready: impl FnMut() -> bool) {
-    let end = Instant::now() + Duration::from_secs(5);
+    // Generous: this only bounds a hang, and 2-vCPU runners are slow under load.
+    let end = Instant::now() + Duration::from_secs(30);
     while !ready() {
         assert!(Instant::now() < end, "Distance infrastructure watchdog");
-        thread::yield_now();
+        thread::sleep(Duration::from_millis(1));
     }
 }
 struct Fixture {
