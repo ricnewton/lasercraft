@@ -1316,14 +1316,14 @@ mod tests {
     }
 
     /// The attended 24 October 2026 birch job: eight engraved rings and a hexagon
-    /// cut (`examples/projects/hexagon-bubbles/attended-birch-test.lcraft`, the
+    /// cut (`tests/fixtures/projects/hexagon-bubbles/attended-birch-test.lcraft`, the
     /// evidence context: wood, Distance 26 mm, calibration X28.465/Y-0.813).
     /// The device ran 180.755 s from first working to finished; the feed-only
     /// estimate shown then was 116.707 s.
     #[test]
     fn calibrated_estimate_matches_the_24_october_attended_job() {
         let bytes =
-            include_bytes!("../examples/projects/hexagon-bubbles/attended-birch-test.lcraft");
+            include_bytes!("../tests/fixtures/projects/hexagon-bubbles/attended-birch-test.lcraft");
         let mut controller = crate::Controller::new();
         controller.load_project_bytes(bytes).unwrap();
         let context = serde_json::from_value(serde_json::json!({

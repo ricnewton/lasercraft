@@ -3,11 +3,11 @@
 `lasercraft-verification` is a non-published Cargo workspace package. It owns
 the private native runner, UI journeys, independent protocol checks, fixture
 generators, diagnostics and qualification programs.
-User-facing sample projects and SVGs live separately in [`examples/`](../examples/README.md).
+User-facing example projects live separately in [`examples/`](../examples/README.md).
 
 ```sh
 cargo build -p lasercraft-verification --bins
-cargo run -p lasercraft-verification --bin generate_sample_projects -- --check
+cargo run -p lasercraft-verification --bin generate_examples -- --check
 # Run another tool with its documented arguments:
 cargo run -p lasercraft-verification --bin <tool> -- <arguments>
 ```
@@ -41,7 +41,8 @@ See [native-runner instructions](NATIVE-RUNNER.md) for the smoke journeys.
 
 | Group | Binaries | Purpose |
 | --- | --- | --- |
-| Examples | `generate_sample_projects` | Generate and validate tracked native projects and SVGs. |
+| Examples | `generate_examples` | Generate and check the example projects in `examples/`. |
+| Fixtures | `hexagon-bubbles-fixture` | Generate and check the hexagon bubbles test projects in `tests/fixtures/projects/`. |
 | Simulator integration | `simulator_marking_server`, `simulator_workflow` | Fixture host for lab scripts; bounded processing/adapter lifecycle runner. |
 | Geometry fixtures | `native_canonical_fixture`, `inspect_frame_plan` | Generate canonical geometry evidence; inspect a prepared framing plan offline. |
 | Materials utilities | `browse_materials`, `download_materials`, `material_startup_check` | Inspect/download the public catalogue; verify initial acquisition and cached restart. These explicitly use network access when run. |
