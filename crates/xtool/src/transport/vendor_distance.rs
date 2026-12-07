@@ -1130,6 +1130,18 @@ impl RetainedInstructionSession {
             // Home changes the actual head location. Read it below; never reuse
             // pre-home coordinates or invent a safe measurement position.
         }
+        // Runtime can read idle while homing is still active; never move the
+        // head for a probe until a fresh reading says homing has finished.
+        let homing = self.vendor_distance_exchange(
+            Command::Homing,
+            "homing",
+            revoked,
+            &mut send,
+            diagnostics,
+        )?;
+        if homing["state"].as_u64() != Some(0) {
+            return Ok(outcome("homing_active", None, None, true, false));
+        }
         let original = position(&self.vendor_distance_exchange(
             Command::Position,
             "position",

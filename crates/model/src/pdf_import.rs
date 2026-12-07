@@ -5,7 +5,8 @@
 use crate::curves::CurveSegment;
 use crate::model::Point;
 use crate::svg_import::{
-    Affine, ImportWarnings, SvgDesignCandidate, SvgImportError, admit_leaves, contour_leaves,
+    Affine, ImportWarnings, SvgDesignCandidate, SvgGeometry, SvgImportError, admit_leaves,
+    compound_leaf, contour_leaves,
 };
 use lopdf::{Dictionary, Document, Object, ObjectId, content::Content};
 
@@ -15,6 +16,8 @@ const MAX_OPERATIONS: usize = 1_000_000;
 const MAX_FORM_DEPTH: usize = 8;
 const POINT_TO_MM: f64 = 25.4 / 72.0;
 const COLLAPSED: &str = "Shapes squashed flat by their transform were skipped";
+const CLIPPED_AWAY: &str = "Shapes hidden outside their form's bounding box were skipped";
+const CROSSES_BOX: &str = "Some shapes cross their form's bounding box and were imported whole, including the hidden part";
 
 pub fn parse_pdf(bytes: &[u8]) -> Result<SvgDesignCandidate, SvgImportError> {
     if bytes.len() > MAX_PDF_BYTES {
@@ -82,7 +85,16 @@ fn page_transform(document: &Document, page: ObjectId) -> Affine {
         .and_then(|o| o.as_i64().ok())
         .unwrap_or(0)
         .rem_euclid(360);
-    let k = POINT_TO_MM;
+    // /UserUnit (PDF 1.6) sets the size of a user-space unit in points.
+    let unit = document
+        .get_dictionary(page)
+        .ok()
+        .and_then(|page| page.get(b"UserUnit").ok())
+        .and_then(|o| deref(document, o))
+        .and_then(|o| o.as_float_f64().ok())
+        .filter(|unit| unit.is_finite() && *unit > 0.0)
+        .unwrap_or(1.0);
+    let k = POINT_TO_MM * unit;
     // Displayed (Y-down) coordinates of user-space (x, y), up to a translation.
     let (a, b, c, d) = match rotate {
         90 => (0.0, k, k, 0.0),
@@ -175,7 +187,7 @@ impl<'a> PdfImport<'a> {
                     "Q" => ctm = stack.pop().unwrap_or(Some(base)),
                     "m" | "l" | "c" | "v" | "y" | "re" => path.collapsed = true,
                     "s" | "S" | "f" | "F" | "f*" | "B" | "B*" | "b" | "b*" => {
-                        self.paint(std::mem::take(&mut path))?;
+                        self.paint(std::mem::take(&mut path), false)?;
                     }
                     "n" => path = PathBuilder::default(),
                     "Do" => self.warnings.note(COLLAPSED),
@@ -255,12 +267,12 @@ impl<'a> PdfImport<'a> {
                 }
                 "s" => {
                     path.close();
-                    self.paint(std::mem::take(&mut path))?;
+                    self.paint(std::mem::take(&mut path), false)?;
                 }
-                "S" => self.paint(std::mem::take(&mut path))?,
+                "S" => self.paint(std::mem::take(&mut path), false)?,
                 "f" | "F" | "f*" | "B" | "B*" | "b" | "b*" => {
                     path.close_all();
-                    self.paint(std::mem::take(&mut path))?;
+                    self.paint(std::mem::take(&mut path), true)?;
                 }
                 "n" => path = PathBuilder::default(),
                 "W" | "W*" => self
@@ -283,16 +295,29 @@ impl<'a> PdfImport<'a> {
         Ok(())
     }
 
-    fn paint(&mut self, path: PathBuilder) -> Result<(), SvgImportError> {
+    /// A filled path with several subpaths stays one compound outline, so a
+    /// ring's hole is not filled; stroked subpaths are separate shapes.
+    fn paint(&mut self, path: PathBuilder, filled: bool) -> Result<(), SvgImportError> {
         if path.collapsed {
             self.warnings.note(COLLAPSED);
             return Ok(());
         }
+        let mut leaves = Vec::new();
         for (start, segments) in path.subpaths {
-            let leaves = contour_leaves(start, segments, Affine::IDENTITY, &mut self.warnings)?;
-            admit_leaves(&mut self.leaves, &mut self.sampled_work, leaves)?;
+            leaves.extend(contour_leaves(
+                start,
+                segments,
+                Affine::IDENTITY,
+                &mut self.warnings,
+            )?);
         }
-        Ok(())
+        if filled
+            && leaves.len() > 1
+            && let Ok(compound) = compound_leaf(leaves.clone())
+        {
+            leaves = vec![compound];
+        }
+        admit_leaves(&mut self.leaves, &mut self.sampled_work, leaves)
     }
 
     /// Draw a form XObject in place; images are skipped.
@@ -357,8 +382,147 @@ impl<'a> PdfImport<'a> {
         let content = stream
             .decompressed_content_with_limit(MAX_CONTENT_BYTES)
             .map_err(|_| SvgImportError::TooLarge)?;
-        self.run(&content, &inner, ctm, depth + 1)
+        // The form's /BBox (in form space) clips what it draws.
+        let clip = stream
+            .dict
+            .get(b"BBox")
+            .and_then(Object::as_array)
+            .ok()
+            .and_then(|values| {
+                let v: Vec<f64> = values
+                    .iter()
+                    .filter_map(|v| deref(v)?.as_float_f64().ok())
+                    .collect();
+                let &[x0, y0, x1, y1] = &v[..] else {
+                    return None;
+                };
+                let corners =
+                    [(x0, y0), (x1, y0), (x1, y1), (x0, y1)].map(|(x, y)| ctm.map(Point { x, y }));
+                let corners: Vec<Point> = corners.into_iter().collect::<Result<_, _>>().ok()?;
+                extent(corners.iter().copied())
+            });
+        let before = self.leaves.len();
+        self.run(&content, &inner, ctm, depth + 1)?;
+        if let Some(clip) = clip {
+            self.clip_to(before, clip);
+        }
+        Ok(())
     }
+
+    /// Drop leaves drawn since `from` that lie wholly outside `clip`, and note
+    /// any that cross it.
+    fn clip_to(&mut self, from: usize, clip: Extent) {
+        const SLACK: f64 = 1e-6;
+        let drawn = self.leaves.split_off(from);
+        for leaf in drawn {
+            let Some(bounds) = extent(leaf_points(&leaf)) else {
+                continue;
+            };
+            let outside = bounds.max.x < clip.min.x - SLACK
+                || bounds.min.x > clip.max.x + SLACK
+                || bounds.max.y < clip.min.y - SLACK
+                || bounds.min.y > clip.max.y + SLACK;
+            if outside {
+                self.warnings.note(CLIPPED_AWAY);
+                continue;
+            }
+            let inside = bounds.min.x >= clip.min.x - SLACK
+                && bounds.max.x <= clip.max.x + SLACK
+                && bounds.min.y >= clip.min.y - SLACK
+                && bounds.max.y <= clip.max.y + SLACK;
+            if !inside {
+                self.warnings.note_once(CROSSES_BOX);
+            }
+            self.leaves.push(leaf);
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Extent {
+    min: Point,
+    max: Point,
+}
+
+fn extent(points: impl IntoIterator<Item = Point>) -> Option<Extent> {
+    points.into_iter().fold(None, |extent: Option<Extent>, p| {
+        Some(match extent {
+            None => Extent { min: p, max: p },
+            Some(e) => Extent {
+                min: Point {
+                    x: e.min.x.min(p.x),
+                    y: e.min.y.min(p.y),
+                },
+                max: Point {
+                    x: e.max.x.max(p.x),
+                    y: e.max.y.max(p.y),
+                },
+            },
+        })
+    })
+}
+
+/// Every end and control point of a leaf: curves lie inside their hull.
+fn leaf_points(leaf: &SvgGeometry) -> Vec<Point> {
+    fn segments(start: Point, segments: &[CurveSegment], out: &mut Vec<Point>) {
+        out.push(start);
+        for segment in segments {
+            match *segment {
+                CurveSegment::Line { to } => out.push(to),
+                CurveSegment::Quadratic { control, to } => out.extend([control, to]),
+                CurveSegment::Cubic {
+                    control1,
+                    control2,
+                    to,
+                } => out.extend([control1, control2, to]),
+                CurveSegment::Arc {
+                    center,
+                    axis_u,
+                    axis_v,
+                    to,
+                    ..
+                } => {
+                    let r = axis_u.x.hypot(axis_u.y).max(axis_v.x.hypot(axis_v.y));
+                    out.extend([
+                        Point {
+                            x: center.x - r,
+                            y: center.y - r,
+                        },
+                        Point {
+                            x: center.x + r,
+                            y: center.y + r,
+                        },
+                        to,
+                    ]);
+                }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    match leaf {
+        SvgGeometry::Rectangle {
+            x_mm,
+            y_mm,
+            width_mm,
+            height_mm,
+        } => out.extend([
+            Point { x: *x_mm, y: *y_mm },
+            Point {
+                x: x_mm + width_mm,
+                y: y_mm + height_mm,
+            },
+        ]),
+        SvgGeometry::Path { points_mm } => out.extend(points_mm),
+        SvgGeometry::CurvePath { geometry } => {
+            segments(geometry.start, &geometry.segments, &mut out)
+        }
+        SvgGeometry::Outline { outline } => {
+            for contour in &outline.contours {
+                segments(contour.start, &contour.segments, &mut out);
+            }
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -502,13 +666,13 @@ pub(crate) mod tests {
         // Two open triangles in one compound fill each gain their closing edge.
         let content = "0 0 m 72 0 l 72 72 l 100 0 m 172 0 l 172 72 l f";
         let design = parse_pdf(&pdf(content, "")).unwrap();
-        assert_eq!(design.leaves.len(), 2);
-        for leaf in &design.leaves {
-            let SvgGeometry::Path { points_mm } = leaf else {
-                panic!("path expected")
-            };
-            assert_eq!(points_mm.len(), 4, "three edges");
-            assert_eq!(points_mm.first(), points_mm.last());
+        let [SvgGeometry::Outline { outline }] = &design.leaves[..] else {
+            panic!("one compound expected: {:?}", design.leaves)
+        };
+        assert_eq!(outline.contours.len(), 2);
+        for contour in &outline.contours {
+            assert_eq!(contour.segments.len(), 3, "three edges");
+            assert!(contour.closed);
         }
         for op in ["F", "f*", "B", "B*", "b", "b*"] {
             let design = parse_pdf(&pdf(&format!("0 0 m 72 0 l 72 72 l {op}"), "")).unwrap();
@@ -595,5 +759,59 @@ pub(crate) mod tests {
             parse_pdf(&pdf("BT (Hi) Tj ET", "")),
             Err(SvgImportError::Empty)
         );
+    }
+
+    fn size(design: &SvgDesignCandidate) -> (f64, f64) {
+        let e = extent(design.leaves.iter().flat_map(leaf_points)).unwrap();
+        (e.max.x - e.min.x, e.max.y - e.min.y)
+    }
+
+    #[test]
+    fn a_filled_ring_keeps_its_hole_as_one_compound_outline() {
+        let ring = "0 0 m 100 0 l 100 100 l 0 100 l h 25 25 m 75 25 l 75 75 l 25 75 l h f*";
+        let design = parse_pdf(&pdf(ring, "")).unwrap();
+        assert_eq!(design.leaves.len(), 1);
+        let SvgGeometry::Outline { outline } = &design.leaves[0] else {
+            panic!("compound expected: {:?}", design.leaves)
+        };
+        assert_eq!(outline.contours.len(), 2);
+        // Stroked, the same subpaths stay separate shapes.
+        let stroked = ring.replace(" f*", " S");
+        assert_eq!(parse_pdf(&pdf(&stroked, "")).unwrap().leaves.len(), 2);
+    }
+
+    #[test]
+    fn form_content_outside_its_bounding_box_is_skipped_or_noted() {
+        // The form's box is 0..100 in form space, shown at 2x.
+        let design = parse_pdf(&pdf(
+            "/Fm1 Do",
+            "10 10 m 50 10 l S 500 500 m 600 500 l S 90 50 m 150 50 l S",
+        ))
+        .unwrap();
+        assert_eq!(design.leaves.len(), 2);
+        assert_eq!(
+            design.warnings.messages(),
+            vec![CLIPPED_AWAY.to_owned(), CROSSES_BOX.to_owned()]
+        );
+        assert!((size(&design).0 - mm(2.0 * 140.0)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn user_unit_scales_the_page() {
+        let plain = parse_pdf(&pdf("0 0 72 36 re S", "")).unwrap();
+        let mut document = Document::load_mem(&pdf("0 0 72 36 re S", "")).unwrap();
+        let page = *document.get_pages().values().next().unwrap();
+        document
+            .get_object_mut(page)
+            .unwrap()
+            .as_dict_mut()
+            .unwrap()
+            .set("UserUnit", 2);
+        let mut bytes = Vec::new();
+        document.save_to(&mut bytes).unwrap();
+        let scaled = parse_pdf(&bytes).unwrap();
+        assert!((size(&plain).0 - mm(72.0)).abs() < 1e-9);
+        assert!((size(&scaled).0 - mm(144.0)).abs() < 1e-9);
+        assert!((size(&scaled).1 - mm(72.0)).abs() < 1e-9);
     }
 }

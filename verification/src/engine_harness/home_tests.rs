@@ -261,6 +261,34 @@ fn distance_interrupted_reset_homes_before_probe_and_refuses_unknown_probe_posit
     f.finish();
 }
 
+/// Runtime can read idle while startup homing is still active and not
+/// interrupted; the probe must not move the head until homing has finished.
+#[test]
+fn distance_refuses_before_motion_while_homing_is_active_without_interruption() {
+    let mut f = Fixture::new();
+    f.harness
+        .operator(json!({"action":"move","units":"mm","x":100,"y":80}))
+        .unwrap();
+    f.harness
+        .operator(json!({"action":"startup_homing","interrupted":false,"active":true}))
+        .unwrap();
+    let before = f.head();
+    f.begin("automatic_distance_begin");
+    let done = f.terminal();
+    assert_eq!(done["preparation"]["attempt"]["error"], "homing_active");
+    assert!(done["preparation"]["value_mm"].is_null());
+    let requests = f.requests();
+    assert!(
+        !requests
+            .iter()
+            .any(|r| r["params"]["type"] == "workhead_ZHeight"
+                || r["data"]["action"] == "go_to"
+                || r["data"]["action"] == "go_home")
+    );
+    assert_eq!(f.head(), before);
+    f.finish();
+}
+
 impl Fixture {
     fn jog(&self, dx_mm: f64, dy_mm: f64) -> lasercraft::session::LiveReply {
         self.session.action(
