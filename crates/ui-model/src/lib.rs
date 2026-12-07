@@ -4,4 +4,5 @@
 //! rules are tested here with plain unit tests and can be driven from the CLI
 //! and MCP without a window.
 pub mod layout;
+pub mod objects;
 pub mod panels;

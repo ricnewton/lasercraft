@@ -51,7 +51,7 @@ impl Studio {
                 ..Default::default()
             };
         }
-        let rows = objects_ui::rows(&self.document, &self.objects_collapsed);
+        let rows = objects_ui::rows(&self.document, &self.objects.collapsed);
         self.object_tree
             .focus
             .retain(|(target, _)| rows.iter().any(|row| row.target == *target));
@@ -366,7 +366,7 @@ impl Studio {
             TreeAction::Destination(destination) => {
                 self.tree_edit(&menu.intent, "move_objects", json!({"targets":menu.intent.targets,"parent_group_id":destination,"before":null}));
                 if let Some(id) = destination {
-                    self.objects_collapsed.remove(&id);
+                    self.objects.collapsed.remove(&id);
                 }
             }
             TreeAction::Up | TreeAction::Down | TreeAction::Out => {
@@ -444,9 +444,9 @@ impl Studio {
                     "end" => next = rows.len().saturating_sub(1),
                     "left" => {
                         if let SelectionTarget::Group { id } = target
-                            && !self.objects_collapsed.contains(&id)
+                            && !self.objects.collapsed.contains(&id)
                         {
-                            self.objects_collapsed.insert(id);
+                            self.objects.collapsed.insert(id);
                         } else if let Some(id) = parent(&self.document, member(target))
                             && let Some(i) = rows
                                 .iter()
@@ -457,7 +457,7 @@ impl Studio {
                     }
                     "right" => {
                         if let SelectionTarget::Group { id } = target
-                            && !self.objects_collapsed.remove(&id)
+                            && !self.objects.collapsed.remove(&id)
                             && index + 1 < rows.len()
                         {
                             next = index + 1;
@@ -478,18 +478,9 @@ impl Studio {
         cx.stop_propagation();
         cx.notify();
     }
-    /// Tree rows under the Objects filter: a group stays while any of its
-    /// objects matches.
+    /// Tree rows under the Objects filter.
     pub(super) fn object_rows(&self) -> Vec<objects_ui::Row> {
-        let mut rows = objects_ui::rows(&self.document, &self.objects_collapsed);
-        if let Some(op) = self.active_objects_filter() {
-            rows.retain(|row| {
-                row.leaves
-                    .iter()
-                    .any(|id| objects_ui::operation(&self.document, *id) == op)
-            });
-        }
-        rows
+        self.objects.rows(&self.document)
     }
     pub(super) fn object_tree_rows(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let mut rows = div()
@@ -499,21 +490,19 @@ impl Studio {
             .min_h(px(0.))
             .overflow_y_scroll()
             .track_scroll(&self.object_tree.scroll);
-        for row in self.object_rows() {
+        let view = self.objects.view(&self.document, |id| {
+            self.selection.highlights(&self.document, id)
+        });
+        for row in view.rows {
             let target = row.target;
-            let selected = row
-                .leaves
-                .iter()
-                .all(|id| self.selection.highlights(&self.document, *id));
-            let hidden = row.leaves.iter().all(|id| self.document.is_hidden(*id));
-            let locked = row.leaves.iter().all(|id| self.document.is_locked(*id));
+            let (selected, hidden, locked) = (row.selected, row.hidden, row.locked);
             let focus = self
                 .object_tree
                 .focus
                 .iter()
                 .find(|(t, _)| *t == target)
                 .map(|(_, f)| f);
-            let group = matches!(target, SelectionTarget::Group { .. });
+            let group = row.is_group();
             let key = format!("object-row-{:?}", target);
             let mut line = div()
                 .id(SharedString::from(key))
@@ -549,29 +538,18 @@ impl Studio {
                 .text_color(rgb(palette().text_muted));
             if let SelectionTarget::Group { id } = target {
                 disclosure = disclosure
-                    .child(if self.objects_collapsed.contains(&id) {
-                        "›"
-                    } else {
-                        "⌄"
-                    })
+                    .child(if row.collapsed { "›" } else { "⌄" })
                     .cursor_pointer()
                     .on_click(cx.listener(move |this, _, window, cx| {
                         if this.object_tree.input.is_some() {
                             this.tree_close(window, cx);
                         }
-                        if !this.objects_collapsed.insert(id) {
-                            this.objects_collapsed.remove(&id);
-                        }
+                        this.objects.toggle_group(id);
                         cx.stop_propagation();
                         cx.notify();
                     }));
             }
-            let output = lasercraft::output::selection_state(
-                &self.document,
-                lasercraft::output::OutputScope::PRIMARY,
-                &[target],
-            )
-            .map_or(lasercraft::output::OutputState::Off, |state| state.state);
+            let output = row.output;
             let on = output == lasercraft::output::OutputState::On;
             line = line.child(disclosure);
             line = line.child(
@@ -617,8 +595,8 @@ impl Studio {
                         cx.notify();
                     })),
             );
-            if let SelectionTarget::Shape { id } = target {
-                line = line.child(operation_badge(objects_ui::operation(&self.document, id)));
+            if let Some(op) = row.operation {
+                line = line.child(operation_badge(op));
             }
             let id = format!("object-output-{target:?}");
             line = line.child(

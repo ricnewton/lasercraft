@@ -3779,6 +3779,7 @@ dependencies = [
 name = "lasercraft-ui-model"
 version = "0.1.0"
 dependencies = [
+ "lasercraft-model",
  "schemars",
  "serde",
  "serde_json",

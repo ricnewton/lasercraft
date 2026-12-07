@@ -1367,7 +1367,8 @@ struct Studio {
     object_selection_anchor: Option<(String, SelectionTarget)>,
     recent_projects: Vec<String>,
     recent_database: Option<PathBuf>,
-    objects_collapsed: HashSet<u64>,
+    /// The Objects panel's filter and folded groups.
+    objects: objects_ui::ObjectsPanel,
     project_tabs_cache: Vec<lasercraft::session::ProjectTab>,
     project_tab_scroll: ScrollHandle,
     project_tab_revealed: Option<String>,
@@ -1675,10 +1676,6 @@ struct Studio {
     /// The last box created; Box opens with it, on its next sheet.
     last_box: Option<lasercraft::generators::BoxParams>,
     nesting: Option<nesting_ui::NestingDialog>,
-    /// The cut list layer whose settings are open.
-    /// The Objects panel shows only this operation's objects; Ctrl+A then
-    /// selects just those.
-    objects_filter: Option<VectorOperation>,
     /// The settings panel's layer colours are showing.
     layer_menu_open: bool,
     recipe_form: Option<recipe_ui::RecipeForm>,
@@ -4557,7 +4554,7 @@ impl Studio {
                 lasercraft::application_storage::application_path()
             },
             object_tree: object_tree_ui::ObjectTreeUi::default(),
-            objects_collapsed: HashSet::new(),
+            objects: Default::default(),
             marking,
             mark_area_open_ticket: None,
             hardware_position: None,
@@ -4581,7 +4578,6 @@ impl Studio {
             generator: None,
             last_box: None,
             nesting: None,
-            objects_filter: None,
             layer_menu_open: false,
             recipe_form: None,
             templates_focus: None,
@@ -5469,10 +5465,13 @@ impl Studio {
                 json!({"targets":self.selection.observed.targets,"expected_selection_epoch":epoch}),
                 Transition::Composed,
             ),
-            CompositionAction::SelectAll => match self.active_objects_filter().map_or_else(
-                || SelectionUi::all_roots(&self.document),
-                |op| Ok(objects_ui::subset(&self.document, Some(op))),
-            ) {
+            CompositionAction::SelectAll => match self
+                .objects
+                .active_filter(&self.document)
+                .map_or_else(
+                    || SelectionUi::all_roots(&self.document),
+                    |op| Ok(objects_ui::subset(&self.document, Some(op))),
+                ) {
                 Ok(targets) => self.dispatch_selection(
                     "select_targets",
                     json!({"targets":targets,"change":"replace","expected_selection_epoch":epoch}),
@@ -16934,11 +16933,6 @@ impl Studio {
     }
     // One row of fixed height: extra chips scroll sideways instead of wrapping
     // onto a second row and pushing the object list down.
-    /// The Objects filter, or None once nothing is left on its operation.
-    fn active_objects_filter(&self) -> Option<VectorOperation> {
-        self.objects_filter
-            .filter(|op| !objects_ui::subset(&self.document, Some(*op)).is_empty())
-    }
     fn object_subset_buttons(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         // A segmented filter: one segment per operation in use, with its
         // colour dot and count. The segment being shown is raised.
@@ -16951,20 +16945,10 @@ impl Studio {
             .p(px(2.))
             .rounded(px(6.))
             .overflow_x_scroll();
-        let mut empty = true;
-        for op in [
-            None,
-            Some(VectorOperation::Fill),
-            Some(VectorOperation::Cut),
-            Some(VectorOperation::Score),
-        ] {
-            let targets = objects_ui::subset(&self.document, op);
-            if targets.is_empty() {
-                continue;
-            }
-            empty = false;
-            let label = op.map_or("All", VectorOperation::label);
-            let active = self.active_objects_filter() == op;
+        let segments = self.objects.segments(&self.document);
+        let empty = segments.is_empty();
+        for segment in segments {
+            let (op, label, active) = (segment.operation, segment.label, segment.active);
             let id = format!(
                 "objects-subset-{}",
                 op.map_or("all", VectorOperation::label)
@@ -17007,7 +16991,7 @@ impl Studio {
                         div()
                             .text_size(px(10.))
                             .text_color(rgb(palette().text_muted))
-                            .child(targets.len().to_string()),
+                            .child(segment.count.to_string()),
                     )
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| {
                         this.hover_hint = (*on).then_some(if op.is_some() {
@@ -17018,7 +17002,7 @@ impl Studio {
                         cx.notify();
                     }))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.objects_filter = op;
+                        this.objects.filter = op;
                         cx.notify();
                     })),
             );
@@ -17135,7 +17119,7 @@ impl Studio {
                                     &this.document,
                                     &this.selection.observed.targets,
                                 ) {
-                                    this.objects_collapsed.remove(&id);
+                                    this.objects.collapsed.remove(&id);
                                 }
                                 cx.notify();
                             })),
