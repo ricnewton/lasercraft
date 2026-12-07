@@ -783,6 +783,7 @@ impl Studio {
             .max(px(8.));
         let mut panel = div()
             .id("object-menu")
+            .debug_selector(|| "object-menu".into())
             .track_scroll(&menu.scroll)
             .absolute()
             .left(x)

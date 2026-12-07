@@ -67,7 +67,8 @@ impl DockLayout {
 }
 
 /// A panel floating over the canvas, in pixels from the canvas area's top
-/// left corner.
+/// left corner, or, with `window`, in an operating-system window of its own
+/// (`x` and `y` are then unused; the window manager places it).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Floating {
@@ -76,6 +77,8 @@ pub struct Floating {
     pub y: f32,
     pub width: f32,
     pub height: f32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub window: bool,
 }
 
 /// Where a moved panel goes.
@@ -92,6 +95,13 @@ pub enum Target {
     Float {
         x: f32,
         y: f32,
+        #[serde(default)]
+        width: Option<f32>,
+        #[serde(default)]
+        height: Option<f32>,
+    },
+    /// In a window of its own.
+    Window {
         #[serde(default)]
         width: Option<f32>,
         #[serde(default)]
@@ -193,6 +203,8 @@ impl Toolbars {
 pub const MAX_DOCK_SIZE: f32 = 640.;
 /// Smallest share a group can be dragged down to.
 const MIN_WEIGHT: f32 = 0.1;
+/// Height of a panel window that was never sized.
+pub const WINDOW_HEIGHT: f32 = 560.;
 /// Size of a floating panel that was never sized.
 pub const FLOAT_WIDTH: f32 = 280.;
 pub const FLOAT_HEIGHT: f32 = 360.;
@@ -530,6 +542,19 @@ impl PanelLayout {
                     y,
                     width: width.unwrap_or(w),
                     height: height.unwrap_or(h),
+                    window: false,
+                });
+            }
+            Target::Window { width, height } => {
+                let (w, h) =
+                    size.unwrap_or((panel.spec().default_size.max(FLOAT_WIDTH), WINDOW_HEIGHT));
+                self.floating.push(Floating {
+                    panel,
+                    x: 0.,
+                    y: 0.,
+                    width: width.unwrap_or(w),
+                    height: height.unwrap_or(h),
+                    window: true,
                 });
             }
         }
@@ -578,6 +603,14 @@ impl PanelLayout {
         groups[second].weight = total * (1. - fraction);
     }
 
+    /// Open panels that have a window of their own.
+    pub fn windowed(&self) -> impl Iterator<Item = Floating> + '_ {
+        self.floating
+            .iter()
+            .filter(|f| f.window && !self.hidden.contains(&f.panel))
+            .copied()
+    }
+
     /// Moves and sizes a floating panel. Sizes have a floor so a panel can't
     /// be shrunk out of reach.
     pub fn set_float_bounds(&mut self, panel: Panel, x: f32, y: f32, width: f32, height: f32) {
@@ -585,11 +618,11 @@ impl PanelLayout {
             && [x, y, width, height].iter().all(|v| v.is_finite())
         {
             *f = Floating {
-                panel,
                 x,
                 y,
                 width: width.max(MIN_FLOAT),
                 height: height.max(MIN_FLOAT),
+                ..*f
             };
         }
     }
@@ -829,6 +862,65 @@ mod tests {
                 .is_err()
         );
         assert_eq!(layout.dock_of(Panel::Properties), Some(Dock::Right));
+    }
+
+    #[test]
+    fn a_panel_in_its_own_window_keeps_its_size_and_docks_back() {
+        let mut layout = PanelLayout::default();
+        layout
+            .move_panel(
+                Panel::History,
+                Target::Window {
+                    width: Some(320.),
+                    height: None,
+                },
+            )
+            .unwrap();
+        let w: Vec<_> = layout.windowed().collect();
+        assert_eq!(w.len(), 1);
+        assert_eq!(
+            (w[0].panel, w[0].width, w[0].height),
+            (Panel::History, 320., WINDOW_HEIGHT)
+        );
+        assert!(layout.is_visible(Panel::History));
+        let json = serde_json::to_value(&layout).unwrap();
+        assert_eq!(json["floating"][0]["window"], true);
+        let back: PanelLayout = serde_json::from_value(json).unwrap();
+        assert_eq!(back, layout);
+
+        layout.set_open(Panel::History, false);
+        assert_eq!(layout.windowed().count(), 0);
+        layout.set_open(Panel::History, true);
+        layout
+            .move_panel(
+                Panel::History,
+                Target::Split {
+                    dock: Dock::Left,
+                    index: 9,
+                },
+            )
+            .unwrap();
+        assert_eq!(layout.windowed().count(), 0);
+        assert_eq!(layout.dock_of(Panel::History), Some(Dock::Left));
+        // A panel floating over the canvas is not windowed and says nothing
+        // about windows when saved.
+        layout
+            .move_panel(
+                Panel::History,
+                Target::Float {
+                    x: 1.,
+                    y: 2.,
+                    width: None,
+                    height: None,
+                },
+            )
+            .unwrap();
+        assert_eq!(layout.windowed().count(), 0);
+        assert!(
+            serde_json::to_value(&layout).unwrap()["floating"][0]
+                .get("window")
+                .is_none()
+        );
     }
 
     #[test]

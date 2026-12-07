@@ -67,17 +67,63 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
     assert_eq!(undo["result"]["changed"], true, "{undo}");
     assert!(handle.document().shapes.is_empty());
     assert!(handle.document().groups.is_empty());
+
+    // Dividers, through the CLI: named parts, every one set to Cut, and the
+    // count of bedfuls the parts need.
+    let reply = call(
+        "generate",
+        json!({"kind":"box","width_mm":120,"depth_mm":90,"height_mm":50,"open_top":true,
+            "inner":true,"kerf_mm":0.1,"width_dividers":2,"depth_dividers":1}),
+    );
+    assert_eq!(reply["ok"], true, "{reply}");
+    assert_eq!(reply["result"]["sheets"], 1, "{reply}");
+    assert_eq!(reply["result"]["ids"].as_array().unwrap().len(), 8);
+    let document = handle.document();
+    assert!(document.processing_settings.iter().all(|binding| {
+        binding.active_operation == lasercraft::material_context::VectorOperation::Cut
+    }));
+    let names: Vec<_> = document
+        .object_names
+        .iter()
+        .map(|n| n.name.as_str())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "Front",
+            "Back",
+            "Left side",
+            "Right side",
+            "Bottom",
+            "Front-to-back divider",
+            "Front-to-back divider",
+            "Side-to-side divider",
+            "Box"
+        ]
+    );
+    let crowded = call("generate", json!({"kind":"box","depth_dividers":30}));
+    assert_eq!(crowded["ok"], false, "{crowded}");
+    assert!(
+        crowded.to_string().contains("dividers leave compartments"),
+        "{crowded}"
+    );
+    let big = call(
+        "generate",
+        json!({"kind":"box","width_mm":250,"depth_mm":150,"height_mm":100,"open_top":true,"sheet":2}),
+    );
+    assert_eq!(big["ok"], true, "{big}");
+    assert!(big["result"]["sheets"].as_u64().unwrap() >= 2, "{big}");
 }
 
 #[test]
 fn generated_puzzles_and_tags_plan_as_cuts() {
     let mut c = lasercraft::Controller::new();
     let puzzle = serde_json::from_value(json!({"kind":"puzzle","rows":2,"columns":3})).unwrap();
-    let ids = c.generate(&puzzle, None).unwrap();
-    assert_eq!(ids.len(), 2, "border and cut lines");
+    let (ids, sheets) = c.generate(&puzzle, None).unwrap();
+    assert_eq!((ids.len(), sheets), (2, 1), "border and cut lines");
     let tag = serde_json::from_value(json!({"kind":"tag"})).unwrap();
     let tag = c.generate(&tag, Some(lasercraft::model::Point { x: 40., y: 40. }));
-    assert_eq!(tag.unwrap().len(), 1);
+    assert_eq!(tag.unwrap().0.len(), 1);
     let too_big = serde_json::from_value(json!({"kind":"tag","width_mm":400})).unwrap();
     let error = c.generate(&too_big, None).unwrap_err().to_string();
     assert!(

@@ -261,10 +261,10 @@ fn distance_interrupted_reset_homes_before_probe_and_refuses_unknown_probe_posit
     f.finish();
 }
 
-/// Runtime can read idle while startup homing is still active and not
-/// interrupted; the probe must not move the head until homing has finished.
+/// #49: homing can be active while the reset is not interrupted. Distance
+/// refuses like jog does, before any motion or probe.
 #[test]
-fn distance_refuses_before_motion_while_homing_is_active_without_interruption() {
+fn distance_refuses_while_homing_is_active_without_an_interrupted_reset() {
     let mut f = Fixture::new();
     f.harness
         .operator(json!({"action":"move","units":"mm","x":100,"y":80}))
@@ -272,20 +272,21 @@ fn distance_refuses_before_motion_while_homing_is_active_without_interruption() 
     f.harness
         .operator(json!({"action":"startup_homing","interrupted":false,"active":true}))
         .unwrap();
-    let before = f.head();
     f.begin("automatic_distance_begin");
     let done = f.terminal();
     assert_eq!(done["preparation"]["attempt"]["error"], "homing_active");
+    assert_eq!(done["preparation"]["attempt"]["position_known"], true);
     assert!(done["preparation"]["value_mm"].is_null());
-    let requests = f.requests();
     assert!(
-        !requests
+        f.requests()
             .iter()
-            .any(|r| r["params"]["type"] == "workhead_ZHeight"
-                || r["data"]["action"] == "go_to"
-                || r["data"]["action"] == "go_home")
+            .any(|r| r["data"]["action"] == "is_homeing")
     );
-    assert_eq!(f.head(), before);
+    assert!(!f.requests().iter().any(|r| {
+        r["params"]["type"] == "workhead_ZHeight"
+            || matches!(r["data"]["action"].as_str(), Some("go_to" | "go_home"))
+    }));
+    assert_eq!(f.head(), json!({"X":100.0,"Y":80.0}));
     f.finish();
 }
 
