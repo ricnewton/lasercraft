@@ -110,6 +110,85 @@ pub enum Place {
     Floating(usize),
 }
 
+/// A toolbar that can be docked or float.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Toolbar {
+    /// The drawing tools: select, text, shapes, measure and the rest.
+    Tools,
+    /// Transform, arrange and per-kind tools for the selection.
+    Selection,
+}
+
+impl Toolbar {
+    pub const ALL: [Toolbar; 2] = [Toolbar::Tools, Toolbar::Selection];
+    pub fn title(self) -> &'static str {
+        match self {
+            Toolbar::Tools => "Tools",
+            Toolbar::Selection => "Selection toolbar",
+        }
+    }
+}
+
+/// Where a toolbar sits: in a strip along the top of the window, down the
+/// left or right edge, or floating over the top of the canvas.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ToolbarPlace {
+    Top,
+    Left,
+    Right,
+    Float,
+}
+
+/// Where each toolbar sits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Toolbars {
+    #[serde(default = "tools_default")]
+    pub tools: ToolbarPlace,
+    #[serde(default = "selection_default")]
+    pub selection: ToolbarPlace,
+}
+
+fn tools_default() -> ToolbarPlace {
+    ToolbarPlace::Left
+}
+fn selection_default() -> ToolbarPlace {
+    ToolbarPlace::Top
+}
+
+impl Default for Toolbars {
+    /// Tools down the left edge, the selection toolbar docked at the top.
+    fn default() -> Self {
+        Self {
+            tools: tools_default(),
+            selection: selection_default(),
+        }
+    }
+}
+
+impl Toolbars {
+    pub fn get(&self, toolbar: Toolbar) -> ToolbarPlace {
+        match toolbar {
+            Toolbar::Tools => self.tools,
+            Toolbar::Selection => self.selection,
+        }
+    }
+    pub fn set(&mut self, toolbar: Toolbar, place: ToolbarPlace) {
+        match toolbar {
+            Toolbar::Tools => self.tools = place,
+            Toolbar::Selection => self.selection = place,
+        }
+    }
+    /// The toolbars in a place, tools first.
+    pub fn at(&self, place: ToolbarPlace) -> impl Iterator<Item = Toolbar> + '_ {
+        Toolbar::ALL
+            .into_iter()
+            .filter(move |toolbar| self.get(*toolbar) == place)
+    }
+}
+
 /// Widest a side dock may grow and tallest the bottom dock may grow.
 pub const MAX_DOCK_SIZE: f32 = 640.;
 /// Smallest share a group can be dragged down to.
@@ -131,6 +210,8 @@ pub struct PanelLayout {
     /// Closed panels. They keep their place and come back there.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub hidden: BTreeSet<Panel>,
+    #[serde(default)]
+    pub toolbars: Toolbars,
 }
 
 /// The saved form before normalizing. Every field may be left out, so `{}`
@@ -148,6 +229,8 @@ struct LayoutWire {
     floating: Vec<Floating>,
     #[serde(default)]
     hidden: BTreeSet<Panel>,
+    #[serde(default)]
+    toolbars: Toolbars,
 }
 
 impl TryFrom<LayoutWire> for PanelLayout {
@@ -160,6 +243,7 @@ impl TryFrom<LayoutWire> for PanelLayout {
             bottom: wire.bottom.unwrap_or(default.bottom),
             floating: wire.floating,
             hidden: wire.hidden,
+            toolbars: wire.toolbars,
         };
         for size in [&layout.left.size, &layout.right.size, &layout.bottom.size] {
             if !size.is_finite() {
@@ -168,6 +252,42 @@ impl TryFrom<LayoutWire> for PanelLayout {
         }
         layout.normalize();
         Ok(layout)
+    }
+}
+
+/// A ready-made layout.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Preset {
+    /// Objects above History on the left, Properties on the right, the
+    /// selection toolbar docked at the top: close to xTool Studio.
+    Default,
+    /// For small windows such as 1100×740: Objects and History share one
+    /// narrow tab group and Properties is narrower.
+    Compact,
+    /// For big screens: wider docks, and the tools in the top strip beside
+    /// the selection toolbar.
+    Wide,
+}
+
+impl Preset {
+    pub const ALL: [Preset; 3] = [Preset::Default, Preset::Compact, Preset::Wide];
+    pub fn layout(self) -> PanelLayout {
+        let mut layout = PanelLayout::default();
+        match self {
+            Preset::Default => {}
+            Preset::Compact => {
+                layout.left = DockLayout::new(190., [Group::new([Panel::Objects, Panel::History])]);
+                layout.right.size = 260.;
+            }
+            Preset::Wide => {
+                layout.left.size = 280.;
+                layout.right.size = 340.;
+                layout.toolbars.tools = ToolbarPlace::Top;
+            }
+        }
+        layout.normalize();
+        layout
     }
 }
 
@@ -190,6 +310,7 @@ impl Default for PanelLayout {
             bottom: DockLayout::new(200., []),
             floating: Vec::new(),
             hidden: BTreeSet::new(),
+            toolbars: Toolbars::default(),
         };
         layout.normalize();
         layout
@@ -765,6 +886,46 @@ mod tests {
         assert_eq!(left, right);
         assert_eq!(bottom, 260.);
         assert_eq!(layout.fitted_extents(100., 100., 240.), [0., 0., 0.]);
+    }
+
+    #[test]
+    fn toolbars_default_to_tools_left_and_selection_top_and_move() {
+        let mut layout = PanelLayout::default();
+        assert_eq!(
+            layout.toolbars.at(ToolbarPlace::Left).collect::<Vec<_>>(),
+            [Toolbar::Tools]
+        );
+        assert_eq!(layout.toolbars.get(Toolbar::Selection), ToolbarPlace::Top);
+        layout.toolbars.set(Toolbar::Tools, ToolbarPlace::Top);
+        assert_eq!(
+            layout.toolbars.at(ToolbarPlace::Top).collect::<Vec<_>>(),
+            [Toolbar::Tools, Toolbar::Selection]
+        );
+        let text = serde_json::to_string(&layout).unwrap();
+        assert_eq!(serde_json::from_str::<PanelLayout>(&text).unwrap(), layout);
+        let partial: PanelLayout =
+            serde_json::from_str(r#"{"toolbars":{"selection":"float"}}"#).unwrap();
+        assert_eq!(partial.toolbars.tools, ToolbarPlace::Left);
+        assert_eq!(partial.toolbars.selection, ToolbarPlace::Float);
+    }
+
+    #[test]
+    fn presets_are_normal_layouts_and_default_is_the_default() {
+        assert_eq!(Preset::Default.layout(), PanelLayout::default());
+        let compact = Preset::Compact.layout();
+        assert_eq!(
+            panels(&compact, Dock::Left),
+            [vec![Panel::Objects, Panel::History]]
+        );
+        assert!(compact.extent(Dock::Left) + compact.extent(Dock::Right) < 483.);
+        let wide = Preset::Wide.layout();
+        assert!(wide.extent(Dock::Left) + wide.extent(Dock::Right) > 483.);
+        assert_eq!(wide.toolbars.tools, ToolbarPlace::Top);
+        for preset in Preset::ALL {
+            let mut again = preset.layout();
+            again.normalize();
+            assert_eq!(again, preset.layout());
+        }
     }
 
     #[test]

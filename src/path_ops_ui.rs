@@ -49,11 +49,11 @@ impl Studio {
     }
     pub(crate) fn combine_selected(&mut self, operation: BooleanOperation) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.combine_enabled() {
-            self.message = "Select two or more shapes to combine".into();
+            self.message = Notice::info("Select two or more shapes to combine");
             return;
         }
         self.dispatch_selection(
@@ -270,7 +270,7 @@ impl Studio {
             return;
         };
         if !self.offset_enabled() {
-            self.message = "Select artwork to offset".into();
+            self.message = Notice::info("Select artwork to offset");
             return;
         }
         self.offset_dialog = None;

@@ -65,6 +65,7 @@ mod snapping_ui;
 mod templates_ui;
 mod text_creation_ui;
 mod theme;
+mod toolbars_ui;
 mod topbar_ui;
 mod trace_ui;
 mod transform_ui;
@@ -122,6 +123,7 @@ use marking_ui::{MarkingUi, Modal as MarkingModal, Shape as MarkingShape};
 #[cfg(test)]
 use material_ui::attribution_lines;
 use material_ui::{MaterialUi, RequestKind, material_label};
+use notice_ui::Notice;
 use ordinary_process_estimate_ui::{
     ViewBinding, matches_current_connection, matches_current_distance,
 };
@@ -1117,7 +1119,7 @@ struct FileChoiceTicket {
 }
 
 /// The status line after an artwork import, listing anything that was skipped.
-fn import_notice(result: Option<&serde_json::Value>) -> String {
+fn import_notice(result: Option<&serde_json::Value>, imported: &str) -> Notice {
     let warnings: Vec<&str> = result
         .and_then(|result| result["warnings"].as_array())
         .into_iter()
@@ -1125,9 +1127,9 @@ fn import_notice(result: Option<&serde_json::Value>) -> String {
         .filter_map(serde_json::Value::as_str)
         .collect();
     if warnings.is_empty() {
-        "Artwork imported".into()
+        Notice::done(format!("{imported} imported"))
     } else {
-        format!("Import notes · {}", warnings.join(" · "))
+        Notice::warning(format!("Import notes · {}", warnings.join(" · ")))
     }
 }
 
@@ -1270,7 +1272,7 @@ struct BitmapCommitFeedback {
     serial: u64,
     generation: u64,
     origin: Observed,
-    message: String,
+    message: Notice,
 }
 struct MaterialNavigationTarget {
     focus: FocusHandle,
@@ -1347,8 +1349,11 @@ struct Studio {
     panels_persist: bool,
     /// A layout change waits for an earlier preference save to finish.
     panels_pending: bool,
-    /// The drag under way, if any, moves a panel (not a dock edge).
-    panel_drag_started: std::rc::Rc<std::cell::Cell<bool>>,
+    /// What the drag under way, if any, moves.
+    drag_kind: std::rc::Rc<std::cell::Cell<toolbars_ui::DragKind>>,
+    tool_bounds: toolbars_ui::ToolBounds,
+    /// Height the top strip was drawn at last.
+    top_strip_measured: std::rc::Rc<std::cell::Cell<f32>>,
     center_bounds: panels_ui::CenterBounds,
     /// Where the panel being dragged is held, from its tab's top left.
     panel_grab: std::rc::Rc<std::cell::Cell<Point<Pixels>>>,
@@ -1536,7 +1541,7 @@ struct Studio {
     material_navigation: Option<MaterialNavigation>,
     material_search_input: Option<Entity<InputState>>,
     material_search_subscription: Option<Subscription>,
-    message: String,
+    message: Notice,
     geometry: Geometry,
     canvas_paths: std::rc::Rc<std::cell::RefCell<CanvasPaths>>,
     preview_geometry: Option<Geometry>,
@@ -1621,6 +1626,8 @@ struct Studio {
     processing_feedback: Option<(u64, u64, &'static str)>,
     process_preview: Option<PreviewBinding>,
     attempt_picture: Option<(u64, PreviewBinding)>,
+    /// The processing attempt whose Processing page has been shown, once.
+    processing_shown: Option<(u64, u64)>,
     process_action_focus: Option<[FocusHandle; 6]>,
     processing_repeat: Option<(u64, u64)>,
     repeat_reconnect: Option<(u64, lasercraft::upload_attempt::UploadAttemptSnapshot)>,
@@ -1689,7 +1696,7 @@ struct Studio {
     measurement: Option<measure_ui::Measurement>,
     drawing_window_was_active: bool,
     /// Last message the message area observed, and its serial for auto-clear.
-    message_seen: String,
+    message_seen: Notice,
     message_serial: u64,
     /// The message area shows the exact wording behind its plain summary.
     message_details_open: bool,
@@ -1703,7 +1710,7 @@ impl Studio {
     ) -> lasercraft::session::Queued<Result<(), String>> {
         handle.submit_text_edit_release(origin.document_id, origin.revision, origin.selection_epoch)
     }
-    fn cancel_text_creation(&mut self, message: &str) {
+    fn cancel_text_creation(&mut self, message: Notice) {
         self.text_preview = None;
         self.text_preview_layout = None;
         self.text_pending_caret = None;
@@ -1719,7 +1726,7 @@ impl Studio {
         self.text_warp = None;
         self.text_entry_control = None;
         self.text_focus_field = None;
-        self.message = message.into();
+        self.message = message;
     }
     fn selected_standalone_text(&self) -> Option<&TextSpec> {
         if self.scene != Scene::Editor
@@ -1783,12 +1790,12 @@ impl Studio {
             || self.selection_blocker().is_some()
             || self.scene != Scene::Editor
         {
-            self.message = "Finish the current edit before placing Text".into();
+            self.message = Notice::info("Finish the current edit before placing Text");
             return;
         }
         self.change_draw_tool(Tool::Select);
         if self.drawing.dragging.is_some() || self.drawing.finishing.is_some() {
-            self.message = "Finish drawing before placing Text".into();
+            self.message = Notice::info("Finish drawing before placing Text");
             return;
         }
         self.text_arm_generation = self.text_arm_generation.wrapping_add(1);
@@ -1801,7 +1808,7 @@ impl Studio {
             },
             generation: self.text_arm_generation,
         });
-        self.message = "Text · click the canvas to place an editable label".into();
+        self.message = Notice::progress("Text · click the canvas to place an editable label");
     }
     fn place_armed_text(
         &mut self,
@@ -1813,20 +1820,20 @@ impl Studio {
             return false;
         };
         if !layout.contains(position) || !layout.scale.is_finite() || layout.scale <= 0. {
-            self.message = "Click inside the canvas to place Text".into();
+            self.message = Notice::info("Click inside the canvas to place Text");
             return true;
         }
         if arm.generation != self.text_arm_generation
             || !arm.current(&self.metadata, self.selection.observed.epoch)
             || self.scene != Scene::Editor
         {
-            self.message = "Design changed; choose Text again".into();
+            self.message = Notice::info("Design changed; choose Text again");
             return true;
         }
         let left = f64::from((position.0 - layout.origin.0) / layout.scale);
         let top = f64::from((position.1 - layout.origin.1) / layout.scale);
         if !left.is_finite() || !top.is_finite() {
-            self.message = "Text placement is invalid".into();
+            self.message = Notice::error("Text placement is invalid");
             return true;
         }
         self.start_text_draft_at(false, Some((arm, left, top)), None, cx);
@@ -1834,7 +1841,7 @@ impl Studio {
     }
     fn start_selected_text_control(&mut self, control: TextEntryControl, cx: &mut Context<Self>) {
         if self.selected_standalone_text().is_none() {
-            self.message = "Select one standalone Text label to edit typography".into();
+            self.message = Notice::info("Select one standalone Text label to edit typography");
             return;
         }
         self.start_text_draft_at(true, None, Some(control), cx);
@@ -1876,11 +1883,11 @@ impl Studio {
         cx: &mut Context<Self>,
     ) {
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before editing Text".into();
+            self.message = Notice::info("Wait for Undo or Redo before editing Text");
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if self.scene != Scene::Editor
@@ -1891,11 +1898,11 @@ impl Studio {
             return;
         }
         if self.editor_settings_pending() {
-            self.message = "Apply or resolve pending settings before creating Text".into();
+            self.message = Notice::info("Apply or resolve pending settings before creating Text");
             return;
         }
         if self.text_operations.load(Ordering::Acquire) != 0 {
-            self.message = "Finishing the previous Text operation; try again".into();
+            self.message = Notice::info("Finishing the previous Text operation; try again");
             return;
         }
         let clicked_origin = if let Some((arm, _, _)) = placement.as_ref() {
@@ -1949,7 +1956,9 @@ impl Studio {
                         if studio.text_creation.generation == generation
                             && studio.text_creation.active
                         {
-                            studio.cancel_text_creation("Text origin changed; draft cancelled");
+                            studio.cancel_text_creation(Notice::info(
+                                "Text origin changed; draft cancelled",
+                            ));
                         }
                         return false;
                     }
@@ -1960,7 +1969,9 @@ impl Studio {
                                 || origin.revision != studio.metadata.revision
                                 || origin.selection_epoch != studio.selection.observed.epoch
                             {
-                                studio.cancel_text_creation("Text origin changed; draft cancelled");
+                                studio.cancel_text_creation(Notice::info(
+                                    "Text origin changed; draft cancelled",
+                                ));
                                 return false;
                             }
                             studio.text_font_inventory = Some(loaded.fonts.clone());
@@ -1975,7 +1986,7 @@ impl Studio {
                             studio.message.clear();
                         }
                         Err(error) => {
-                            studio.cancel_text_creation(&error);
+                            studio.cancel_text_creation(Notice::error(error));
                         }
                     }
                     cx.notify();
@@ -2001,7 +2012,9 @@ impl Studio {
             || origin.revision != self.metadata.revision
             || origin.selected != self.selected
         {
-            self.cancel_text_creation("Text creation origin changed; draft cancelled");
+            self.cancel_text_creation(Notice::info(
+                "Text creation origin changed; draft cancelled",
+            ));
             return;
         }
         let (spec, placement) = match self.text_creation.candidate() {
@@ -2075,10 +2088,10 @@ impl Studio {
                 }],
                 epoch: origin.selection_epoch,
             };
-            self.cancel_text_creation("Text accepted");
+            self.cancel_text_creation(Notice::done("Text accepted"));
             self.pending_after_selection = after.map(|id| (accepted.clone(), id));
             self.pending_text_completion = Some(accepted);
-            self.message = "Completing accepted Text in editor".into();
+            self.message = Notice::progress("Completing accepted Text in editor");
             self.refresh();
         } else if reply.ok {
             let id = reply
@@ -2087,7 +2100,7 @@ impl Studio {
                 .and_then(|result| result["id"].as_u64());
             let origin = self.text_creation.origin.clone();
             let after = self.text_creation.after_selection;
-            self.cancel_text_creation("Text accepted");
+            self.cancel_text_creation(Notice::done("Text accepted"));
             if let (Some(id), Some(epoch)) = (
                 id,
                 origin.and_then(|origin| origin.selection_epoch.checked_add(1)),
@@ -2112,13 +2125,13 @@ impl Studio {
                     .as_ref()
                     .map(|(accepted, _)| accepted.clone());
             }
-            self.message = "Completing accepted Text in editor".into();
+            self.message = Notice::progress("Completing accepted Text in editor");
             self.refresh();
         } else if matches!(
             reply.code.as_deref(),
             Some("stale_revision" | "stale_document" | "selection_changed")
         ) {
-            self.cancel_text_creation("Text origin changed; draft cancelled");
+            self.cancel_text_creation(Notice::info("Text origin changed; draft cancelled"));
             self.refresh();
         } else {
             self.text_creation.after_selection = None;
@@ -2920,7 +2933,9 @@ impl Studio {
                                     if !this.text_creation.busy
                                         || this.text_creation.origin.is_none()
                                     {
-                                        this.cancel_text_creation("Text draft cancelled");
+                                        this.cancel_text_creation(Notice::info(
+                                            "Text draft cancelled",
+                                        ));
                                     }
                                     cx.notify();
                                 })),
@@ -3658,7 +3673,7 @@ impl Studio {
         let epoch = self.selection.observed.epoch;
         if attach {
             let Some((id, path_id)) = self.text_path_pair() else {
-                self.message = "Select one text and one path or shape first".into();
+                self.message = Notice::info("Select one text and one path or shape first");
                 return;
             };
             self.dispatch_selection(
@@ -3673,16 +3688,15 @@ impl Studio {
                 Transition::Composed,
             );
         } else {
-            self.message = "Select one text on a path first".into();
+            self.message = Notice::info("Select one text on a path first");
             return;
         }
         if self.message.is_empty() {
             self.message = if attach {
-                "Text attached to the path"
+                Notice::done("Text attached to the path")
             } else {
-                "Text detached from its path"
-            }
-            .into();
+                Notice::done("Text detached from its path")
+            };
         }
     }
     /// Studio's "More": alignment, case, orientation, text layout, curve,
@@ -4423,7 +4437,7 @@ impl Studio {
             material_navigation: None,
             material_search_input: None,
             material_search_subscription: None,
-            message: String::new(),
+            message: Notice::default(),
             geometry,
             canvas_paths: Default::default(),
             preview_geometry: None,
@@ -4493,6 +4507,7 @@ impl Studio {
             processing_feedback: None,
             process_preview: None,
             attempt_picture: None,
+            processing_shown: None,
             process_action_focus: None,
             processing_repeat: None,
             repeat_reconnect: None,
@@ -4515,7 +4530,9 @@ impl Studio {
             applied_panels: Default::default(),
             panels_persist: false,
             panels_pending: false,
-            panel_drag_started: Default::default(),
+            drag_kind: Default::default(),
+            tool_bounds: Default::default(),
+            top_strip_measured: Default::default(),
             center_bounds: Default::default(),
             panel_grab: Default::default(),
             float_resize_from: None,
@@ -4578,7 +4595,7 @@ impl Studio {
             shape_menu_choice: Tool::Rectangle,
             measurement: None,
             drawing_window_was_active: false,
-            message_seen: String::new(),
+            message_seen: Notice::default(),
             message_serial: 0,
             message_details_open: false,
         })
@@ -4685,11 +4702,13 @@ impl Studio {
                 studio.flush_panel_layout(cx);
                 // An empty `saved` keeps quiet on success (layout changes show themselves).
                 if !reply.ok {
-                    studio.message = reply
-                        .error
-                        .unwrap_or_else(|| "The preference could not be saved".into());
+                    studio.message = Notice::error(
+                        reply
+                            .error
+                            .unwrap_or_else(|| "The preference could not be saved".into()),
+                    );
                 } else if !saved.is_empty() {
-                    studio.message = saved.into();
+                    studio.message = Notice::done(saved);
                 }
                 cx.notify();
             });
@@ -4723,14 +4742,15 @@ impl Studio {
             if self.selection.observed != *accepted {
                 self.pending_text_completion = None;
                 self.pending_after_selection = None;
-                self.message = "Text was accepted; document changed before completion".into();
+                self.message =
+                    Notice::warning("Text was accepted; document changed before completion");
                 changed = true;
             } else if self.text_operations.load(Ordering::Acquire) == 0 {
                 self.pending_text_completion = None;
-                self.message = "Text accepted".into();
+                self.message = Notice::done("Text accepted");
                 changed = true;
             } else {
-                self.message = "Finishing accepted Text in editor".into();
+                self.message = Notice::progress("Finishing accepted Text in editor");
                 changed = true;
             }
         }
@@ -4782,14 +4802,14 @@ impl Studio {
         }
         // The trace dialog is bound to the project it was opened in.
         if metadata.document_id != self.metadata.document_id && self.trace_dialog.take().is_some() {
-            self.message = "Project changed; trace cancelled".into();
+            self.message = Notice::warning("Project changed; trace cancelled");
         }
         if metadata.document_id != self.metadata.document_id && self.crop_dialog.take().is_some() {
-            self.message = "Project changed; crop cancelled".into();
+            self.message = Notice::warning("Project changed; crop cancelled");
         }
         // So is the nesting dialog, which nests that project's selection.
         if metadata.document_id != self.metadata.document_id && self.nesting.take().is_some() {
-            self.message = "Project changed; nesting cancelled".into();
+            self.message = Notice::warning("Project changed; nesting cancelled");
         }
         // Another client changed projects: the copies stay listed for later.
         if metadata.document_id != self.metadata.document_id {
@@ -4871,8 +4891,9 @@ impl Studio {
             self.preview_geometry = None;
             self.preview_playback = None;
             self.preview_revision = None;
-            self.message =
-                "Document changed; review the updated geometry before previewing again".into();
+            self.message = Notice::warning(
+                "Document changed; review the updated geometry before previewing again",
+            );
         }
         if self.offline_process_preview.is_some()
             || self.offline_preview_pending
@@ -4883,7 +4904,7 @@ impl Studio {
             self.process_tip_open = None;
             self.scene = Scene::Editor;
             if metadata.document_id == self.metadata.document_id {
-                self.message = "Document changed; review Process again".into();
+                self.message = Notice::warning("Document changed; review Process again");
             }
         }
         self.invalidate_upload_candidate();
@@ -4895,14 +4916,15 @@ impl Studio {
         if self.text_creation.active
             && !(self.text_creation.busy && self.text_creation.origin.is_some())
         {
-            self.cancel_text_creation("Document changed; text draft cancelled");
+            self.cancel_text_creation(Notice::info("Document changed; text draft cancelled"));
         }
         if self.preview_busy {
-            self.message =
-                "Document changed while preparing preview; review the updated geometry".into();
+            self.message = Notice::warning(
+                "Document changed while preparing preview; review the updated geometry",
+            );
         }
         if self.pending_replacement.take().is_some() {
-            self.message = "Document changed; choose the file action again".into();
+            self.message = Notice::warning("Document changed; choose the file action again");
         }
         self.upload.automatic_ordering =
             document.processing_ordering == ProcessingDocumentOrdering::AutoContainedNearby;
@@ -4964,7 +4986,7 @@ impl Studio {
     fn select_outline_deep(&mut self, id: u64, shift: bool, deep: bool) {
         self.settle_processing_draft_for_selection();
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let clicked = if deep {
@@ -4975,7 +4997,7 @@ impl Studio {
         let (targets, transition) = match clicked {
             Ok(value) => value,
             Err(error) => {
-                self.message = error;
+                self.message = Notice::error(error);
                 return;
             }
         };
@@ -4990,7 +5012,7 @@ impl Studio {
         }
         self.settle_processing_draft_for_selection();
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         self.dispatch_selection(
@@ -5010,13 +5032,13 @@ impl Studio {
     ) {
         match cmd::Command::parse(action, arguments) {
             Ok(command) => self.dispatch_selection_command(command, transition),
-            Err(error) => self.message = error.message,
+            Err(error) => self.message = Notice::error(error.message),
         }
     }
     /// [`Self::dispatch_selection`] for an already typed command.
     fn dispatch_selection_command(&mut self, command: cmd::Command, transition: Transition) {
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before changing selection".into();
+            self.message = Notice::info("Wait for Undo or Redo before changing selection");
             return;
         }
         if self.queued_selection.is_some() {
@@ -5070,14 +5092,16 @@ impl Studio {
         if let Some(accepted) = accepted {
             self.pending_selection = Some((accepted, transition));
             self.refresh();
-            self.message = notice.unwrap_or_default();
+            self.message = Notice::info(notice.unwrap_or_default());
         } else if reply.ok {
             self.refresh();
-            self.message = "Editor action applied; showing latest selection".into();
+            self.message = Notice::done("Editor action applied; showing latest selection");
         } else {
-            self.message = reply
-                .error
-                .unwrap_or_else(|| "Editor action refused".into());
+            self.message = Notice::error(
+                reply
+                    .error
+                    .unwrap_or_else(|| "Editor action refused".into()),
+            );
             self.refresh();
         }
     }
@@ -5148,7 +5172,7 @@ impl Studio {
             } else {
                 "Selection is waiting…"
             };
-            self.message = waiting.into();
+            self.message = Notice::progress(waiting);
             self.selection_feedback = Some(waiting);
             self.queued_selection = Some(queued);
             return false;
@@ -5234,7 +5258,7 @@ impl Studio {
         let pending = self.text_continuation.take().unwrap();
         if self.selection.observed != pending.origin || self.text_creation.active {
             self.cancel_workspace_close();
-            self.message = "Text or selection changed; action cancelled".into();
+            self.message = Notice::warning("Text or selection changed; action cancelled");
             return false;
         }
         match pending.kind {
@@ -5322,7 +5346,7 @@ impl Studio {
             return false;
         }
         if let Some(reason) = self.nudge_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return true;
         }
         self.dispatch_selection(
@@ -5367,11 +5391,11 @@ impl Studio {
     }
     fn flip_selected(&mut self, axis: lasercraft::flip::FlipAxis) {
         if let Some(reason) = self.flip_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.flip_enabled() {
-            self.message = "Select artwork to reflect".into();
+            self.message = Notice::info("Select artwork to reflect");
             return;
         }
         self.dispatch_selection("flip_targets", json!({"targets":self.selection.observed.targets,"axis":axis,"expected_selection_epoch":self.selection.observed.epoch}), Transition::Flipped);
@@ -5405,7 +5429,7 @@ impl Studio {
             self.composition_blocker()
         };
         if let Some(reason) = blocker {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if action == CompositionAction::Delete && self.text_creation.active {
@@ -5417,18 +5441,17 @@ impl Studio {
                     ready: true,
                 });
             }
-            self.cancel_text_creation("Text draft discarded");
+            self.cancel_text_creation(Notice::info("Text draft discarded"));
             self.poll_text_continuation();
             return;
         }
         if !self.composition_enabled(action) {
-            self.message = match action {
+            self.message = Notice::info(match action {
                 CompositionAction::Group => "Select at least two targets to Group",
                 CompositionAction::Duplicate => "Select artwork to duplicate",
                 CompositionAction::Delete => "Select artwork to delete",
                 _ => "Select a group to Ungroup",
-            }
-            .into();
+            });
             return;
         }
         let epoch = self.selection.observed.epoch;
@@ -5451,7 +5474,7 @@ impl Studio {
                         shift: false,
                     },
                 ),
-                Err(error) => self.message = error,
+                Err(error) => self.message = Notice::error(error),
             },
             CompositionAction::Group | CompositionAction::Ungroup => self.dispatch_selection(
                 if action == CompositionAction::Group {
@@ -5468,11 +5491,11 @@ impl Studio {
     /// "Align to bed" on) to the bed, as Studio does.
     fn align_selected(&mut self, mode: lasercraft::alignment::AlignmentMode) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.selection.can_align() {
-            self.message = "Select an object to align".into();
+            self.message = Notice::info("Select an object to align");
             return;
         }
         let relative_to = if self.align_to_bed || self.selection.observed.targets.len() == 1 {
@@ -5514,11 +5537,11 @@ impl Studio {
     /// Fit the selection to the bed as one block, or with `fit` off centre it.
     fn place_selected(&mut self, fit: bool) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if self.selection.observed.targets.is_empty() {
-            self.message = "Select an object to place".into();
+            self.message = Notice::info("Select an object to place");
             return;
         }
         if !fit {
@@ -5538,11 +5561,11 @@ impl Studio {
     }
     fn reorder_selected(&mut self, operation: lasercraft::layer_ordering::ReorderOperation) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if self.selection.observed.targets.is_empty() {
-            self.message = "Select an object to arrange".into();
+            self.message = Notice::info("Select an object to arrange");
             return;
         }
         self.dispatch_selection(
@@ -5561,11 +5584,11 @@ impl Studio {
         spacing: lasercraft::alignment::DistributeSpacing,
     ) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.selection.can_distribute() {
-            self.message = "Select at least three objects to distribute".into();
+            self.message = Notice::info("Select at least three objects to distribute");
             return;
         }
         self.dispatch_selection(
@@ -5615,22 +5638,24 @@ impl Studio {
         }
         self.cancel_clipboard();
         if self.queued_selection.is_some() {
-            self.message = "Wait for selection to finish or press Escape".into();
+            self.message = Notice::info("Wait for selection to finish or press Escape");
             return;
         }
         if self.queued_history.is_some() {
             return;
         }
         if self.pending_text_completion.is_some() {
-            self.message = "Wait for Text to finish updating the editor before Undo or Redo".into();
+            self.message =
+                Notice::info("Wait for Text to finish updating the editor before Undo or Redo");
             return;
         }
         if self.transform_pending() {
-            self.message = "Apply or Cancel pending numeric transforms before editing".into();
+            self.message =
+                Notice::info("Apply or Cancel pending numeric transforms before editing");
             return;
         }
         if self.text_creation.active {
-            self.message = "Accept or Cancel the text draft before editing artwork".into();
+            self.message = Notice::info("Accept or Cancel the text draft before editing artwork");
             return;
         }
         self.history_serial = self.history_serial.wrapping_add(1);
@@ -5657,7 +5682,7 @@ impl Studio {
         };
         let Some(result) = queued.reply.try_take() else {
             if self.message != queued.waiting_message() {
-                self.publish_history_message(&queued, queued.waiting_message());
+                self.publish_history_message(&queued, Notice::progress(queued.waiting_message()));
             }
             self.queued_history = Some(queued);
             return false;
@@ -5669,7 +5694,7 @@ impl Studio {
                 {
                     self.clear_owned_history_message(&queued);
                 } else {
-                    self.publish_history_message(&queued, error.message);
+                    self.publish_history_message(&queued, Notice::error(error.message));
                 }
             }
             Some(Ok(reply)) => {
@@ -5678,9 +5703,11 @@ impl Studio {
                 } else {
                     self.publish_history_message(
                         &queued,
-                        reply
-                            .error
-                            .unwrap_or_else(|| "History edit rejected".into()),
+                        Notice::error(
+                            reply
+                                .error
+                                .unwrap_or_else(|| "History edit rejected".into()),
+                        ),
                     );
                 }
             }
@@ -5704,7 +5731,7 @@ impl Studio {
             }
         }
     }
-    fn publish_history_message(&mut self, ticket: &HistoryCommand, message: String) {
+    fn publish_history_message(&mut self, ticket: &HistoryCommand, message: Notice) {
         self.history_feedback_binding = Some(HistoryFeedbackBinding {
             serial: ticket.serial,
             document_id: ticket
@@ -5712,7 +5739,7 @@ impl Studio {
                 .expected_document_id
                 .clone()
                 .unwrap_or_default(),
-            message: message.clone(),
+            message: message.text.clone(),
         });
         self.message = message;
     }
@@ -5771,7 +5798,7 @@ impl Studio {
         self.process_tip_open = None;
         if let Some(reason) = self.file_action_blocker(action) {
             self.cancel_workspace_close();
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let guard = if matches!(action, FileAction::Import | FileAction::ImportBitmap) {
@@ -5801,9 +5828,9 @@ impl Studio {
         }
         self.file_dialog_open = true;
         if action == FileAction::ExportSvg {
-            self.message =
-                "Export SVG: all artwork; text as outlines, images embedded; not project save"
-                    .into();
+            self.message = Notice::info(
+                "Export SVG: all artwork; text as outlines, images embedded; not project save",
+            );
         }
         let chooser = match action {
             FileAction::Save => file_dialog_ui::Chooser::SaveProject,
@@ -5821,7 +5848,7 @@ impl Studio {
             let result = file_dialog_ui::choose(chooser, folder, name, cx).await;
             let _ = view.update(cx, |studio, cx| {
                 let path = result.unwrap_or_else(|error| {
-                    studio.message = error;
+                    studio.message = Notice::error(error);
                     None
                 });
                 studio.finish_dialog(action, guard, path, cx);
@@ -5875,7 +5902,7 @@ impl Studio {
                 })
             })
         {
-            self.message = "Choose an SVG, DXF, PDF, AI, PNG, JPEG or WebP file".into();
+            self.message = Notice::info("Choose an SVG, DXF, PDF, AI, PNG, JPEG or WebP file");
             return;
         }
         if action == FileAction::ImportBedPhoto
@@ -5887,7 +5914,7 @@ impl Studio {
                 })
             })
         {
-            self.message = "Choose a PNG, JPEG or WebP photo".into();
+            self.message = Notice::info("Choose a PNG, JPEG or WebP photo");
             return;
         }
         // The portal permits all files: dispatch by the chosen format rather
@@ -5946,13 +5973,14 @@ impl Studio {
             self.cancel_workspace_close();
             // An obsolete generation cannot overwrite feedback from a newer intent.
             if guard.generation == self.generation {
-                self.message =
-                    "Document changed while choosing the file; file action cancelled".into();
+                self.message = Notice::warning(
+                    "Document changed while choosing the file; file action cancelled",
+                );
             }
             return None;
         }
         if let Some(reason) = self.file_action_blocker(ticket.action) {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             self.cancel_workspace_close();
             return None;
         }
@@ -6065,12 +6093,12 @@ impl Studio {
             return None;
         }
         if let Some(reason) = self.file_action_blocker(action) {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return None;
         }
         if !self.guard_is_current(guard) {
             self.message =
-                "Document changed while choosing the destination; choose it again".into();
+                Notice::warning("Document changed while choosing the destination; choose it again");
             return None;
         }
         self.build_file_action_request(action, guard, path, discard_document_id)
@@ -6088,7 +6116,7 @@ impl Studio {
         let path = match path {
             Some(path) => {
                 let Some(path) = path.to_str() else {
-                    self.message = "Selected path is not valid UTF-8".into();
+                    self.message = Notice::error("Selected path is not valid UTF-8");
                     return None;
                 };
                 path.to_owned()
@@ -6141,7 +6169,7 @@ impl Studio {
         // before the close that follows it.
         let capture = action == FileAction::Save && self.workspace_restore_tabs.is_some();
         self.file_busy = true;
-        self.message = format!("Working: {action_name}…");
+        self.message = Notice::progress(format!("Working: {action_name}…"));
         cx.spawn(async move |view, cx| {
             let (reply, recents, inventory, marked) = cx
                 .background_executor()
@@ -6174,16 +6202,16 @@ impl Studio {
                     if let Some(warning) =
                         text_creation_ui::missing_fonts_warning(&inventory.missing)
                     {
-                        studio.message = warning;
+                        studio.message = Notice::warning(warning);
                     }
                 }
                 if let Some(result) = recents {
                     match result {
                         Ok(paths) => studio.recent_projects = paths,
                         Err(error) => {
-                            studio.message = format!(
+                            studio.message = Notice::error(format!(
                                 "Project operation completed; could not update Recents: {error}"
-                            )
+                            ))
                         }
                     }
                 }
@@ -6217,32 +6245,33 @@ impl Studio {
                 || current.revision != reply.session.revision;
             self.refresh();
             self.message = if changed_after_action {
-                "Document changed after the file action; showing latest revision".into()
+                Notice::warning("Document changed after the file action; showing latest revision")
             } else {
                 match action {
-                    FileAction::Import => import_notice(reply.result.as_ref()),
-                    FileAction::ImportBitmap => "Image imported".into(),
+                    FileAction::Import => import_notice(reply.result.as_ref(), "Artwork"),
+                    FileAction::ImportBitmap => Notice::done("Image imported"),
                     FileAction::ImportBedPhoto => {
                         // Mark the new photo's corners straight away.
                         self.bed_photo.marking = Some(Vec::new());
-                        "Bed photo added; click the bed's four corners on it".into()
+                        Notice::info("Bed photo added; click the bed's four corners on it")
                     }
                     FileAction::Open if reply.result.as_ref().is_some_and(|r| r.is_object()) => {
-                        import_notice(reply.result.as_ref()).replace("Artwork", "Studio project")
+                        import_notice(reply.result.as_ref(), "Studio project")
                     }
-                    FileAction::Open => "Project opened".into(),
-                    FileAction::Save => "Project saved".into(),
-                    FileAction::ExportSvg => {
-                        "All vector artwork exported; text is outlines, project unchanged".into()
-                    }
-                    FileAction::New => "New document".into(),
-                    FileAction::Close => "Project closed".into(),
+                    FileAction::Open => Notice::done("Project opened"),
+                    FileAction::Save => Notice::done("Project saved"),
+                    FileAction::ExportSvg => Notice::done(
+                        "All vector artwork exported; text is outlines, project unchanged",
+                    ),
+                    FileAction::New => Notice::done("New document"),
+                    FileAction::Close => Notice::done("Project closed"),
                 }
             };
         } else {
             self.cancel_workspace_close();
             self.refresh();
-            self.message = reply.error.unwrap_or_else(|| "File action failed".into());
+            self.message =
+                Notice::error(reply.error.unwrap_or_else(|| "File action failed".into()));
         }
         // Window close remembers the saved path.
         if action == FileAction::Save
@@ -6269,25 +6298,26 @@ impl Studio {
     fn dispatch_edit(&mut self, action: &str, arguments: serde_json::Value) {
         self.cancel_clipboard();
         if self.queued_selection.is_some() {
-            self.message = "Wait for selection to finish or press Escape".into();
+            self.message = Notice::info("Wait for selection to finish or press Escape");
             return;
         }
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before editing".into();
+            self.message = Notice::info("Wait for Undo or Redo before editing");
             return;
         }
         if self.transform_pending() {
-            self.message = "Apply or Cancel pending numeric transforms before editing".into();
+            self.message =
+                Notice::info("Apply or Cancel pending numeric transforms before editing");
             return;
         }
         if self.text_creation.active {
-            self.message = "Accept or Cancel the text draft before editing artwork".into();
+            self.message = Notice::info("Accept or Cancel the text draft before editing artwork");
             return;
         }
         let command = match cmd::Command::parse(action, arguments) {
             Ok(command) => command,
             Err(error) => {
-                self.message = error.message;
+                self.message = Notice::error(error.message);
                 return;
             }
         };
@@ -6301,7 +6331,8 @@ impl Studio {
             if reply.ok {
                 studio.message.clear();
             } else {
-                studio.message = reply.error.unwrap_or_else(|| "Edit rejected".into());
+                studio.message =
+                    Notice::error(reply.error.unwrap_or_else(|| "Edit rejected".into()));
             }
             studio.refresh();
         });
@@ -6309,7 +6340,7 @@ impl Studio {
     fn open_materials(&mut self, cx: &mut Context<Self>) {
         self.editor_menu = None;
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         self.material_navigation = None;
@@ -6481,7 +6512,7 @@ impl Studio {
             return;
         }
         let origin = self.material.origin.clone().unwrap();
-        let prior_feedback = self.message.clone();
+        let prior_feedback = self.message.text.clone();
         let request = self
             .material
             .origin
@@ -6532,7 +6563,9 @@ impl Studio {
             material_ui::CompletionDisposition::CurrentSuccess => {
                 self.material.close();
                 if self.message == completion.prior_feedback {
-                    self.message = "Material applied".into();
+                    self.message = Notice::done(material_ui::applied_message(
+                        completion.reply.result.as_ref(),
+                    ));
                 }
             }
             material_ui::CompletionDisposition::CurrentFailure => {
@@ -6658,7 +6691,7 @@ impl Studio {
         let command = match cmd::Command::parse(action, arguments) {
             Ok(command) => command,
             Err(error) => {
-                self.message = error.message;
+                self.message = Notice::error(error.message);
                 return;
             }
         };
@@ -6809,11 +6842,11 @@ impl Studio {
     #[cfg(test)]
     fn material_apply(&mut self) {
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before applying a recipe".into();
+            self.message = Notice::info("Wait for Undo or Redo before applying a recipe");
             return;
         }
         if self.selection.observed.targets.len() > 1 {
-            self.message = "Select one outline to edit settings".into();
+            self.message = Notice::info("Select one outline to edit settings");
             return;
         }
         let Some(staged) = self.material.staged.clone() else {
@@ -6831,7 +6864,7 @@ impl Studio {
             return;
         }
         self.dispatch_edit("apply_material_recipe", json!({"targets":[{"kind":"shape","id":self.selected}],"expected_catalogue_sha256":staged.snapshot,"recipe_key":staged.key,"variant_id":staged.variant_id}));
-        self.material.message = self.message.clone();
+        self.material.message = self.message.text.clone();
     }
     fn material_illustration(size: f32, unknown: bool) -> impl IntoElement {
         div()
@@ -7328,7 +7361,7 @@ impl Studio {
                             .child(
                                 div()
                                     .font_weight(FontWeight::SEMIBOLD)
-                                    .child(material_ui::operation_label(operation)),
+                                    .child(operation.label()),
                             )
                             .child(
                                 div()
@@ -7526,6 +7559,7 @@ impl Studio {
             .child(
                 div()
                     .id("material-apply")
+                    .debug_selector(|| "material-apply".into())
                     .focusable()
                     .tab_stop(true)
                     .focus_visible(|s| s.border_color(rgb(palette().accent)))
@@ -7624,6 +7658,18 @@ impl Studio {
                             .child(description),
                     )
                     .child(footer)
+                    .when_some(
+                        material_ui::changes(self.material.preview.as_ref()),
+                        |d, changes| {
+                            d.child(
+                                div()
+                                    .id("material-changes")
+                                    .debug_selector(|| "material-changes".into())
+                                    .text_size(px(12.))
+                                    .child(changes),
+                            )
+                        },
+                    )
                     .when_some(self.material.choice_status(current), |d, status| {
                         d.child(
                             div()
@@ -7648,7 +7694,7 @@ impl Studio {
                                                     .text_color(rgb(palette().success_text))
                                                     .child(format!(
                                                         "Choose {} settings ↓",
-                                                        material_ui::operation_label(operation)
+                                                        operation.label()
                                                     )),
                                             )
                                             .on_click(cx.listener(move |_, _, window, cx| {
@@ -8205,7 +8251,8 @@ impl Studio {
     }
     fn change(&mut self, field: usize, delta: i32) {
         if self.editor_settings_pending() {
-            self.message = "Apply or resolve pending settings before using plus or minus".into();
+            self.message =
+                Notice::info("Apply or resolve pending settings before using plus or minus");
             return;
         }
         if self.active_fill().is_some() {
@@ -8235,7 +8282,7 @@ impl Studio {
             return;
         };
         let Ok(value) = selection.values[field].parse::<f64>() else {
-            self.message = "Enter a value to replace the mixed setting".into();
+            self.message = Notice::info("Enter a value to replace the mixed setting");
             return;
         };
         let (min, max) = match field {
@@ -8719,7 +8766,7 @@ impl Studio {
         self.clear_bitmap_commit_feedback();
         self.bitmap_commit_serial = self.bitmap_commit_serial.wrapping_add(1);
     }
-    fn bitmap_commit_message(&mut self, ticket: &BitmapCommitTicket, message: String) {
+    fn bitmap_commit_message(&mut self, ticket: &BitmapCommitTicket, message: Notice) {
         if self.bitmap_commit_feedback.as_ref().is_some_and(|owned| {
             owned.message != self.message
                 || owned.origin != self.selection.observed
@@ -8727,13 +8774,13 @@ impl Studio {
         }) {
             return;
         }
-        self.message = message.clone();
         self.bitmap_commit_feedback = Some(BitmapCommitFeedback {
             serial: self.bitmap_commit_serial,
             generation: ticket.generation,
             origin: self.selection.observed.clone(),
-            message,
+            message: message.clone(),
         });
+        self.message = message;
     }
     fn bitmap_commit_current(&self, ticket: &BitmapCommitTicket) -> bool {
         ticket.serial == self.bitmap_commit_serial
@@ -8793,11 +8840,13 @@ impl Studio {
             self.bitmap_commit_message(
                 &ticket,
                 if reply.ok {
-                    "Bitmap settings applied".into()
+                    Notice::done("Bitmap settings applied")
                 } else {
-                    reply
-                        .error
-                        .unwrap_or_else(|| "Bitmap settings rejected".into())
+                    Notice::error(
+                        reply
+                            .error
+                            .unwrap_or_else(|| "Bitmap settings rejected".into()),
+                    )
                 },
             );
         }
@@ -8821,13 +8870,14 @@ impl Studio {
             || draft.origin.document_id != self.metadata.document_id
             || draft.origin.revision != self.metadata.revision
         {
-            self.message = "Selection changed; press Escape to reset bitmap settings".into();
+            self.message =
+                Notice::warning("Selection changed; press Escape to reset bitmap settings");
             return;
         }
         let settings = match draft.settings() {
             Ok(settings) => settings,
             Err(error) => {
-                self.message = error;
+                self.message = Notice::error(error);
                 return;
             }
         };
@@ -8849,7 +8899,7 @@ impl Studio {
             draft,
             reply: self.handle.submit(request),
         };
-        self.bitmap_commit_message(&ticket, "Applying image settings…".into());
+        self.bitmap_commit_message(&ticket, Notice::progress("Applying image settings…"));
         self.pending_bitmap_commit = Some(ticket);
         self.poll_bitmap_commit();
     }
@@ -8873,7 +8923,7 @@ impl Studio {
     fn edit_waiting(&mut self) -> bool {
         let waiting = !self.queued_edits.is_empty();
         if waiting {
-            self.message = "Waiting for the editor…".into();
+            self.message = Notice::progress("Waiting for the editor…");
         }
         waiting
     }
@@ -8923,8 +8973,9 @@ impl Studio {
     }
     fn set_vector_mode(&mut self, operation: VectorOperation, origin: Observed, generation: u64) {
         if origin != self.selection.observed || generation != self.generation {
-            self.message =
-                "Design changed; wait for editor refresh before changing process mode".into();
+            self.message = Notice::info(
+                "Design changed; wait for editor refresh before changing process mode",
+            );
             return;
         }
         if self
@@ -8937,7 +8988,7 @@ impl Studio {
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let singleton = origin.targets == [SelectionTarget::Shape { id: self.selected }];
@@ -8978,11 +9029,13 @@ impl Studio {
         }
         self.refresh();
         self.message = if reply.ok {
-            String::new()
+            Notice::default()
         } else {
-            reply
-                .error
-                .unwrap_or_else(|| "Process mode rejected".into())
+            Notice::error(
+                reply
+                    .error
+                    .unwrap_or_else(|| "Process mode rejected".into()),
+            )
         };
     }
     fn cancel_processing_draft(&mut self) -> bool {
@@ -8991,12 +9044,12 @@ impl Studio {
         {
             self.cancel_bitmap_commit();
             self.bitmap_draft = None;
-            self.message = "Bitmap settings draft reset".into();
+            self.message = Notice::done("Bitmap settings draft reset");
             return true;
         }
         if self.fill_draft.as_ref().is_some_and(FillDraft::pending) {
             self.fill_draft = None;
-            self.message = "Fill settings draft reset".into();
+            self.message = Notice::done("Fill settings draft reset");
             true
         } else if self.processing_slider_gesture.is_none()
             && self
@@ -9005,7 +9058,7 @@ impl Studio {
                 .is_some_and(ProcessingDraft::pending)
         {
             self.processing_draft = None;
-            self.message = "Processing settings draft reset".into();
+            self.message = Notice::done("Processing settings draft reset");
             true
         } else {
             false
@@ -9032,14 +9085,15 @@ impl Studio {
             || draft.origin.document_id != self.metadata.document_id
             || draft.origin.revision != self.metadata.revision
         {
-            self.message =
-                "Selection or process changed; press Escape to reset the Fill draft".into();
+            self.message = Notice::warning(
+                "Selection or process changed; press Escape to reset the Fill draft",
+            );
             return;
         }
         let patch = match draft.patch() {
             Ok(settings) => settings,
             Err(error) => {
-                self.message = error;
+                self.message = Notice::error(error);
                 return;
             }
         };
@@ -9059,11 +9113,13 @@ impl Studio {
             }
             studio.refresh();
             studio.message = if reply.ok {
-                studio.settings_applied_message().into()
+                Notice::done(studio.settings_applied_message())
             } else {
-                reply
-                    .error
-                    .unwrap_or_else(|| "Fill settings rejected".into())
+                Notice::error(
+                    reply
+                        .error
+                        .unwrap_or_else(|| "Fill settings rejected".into()),
+                )
             };
         });
     }
@@ -9077,7 +9133,8 @@ impl Studio {
     #[cfg(test)]
     fn set_mode(&mut self, mode: ProcessingMode) {
         if self.editor_settings_pending() {
-            self.message = "Apply or resolve pending settings before changing process mode".into();
+            self.message =
+                Notice::info("Apply or resolve pending settings before changing process mode");
             return;
         }
         self.set_vector_mode(
@@ -9109,20 +9166,21 @@ impl Studio {
             return;
         }
         if self.queued_selection.is_some() {
-            self.message = "Wait for selection to finish or press Escape".into();
+            self.message = Notice::info("Wait for selection to finish or press Escape");
             return;
         }
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before applying settings".into();
+            self.message = Notice::info("Wait for Undo or Redo before applying settings");
             return;
         }
         if self.transform_pending() {
-            self.message = "Apply or Cancel pending numeric transforms first".into();
+            self.message = Notice::info("Apply or Cancel pending numeric transforms first");
             return;
         }
         if self.planning_settings_pending() {
-            self.message =
-                "Apply or Reset layer/priority draft before applying processing settings".into();
+            self.message = Notice::info(
+                "Apply or Reset layer/priority draft before applying processing settings",
+            );
             return;
         }
         if self.text_creation.active {
@@ -9132,7 +9190,7 @@ impl Studio {
             return;
         }
         let Some(draft) = self.processing_draft.clone() else {
-            self.message = "Select a vector outline to edit its processing settings".into();
+            self.message = Notice::info("Select a vector outline to edit its processing settings");
             return;
         };
         let current_mode =
@@ -9144,8 +9202,9 @@ impl Studio {
             || draft.origin.revision != self.metadata.revision
             || self.pending_selection.is_some()
         {
-            self.message =
-                "Selection or process changed; reset or finish these settings changes".into();
+            self.message = Notice::warning(
+                "Selection or process changed; reset or finish these settings changes",
+            );
             return;
         }
         if !draft.pending() {
@@ -9154,7 +9213,7 @@ impl Studio {
         let patch = match draft.patch() {
             Ok(patch) => patch,
             Err(error) => {
-                self.message = error;
+                self.message = Notice::error(error);
                 return;
             }
         };
@@ -9173,7 +9232,8 @@ impl Studio {
         self.submit_edit(request, move |studio, reply| {
             if !reply.ok {
                 studio.refresh();
-                studio.message = reply.error.unwrap_or_else(|| "Settings rejected".into());
+                studio.message =
+                    Notice::error(reply.error.unwrap_or_else(|| "Settings rejected".into()));
                 return;
             }
             studio.processing_draft = None;
@@ -9182,7 +9242,7 @@ impl Studio {
                 studio.processing_focus_binding =
                     Some((studio.selection.observed.clone(), studio.generation, mode));
             }
-            studio.message = studio.settings_applied_message().into();
+            studio.message = Notice::done(studio.settings_applied_message());
         });
     }
     fn begin_output(&mut self, origin: Observed, generation: u64, enabled: bool) {
@@ -9194,7 +9254,7 @@ impl Studio {
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if origin.targets.is_empty() {
@@ -9211,7 +9271,7 @@ impl Studio {
             expected_revision: Some(origin.revision),
             discard_document_id: None,
         }));
-        self.message = "Waiting for editor to update Output…".into();
+        self.message = Notice::progress("Waiting for editor to update Output…");
         self.poll_output();
     }
     fn cancel_output(&mut self) -> bool {
@@ -9219,7 +9279,7 @@ impl Studio {
             return false;
         };
         queued.cancel();
-        self.message = "Output change cancelled".into();
+        self.message = Notice::done("Output change cancelled");
         true
     }
     /// Applies the queued Output change's reply once the engine has one.
@@ -9234,9 +9294,9 @@ impl Studio {
         self.refresh();
         if let Some(reply) = reply {
             self.message = if reply.ok {
-                "Output updated".into()
+                Notice::done("Output updated")
             } else {
-                reply.error.unwrap_or_else(|| "Output rejected".into())
+                Notice::error(reply.error.unwrap_or_else(|| "Output rejected".into()))
             };
         }
         true
@@ -9253,7 +9313,7 @@ impl Studio {
             finish: Box::new(finish),
         });
         if !self.poll_edits() {
-            self.message = "Waiting for the editor…".into();
+            self.message = Notice::progress("Waiting for the editor…");
         }
     }
     /// Applies queued edit replies in submission order.
@@ -9270,7 +9330,7 @@ impl Studio {
                 Some(reply) => (edit.finish)(self, reply),
                 None => {
                     self.refresh();
-                    self.message = "The edit was not applied; try again".into();
+                    self.message = Notice::warning("The edit was not applied; try again");
                 }
             }
         }
@@ -9376,8 +9436,8 @@ impl Studio {
         draft
             .settings()
             .err()
-            .filter(|error| error == &self.message)
-            .map(|_| self.message.as_str())
+            .filter(|error| self.message == *error)
+            .map(|_| &*self.message)
     }
     fn processing_scope_label(&self) -> &'static str {
         if self.selection.observed.targets != [SelectionTarget::Shape { id: self.selected }]
@@ -9437,9 +9497,9 @@ impl Studio {
                 self.fill_draft = None;
                 self.processing_draft = None;
                 self.processing_focus_binding = None;
-                self.message = format!("Setting not changed. {error}");
+                self.message = Notice::error(format!("Setting not changed. {error}"));
                 self.dropped_draft_notice =
-                    Some((self.selection.observed.clone(), self.message.clone()));
+                    Some((self.selection.observed.clone(), self.message.text.clone()));
             }
             None => self.commit_processing_settings(),
         }
@@ -9549,7 +9609,7 @@ impl Studio {
             return;
         }
         let Some((id, kind, _, _)) = self.selected_primitive_spec() else {
-            self.message = "Select one Polygon or Star to edit its parameters".into();
+            self.message = Notice::info("Select one Polygon or Star to edit its parameters");
             return;
         };
         if self.scene != Scene::Editor
@@ -9594,7 +9654,8 @@ impl Studio {
                 kind,
             )
         {
-            self.message = "Selection or document changed; reset the Polygon or Star draft".into();
+            self.message =
+                Notice::warning("Selection or document changed; reset the Polygon or Star draft");
             return;
         }
         let (action, arguments) = match field {
@@ -9608,7 +9669,7 @@ impl Studio {
                     json!({"id": id, "count": count, "expected_selection_epoch": draft.selection_epoch}),
                 ),
                 Err(reason) => {
-                    self.message = reason.into();
+                    self.message = Notice::info(reason);
                     return;
                 }
             },
@@ -9618,7 +9679,7 @@ impl Studio {
                     json!({"id": id, "inner_scale": inner_scale, "expected_selection_epoch": draft.selection_epoch}),
                 ),
                 Err(reason) => {
-                    self.message = reason.into();
+                    self.message = Notice::info(reason);
                     return;
                 }
             },
@@ -9627,7 +9688,7 @@ impl Studio {
         let command = match cmd::Command::parse(action, arguments) {
             Ok(command) => command,
             Err(error) => {
-                self.message = error.message;
+                self.message = Notice::error(error.message);
                 return;
             }
         };
@@ -9643,9 +9704,12 @@ impl Studio {
             }
             studio.refresh();
             studio.message = if reply.ok {
-                "Selected shape parameter applied".into()
+                Notice::done("Selected shape parameter applied")
             } else {
-                Self::primitive_parameter_refusal(reply.code.as_deref(), reply.error)
+                Notice::error(Self::primitive_parameter_refusal(
+                    reply.code.as_deref(),
+                    reply.error,
+                ))
             };
         });
     }
@@ -9716,29 +9780,31 @@ impl Studio {
     }
     fn commit_planning_keys(&mut self) {
         if self.queued_selection.is_some() {
-            self.message = "Wait for selection to finish or press Escape".into();
+            self.message = Notice::info("Wait for selection to finish or press Escape");
             return;
         }
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before applying layer settings".into();
+            self.message = Notice::info("Wait for Undo or Redo before applying layer settings");
             return;
         }
         if self.transform_pending() {
-            self.message = "Apply or Cancel pending numeric transforms first".into();
+            self.message = Notice::info("Apply or Cancel pending numeric transforms first");
             return;
         }
         if self.selection.observed.targets.len() > 1 {
-            self.message = "Select one outline to edit settings".into();
+            self.message = Notice::info("Select one outline to edit settings");
             return;
         }
         if self.scene != Scene::Editor || self.text_creation.active || self.file_busy {
-            self.message =
-                "Finish pending work in the editor before applying layer and priority".into();
+            self.message = Notice::info(
+                "Finish pending work in the editor before applying layer and priority",
+            );
             return;
         }
         if self.processing_settings_pending() {
-            self.message =
-                "Apply or resolve pending settings before applying layer and priority".into();
+            self.message = Notice::info(
+                "Apply or resolve pending settings before applying layer and priority",
+            );
             return;
         }
         let Some(draft) = self.planning_draft.clone() else {
@@ -9749,13 +9815,14 @@ impl Studio {
             self.metadata.revision,
             self.selected,
         ) {
-            self.message = "Selection or design changed; enter layer and priority again".into();
+            self.message =
+                Notice::warning("Selection or design changed; enter layer and priority again");
             return;
         }
         let (layer_id, priority_id) = match draft.keys() {
             Ok(keys) => keys,
             Err(error) => {
-                self.message = error;
+                self.message = Notice::error(error);
                 return;
             }
         };
@@ -9774,11 +9841,13 @@ impl Studio {
             if reply.ok {
                 studio.planning_draft = None;
                 studio.refresh();
-                studio.message = "Layer and priority applied to selected outline".into();
+                studio.message = Notice::done("Layer and priority applied to selected outline");
             } else {
-                studio.message = reply
-                    .error
-                    .unwrap_or_else(|| "Layer and priority rejected".into());
+                studio.message = Notice::error(
+                    reply
+                        .error
+                        .unwrap_or_else(|| "Layer and priority rejected".into()),
+                );
             }
         });
     }
@@ -9821,18 +9890,18 @@ impl Studio {
     }
     fn open_upload_review(&mut self) {
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before Process".into();
+            self.message = Notice::info("Wait for Undo or Redo before Process");
             return;
         }
         if self.text_creation.active {
-            self.message = "Accept or Cancel the text draft before reviewing the job".into();
+            self.message = Notice::info("Accept or Cancel the text draft before reviewing the job");
             return;
         }
         if self.editor_settings_pending() {
             self.message =
-                "Apply or resolve pending settings before reviewing the prepared job".into();
+                Notice::info("Apply or resolve pending settings before reviewing the prepared job");
         } else if self.file_busy || self.file_dialog_open || self.pending_replacement.is_some() {
-            self.message = "Finish the file action before reviewing the prepared job".into();
+            self.message = Notice::info("Finish the file action before reviewing the prepared job");
         } else {
             self.select_upload_details_section(UploadDetailsSection::Preparation);
             self.scene = Scene::Upload;
@@ -9840,11 +9909,11 @@ impl Studio {
     }
     fn process_preflight(&mut self) -> bool {
         if self.queued_selection.is_some() {
-            self.message = "Wait for selection to finish or press Escape".into();
+            self.message = Notice::info("Wait for selection to finish or press Escape");
             return false;
         }
         if self.editor_settings_pending() {
-            self.message = "Apply or resolve pending settings before Process".into();
+            self.message = Notice::info("Apply or resolve pending settings before Process");
             return false;
         }
         self.upload
@@ -9854,9 +9923,9 @@ impl Studio {
             .ready(self.upload.setup.distance_mm().ok())
         {
             self.message = if self.automatic_distance.status_uncertain {
-                "Checking current Distance…".into()
+                Notice::progress("Checking current Distance…")
             } else {
-                "Accept a valid Distance before Process".into()
+                Notice::info("Accept a valid Distance before Process")
             };
             return false;
         }
@@ -9865,7 +9934,7 @@ impl Studio {
             return false;
         }
         if let Err(error) = self.upload.setup.distance_mm() {
-            self.message = error.into();
+            self.message = Notice::error(error);
             self.scene = Scene::Editor;
             return false;
         }
@@ -9875,7 +9944,7 @@ impl Studio {
                 .ordinary_selection()
                 .and_then(|selection| self.ordinary_process.prepare_plan(selection).map(|_| ()))
         {
-            self.message = error.into();
+            self.message = Notice::error(error);
             self.scene = Scene::Editor;
             return false;
         }
@@ -9889,7 +9958,8 @@ impl Studio {
             .next()
             .is_none()
         {
-            self.message = lasercraft::processing::ProcessingError::EmptyDocument.to_string();
+            self.message =
+                Notice::info(lasercraft::processing::ProcessingError::EmptyDocument.to_string());
             return false;
         }
         true
@@ -9910,7 +9980,7 @@ impl Studio {
         if self.upload.mode == PreparationMode::RetainedPlacement
             && let Err(error) = self.upload.context()
         {
-            self.message = error.into();
+            self.message = Notice::error(error);
             self.scene = Scene::Editor;
             return false;
         }
@@ -9958,12 +10028,12 @@ impl Studio {
             return None;
         }
         if self.upload.setup.distance_mm().is_err() {
-            self.message = "Enter a valid Distance before Process".into();
+            self.message = Notice::info("Enter a valid Distance before Process");
             return None;
         }
         let offline = self.upload.mode == PreparationMode::Offline;
         if offline && let Err(error) = self.upload.ordinary_selection() {
-            self.message = error.into();
+            self.message = Notice::error(error);
             return None;
         }
         self.process_tip_open = None;
@@ -9973,8 +10043,9 @@ impl Studio {
         {
             self.cancel_process_intent();
             self.refresh();
-            self.message =
-                "Document, Distance or Process context changed; review Process again".into();
+            self.message = Notice::warning(
+                "Document, Distance or Process context changed; review Process again",
+            );
             return None;
         }
         self.process_intent_serial = self.process_intent_serial.wrapping_add(1);
@@ -10040,7 +10111,7 @@ impl Studio {
     fn refuse_ordinary_preparation(&mut self, generation: u64, document_id: &str, error: String) {
         self.upload.busy = false;
         if self.metadata.document_id == document_id && error.starts_with("job_outside_bed: ") {
-            self.message = plain_summary(&error).to_owned();
+            self.message = Notice::error(plain_summary(&error));
         }
         self.publish_ordinary_feedback(generation, document_id, error);
     }
@@ -10075,11 +10146,11 @@ impl Studio {
     #[cfg(test)]
     fn open_transform(&mut self) {
         if self.transform_draft.is_some() {
-            self.message = "Apply a field or Cancel the open numeric editor".into();
+            self.message = Notice::info("Apply a field or Cancel the open numeric editor");
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         match TransformDraft::new(&self.document, self.selection.observed.clone()) {
@@ -10087,7 +10158,7 @@ impl Studio {
                 self.transform_draft = Some(draft);
                 self.message.clear();
             }
-            Err(error) => self.message = error,
+            Err(error) => self.message = Notice::error(error),
         }
     }
     fn cancel_transform(&mut self) {
@@ -10097,7 +10168,7 @@ impl Studio {
         if let Some(queued) = self.queued_transform.take() {
             queued.reply.cancel();
         }
-        self.message = "Numeric draft cancelled; accepted geometry unchanged".into();
+        self.message = Notice::done("Numeric draft cancelled; accepted geometry unchanged");
     }
     fn apply_transform(&mut self, field: usize) {
         if let Err(error) = self.apply_transform_request(field) {
@@ -10108,7 +10179,7 @@ impl Studio {
         if let Some(draft) = self.transform_draft.as_mut() {
             draft.error = Some(error.clone());
         }
-        self.message = error;
+        self.message = Notice::error(error);
     }
     fn apply_transform_request(&mut self, field: usize) -> Result<(), String> {
         if self.queued_transform.is_some() {
@@ -10162,7 +10233,7 @@ impl Studio {
             generation: self.transform_edit_generation,
             reply: self.handle.submit(request),
         });
-        self.message = "Applying geometry…".into();
+        self.message = Notice::progress("Applying geometry…");
         self.poll_transform_reply();
         Ok(())
     }
@@ -10206,7 +10277,7 @@ impl Studio {
         {
             return Err(error);
         }
-        self.message = "Geometry updated".into();
+        self.message = Notice::done("Geometry updated");
         Ok(())
     }
     fn commit_inline_transform(&mut self, field: usize, origin: &Observed, generation: u64) {
@@ -10442,14 +10513,14 @@ impl Studio {
     #[cfg(test)]
     fn resize_selected(&mut self, axis: &'static str, delta_mm: f64) {
         if self.selection.observed.targets.len() > 1 {
-            self.message = "Select one outline to edit settings".into();
+            self.message = Notice::info("Select one outline to edit settings");
             return;
         }
         if self.scene != Scene::Editor {
             return;
         }
         if self.editor_settings_pending() {
-            self.message = "Apply or resolve pending settings before resizing".into();
+            self.message = Notice::info("Apply or resolve pending settings before resizing");
             return;
         }
         let Some(bounds) = self
@@ -10469,20 +10540,20 @@ impl Studio {
                 .iter()
                 .any(|shape| matches!(shape, Shape::Line { id, .. } if *id == self.selected))
         {
-            self.message = format!(
+            self.message = Notice::error(format!(
                 "Cannot expand a flat Line {axis}: edit its endpoints to choose a direction"
-            );
+            ));
             return;
         }
         self.dispatch_edit("resize_target", json!({"target":{"kind":"shape","id":self.selected},"axis":axis,"value":value + delta_mm,"lock_aspect":false}));
     }
     fn duplicate_selected(&mut self) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.composition_enabled(CompositionAction::Duplicate) {
-            self.message = "Select artwork to duplicate".into();
+            self.message = Notice::info("Select artwork to duplicate");
             return;
         }
         self.dispatch_selection(
@@ -10491,7 +10562,7 @@ impl Studio {
             Transition::Duplicated,
         );
         if self.message.is_empty() {
-            self.message = "Selection duplicated at its original position".into();
+            self.message = Notice::done("Selection duplicated at its original position");
         }
     }
     fn text_conversion_enabled(&self) -> bool {
@@ -10502,11 +10573,11 @@ impl Studio {
     /// Convert the selected text to a path, or split it into letters.
     fn convert_selected_text(&mut self, split: bool) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.text_conversion_enabled() {
-            self.message = "Select one text first".into();
+            self.message = Notice::info("Select one text first");
             return;
         }
         self.dispatch_selection(
@@ -10520,20 +10591,19 @@ impl Studio {
         );
         if self.message.is_empty() {
             self.message = if split {
-                "Text split into letters"
+                Notice::done("Text split into letters")
             } else {
-                "Text converted to a path"
-            }
-            .into();
+                Notice::done("Text converted to a path")
+            };
         }
     }
     fn begin_preview(&mut self) -> Option<RevisionGuard> {
         if self.text_creation.active {
-            self.message = "Accept or Cancel the text draft before Preview".into();
+            self.message = Notice::info("Accept or Cancel the text draft before Preview");
             return None;
         }
         if self.editor_settings_pending() {
-            self.message = "Apply or resolve pending settings before Preview".into();
+            self.message = Notice::info("Apply or resolve pending settings before Preview");
             return None;
         }
         if self.preview_busy || self.file_busy {
@@ -10544,7 +10614,7 @@ impl Studio {
         // so this needs no extra (contended) Session read here.
         let guard = self.guard();
         self.preview_busy = true;
-        self.message = "Preparing preview…".into();
+        self.message = Notice::progress("Preparing preview…");
         Some(guard)
     }
     fn start_preview(&mut self, cx: &mut Context<Self>) {
@@ -10583,11 +10653,15 @@ impl Studio {
         }
         self.preview_busy = false;
         if self.text_creation.active {
-            self.message = "Text draft started while preparing Preview; accept or Cancel Text and preview again".into();
+            self.message = Notice::warning(
+                "Text draft started while preparing Preview; accept or Cancel Text and preview again",
+            );
             return;
         }
         if self.editor_settings_pending() {
-            self.message = "Processing settings changed while preparing Preview; Apply settings and preview again".into();
+            self.message = Notice::warning(
+                "Processing settings changed while preparing Preview; Apply settings and preview again",
+            );
             return;
         }
         if guard.generation != self.generation {
@@ -10603,18 +10677,19 @@ impl Studio {
             || self.metadata.revision != guard.revision
         {
             self.refresh();
-            self.message =
-                "Document changed while preparing preview; review the updated geometry".into();
+            self.message = Notice::warning(
+                "Document changed while preparing preview; review the updated geometry",
+            );
             return;
         }
         match geometry {
             Err(error) => {
                 self.refresh();
-                self.message = error;
+                self.message = Notice::error(error);
             }
             Ok(geometry) => {
                 if let Some(error) = &geometry.error {
-                    self.message = error.clone();
+                    self.message = Notice::error(error.clone());
                 } else {
                     self.message.clear();
                     self.preview_revision = Some((guard.document_id, guard.revision));
@@ -11432,6 +11507,13 @@ impl Studio {
         if let Some(attempt) = device.frame.clone() {
             self.local_frame.observe_attempt(&attempt);
             changed |= self.framing.observe_shared_attempt(attempt);
+            // The device finished the outline: go back to Start framing.
+            if self.scene == Scene::Framing
+                && self.frame_queue.is_none()
+                && self.framing.device_finished()
+            {
+                self.start_frame_queue();
+            }
         }
         let connection = device.connection.clone();
         if self.local_frame.token_current(&job) == Some(false)
@@ -11623,8 +11705,7 @@ impl Studio {
                             studio.local_frame.observe_attempt(&attempt);
                         }
                         studio.framing.observe_shared_attempt(attempt);
-                        studio.framing.message =
-                            "Framing setup started. Use Stop when finished.".into();
+                        studio.framing.message = "Framing setup started.".into();
                     }
                     Err(error) => {
                         studio.observe_frame();
@@ -12644,7 +12725,7 @@ impl Studio {
             self.process_tip_open = None;
             if self.scene == Scene::Process && !admitted_lifecycle {
                 self.scene = Scene::Editor;
-                self.message = "Distance changed; review Process again".into();
+                self.message = Notice::warning("Distance changed; review Process again");
             }
         }
     }
@@ -12811,19 +12892,19 @@ impl Studio {
             return;
         }
         if let Some(reason) = self.automatic_distance_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let Some((generation, expected_preparation_revision)) =
             self.automatic_distance.start_begin()
         else {
-            self.message = "Review the current Distance first".into();
+            self.message = Notice::info("Review the current Distance first");
             return;
         };
         // A jog is silent: the head and the red cross are the feedback, and a
         // failure shows in the Move head panel.
         if let HeadAction::Jog(dx, dy) = action {
-            self.automatic_distance.message = automatic_distance_ui::JOG_MOVING.into();
+            self.automatic_distance.message = Notice::progress(automatic_distance_ui::JOG_MOVING);
             let now = Instant::now();
             self.jog_cross = self.head_xy(now).map(|from| JogCross {
                 from,
@@ -12882,11 +12963,11 @@ impl Studio {
                         match action {
                             HeadAction::Home => {
                                 studio.automatic_distance.message =
-                                    "Checking device before homing…".into();
+                                    Notice::progress("Checking device before homing…");
                             }
                             HeadAction::Jog(..) => {
                                 studio.automatic_distance.message =
-                                    automatic_distance_ui::JOG_MOVING.into();
+                                    Notice::progress(automatic_distance_ui::JOG_MOVING);
                             }
                             HeadAction::Measure => {}
                         }
@@ -13053,7 +13134,7 @@ impl Studio {
     fn connection_action(&mut self, connect: bool, cx: &mut Context<Self>) {
         self.invalidate_frame_candidate();
         if self.upload.busy {
-            self.message = "A device operation is still pending; wait and try again".into();
+            self.message = Notice::info("A device operation is still pending; wait and try again");
             cx.notify();
             return;
         }
@@ -13110,7 +13191,7 @@ impl Studio {
                     if repeat_serial.is_some() {
                         studio.cancel_process_intent();
                     }
-                    studio.message = studio.upload.message.clone();
+                    studio.message = Notice::error(studio.upload.message.clone());
                 }
                 studio.resume_repeat_reconnect(cx);
                 cx.notify();
@@ -13198,7 +13279,7 @@ impl Studio {
             || self.selection.observed != origin
         {
             self.cancel_processing_slider();
-            self.message = "Design changed; slider edit cancelled".into();
+            self.message = Notice::warning("Design changed; slider edit cancelled");
             return;
         }
         self.processing_slider_gesture = None;
@@ -13461,11 +13542,11 @@ impl Studio {
         self.cancel_queued_selection();
         self.text_armed = None;
         if self.text_creation.active {
-            self.message = "Apply or Cancel the Text draft before changing tools".into();
+            self.message = Notice::info("Apply or Cancel the Text draft before changing tools");
             return;
         }
         if self.queued_history.is_some() {
-            self.message = "Wait for Undo or Redo before changing tools".into();
+            self.message = Notice::info("Wait for Undo or Redo before changing tools");
             return;
         }
         if self
@@ -13474,7 +13555,7 @@ impl Studio {
             .is_some_and(PrimitiveDraft::pending)
         {
             self.message =
-                "Apply or Reset the Polygon or Star parameter before changing tools".into();
+                Notice::info("Apply or Reset the Polygon or Star parameter before changing tools");
             return;
         }
         if tool != Tool::Select {
@@ -13524,7 +13605,7 @@ impl Studio {
             || self.editor_settings_pending()
             || self.selection_blocker().is_some()
         {
-            self.message = "Finish the current edit before drawing".into();
+            self.message = Notice::info("Finish the current edit before drawing");
             return true;
         }
         let document_id = self.metadata.document_id.clone();
@@ -13547,16 +13628,15 @@ impl Studio {
                     selection_epoch,
                 });
                 self.drawing_window_was_active = true;
-                self.message = match kind {
+                self.message = Notice::info(match kind {
                     lasercraft::session::ShapeDrawKind::Line => "Drag to draw a Line",
                     lasercraft::session::ShapeDrawKind::Rectangle => "Drag to draw a Rectangle",
                     lasercraft::session::ShapeDrawKind::Ellipse => "Drag to draw a Circle",
                     lasercraft::session::ShapeDrawKind::RegularPolygon => "Drag to draw a Polygon",
                     lasercraft::session::ShapeDrawKind::Star => "Drag to draw a Star",
-                }
-                .into();
+                });
             }
-            Err(reason) => self.message = reason,
+            Err(reason) => self.message = Notice::info(reason),
         }
         true
     }
@@ -13646,7 +13726,7 @@ impl Studio {
         let mut targets = match SelectionUi::enclosed_roots(&self.document, bounds) {
             Ok(targets) => targets,
             Err(error) => {
-                self.message = error;
+                self.message = Notice::error(error);
                 return;
             }
         };
@@ -13805,7 +13885,7 @@ impl Studio {
                 self.canvas_gesture = None;
                 self.selection_drag = None;
                 self.canvas_marquee = None;
-                self.message = "Design changed; gesture cancelled".into();
+                self.message = Notice::warning("Design changed; gesture cancelled");
             } else {
                 drag.current = position;
             }
@@ -13821,7 +13901,7 @@ impl Studio {
             return;
         }
         if self.selection_activity_blocker(true).is_some() || self.editor_settings_pending() {
-            self.message = "Finish the current edit before moving artwork".into();
+            self.message = Notice::info("Finish the current edit before moving artwork");
             return;
         }
         if let Some(text) = &drag.text
@@ -13851,7 +13931,7 @@ impl Studio {
         if let Some((serial, drag)) = self.drawing.reserve_finish(self.drawing.tool) {
             self.handle.cancel_shape_draw(drag.token);
             self.drawing.settled(serial);
-            self.message = message.into();
+            self.message = Notice::info(message);
         }
     }
     fn finish_draw_at(&mut self, position: (f32, f32), shift: bool, next_tool: Option<Tool>) {
@@ -13879,7 +13959,7 @@ impl Studio {
             && self.selection.observed.epoch == drag.selection_epoch;
         if !valid_origin {
             self.handle.cancel_shape_draw(drag.token);
-            self.message = "Canvas or design changed; drawing cancelled".into();
+            self.message = Notice::warning("Canvas or design changed; drawing cancelled");
         } else if drag.kind == lasercraft::session::ShapeDrawKind::Line {
             match gesture_line(drag.layout, drag.anchor, drag.current, drag.shift) {
                 Ok(Some(line)) => {
@@ -13888,19 +13968,19 @@ impl Studio {
                         .finish_line_draw(drag.token, line.start, line.end_point)
                     {
                         Ok(_) => {
-                            self.message = "Line created".into();
+                            self.message = Notice::done("Line created");
                             self.refresh();
                         }
-                        Err(error) => self.message = error.message,
+                        Err(error) => self.message = Notice::error(error.message),
                     }
                 }
                 Ok(None) => {
                     self.handle.cancel_shape_draw(drag.token);
-                    self.message = "Drawing was too small".into();
+                    self.message = Notice::warning("Drawing was too small");
                 }
                 Err(reason) => {
                     self.handle.cancel_shape_draw(drag.token);
-                    self.message = reason.into();
+                    self.message = Notice::info(reason);
                 }
             }
         } else {
@@ -13931,7 +14011,7 @@ impl Studio {
                     self.rectangle_corners,
                 ) {
                     Ok(_) => {
-                        self.message = match drag.kind {
+                        self.message = Notice::done(match drag.kind {
                             lasercraft::session::ShapeDrawKind::Line => {
                                 unreachable!("Line has its own signed endpoint finisher")
                             }
@@ -13939,19 +14019,18 @@ impl Studio {
                             lasercraft::session::ShapeDrawKind::Ellipse => "Circle created",
                             lasercraft::session::ShapeDrawKind::RegularPolygon => "Polygon created",
                             lasercraft::session::ShapeDrawKind::Star => "Star created",
-                        }
-                        .into();
+                        });
                         self.refresh();
                     }
-                    Err(error) => self.message = error.message,
+                    Err(error) => self.message = Notice::error(error.message),
                 },
                 Ok(None) => {
                     self.handle.cancel_shape_draw(drag.token);
-                    self.message = "Drawing was too small".into();
+                    self.message = Notice::warning("Drawing was too small");
                 }
                 Err(reason) => {
                     self.handle.cancel_shape_draw(drag.token);
-                    self.message = reason.into();
+                    self.message = Notice::info(reason);
                 }
             }
         }
@@ -13962,7 +14041,7 @@ impl Studio {
             || self.canvas_marquee.take().is_some()
             || self.canvas_gesture.take().is_some()
         {
-            self.message = "Gesture cancelled".into();
+            self.message = Notice::done("Gesture cancelled");
             cx.stop_propagation();
             cx.notify();
             return true;
@@ -13993,18 +14072,21 @@ impl Studio {
         cx.stop_propagation();
         true
     }
-    /// The left rail. Every control has a tooltip; Studio's slots for tools
-    /// Lasercraft does not have yet are left out until they exist.
-    fn toolbar(&self, cx: &mut Context<Self>) -> Div {
+    /// The drawing tools, in a column or a row. Every control has a
+    /// tooltip; Studio's slots for tools Lasercraft does not have yet are
+    /// left out until they exist.
+    fn tool_buttons(&self, vertical: bool, cx: &mut Context<Self>) -> Div {
         let mut col = div()
-            .w(px(editor_chrome::TOOL_RAIL_WIDTH))
-            .h_full()
+            .debug_selector(|| "tools-toolbar".into())
             .flex()
-            .flex_col()
             .items_center()
-            .bg(rgb(palette().panel))
-            .border_r_1()
-            .border_color(rgb(palette().border));
+            .map(|col| {
+                if vertical {
+                    col.flex_col()
+                } else {
+                    col.flex_row()
+                }
+            });
         let shapes = match self.shape_menu_choice {
             Tool::Line => Icon::Line,
             Tool::Circle => Icon::Circle,
@@ -14165,19 +14247,18 @@ impl Studio {
                         }
                         cx.notify();
                     }))
-                    .child(icon(glyph, palette().text)),
+                    .child(icon(glyph, palette().text))
+                    .when(matches!(i, 6 | 9), |control| {
+                        control.child(self.record_tool_bounds(i))
+                    }),
             );
         }
         col.child(self.trim_tool_button(cx))
-            .child(div().flex_1())
-            .child(self.activity_bar(cx))
     }
 
     fn shape_menu_overlay(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut menu = div()
-            .absolute()
-            .left(px(53.))
-            .top(px(48. + 4. * 42.))
+        let mut menu = self
+            .place_tool_menu(div().absolute(), 6, 158.)
             .w(px(158.))
             .bg(rgb(palette().panel))
             .border_1()
@@ -14186,6 +14267,7 @@ impl Studio {
             .flex()
             .flex_col()
             .id("shape-menu")
+            .debug_selector(|| "shape-menu".into())
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation());
         for (tool, label, shortcut, id) in [
             (Tool::Line, "Line", "L", "shape-menu-line"),
@@ -14869,25 +14951,25 @@ impl Studio {
                         || this.canvas_marquee.take().is_some()
                         || this.canvas_gesture.take().is_some()
                     {
-                        this.message = "Gesture cancelled".into();
+                        this.message = Notice::done("Gesture cancelled");
                         cx.stop_propagation();
                         cx.notify();
                         return;
                     }
                     if this.measurement.take().is_some() {
-                        this.message = "Measurement cleared".into();
+                        this.message = Notice::done("Measurement cleared");
                         cx.stop_propagation();
                         cx.notify();
                         return;
                     }
                     if std::mem::take(&mut this.canvas_pan.tool) {
-                        this.message = "Pan off".into();
+                        this.message = Notice::done("Pan off");
                         cx.stop_propagation();
                         cx.notify();
                         return;
                     }
                     if this.text_armed.take().is_some() {
-                        this.message = "Text placement cancelled".into();
+                        this.message = Notice::done("Text placement cancelled");
                         cx.stop_propagation();
                         cx.notify();
                         return;
@@ -15669,9 +15751,13 @@ impl Studio {
             .as_ref()
             .map_or(self.display_units, |draft| draft.units)
             .label();
+        // Wraps only where the toolbar is narrower than one row of fields,
+        // as when it is docked down the left or right edge.
         let geometry = div()
             .flex_shrink_0()
+            .max_w_full()
             .flex()
+            .flex_wrap()
             .items_center()
             .gap(px(4.))
             .child(self.inline_transform_input(0, cx))
@@ -15926,26 +16012,28 @@ impl Studio {
     }
     fn fit_view(&mut self) -> bool {
         if let Some(reason) = self.fit_view_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return false;
         }
         let editor = self.handle.editor();
         let (vector, metadata) = (&editor.vector, &editor.metadata);
         if vector.active_vector.is_some() {
-            self.message =
-                "Finish or discard the pending Vector gesture before fitting the view".into();
+            self.message = Notice::info(
+                "Finish or discard the pending Vector gesture before fitting the view",
+            );
             return false;
         }
         if metadata.document_id != self.metadata.document_id
             || metadata.revision != self.metadata.revision
         {
-            self.message = "Design changed; wait for editor refresh before fitting the view".into();
+            self.message =
+                Notice::info("Design changed; wait for editor refresh before fitting the view");
             return false;
         }
         self.zoom = 100;
         self.pan_x = 0;
         self.pan_y = 0;
-        self.message = "View fitted; design and prepared candidates unchanged".into();
+        self.message = Notice::done("View fitted; design and prepared candidates unchanged");
         true
     }
     fn activate_marking_flag(&mut self, cx: &mut Context<Self>) {
@@ -15960,7 +16048,7 @@ impl Studio {
 
     fn open_marking(&mut self) {
         if self.scene != Scene::Editor || self.file_busy || self.pending_replacement.is_some() {
-            self.message = "Finish the current editor action before Mark".into();
+            self.message = Notice::info("Finish the current editor action before Mark");
             return;
         }
         if self.marking.draft.is_some() {
@@ -16041,7 +16129,7 @@ impl Studio {
                 self.marking.pending = None;
                 self.marking.awaiting_refresh = false;
                 self.marking.message = message.into();
-                self.message = message.into();
+                self.message = Notice::warning(message);
                 cx.notify();
                 return;
             }
@@ -16084,7 +16172,7 @@ impl Studio {
                         "Waiting for the current device read to finish…".into();
                     cx.notify();
                 } else if studio.marking.accept_action(generation, &reply) {
-                    studio.message = studio.marking.message.clone();
+                    studio.message = studio.marking_notice(reply.ok);
                     studio.observe_marking(cx);
                     cx.notify();
                 }
@@ -16141,7 +16229,7 @@ impl Studio {
                 .await;
             let _ = view.update(cx, |studio, cx| {
                 if studio.marking.accept_action(generation, &reply) {
-                    studio.message = studio.marking.message.clone();
+                    studio.message = studio.marking_notice(reply.ok);
                     studio.observe_marking(cx);
                     cx.notify();
                 }
@@ -16178,7 +16266,7 @@ impl Studio {
             // An empty marking status clears only its own notice, not
             // another one such as a missing-font warning on open.
             if !self.marking.message.is_empty() || self.message == shown {
-                self.message = self.marking.message.clone();
+                self.message = self.marking_notice(true);
             }
             cx.notify();
         }
@@ -16325,7 +16413,11 @@ impl Studio {
 
     fn canvas(&self, viewport: Size<Pixels>, cx: &mut Context<Self>) -> Div {
         let available_width = f32::from(viewport.width);
-        let extent = bed_extent(available_width, f32::from(viewport.height));
+        // A docked selection toolbar leaves the floating one's room to the bed.
+        let extent = bed_extent(
+            available_width,
+            f32::from(viewport.height) + CANVAS_BED_TOP - self.bed_top(),
+        );
         let camera = Viewport::new(&self.document, extent, self.zoom);
         let width = (available_width - 52.).max(1.);
         let height = (f32::from(viewport.height) - 48.).max(1.);
@@ -16393,7 +16485,7 @@ impl Studio {
             );
         for (position, value) in editor_chrome::ruler_ticks(
             camera.scale,
-            CANVAS_BED_TOP + self.pan_y as f32,
+            self.bed_top() + self.pan_y as f32,
             height,
             units,
         ) {
@@ -16509,7 +16601,7 @@ impl Studio {
             .child(
                 div()
                     .absolute()
-                    .top(px(CANVAS_BED_TOP + self.pan_y as f32))
+                    .top(px(self.bed_top() + self.pan_y as f32))
                     .left(px(bed_x))
                     .child(self.bed(extent, cx))
                     .children(self.head_cross(extent)),
@@ -16743,7 +16835,7 @@ impl Studio {
     fn select_object_row(&mut self, target: SelectionTarget, modifiers: Modifiers) {
         self.settle_processing_draft_for_selection();
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let anchor = self
@@ -16768,7 +16860,7 @@ impl Studio {
     fn select_objects(&mut self, targets: Vec<SelectionTarget>) {
         self.settle_processing_draft_for_selection();
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         self.dispatch_selection("select_targets", json!({"targets":targets,"change":"replace","expected_selection_epoch":self.selection.observed.epoch}), Transition::Selected { last: None, shift: false });
@@ -16777,7 +16869,7 @@ impl Studio {
     /// document revision guards it; the row names its own targets.
     fn set_row_output(&mut self, target: SelectionTarget, enabled: bool) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let request = CommandRequest {
@@ -16792,9 +16884,9 @@ impl Studio {
             discard_document_id: None,
         };
         self.message = match self.handle.try_document_request(request) {
-            Some(reply) if reply.ok => String::new(),
-            Some(reply) => reply.error.unwrap_or_else(|| "Output rejected".into()),
-            None => "Lasercraft is busy; try Output again".into(),
+            Some(reply) if reply.ok => Notice::default(),
+            Some(reply) => Notice::error(reply.error.unwrap_or_else(|| "Output rejected".into())),
+            None => Notice::warning("Lasercraft is busy; try Output again"),
         };
         self.refresh();
     }
@@ -16806,7 +16898,7 @@ impl Studio {
         locked: Option<bool>,
     ) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let request = CommandRequest {
@@ -16822,11 +16914,13 @@ impl Studio {
         };
         self.submit_edit(request, |studio, reply| {
             studio.message = if reply.ok {
-                String::new()
+                Notice::default()
             } else {
-                reply
-                    .error
-                    .unwrap_or_else(|| "Objects changed; try again".into())
+                Notice::error(
+                    reply
+                        .error
+                        .unwrap_or_else(|| "Objects changed; try again".into()),
+                )
             };
             studio.refresh();
         });
@@ -16862,9 +16956,12 @@ impl Studio {
                 continue;
             }
             empty = false;
-            let label = op.map_or("All", objects_ui::label);
+            let label = op.map_or("All", VectorOperation::label);
             let active = self.active_objects_filter() == op;
-            let id = format!("objects-subset-{}", op.map_or("all", objects_ui::label));
+            let id = format!(
+                "objects-subset-{}",
+                op.map_or("all", VectorOperation::label)
+            );
             buttons = buttons.child(
                 div()
                     .id(SharedString::from(id.clone()))
@@ -17615,7 +17712,7 @@ impl Studio {
                             .mt(px(8.))
                             .text_size(px(11.))
                             .min_w(px(0.))
-                            .text_color(rgb(notice_ui::colours(notice_ui::severity(feedback)).2))
+                            .text_color(rgb(notice_ui::colours(self.message.kind).2))
                             .child(feedback.to_owned()),
                     )
                 })
@@ -17718,8 +17815,9 @@ impl Studio {
                                 .child("Reset key draft")
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.planning_draft = None;
-                                    this.message =
-                                        "Layer and priority draft reset to accepted keys".into();
+                                    this.message = Notice::done(
+                                        "Layer and priority draft reset to accepted keys",
+                                    );
                                     cx.notify();
                                 })),
                         )
@@ -19848,6 +19946,42 @@ impl Studio {
         })
     }
 
+    /// The Processing page follows the shared session: a job begun by another
+    /// client (CLI or MCP) opens it as one begun here does, once per attempt.
+    fn show_session_processing(&mut self) {
+        if self.upload.begin_pending || self.active_process_intent.is_some() {
+            return;
+        }
+        let device = self.handle.device();
+        let (Some(status), Some(attempt)) = (device.processing.as_ref(), device.upload.as_ref())
+        else {
+            return;
+        };
+        let key = (attempt.attempt_id, attempt.connection_epoch);
+        if key != (status.attempt_id, status.connection_epoch)
+            || !process_command_available("stop", &status.state)
+            || attempt.candidate.document_id != self.metadata.document_id
+            || attempt.candidate.revision != self.metadata.revision
+            || self.processing_shown.replace(key) == Some(key)
+            || self.scene == Scene::Process
+        {
+            return;
+        }
+        // The other client consumed the shared candidate; a local review of it is stale.
+        self.upload.invalidate_candidate();
+        self.upload.message.clear();
+        self.attempt_picture = self
+            .handle
+            .job()
+            .preview()
+            .and_then(|view| {
+                PreviewBinding::new(&attempt.candidate, self.upload.context_generation, view)
+            })
+            .map(|picture| (attempt.attempt_id, picture));
+        self.upload.attempt = Some(attempt.clone());
+        self.scene = Scene::Process;
+    }
+
     fn process_connection_recovery(&self) -> Option<ProcessConnectionRecovery> {
         // The previous attempt must not suppress recovery for a new candidate.
         let processing = self.current_processing_status();
@@ -20289,11 +20423,11 @@ impl Studio {
         {
             Some(self.upload.message.clone())
         } else if !self.message.is_empty()
-            && !notice_ui::auto_clears(&self.message)
+            && !self.message.auto_clears()
             && !process_ready_feedback(&self.message)
             && !settled_process_connection_notice(&self.message, recovery)
         {
-            Some(self.message.clone())
+            Some(self.message.text.clone())
         } else {
             None
         };
@@ -22243,7 +22377,9 @@ impl Render for Studio {
             } else if self.text_window_was_active
                 && (!self.text_creation.busy || self.text_creation.origin.is_none())
             {
-                self.cancel_text_creation("Window focus changed; text draft cancelled");
+                self.cancel_text_creation(Notice::info(
+                    "Window focus changed; text draft cancelled",
+                ));
             }
         }
         self.marking_focus
@@ -22548,7 +22684,7 @@ impl Render for Studio {
                         || this.canvas_marquee.take().is_some()
                         || this.canvas_gesture.take().is_some())
                 {
-                    this.message = "Gesture cancelled".into();
+                    this.message = Notice::done("Gesture cancelled");
                     cx.stop_propagation();
                     cx.notify();
                     return;
@@ -22575,13 +22711,13 @@ impl Render for Studio {
                         &mut this.pending_chord,
                     ) {
                         shortcuts_ui::KeyOutcome::Pending => {
-                            this.message = format!(
+                            this.message = Notice::progress(format!(
                                 "{} was pressed. Waiting for the second key…",
                                 this.pending_chord
                                     .as_ref()
                                     .map(lasercraft::keymap::Chord::label)
                                     .unwrap_or_default()
-                            );
+                            ));
                             cx.stop_propagation();
                             cx.notify();
                             return;
@@ -22597,7 +22733,7 @@ impl Render for Studio {
                     }
                 }
                 if event.keystroke.key == "escape" && this.cancel_processing_clipboard() {
-                    this.message = "Settings clipboard action cancelled".into();
+                    this.message = Notice::done("Settings clipboard action cancelled");
                     cx.stop_propagation();
                     cx.notify();
                     return;
@@ -22700,7 +22836,7 @@ impl Render for Studio {
                     cx.stop_propagation();
                     cx.notify();
                 } else if this.text_armed.take().is_some() {
-                    this.message = "Text placement cancelled".into();
+                    this.message = Notice::done("Text placement cancelled");
                     cx.stop_propagation();
                     cx.notify();
                 } else if this.process_tip_open.take().is_some() {
@@ -22722,29 +22858,33 @@ impl Render for Studio {
             .flex()
             .flex_col()
             .child(self.topbar(window, cx))
+            .children(self.top_strip(cx))
             .child(
                 div()
                     .flex()
                     .flex_1()
                     .overflow_hidden()
                     .relative()
-                    .child(self.toolbar(cx))
+                    .child(self.left_rail(cx))
                     .child({
-                        use lasercraft::panels::Dock;
+                        use lasercraft::panels::{Dock, ToolbarPlace};
                         let mut viewport = editor_canvas_viewport(window.viewport_size());
                         let [left, right, bottom] = self.panels.fitted_extents(
-                            f32::from(viewport.width) - editor_chrome::TOOL_RAIL_WIDTH,
-                            f32::from(viewport.height),
+                            f32::from(viewport.width)
+                                - editor_chrome::TOOL_RAIL_WIDTH
+                                - self.side_toolbar_width(),
+                            f32::from(viewport.height) - self.top_strip_height(),
                             panels_ui::MIN_CANVAS,
                         );
-                        viewport.width -= px(left + right);
-                        viewport.height -= px(bottom);
+                        viewport.width -= px(left + right + self.side_toolbar_width());
+                        viewport.height -= px(bottom + self.top_strip_height());
                         div()
                             .flex()
                             .flex_1()
                             .min_h(px(0.))
                             .min_w(px(0.))
                             .children(self.dock_view(Dock::Left, left, cx))
+                            .children(self.side_toolbars(ToolbarPlace::Left, cx))
                             .child(
                                 div()
                                     .flex()
@@ -22767,14 +22907,17 @@ impl Render for Studio {
                                             .on_drag_move(self.float_resize_listener(cx))
                                             .child(self.sheet_tabs(cx))
                                             .child(self.canvas(viewport, cx))
-                                            .children(self.selection_toolbar(cx))
+                                            .children(self.floating_selection_toolbar(cx))
+                                            .children(self.floating_tools(cx))
                                             .children(self.jog_panel(cx))
                                             .children(self.canvas_area_overlays(cx)),
                                     )
                                     .children(self.dock_view(Dock::Bottom, bottom, cx)),
                             )
+                            .children(self.side_toolbars(ToolbarPlace::Right, cx))
                             .children(self.dock_view(Dock::Right, right, cx))
-                    }),
+                    })
+                    .children(self.toolbar_drop_zones(cx)),
             )
             .when(self.scene != Scene::Editor, |root| {
                 root.child(self.overlay(window.viewport_size(), cx))
@@ -23248,6 +23391,7 @@ fn main() -> std::process::ExitCode {
 
 #[cfg(test)]
 mod tests {
+    use crate::notice_ui::Notice;
     #[test]
     fn jog_cross_travels_at_jog_speed_and_stops_on_the_target() {
         use crate::{JOG_SPEED_MM_S, JogCross};
@@ -23271,9 +23415,9 @@ mod tests {
     use super::Startup;
     use super::cmd;
     use super::{
-        CANVAS_BED_TOP, CANVAS_FIT_GAP, CANVAS_STATUS_HEIGHT, CANVAS_STATUS_INSET, FileAction,
-        Geometry, LocalUploadPhase, PrimitiveDraft, ProcessingDocumentOrdering, ProcessingDraft,
-        RequestKind, SHEET_TABS_HEIGHT, Scene, ShapeEscapeRoute, Studio, TextEntryControl, Tool,
+        CANVAS_FIT_GAP, CANVAS_STATUS_HEIGHT, CANVAS_STATUS_INSET, FileAction, Geometry,
+        LocalUploadPhase, PrimitiveDraft, ProcessingDocumentOrdering, ProcessingDraft, RequestKind,
+        SHEET_TABS_HEIGHT, Scene, ShapeEscapeRoute, Studio, TextEntryControl, Tool,
         TranslationChoice, Viewport, attribution_lines, bed_extent, canvas_escape_key,
         closed_text_stroke_contours, compact_typography_label, device_connection_label,
         distance_error_visible, distance_status_requires_candidate_invalidation,
@@ -24090,21 +24234,16 @@ mod tests {
     fn message_area_shows_plain_words_and_keeps_the_exact_refusal_for_details() {
         let mut studio = Studio::new_with_fixture(false);
         let raw = "job_outside_bed: Move the artwork 3 mm left";
-        studio.message = raw.into();
+        studio.message = Notice::error(raw);
         assert_eq!(
             studio.message_area_text(),
             Some(raw),
             "exact text stays for Details"
         );
         assert_eq!(super::plain_summary(raw), "Move the artwork 3 mm left");
-        assert_eq!(
-            notice_ui::severity(raw),
-            notice_ui::Severity::Error,
-            "the code still marks it as an error"
-        );
         studio.observe_message();
         studio.message_details_open = true;
-        studio.message = "Lasercraft is busy; try the editor action again".into();
+        studio.message = Notice::warning("Lasercraft is busy; try the editor action again");
         studio.observe_message();
         assert!(
             !studio.message_details_open,
@@ -24112,7 +24251,7 @@ mod tests {
         );
         assert_eq!(
             super::plain_summary(&studio.message),
-            studio.message,
+            &*studio.message,
             "plain messages have no Details"
         );
     }
@@ -24120,64 +24259,40 @@ mod tests {
     #[test]
     fn message_area_clears_success_but_keeps_errors_until_dismissed_or_superseded() {
         let mut studio = Studio::new_with_fixture(false);
-        studio.message = "Image imported".into();
+        studio.message = Notice::done("Image imported");
         assert_eq!(studio.message_area_text(), Some("Image imported"));
         let serial = studio.observe_message().expect("success clears itself");
         assert_eq!(studio.observe_message(), None);
         assert!(studio.expire_message(serial));
         assert_eq!(studio.message_area_text(), None);
 
-        studio.message = "Unsupported image: use a still PNG, JPEG or WebP image".into();
+        studio.message = Notice::error("Unsupported image: use a still PNG, JPEG or WebP image");
         assert_eq!(studio.observe_message(), None, "errors persist");
         assert!(!studio.expire_message(serial));
         assert!(studio.message_area_text().is_some());
 
         // A newer message supersedes an older notice's timer.
-        studio.message = "Artwork copied".into();
+        studio.message = Notice::done("Artwork copied");
         let copied = studio.observe_message().unwrap();
-        studio.message = "Accept a valid Distance before Process".into();
+        studio.message = Notice::warning("Project changed; trace cancelled");
         assert_eq!(studio.observe_message(), None);
         assert!(!studio.expire_message(copied));
         assert_eq!(
             studio.message_area_text(),
-            Some("Accept a valid Distance before Process")
+            Some("Project changed; trace cancelled")
         );
 
         // The same text again after a dismissal shows again.
-        studio.message = "Artwork copied".into();
+        studio.message = Notice::done("Artwork copied");
         studio.observe_message();
         studio.message.clear();
         studio.observe_message();
-        studio.message = "Artwork copied".into();
+        studio.message = Notice::done("Artwork copied");
         assert!(studio.observe_message().is_some());
     }
 
-    fn neutral_text_feedback(message: &str) -> bool {
-        matches!(
-            notice_ui::severity(message),
-            notice_ui::Severity::Info | notice_ui::Severity::Success
-        )
-    }
-
     #[test]
-    fn text_guidance_is_neutral_but_stale_and_invalid_feedback_stay_errors() {
-        for message in [
-            "Artwork imported",
-            "Processing settings applied to selected outline",
-            "Text accepted",
-            "Text draft cancelled",
-            "Text placement cancelled",
-            "Text draft · Escape or Ctrl+Enter accepts · Cancel discards",
-        ] {
-            assert!(neutral_text_feedback(message));
-        }
-        for message in [
-            "Text origin changed; draft cancelled",
-            "Enter font size from 1 to 1000 pt",
-            "Document changed; text draft cancelled",
-        ] {
-            assert!(!neutral_text_feedback(message));
-        }
+    fn distance_errors_show_only_for_invalid_drafts_and_labels_compact() {
         let mut distance = automatic_distance_ui::AutomaticDistanceUi::default();
         assert!(!distance_error_visible(&distance, true));
         distance.edit("", None);
@@ -24185,29 +24300,6 @@ mod tests {
         assert!(!distance_error_visible(&distance, false));
         assert_eq!(compact_typography_label("Lato Extended", 4), "Lato…");
         assert_eq!(compact_typography_label("Lato", 4), "Lato");
-    }
-
-    #[test]
-    fn successful_file_feedback_is_neutral_without_hiding_file_errors() {
-        for message in [
-            "Artwork imported",
-            "Project opened",
-            "Project saved",
-            "New document",
-            "All vector artwork exported; text is outlines, project unchanged",
-            "Working: Save…",
-        ] {
-            assert!(neutral_text_feedback(message), "{message}");
-        }
-        for message in [
-            "File action failed",
-            "Document changed while choosing the file; file action cancelled",
-            "Project opened failed",
-            "revision mismatch",
-            "Document changed after the file action; showing latest revision",
-        ] {
-            assert!(!neutral_text_feedback(message), "{message}");
-        }
     }
 
     #[test]
@@ -24570,10 +24662,10 @@ mod tests {
             recovery_confirmed: Some(true),
         });
         let failure = distance.failure_label().unwrap();
-        distance.message = failure.into();
+        distance.message = Notice::error(failure);
         assert_eq!(sidebar_distance_message(&distance), None);
         assert!(sidebar_distance_already_visible(&distance, failure));
-        distance.message = "Manual Distance accepted".into();
+        distance.message = Notice::info("Manual Distance accepted");
         assert_eq!(
             sidebar_distance_message(&distance),
             Some("Manual Distance accepted")
@@ -24597,13 +24689,13 @@ mod tests {
         );
         assert_eq!(distance.current.as_ref().unwrap().value_mm, Some(11.));
         distance.current.as_mut().unwrap().attempt_phase = Some("measuring".into());
-        distance.message = "Measuring Distance…".into();
+        distance.message = Notice::info("Measuring Distance…");
         assert!(sidebar_distance_already_visible(
             &distance,
             "Measuring Distance…"
         ));
         assert_eq!(sidebar_distance_message(&distance), None);
-        distance.message = "The measurement changed elsewhere; waiting for an update".into();
+        distance.message = Notice::info("The measurement changed elsewhere; waiting for an update");
         assert!(
             sidebar_distance_already_visible(&distance, &distance.message),
             "distinct owner message remains visible in Distance while busy"
@@ -24613,7 +24705,7 @@ mod tests {
             Some(distance.message.as_str())
         );
         distance.current = None;
-        distance.message = "Could not check the Distance; try again".into();
+        distance.message = Notice::info("Could not check the Distance; try again");
         assert_eq!(
             sidebar_distance_message(&distance),
             Some("Could not check the Distance; try again")
@@ -24689,7 +24781,7 @@ mod tests {
         ] {
             assert!(!sidebar_success_in_details(message, &distance), "{message}");
         }
-        distance.message = "Manual Distance accepted".into();
+        distance.message = Notice::info("Manual Distance accepted");
         assert!(!sidebar_success_in_details(&distance.message, &distance));
         distance.current = Some(Preparation {
             document_id: "current".into(),
@@ -24773,25 +24865,25 @@ mod tests {
         ];
         for id in ["rectangle", "circle"] {
             studio.marking.message = super::MARKING_SELECTION_REQUIRED.into();
-            studio.message = super::MARKING_SELECTION_REQUIRED.into();
+            studio.message = Notice::info(super::MARKING_SELECTION_REQUIRED);
             assert!(studio.select_marking_area(id));
             assert_eq!(studio.marking.selected_area.as_deref(), Some(id));
             assert!(studio.marking.message.is_empty());
             assert!(studio.message.is_empty());
         }
         studio.marking.message = "Marking connection interrupted".into();
-        studio.message = super::MARKING_SELECTION_REQUIRED.into();
+        studio.message = Notice::info(super::MARKING_SELECTION_REQUIRED);
         assert!(studio.select_marking_area("circle"));
         assert_eq!(studio.marking.message, "Marking connection interrupted");
         assert!(studio.message.is_empty());
         studio.marking.message = super::MARKING_SELECTION_REQUIRED.into();
-        studio.message = "Marking connection interrupted".into();
+        studio.message = Notice::warning("Marking connection interrupted");
         assert!(studio.select_marking_area("rectangle"));
         assert!(studio.marking.message.is_empty());
         assert_eq!(studio.message, "Marking connection interrupted");
         studio.marking.selected_area = None;
         studio.marking.message = super::MARKING_SELECTION_REQUIRED.into();
-        studio.message = super::MARKING_SELECTION_REQUIRED.into();
+        studio.message = Notice::info(super::MARKING_SELECTION_REQUIRED);
         assert!(!studio.select_marking_area("deleted-or-stale"));
         assert!(studio.marking.selected_area.is_none());
         assert_eq!(studio.marking.message, super::MARKING_SELECTION_REQUIRED);
@@ -26807,7 +26899,7 @@ mod tests {
                 .as_deref(),
             Some("unfinished_text")
         );
-        studio.cancel_text_creation("cancel");
+        studio.cancel_text_creation(Notice::info("cancel"));
     }
 
     #[test]
@@ -27476,7 +27568,7 @@ mod tests {
                 _ => {}
             }
             if external != "none" {
-                studio.message = "Newer owner feedback".into();
+                studio.message = Notice::warning("Newer owner feedback");
             }
             studio.finish_material_completion(completion);
             assert!(!studio.material.applying);
@@ -29902,7 +29994,7 @@ mod tests {
             let revision = studio.metadata.revision;
             let held = crate::tests::hold_selection_session(&studio);
             let ticket = bitmap_retry_ticket(&studio, revision);
-            studio.bitmap_commit_message(&ticket, "Applying image settings…".into());
+            studio.bitmap_commit_message(&ticket, Notice::progress("Applying image settings…"));
             studio.pending_bitmap_commit = Some(ticket);
             match change {
                 0 => studio.generation += 1,
@@ -29911,7 +30003,7 @@ mod tests {
                 3 => studio.selection.observed.epoch += 1,
                 _ => studio.scene = Scene::Process,
             }
-            studio.message = "New context feedback".into();
+            studio.message = Notice::warning("New context feedback");
             assert!(studio.poll_bitmap_commit());
             assert_eq!(studio.message, "New context feedback");
             assert!(studio.pending_bitmap_commit.is_none());
@@ -29921,15 +30013,12 @@ mod tests {
         let mut studio = bitmap_retry_studio();
         let held = crate::tests::hold_selection_session(&studio);
         let ticket = bitmap_retry_ticket(&studio, studio.metadata.revision);
-        studio.bitmap_commit_message(&ticket, "Applying image settings…".into());
+        studio.bitmap_commit_message(&ticket, Notice::progress("Applying image settings…"));
         studio.pending_bitmap_commit = Some(ticket);
         studio.selection.observed.epoch += 1;
         studio.cancel_bitmap_commit();
         crate::tests::release_selection_session(held);
         assert_eq!(studio.message, "Applying image settings…");
-        assert!(neutral_text_feedback(
-            "Selection duplicated at its original position"
-        ));
         assert!(super::sidebar_success_in_details(
             "Selection duplicated at its original position",
             &crate::automatic_distance_ui::AutomaticDistanceUi::default()
@@ -30066,7 +30155,7 @@ mod tests {
             "Apply to selected image · Enter"
         );
         let error = studio.message.clone();
-        studio.message = "Lasercraft is busy; bitmap settings were not changed".into();
+        studio.message = Notice::warning("Lasercraft is busy; bitmap settings were not changed");
         assert!(studio.bitmap_settings_feedback().is_none());
         studio.message = error;
         assert!(studio.cancel_processing_draft());
@@ -30074,8 +30163,7 @@ mod tests {
             studio.bitmap_settings_feedback(),
             Some("Bitmap settings draft reset")
         );
-        assert!(neutral_text_feedback(&studio.message));
-        assert!(neutral_text_feedback("Fill settings draft reset"));
+        assert_eq!(studio.message.kind, notice_ui::Kind::Done);
         assert_eq!(
             studio.processing_scope_label(),
             "Settings apply to selected image"
@@ -30507,7 +30595,7 @@ mod tests {
                 assert!(studio.fit_view());
                 assert_eq!(studio.zoom_label(), "100% fit");
                 let bed = Viewport::new(&studio.document, extent, studio.zoom);
-                let bed_bottom = CANVAS_BED_TOP + studio.pan_y as f32 + bed.height;
+                let bed_bottom = studio.bed_top() + studio.pan_y as f32 + bed.height;
                 let status_top = canvas_height - CANVAS_STATUS_INSET - CANVAS_STATUS_HEIGHT;
                 assert!(
                     bed_bottom + CANVAS_FIT_GAP <= status_top + 0.01,
@@ -32917,7 +33005,7 @@ mod tests {
         update_layout(&studio.drawing_layout, (100., 50.), (300., 300.), 2.);
         studio.change_draw_tool(Tool::Rectangle);
         let before = studio.handle.editor_snapshot();
-        studio.message = "Existing feedback".into();
+        studio.message = Notice::warning("Existing feedback");
         // Details sits above the bed, so bounds alone cannot establish ownership.
         studio.scene = Scene::Upload;
         assert!(!studio.begin_draw((180., 130.)));
@@ -32964,7 +33052,7 @@ mod tests {
         assert_eq!(studio.geometry.outlines[0].contours[0].len(), 2);
         let revision = studio.metadata.revision;
         studio.message =
-            "Engrave on Line is unavailable: open-segment fill is not supported".into();
+            Notice::error("Engrave on Line is unavailable: open-segment fill is not supported");
         studio.set_mode(ProcessingMode::Score);
         assert!(studio.message.is_empty());
         assert_eq!(studio.metadata.revision, revision);
@@ -33048,7 +33136,7 @@ mod tests {
             studio.metadata.revision,
         ));
         let before = studio.handle.editor_snapshot();
-        studio.message = "Process tip feedback".into();
+        studio.message = Notice::warning("Process tip feedback");
         // False means pointer ownership is left to the modal, not that drawing
         // was admitted. Its buttons must remain reachable with Line active.
         assert!(!studio.begin_draw((180., 130.)));
@@ -33296,7 +33384,7 @@ mod tests {
         draft.replace(0, "invalid");
         studio.primitive_draft = Some(draft);
         studio.primitive_reset_requested = true;
-        studio.message = "Enter a numeric point count".into();
+        studio.message = Notice::info("Enter a numeric point count");
         let before = studio.handle.editor_snapshot();
         studio.reset_primitive_parameter_draft();
         assert!(studio.primitive_draft.is_none());
@@ -33304,7 +33392,7 @@ mod tests {
         assert!(studio.message.is_empty());
         assert_eq!(studio.handle.editor_snapshot(), before);
 
-        studio.message = "Drawing was too small".into();
+        studio.message = Notice::warning("Drawing was too small");
         studio.reset_primitive_parameter_draft();
         assert_eq!(studio.message, "Drawing was too small");
         assert_eq!(studio.handle.editor_snapshot(), before);
@@ -33412,7 +33500,7 @@ mod tests {
         ));
         assert!(studio.primitive_draft_stale());
         assert_eq!(studio.primitive_draft.as_ref().unwrap().count, "12");
-        studio.message = "Unrelated editor feedback".into();
+        studio.message = Notice::warning("Unrelated editor feedback");
         assert_eq!(
             studio.retained_primitive_stale_feedback(),
             Some("Selection or document changed; reset the Polygon or Star draft")
@@ -33615,7 +33703,7 @@ mod tests {
             discard_document_id: Some(document_id),
         });
         studio.undo();
-        studio.message = "New design opened".into();
+        studio.message = Notice::done("New design opened");
         release_selection_session(held);
         assert!(replacement.wait().unwrap().ok);
         settle_commands(&mut studio);
@@ -33675,7 +33763,7 @@ mod tests {
             // published, before the GUI installs B's snapshot.
             assert_eq!(studio.message, old_message);
             if newer_message {
-                studio.message = "New design opened".into();
+                studio.message = Notice::done("New design opened");
             }
             studio.refresh();
             assert!(studio.history_feedback_binding.is_none());
@@ -34194,7 +34282,7 @@ mod tests {
         let (mut studio, _, _) = registered_existing_text();
         let before = studio.handle.document();
         let origin = studio.selection.observed.clone();
-        studio.cancel_text_creation("Text draft discarded");
+        studio.cancel_text_creation(Notice::info("Text draft discarded"));
         studio.clear_canvas_selection();
         settle_commands(&mut studio);
         // A Delete still waiting on text work when the selection changed.

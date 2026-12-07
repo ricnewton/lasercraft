@@ -36,12 +36,15 @@ impl Studio {
     fn commit_corner_radius(&mut self, radius: Option<f64>, text: &str) {
         let Some(radius) = radius else {
             if !text.trim().is_empty() {
-                self.message = format!("Enter a corner radius in {}", self.display_units.label());
+                self.message = Notice::info(format!(
+                    "Enter a corner radius in {}",
+                    self.display_units.label()
+                ));
             }
             return;
         };
         if radius < 0.0 {
-            self.message = "Corner radius can't be negative".into();
+            self.message = Notice::error("Corner radius can't be negative");
             return;
         }
         self.rectangle_corners.radius = radius;
@@ -66,7 +69,7 @@ impl Studio {
 
     fn apply_corners(&mut self, style: Option<CornerStyle>) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         self.dispatch_selection(

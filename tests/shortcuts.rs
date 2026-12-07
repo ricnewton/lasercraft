@@ -117,3 +117,60 @@ fn panel_layout_commands_move_persist_and_refuse_unknown_panels() {
     );
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn panel_commands_open_close_move_and_refuse_a_dock_a_panel_cannot_use() {
+    use lasercraft::panels::{Dock, Panel, PanelLayout, ToolbarPlace};
+    let path = std::env::temp_dir().join(format!(
+        "lc-panel-cmds-{}-{:?}.json",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_file(&path);
+    let owner = SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let handle = owner.client();
+    let layout = |reply: lasercraft::session::LiveReply| -> PanelLayout {
+        assert!(reply.ok, "{reply:?}");
+        serde_json::from_value(reply.result.unwrap()["panel_layout"].clone()).unwrap()
+    };
+    let closed = layout(handle.action("close_panel", json!({"panel": "history"}), false));
+    assert!(!closed.is_open(Panel::History));
+    let opened = layout(handle.action("open_panel", json!({"panel": "history"}), false));
+    assert!(opened.is_visible(Panel::History));
+    let moved = layout(handle.action(
+        "move_panel",
+        json!({"panel": "objects", "target": {"kind": "tab", "dock": "bottom", "group": 0}}),
+        false,
+    ));
+    assert_eq!(moved.dock_of(Panel::Objects), Some(Dock::Bottom));
+    let floated = layout(handle.action(
+        "move_panel",
+        json!({"panel": "history", "target": {"kind": "float", "x": 40, "y": 30}}),
+        false,
+    ));
+    assert_eq!(floated.dock_of(Panel::History), None);
+    let toolbar = layout(handle.action(
+        "move_toolbar",
+        json!({"toolbar": "tools", "place": "top"}),
+        false,
+    ));
+    assert_eq!(toolbar.toolbars.tools, ToolbarPlace::Top);
+
+    let refused = handle.action(
+        "move_panel",
+        json!({"panel": "properties", "target": {"kind": "split", "dock": "bottom", "index": 0}}),
+        false,
+    );
+    assert_eq!(refused.code.as_deref(), Some("invalid_arguments"));
+    assert!(refused.error.unwrap().contains("Properties"));
+    // The refused move changed nothing.
+    let read = handle
+        .action("application_preferences", json!({}), false)
+        .result
+        .unwrap();
+    assert_eq!(
+        read["panel_layout"],
+        serde_json::to_value(&toolbar).unwrap()
+    );
+    let _ = std::fs::remove_file(&path);
+}

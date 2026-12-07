@@ -893,7 +893,7 @@ impl Studio {
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }
@@ -1040,7 +1040,7 @@ impl Studio {
 
     pub(super) fn open_devices(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }
@@ -1648,6 +1648,7 @@ impl Studio {
         }
         self.synthetic_simulator = device.simulator_authorized;
         self.observe_processing_status(device.processing.clone());
+        self.show_session_processing();
         self.upload.observe_connection(connection.clone());
         self.observe_hardware_position();
         self.observe_placement();
@@ -1905,7 +1906,7 @@ impl Studio {
             return;
         }
         if let Some(reason) = self.selection_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }

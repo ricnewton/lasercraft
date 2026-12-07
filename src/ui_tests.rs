@@ -159,25 +159,33 @@ fn draw_rectangle(cx: &mut VisualTestContext, view: &Entity<Studio>) {
 }
 
 #[gpui::test]
-fn selection_toolbar_floats_over_the_canvas_only_while_something_is_selected(
-    cx: &mut TestAppContext,
-) {
+fn toolbars_dock_at_the_top_float_and_move_by_their_grips(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Toolbar, ToolbarPlace};
     let (view, cx) = open(cx, Studio::new());
-    // Wide enough for the rectangle tools on one row; narrower windows wrap.
     cx.simulate_resize(size(px(1600.), px(900.)));
     cx.run_until_parked();
-    assert!(cx.debug_bounds("selection-toolbar").is_none());
+    // Docked at the top by default, the selection toolbar keeps its strip
+    // while nothing is selected, so selecting never moves the bed.
+    let strip = bounds(cx, "top-strip");
+    assert!(bounds(cx, "selection-toolbar").bottom() <= bounds(cx, "canvas-area").top());
     let bed_before = bed_point(cx, &view, (0., 0.));
     draw_rectangle(cx, &view);
-    // A one-row toolbar sits between the ruler and the fitted bed, and
-    // selecting never moves the bed.
+    assert_eq!(bed_point(cx, &view, (0., 0.)), bed_before);
+    assert_eq!(bounds(cx, "top-strip"), strip);
+
+    // Floating, it shows only while something is selected and sits between
+    // the ruler and the fitted bed.
+    view.update_in(cx, |s, window, cx| {
+        s.perform_action(lasercraft::keymap::Action::DockSelectionToolbar, window, cx);
+    });
+    cx.run_until_parked();
+    let bed_floating = bed_point(cx, &view, (0., 0.));
     let toolbar = bounds(cx, "selection-toolbar");
     assert!(
-        toolbar.bottom() <= bed_before.y,
-        "{toolbar:?} {bed_before:?}"
+        toolbar.bottom() <= bed_floating.y,
+        "{toolbar:?} {bed_floating:?}"
     );
-    assert_eq!(bed_point(cx, &view, (0., 0.)), bed_before);
-    // The Objects segments select by operation; a click on empty bed clears.
+    assert!(toolbar.top() >= bounds(cx, "canvas-area").top());
     click(cx, "objects-subset-all");
     settle(cx, &view, "all selected", |studio| {
         studio.selection.observed.targets.len() == 1
@@ -189,6 +197,46 @@ fn selection_toolbar_floats_over_the_canvas_only_while_something_is_selected(
         studio.selection.observed.targets.is_empty()
     });
     assert!(cx.debug_bounds("selection-toolbar").is_none());
+
+    // Dragging the tools' grip to the right edge docks them there; to the
+    // top band, into the top strip.
+    let grip = center(cx, "grip-tools");
+    let window = bounds(cx, "canvas-area");
+    panel_drag(cx, grip, point(px(1590.), window.center().y));
+    let place = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |s, _| s.panels.toolbars.get(Toolbar::Tools))
+    };
+    assert_eq!(place(cx), ToolbarPlace::Right);
+    assert!(bounds(cx, "tools-toolbar").left() > bounds(cx, "canvas-area").right());
+    let grip = center(cx, "grip-tools");
+    let top = bounds(cx, "canvas-area").top();
+    panel_drag(cx, grip, point(px(800.), top + px(10.)));
+    assert_eq!(place(cx), ToolbarPlace::Top);
+    assert!(bounds(cx, "tools-toolbar").bottom() <= bounds(cx, "canvas-area").top());
+    // The shape menu opens below its button in the strip.
+    click(cx, "rail-6");
+    assert!(bounds(cx, "shape-menu").top() >= bounds(cx, "rail-6").bottom());
+    click(cx, "shape-menu-rectangle");
+    click(cx, "rail-0");
+
+    // Docked down the left edge, the geometry fields wrap to stay inside it.
+    view.update(cx, |s, cx| {
+        s.move_toolbar(Toolbar::Selection, ToolbarPlace::Left, cx);
+        s.composition_action(super::CompositionAction::SelectAll);
+    });
+    settle(cx, &view, "selected", |s| {
+        !s.selection.observed.targets.is_empty()
+    });
+    view.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    let strip = bounds(cx, "selection-toolbar");
+    for field in 0..5 {
+        let input = bounds(cx, &format!("transform-input-{field}"));
+        assert!(
+            input.right() <= strip.right(),
+            "{field}: {input:?} {strip:?}"
+        );
+    }
 }
 
 #[gpui::test]
@@ -739,11 +787,15 @@ fn processes_a_design_to_the_simulator(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(output);
 }
 
-/// While the simulator runs a job, the processed part of the toolpath is drawn
-/// over the artwork and a progress bar fills; the device's finish completes it.
-#[gpui::test]
-fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
-    use super::prepared_preview_ui::{PreparedGeometry, processed_snapshot, stroke_runs};
+/// A drawn rectangle uploaded to the simulator, ready to start.
+fn rectangle_job_ready(
+    cx: &mut TestAppContext,
+) -> (
+    Harness,
+    Entity<Studio>,
+    &mut VisualTestContext,
+    std::path::PathBuf,
+) {
     // Studio events carry the finish that completes the attempt.
     let (simulator, owner, output) = connected_simulator(HarnessOptions {
         studio_events: true,
@@ -774,6 +826,15 @@ fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
             .as_ref()
             .is_some_and(|status| status.state == "prepared")
     });
+    (simulator, view, cx, output)
+}
+
+/// While the simulator runs a job, the processed part of the toolpath is drawn
+/// over the artwork and a progress bar fills; the device's finish completes it.
+#[gpui::test]
+fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
+    use super::prepared_preview_ui::{PreparedGeometry, processed_snapshot, stroke_runs};
+    let (simulator, view, cx, output) = rectangle_job_ready(cx);
     let handle = view.read_with(cx, |studio, _| studio.handle.clone());
     let ready = action(&handle, "job_progress", json!({}));
     assert_eq!(ready["fraction"], 0.0, "{ready}");
@@ -847,6 +908,189 @@ fn draws_job_progress_on_the_artwork_while_processing(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(output);
 }
 
+/// After a confirmed Stop the head parks at the origin, so the progress head
+/// cross moves there; the processed part stays where the stop froze it.
+#[gpui::test]
+fn stopped_job_shows_the_head_parked_at_the_origin(cx: &mut TestAppContext) {
+    use super::prepared_preview_ui::processed_snapshot;
+    let (simulator, view, cx, output) = rectangle_job_ready(cx);
+    simulator.operator(json!({"action":"start"})).unwrap();
+    settle(cx, &view, "head moved off the origin", |studio| {
+        studio.running_job_progress().is_some_and(|progress| {
+            progress.state == "working"
+                && progress.done_path_length_mm > 0.
+                && (progress.position.x, progress.position.y) != (0., 0.)
+        })
+    });
+    let (handle, status) = view.read_with(cx, |studio, _| {
+        (
+            studio.handle.clone(),
+            studio.processing_status.clone().unwrap(),
+        )
+    });
+    action(
+        &handle,
+        "processing_command",
+        json!({"attempt_id":status.attempt_id,
+            "expected_connection_epoch":status.connection_epoch,"command":"stop"}),
+    );
+    settle(cx, &view, "stop confirmed", |studio| {
+        studio
+            .running_job_progress()
+            .is_some_and(|progress| progress.state == "stopped")
+    });
+    view.read_with(cx, |studio, _| {
+        let progress = studio.running_job_progress().unwrap();
+        assert!(progress.done_path_length_mm > 0., "{progress:?}");
+        let mut artwork = studio
+            .retained_attempt_picture()
+            .unwrap()
+            .view
+            .snapshot
+            .clone();
+        artwork.mode = lasercraft::playback::PlaybackMode::Artwork;
+        let head = processed_snapshot(&artwork, &progress).position.unwrap();
+        assert_eq!((head.x, head.y), (0., 0.));
+    });
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
+/// A job begun on the shared session by another client (as `lasercraft-cli`
+/// and MCP do over the socket) opens the same Processing page and progress as
+/// one begun with the Process button.
+#[gpui::test]
+fn shows_progress_of_a_job_begun_by_another_client(cx: &mut TestAppContext) {
+    let (simulator, owner, output) = connected_simulator(HarnessOptions {
+        studio_events: true,
+    });
+    let client = owner.client();
+    action(
+        &client,
+        "set_preparation_distance",
+        json!({"value_mm":10.,"expected_preparation_revision":0}),
+    );
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    draw_rectangle(cx, &view);
+    settle(cx, &view, "Distance accepted", |studio| {
+        studio
+            .automatic_distance
+            .ready(studio.upload.setup.distance_mm().ok())
+    });
+    let context = json!({"profile":"m1_ultra20_w_neutral_offline","material_category":"wood",
+        "manual_distance_mm":10.0,
+        "translation":{"x_offset_mm":0,"y_offset_mm":0,"provenance":"document_coordinates"}});
+    action(
+        &client,
+        "begin_prepared_preview",
+        json!({"context":context}),
+    );
+    let candidate = action(&client, "prepare_upload", json!({"context":context}));
+    // Passive position reads keep the device briefly busy; a refused begin sent nothing.
+    loop {
+        settle(cx, &view, "device ready", |_| {
+            client.device().upload_admission_readiness
+                == lasercraft::device::UploadAdmissionReadiness::Ready
+        });
+        let begin = client.action(
+            "begin_upload",
+            json!({"candidate_id":candidate["candidate_id"],
+                "expected_connection_epoch":client.device_connection_snapshot().epoch,
+                "completion_policy":"simulated_cut"}),
+            false,
+        );
+        if begin.ok {
+            break;
+        }
+        assert_eq!(begin.code.as_deref(), Some("device_busy"), "{begin:?}");
+    }
+    settle(
+        cx,
+        &view,
+        "Processing page for the other client's job",
+        |studio| {
+            studio.scene == Scene::Process
+                && studio
+                    .current_processing_status()
+                    .is_some_and(|status| status.state == "prepared")
+        },
+    );
+    assert!(view.read_with(cx, |studio, _| studio.retained_attempt_picture().is_some()));
+    simulator.operator(json!({"action":"start"})).unwrap();
+    settle(cx, &view, "progress shown", |studio| {
+        studio
+            .current_processing_status()
+            .is_some_and(|status| status.state == "working")
+            && studio.running_job_progress().is_some()
+    });
+    assert!(cx.debug_bounds("processing-progress").is_some());
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
+/// Framing ends on its own when the simulator reports the outline traced, and
+/// the button goes back to Start framing without the user pressing Stop.
+#[gpui::test]
+fn framing_ends_on_its_own_and_returns_to_start_framing(cx: &mut TestAppContext) {
+    use super::framing_ui::PrimaryAction;
+    use lasercraft::upload::{FrameOutcome, FramePhase};
+    // Studio events carry the device's end-of-work report.
+    let (simulator, owner, output) = connected_simulator(HarnessOptions {
+        studio_events: true,
+    });
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    draw_rectangle(cx, &view);
+    view.update(cx, |studio, cx| {
+        studio.open_framing();
+        cx.notify();
+    });
+    let start_framing = |studio: &Studio| {
+        let view = studio.frame_presentation();
+        view.action == PrimaryAction::ConfigureFrame && view.action_enabled
+    };
+    settle(cx, &view, "Start framing offered", start_framing);
+    click(cx, "frame-primary");
+    settle(cx, &view, "frame set up on the machine", |studio| {
+        studio.framing.attempt.as_ref().is_some_and(|attempt| {
+            attempt.progress.as_ref().is_some_and(|progress| {
+                progress.phase == FramePhase::ConfigurationAcknowledgedExecutionUnknown
+            })
+        }) && studio.frame_presentation().action == PrimaryAction::Stop
+    });
+    simulator.operator(json!({"action":"start"})).unwrap();
+    settle(cx, &view, "tracing", |studio| {
+        studio.framing.attempt.as_ref().is_some_and(|attempt| {
+            attempt
+                .progress
+                .as_ref()
+                .is_some_and(|progress| progress.phase == FramePhase::SimulatedWorking)
+        })
+    });
+    // The trace runs to its end; nobody presses Stop.
+    simulator
+        .operator(json!({"action":"advance","ms":120_000}))
+        .unwrap();
+    settle(cx, &view, "back to Start framing", |studio| {
+        studio.scene == Scene::Framing && studio.framing.attempt.is_none() && start_framing(studio)
+    });
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let receipt = handle.frame_status().unwrap().progress.unwrap();
+    assert_eq!(
+        receipt.outcome,
+        Some(FrameOutcome::StopAcknowledgedIdleObserved)
+    );
+    assert!(receipt.device_finished);
+    assert_eq!(
+        simulator.operator(json!({"action":"query"})).unwrap()["state"]["status"],
+        "WORK_STOPED"
+    );
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
 /// Imports a DXF through the file chooser path, shows what was skipped and cuts it on the
 /// simulator.
 #[gpui::test]
@@ -878,10 +1122,7 @@ fn imports_a_dxf_and_processes_it_to_the_simulator(cx: &mut TestAppContext) {
             studio.message,
             "Import notes · Text was skipped; convert text to outlines before importing"
         );
-        assert_eq!(
-            super::notice_ui::severity(&studio.message),
-            super::notice_ui::Severity::Warning
-        );
+        assert_eq!(studio.message.kind, super::notice_ui::Kind::Warning);
         assert!(studio.metadata.can_undo);
     });
     click(cx, "process");
@@ -2668,10 +2909,7 @@ fn a_project_in_a_missing_font_warns_and_waits_for_another_font(cx: &mut TestApp
             "{}",
             studio.message
         );
-        assert_eq!(
-            super::notice_ui::severity(&studio.message),
-            super::notice_ui::Severity::Warning
-        );
+        assert_eq!(studio.message.kind, super::notice_ui::Kind::Warning);
     });
     // Selecting the text badges its font.
     let (id, centre) = view.read_with(cx, |studio, _| {
@@ -5755,6 +5993,10 @@ fn object_filter_tabs_show_rows_and_ctrl_a_selects_what_is_shown(cx: &mut TestAp
     });
     // Shift-click range stays inside the filter: Score, Cut, Score filtered
     // to Score selects only the two Score rows.
+    // Draw the selection's toolbar, which may wrap the top strip onto a
+    // second row, before finding the next button.
+    view.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
     click(cx, "objects-subset-Score");
     let rows = view.read_with(cx, |studio, _| {
         studio
@@ -6211,6 +6453,74 @@ fn the_automatically_selected_catalogue_settings_can_be_starred(cx: &mut TestApp
             && studio.material.catalogue_favourites[0]["variant_id"] == variant
     });
     bounds(cx, "catalogue-favourite-0");
+}
+
+/// The attended session: the canvas material was another material while the
+/// artwork had a Birch recipe. Material says before Apply, and the editor
+/// after it, that the Birch recipe gives way; the measured Distance stays.
+#[gpui::test]
+fn applying_a_material_says_what_it_changes_and_keeps_the_distance(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, Studio::new());
+    draw_rectangle(cx, &view);
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let id = handle.document().shapes[0].id();
+    action(
+        &handle,
+        "load_material_catalogue",
+        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/assets/materials/starter-m1-ultra-20w.json")}),
+    );
+    view.update(cx, |studio, cx| studio.open_materials(cx));
+    settle(cx, &view, "materials listed", |studio| {
+        !studio.material.opening && !studio.material.busy && !studio.material.materials.is_empty()
+    });
+    click(cx, "material-900001");
+    settle(cx, &view, "MDF applied", |studio| !studio.material.open);
+    // The artwork gets Birch's Cut recipe from the library.
+    let page = action(
+        &handle,
+        "material_recipes",
+        json!({"material_id":1137,"offset":0,"limit":20}),
+    );
+    let cut = page["recipes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| {
+            r["key"]["processing_type"] == "VECTOR_CUTTING" && r["key"]["laser_power_code"] == "20"
+        })
+        .unwrap();
+    action(
+        &handle,
+        "apply_material_recipe",
+        json!({"targets":[{"kind":"shape","id":id}],"expected_catalogue_sha256":page["snapshot_sha256"],
+            "recipe_key":cut["key"],"variant_id":cut["id"]}),
+    );
+    let revision = handle.job().preparation_distance.revision;
+    action(
+        &handle,
+        "set_preparation_distance",
+        json!({"value_mm":10.,"expected_preparation_revision":revision}),
+    );
+    let revision = handle.metadata().revision;
+    settle(cx, &view, "recipe observed", |studio| {
+        studio.metadata.revision == revision
+    });
+    let expected = "Cut recipe of 1 object changed from 1/8\"(3mm) Birch Plywood to 1/8\"(3mm) MDF (estimated settings), because a recipe is made for one material.";
+    view.update(cx, |studio, cx| studio.open_materials(cx));
+    settle(cx, &view, "change previewed", |studio| {
+        studio
+            .material
+            .ready_to_apply(studio.material_origin_current())
+            && crate::material_ui::changes(studio.material.preview.as_ref()).as_deref()
+                == Some(expected)
+    });
+    bounds(cx, "material-changes");
+    click(cx, "material-apply");
+    settle(cx, &view, "applied", |studio| !studio.material.open);
+    view.read_with(cx, |studio, _| {
+        assert_eq!(studio.message, format!("Material applied. {expected}"));
+    });
+    assert_eq!(handle.job().preparation_distance.value_mm, Some(10.));
 }
 
 /// Flip from the Reflect menu and with Shift+H / Shift+V: the text keeps its
@@ -7117,6 +7427,93 @@ fn canvas_context_menu_lists_registry_actions_that_apply(cx: &mut TestAppContext
     let empty = ids(cx);
     assert!(empty.contains(&"select-all") && empty.contains(&"view.zoom_in"));
     assert!(!empty.contains(&"cut"));
+}
+
+#[gpui::test]
+fn attached_sessions_arrange_the_panels_and_read_the_layout(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Dock, Panel, Toolbar, ToolbarPlace};
+    let path = std::env::temp_dir().join(format!(
+        "lc-ui-panel-cmds-{}-{:?}.json",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_file(&path);
+    let owner = lasercraft::session::SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
+    let handle = view.read_with(cx, |s, _| s.handle.clone());
+    let reply = handle.action(
+        "move_panel",
+        json!({"panel": "history", "target": {"kind": "split", "dock": "bottom", "index": 0}}),
+        false,
+    );
+    assert!(reply.ok, "{reply:?}");
+    let reply = handle.action("close_panel", json!({"panel": "properties"}), false);
+    assert!(reply.ok, "{reply:?}");
+    let reply = handle.action(
+        "move_toolbar",
+        json!({"toolbar": "selection", "place": "float"}),
+        false,
+    );
+    assert!(reply.ok, "{reply:?}");
+    settle(cx, &view, "window follows the commands", |s| {
+        s.panels.dock_of(Panel::History) == Some(Dock::Bottom)
+            && !s.panels.is_open(Panel::Properties)
+            && s.panels.toolbars.get(Toolbar::Selection) == ToolbarPlace::Float
+    });
+    cx.run_until_parked();
+    bounds(cx, "dock-bottom");
+    assert!(cx.debug_bounds("dock-right").is_none());
+    assert!(cx.debug_bounds("top-strip").is_none());
+
+    let state = handle.action("ui_state", json!({}), false).result.unwrap();
+    assert_eq!(state["panels"], json!(["objects", "history"]));
+    assert_eq!(
+        state["panel_layout"]["bottom"]["groups"][0]["panels"],
+        json!(["history"])
+    );
+    assert_eq!(state["panel_layout"]["toolbars"]["selection"], "float");
+    let _ = std::fs::remove_file(&path);
+}
+
+#[gpui::test]
+fn layout_presets_fit_small_and_big_windows_and_reset_to_the_default(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Dock, Panel, PanelLayout, Preset, Toolbar, ToolbarPlace};
+    let (view, cx) = open(cx, Studio::new_with_fixture(false));
+    let handle = view.read_with(cx, |s, _| s.handle.clone());
+    let run = |cx: &mut VisualTestContext, action: &str| {
+        let reply = handle.action("run_action", json!({"action": action}), false);
+        assert!(reply.ok, "{action}: {reply:?}");
+        cx.run_until_parked();
+    };
+
+    // Compact puts Objects and History in one tab group on a narrower left dock.
+    run(cx, "view.compact_layout");
+    settle(cx, &view, "compact layout", |s| {
+        s.panels == Preset::Compact.layout()
+    });
+    cx.run_until_parked();
+    bounds(cx, "panel-tab-objects");
+    bounds(cx, "panel-tab-history");
+    assert!(cx.debug_bounds("split-left-0").is_none());
+    let compact_canvas = bounds(cx, "canvas-area").size.width;
+
+    // Wide gives the docks more room and the tools a row at the top.
+    run(cx, "view.wide_layout");
+    settle(cx, &view, "wide layout", |s| {
+        s.panels == Preset::Wide.layout()
+    });
+    cx.run_until_parked();
+    view.read_with(cx, |s, _| {
+        assert_eq!(s.panels.toolbars.get(Toolbar::Tools), ToolbarPlace::Top);
+        assert_eq!(s.panels.dock_of(Panel::Properties), Some(Dock::Right));
+    });
+    assert!(bounds(cx, "canvas-area").size.width < compact_canvas);
+
+    run(cx, "view.reset_layout");
+    settle(cx, &view, "default layout", |s| {
+        s.panels == PanelLayout::default()
+    });
+    assert_eq!(PanelLayout::default(), Preset::Default.layout());
 }
 
 #[gpui::test]

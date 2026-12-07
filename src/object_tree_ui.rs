@@ -102,11 +102,11 @@ impl Studio {
         mut arguments: serde_json::Value,
     ) -> bool {
         if !self.tree_current(intent) {
-            self.message = "Objects changed; choose the action again".into();
+            self.message = Notice::warning("Objects changed; choose the action again");
             return false;
         }
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return false;
         }
         arguments["expected_selection_epoch"] = json!(intent.origin.epoch);
@@ -140,17 +140,17 @@ impl Studio {
     }
     fn tree_rename(&mut self, mut intent: TreeIntent, window: &mut Window, cx: &mut Context<Self>) {
         if intent.targets.len() != 1 || !self.tree_current(&intent) {
-            self.message = "Select one current object to rename".into();
+            self.message = Notice::info("Select one current object to rename");
             return;
         }
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if intent.targets != self.selection.observed.targets {
             self.select_objects(intent.targets.clone());
             if self.selection.observed.targets != intent.targets {
-                self.message = "Waiting for selection; try Rename again".into();
+                self.message = Notice::info("Waiting for selection; try Rename again");
                 return;
             }
             intent.origin = self.selection.observed.clone();
@@ -193,7 +193,7 @@ impl Studio {
         };
         let value = input.read(cx).value().to_string();
         if let Err(error) = lasercraft::model::normalize_project_name(&value) {
-            self.message = error.to_string().replace("Project name", "Object name");
+            self.message = Notice::error(error.to_string().replace("Project name", "Object name"));
             cx.defer_in(window, move |_, window, cx| {
                 input.update(cx, |state, cx| state.focus(window, cx));
             });
@@ -225,13 +225,13 @@ impl Studio {
         cx: &mut Context<Self>,
     ) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.selection.observed.targets.contains(&target) {
             self.select_objects(vec![target]);
             if self.selection.observed.targets != [target] {
-                self.message = "Waiting for selection; open the menu again".into();
+                self.message = Notice::info("Waiting for selection; open the menu again");
                 return;
             }
         }
@@ -333,7 +333,7 @@ impl Studio {
             return;
         };
         if !self.tree_current(&menu.intent) {
-            self.message = "Objects changed; choose the action again".into();
+            self.message = Notice::warning("Objects changed; choose the action again");
             cx.notify();
             return;
         }
@@ -740,7 +740,7 @@ impl Studio {
                 div()
                     .mt(px(6.))
                     .text_color(rgb(palette().danger))
-                    .child(self.message.clone()),
+                    .child(self.message.text.clone()),
             )
         });
         div().absolute().inset_0().child(
@@ -908,7 +908,7 @@ pub(super) fn operation_badge(operation: VectorOperation) -> Div {
         .bg(rgb(objects_ui::colour(operation)))
         .text_size(px(9.))
         .text_color(rgb(palette().on_accent))
-        .child(&objects_ui::label(operation)[..1])
+        .child(&operation.label()[..1])
 }
 
 /// The small Output switch on Objects and Layers rows.

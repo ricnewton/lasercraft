@@ -1123,6 +1123,20 @@ commands! {
     /// application preference; read it back as application_preferences' panel_layout. No
     /// document guards.
     SetPanelLayout(PanelLayoutArgs) = SET.attached(),
+    /// Show an editor panel ("objects", "history" or "properties") where it last sat, in front
+    /// of its tab group, expanding its dock. Saved like set_panel_layout. No document guards.
+    OpenPanel(PanelArgs) = SET.attached(),
+    /// Close an editor panel; it keeps its place for when it opens again. No document guards.
+    ClosePanel(PanelArgs) = SET.attached(),
+    /// Move an editor panel: `target` {"kind":"tab","dock":"left|right|bottom","group":N} adds it as
+    /// a tab of group N (a new group when there are fewer), {"kind":"split","dock":..,"index":N}
+    /// puts it in a new group before group N, {"kind":"float","x":..,"y":..} floats it over the
+    /// canvas at that many pixels from the canvas area's top left (optional width, height).
+    /// Properties docks only left or right. No document guards.
+    MovePanel(MovePanelArgs) = SET.attached(),
+    /// Put a toolbar ("tools" or "selection") in the top strip, down the left or right edge, or
+    /// floating over the canvas ("top", "left", "right", "float"). No document guards.
+    MoveToolbar(MoveToolbarArgs) = SET.attached(),
     /// List every editor action of the attached window (the menus, shortcuts and command palette
     /// share them): id such as "edit.undo", label, category, whether it can run now and why not,
     /// on/off state for toggles, and current keys. Refused when no editor window is open.
@@ -1132,9 +1146,10 @@ commands! {
     /// output (device.process, device.framing, device.mark_area) are refused: a person starts
     /// those. No document guards; the action uses the window's own guards.
     RunAction(RunActionArgs) = SET.attached(),
-    /// What the attached editor window shows: scene, current tool, zoom and pan, open panels,
-    /// menus and dialogs, which part has keyboard focus, and the last action run through
-    /// run_action. Refused when no editor window is open.
+    /// What the attached editor window shows: scene, current tool, zoom and pan, the panels in
+    /// view (`panels`) and the whole `panel_layout` with its docks and toolbars, open menus and
+    /// dialogs, which part has keyboard focus, and the last action run through run_action.
+    /// Refused when no editor window is open.
     UiState(NoArgs) = READ.attached(),
     /// Turn snapping on or off for drags, handle resizes and drawing: `objects` snaps to other
     /// objects' edges, centres and nodes, the bed and ruler guides (Studio's Auto-snapping, on by
@@ -3006,6 +3021,23 @@ pub struct DisplayUnitsArgs {
 #[serde(deny_unknown_fields)]
 pub struct PanelLayoutArgs {
     pub layout: crate::panels::PanelLayout,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PanelArgs {
+    pub panel: crate::panels::Panel,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct MovePanelArgs {
+    pub panel: crate::panels::Panel,
+    pub target: crate::panels::Target,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct MoveToolbarArgs {
+    pub toolbar: crate::panels::Toolbar,
+    pub place: crate::panels::ToolbarPlace,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

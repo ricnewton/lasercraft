@@ -108,7 +108,8 @@ impl Value {
 impl Studio {
     fn patch_cut_options(&mut self, patch: ProcessSettingsPatch) {
         if self.editor_settings_pending() || self.queued_history.is_some() {
-            self.message = "Apply or reset pending settings before changing Cut options".into();
+            self.message =
+                Notice::info("Apply or reset pending settings before changing Cut options");
             return;
         }
         let request = CommandRequest {
@@ -125,9 +126,9 @@ impl Studio {
         self.submit_edit(request, |studio, reply| {
             studio.refresh();
             studio.message = if reply.ok {
-                "Cut options applied to selection".into()
+                Notice::done("Cut options applied to selection")
             } else {
-                reply.error.unwrap_or_else(|| "Cut options rejected".into())
+                Notice::error(reply.error.unwrap_or_else(|| "Cut options rejected".into()))
             };
         });
     }

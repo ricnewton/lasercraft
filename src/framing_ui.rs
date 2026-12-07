@@ -170,8 +170,8 @@ impl FrameUi {
                 .and_then(|progress| progress.outcome);
             if attempt.stage == FrameAttemptStage::Terminal {
                 let guidance = match outcome {
-                    Some(FrameOutcome::SimulatedCompleted) => {
-                        "Framing finished. You can go back and continue preparing your design."
+                    Some(FrameOutcome::StopAcknowledgedIdleObserved) if self.device_finished() => {
+                        "Framing finished. Getting ready to frame again."
                     }
                     Some(FrameOutcome::DeviceNotIdle) => {
                         "Device is busy. No frame was sent; wait for it to become idle."
@@ -292,7 +292,7 @@ impl FrameUi {
                 );
             }
             if acknowledged {
-                let guidance = "Press the device’s physical Start button once to trace the design boundary. Use Stop when finished.";
+                let guidance = "Press the device’s physical Start button once to trace the design boundary. Framing stops by itself when the outline is done, or press Stop.";
                 return view(
                     "Ready to frame",
                     guidance,
@@ -439,8 +439,7 @@ impl FrameUi {
                             matches!(
                                 p.outcome,
                                 Some(
-                                    FrameOutcome::SimulatedCompleted
-                                        | FrameOutcome::StopAcknowledgedIdleObserved
+                                    FrameOutcome::StopAcknowledgedIdleObserved
                                         | FrameOutcome::DeviceNotIdle
                                         | FrameOutcome::HomingInterrupted
                                         | FrameOutcome::PositionChanged
@@ -460,6 +459,18 @@ impl FrameUi {
         self.attempt = None;
         self.invalidate_preparation();
         true
+    }
+
+    /// The last frame ended because the device reported the outline traced,
+    /// and the Stop that followed found the machine idle.
+    pub fn device_finished(&self) -> bool {
+        self.attempt.as_ref().is_some_and(|attempt| {
+            attempt.stage == FrameAttemptStage::Terminal
+                && attempt.progress.as_ref().is_some_and(|progress| {
+                    progress.device_finished
+                        && progress.outcome == Some(FrameOutcome::StopAcknowledgedIdleObserved)
+                })
+        })
     }
 
     pub fn generation(&self) -> u64 {
@@ -951,13 +962,13 @@ impl FrameUi {
             .as_ref()
             .and_then(|progress| progress.outcome);
         let state = match outcome {
-            Some(FrameOutcome::SimulatedCompleted) => {
-                "Frame run reported complete; physical movement unverified"
-            }
             Some(FrameOutcome::DeviceNotIdle) => "Device busy; no frame sent",
             Some(FrameOutcome::HomingInterrupted) => "Needs homing; no frame sent",
             Some(FrameOutcome::PositionChanged) => "Head position changed; no frame sent",
             Some(FrameOutcome::PreflightRefused) => "Frame needs preparation; no frame sent",
+            Some(FrameOutcome::StopAcknowledgedIdleObserved) if self.device_finished() => {
+                "Device reported the frame finished; Stop acknowledged; device reports idle"
+            }
             Some(FrameOutcome::StopAcknowledgedIdleObserved) => {
                 "Stop acknowledged; device reports idle"
             }
@@ -1119,6 +1130,8 @@ mod tests {
                 stop_requested: false,
                 retired: false,
                 execution_verified: false,
+                device_finished: false,
+                received_packets: Default::default(),
             }),
             error: None,
         }
@@ -1617,15 +1630,21 @@ mod tests {
     }
 
     #[test]
-    fn completed_simulator_frame_can_reopen_on_same_owner_without_replaying_receipt() {
+    fn device_finished_frame_can_reopen_on_same_owner_without_replaying_receipt() {
         let mut ui = prepared();
         let mut terminal = attempt(4, FramePhase::Terminal);
         terminal.stage = FrameAttemptStage::Terminal;
-        terminal.progress.as_mut().unwrap().outcome = Some(FrameOutcome::SimulatedCompleted);
+        let progress = terminal.progress.as_mut().unwrap();
+        progress.outcome = Some(FrameOutcome::StopAcknowledgedIdleObserved);
+        progress.device_finished = true;
         ui.attempt = Some(terminal.clone());
+        assert!(ui.device_finished());
         assert!(presentation(&ui).can_back);
         assert!(presentation(&ui).guidance.contains("Framing finished"));
-        assert!(ui.status_label().contains("physical movement unverified"));
+        assert!(
+            ui.status_label()
+                .contains("Device reported the frame finished")
+        );
         assert!(ui.reopen_after_reconnect(4));
         assert!(ui.attempt.is_none());
         assert!(ui.candidate.is_none());
@@ -1763,7 +1782,8 @@ mod tests {
         let mut completed = attempt(4, FramePhase::Terminal);
         completed.stage = FrameAttemptStage::Terminal;
         completed.candidate.regional_geometry.as_mut().unwrap().mode = FrameRegionMode::OneFrame;
-        completed.progress.as_mut().unwrap().outcome = Some(FrameOutcome::SimulatedCompleted);
+        completed.progress.as_mut().unwrap().outcome =
+            Some(FrameOutcome::StopAcknowledgedIdleObserved);
         ui.candidate = None;
         ui.attempt = Some(completed.clone());
         assert!(ui.preview_regions().is_empty()); // no current candidate, even matching options
@@ -1781,7 +1801,7 @@ mod tests {
                 .as_ref()
                 .unwrap()
                 .outcome,
-            Some(FrameOutcome::SimulatedCompleted)
+            Some(FrameOutcome::StopAcknowledgedIdleObserved)
         );
         ui.candidate = Some(candidate(4, "observation"));
         assert_eq!(

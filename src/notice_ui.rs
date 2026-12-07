@@ -1,116 +1,119 @@
 //! The editor's single message area: `Studio::message` shown on the canvas with
-//! a severity colour and a dismiss button. Info and success notices clear
+//! a colour for its kind and a dismiss button. Info and done notices clear
 //! themselves; warnings and errors stay until dismissed or replaced.
 use super::*;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Severity {
+/// What a notice reports. Each message says its kind where it is written;
+/// nothing is guessed from its wording.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Kind {
+    /// Guidance or a refusal that needs no action; fades.
+    #[default]
     Info,
-    Success,
+    /// Work or a mode in progress; stays until replaced.
+    Progress,
+    /// A routine success; fades.
+    Done,
+    /// Something did not happen as asked; stays until dismissed or replaced.
     Warning,
+    /// A failure; stays until dismissed or replaced.
     Error,
+}
+
+/// The editor's message: its text and an explicit kind.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct Notice {
+    pub(super) kind: Kind,
+    pub(super) text: String,
+}
+
+impl Notice {
+    fn new(kind: Kind, text: impl Into<String>) -> Self {
+        Self {
+            kind,
+            text: text.into(),
+        }
+    }
+    pub(super) fn info(text: impl Into<String>) -> Self {
+        Self::new(Kind::Info, text)
+    }
+    pub(super) fn progress(text: impl Into<String>) -> Self {
+        Self::new(Kind::Progress, text)
+    }
+    pub(super) fn done(text: impl Into<String>) -> Self {
+        Self::new(Kind::Done, text)
+    }
+    pub(super) fn warning(text: impl Into<String>) -> Self {
+        Self::new(Kind::Warning, text)
+    }
+    pub(super) fn error(text: impl Into<String>) -> Self {
+        Self::new(Kind::Error, text)
+    }
+    pub(super) fn as_str(&self) -> &str {
+        &self.text
+    }
+    pub(super) fn clear(&mut self) {
+        *self = Self::default();
+    }
+    /// Info and done notices clear themselves; progress lasts until the work
+    /// finishes, and warnings and errors until dismissed.
+    pub(super) fn auto_clears(&self) -> bool {
+        !self.text.is_empty() && matches!(self.kind, Kind::Info | Kind::Done)
+    }
+}
+
+impl std::ops::Deref for Notice {
+    type Target = str;
+    fn deref(&self) -> &str {
+        &self.text
+    }
+}
+
+impl PartialEq<str> for Notice {
+    fn eq(&self, other: &str) -> bool {
+        self.text == other
+    }
+}
+
+impl PartialEq<&str> for Notice {
+    fn eq(&self, other: &&str) -> bool {
+        self.text == *other
+    }
+}
+
+impl PartialEq<String> for Notice {
+    fn eq(&self, other: &String) -> bool {
+        &self.text == other
+    }
+}
+
+impl std::fmt::Display for Notice {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.text)
+    }
 }
 
 pub(super) const AUTO_CLEAR: Duration = Duration::from_secs(4);
 
-/// Mode hints that stay while their mode is active.
-const GUIDANCE: &[&str] = &[
-    "Text · click the canvas to place an editable label",
-    "Text draft · Escape or Ctrl+Enter accepts · Cancel discards",
-    "Completing accepted Text in editor",
-    "Finishing accepted Text in editor",
-];
-
-const ERROR_WORDS: &[&str] = &[
-    "failed",
-    "could not",
-    "cannot",
-    "can't",
-    "unsupported",
-    "not supported",
-    "invalid",
-    "error",
-    "unavailable",
-    "refused",
-    "rejected",
-    "timed out",
-];
-
-const SUCCESS_WORDS: &[&str] = &[
-    "imported",
-    "opened",
-    "saved",
-    "copied",
-    "cut",
-    "pasted",
-    "applied",
-    "created",
-    "moved",
-    "resized",
-    "accepted",
-    "duplicated",
-    "updated",
-    "reset",
-    "exported",
-    "confirmed",
-    "closed",
-    "deleted",
-];
-
-pub(super) fn severity(message: &str) -> Severity {
-    let lower = message.to_lowercase();
-    let controller_code = message
-        .split_once(": ")
-        .is_some_and(|(code, _)| code.contains('_') && !code.contains(' '));
-    if controller_code || ERROR_WORDS.iter().any(|word| lower.contains(word)) {
-        return Severity::Error;
-    }
-    if message.ends_with('…') || GUIDANCE.contains(&message) {
-        return Severity::Info;
-    }
-    // The first clause says what happened; the rest is detail.
-    let lead = lower.split([';', '·']).next().unwrap_or_default();
-    let words: Vec<&str> = lead.split_whitespace().collect();
-    if words.last() == Some(&"cancelled") {
-        Severity::Info
-    } else if message == "New document"
-        || (!words.contains(&"not") && words.iter().any(|word| SUCCESS_WORDS.contains(word)))
-    {
-        Severity::Success
-    } else {
-        Severity::Warning
-    }
-}
-
-/// Settled info and success notices clear themselves; progress and mode hints
-/// last until the work finishes, and warnings and errors until dismissed.
-pub(super) fn auto_clears(message: &str) -> bool {
-    match severity(message) {
-        Severity::Success => true,
-        Severity::Info => !message.ends_with('…') && !GUIDANCE.contains(&message),
-        Severity::Warning | Severity::Error => false,
-    }
-}
-
 /// Background, border and text colours.
-pub(super) fn colours(severity: Severity) -> (u32, u32, u32) {
-    match severity {
-        Severity::Info => (
+pub(super) fn colours(kind: Kind) -> (u32, u32, u32) {
+    match kind {
+        Kind::Info | Kind::Progress => (
             palette().accent_soft,
             palette().accent_border,
             palette().accent_text,
         ),
-        Severity::Success => (
+        Kind::Done => (
             palette().success_soft,
             palette().success_border,
             palette().success_text,
         ),
-        Severity::Warning => (
+        Kind::Warning => (
             palette().warning_soft,
             palette().warning_border,
             palette().warning_text,
         ),
-        Severity::Error => (
+        Kind::Error => (
             palette().danger_soft,
             palette().danger_border,
             palette().danger,
@@ -119,6 +122,17 @@ pub(super) fn colours(severity: Severity) -> (u32, u32, u32) {
 }
 
 impl Studio {
+    /// The marking panel's status as an editor notice. Its own panel keeps
+    /// the full state, so a status fades; a refused request stays.
+    pub(super) fn marking_notice(&self, ok: bool) -> Notice {
+        let text = self.marking.message.clone();
+        if ok {
+            Notice::info(text)
+        } else {
+            Notice::warning(text)
+        }
+    }
+
     /// Notes a new message and returns the serial to expire if it clears itself.
     pub(super) fn observe_message(&mut self) -> Option<u64> {
         if self.message == self.message_seen {
@@ -127,7 +141,7 @@ impl Studio {
         self.message_seen.clone_from(&self.message);
         self.message_serial += 1;
         self.message_details_open = false;
-        auto_clears(&self.message).then_some(self.message_serial)
+        self.message.auto_clears().then_some(self.message_serial)
     }
 
     pub(super) fn expire_message(&mut self, serial: u64) -> bool {
@@ -155,7 +169,7 @@ impl Studio {
 
     /// The message for the area, unless a panel nearer its cause shows it.
     pub(super) fn message_area_text(&self) -> Option<&str> {
-        let message = self.message.as_str();
+        let message = &*self.message;
         (!message.is_empty()
             && !(message == self.marking.message && !self.marking.editor_feedback_visible())
             && !sidebar_distance_already_visible(&self.automatic_distance, message)
@@ -166,7 +180,7 @@ impl Studio {
 
     pub(super) fn message_area(&self, cx: &mut Context<Self>) -> Option<Div> {
         let message = self.message_area_text()?;
-        let (background, border, text) = colours(severity(message));
+        let (background, border, text) = colours(self.message.kind);
         let summary = plain_summary(message);
         let details = summary != message;
         Some(
@@ -254,71 +268,15 @@ impl Studio {
 
 #[cfg(test)]
 mod tests {
-    use super::{Severity, auto_clears, severity};
+    use super::Notice;
 
     #[test]
-    fn messages_get_the_severity_their_wording_implies() {
-        for (message, expected) in [
-            ("Artwork imported", Severity::Success),
-            (
-                "Import notes · Text was skipped; convert text to paths before importing",
-                Severity::Warning,
-            ),
-            ("Image imported", Severity::Success),
-            ("Artwork copied", Severity::Success),
-            ("Artwork cut", Severity::Success),
-            ("Artwork pasted", Severity::Success),
-            ("Project saved", Severity::Success),
-            ("New document", Severity::Success),
-            (
-                "All vector artwork exported; text is outlines, project unchanged",
-                Severity::Success,
-            ),
-            (
-                "Selection duplicated at its original position",
-                Severity::Success,
-            ),
-            ("Manual Distance accepted", Severity::Success),
-            ("Working: Import…", Severity::Info),
-            ("Reading clipboard…", Severity::Info),
-            ("Gesture cancelled", Severity::Info),
-            ("SVG import cancelled", Severity::Info),
-            (
-                "Text draft · Escape or Ctrl+Enter accepts · Cancel discards",
-                Severity::Info,
-            ),
-            ("Accept a valid Distance before Process", Severity::Warning),
-            ("Text origin changed; draft cancelled", Severity::Warning),
-            ("Enter font size from 1 to 1000 pt", Severity::Warning),
-            ("Settings not applied", Severity::Warning),
-            (
-                "Unsupported image: use a still PNG, JPEG or WebP image",
-                Severity::Error,
-            ),
-            ("File action failed", Severity::Error),
-            ("Project opened failed", Severity::Error),
-            (
-                "Project operation completed; could not update Recents: disk full",
-                Severity::Error,
-            ),
-            (
-                "job_outside_bed: Move the artwork 3 mm left",
-                Severity::Error,
-            ),
-        ] {
-            assert_eq!(severity(message), expected, "{message}");
-        }
-    }
-
-    #[test]
-    fn only_settled_info_and_success_clear_themselves() {
-        assert!(auto_clears("Image imported"));
-        assert!(auto_clears("Gesture cancelled"));
-        assert!(!auto_clears("Working: Import…"));
-        assert!(!auto_clears(
-            "Text · click the canvas to place an editable label"
-        ));
-        assert!(!auto_clears("Accept a valid Distance before Process"));
-        assert!(!auto_clears("File action failed"));
+    fn only_settled_info_and_done_notices_clear_themselves() {
+        assert!(Notice::done("Image imported").auto_clears());
+        assert!(Notice::info("Select artwork to reflect").auto_clears());
+        assert!(!Notice::progress("Working: Import…").auto_clears());
+        assert!(!Notice::warning("Project changed; trace cancelled").auto_clears());
+        assert!(!Notice::error("File action failed").auto_clears());
+        assert!(!Notice::default().auto_clears());
     }
 }

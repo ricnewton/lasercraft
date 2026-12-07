@@ -163,7 +163,7 @@ impl Studio {
                     format!(
                         "Layer {} · {} · {} objects",
                         row.layer,
-                        objects_ui::label(row.settings.active_operation),
+                        row.settings.active_operation.label(),
                         row.objects
                     ),
                 )
@@ -206,7 +206,7 @@ impl Studio {
         if let PaletteItem::Action(action) = item
             && let Some(reason) = self.action_status(action).disabled
         {
-            self.message = reason;
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }

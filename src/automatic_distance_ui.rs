@@ -1,5 +1,6 @@
 //! Presentation-only state for the shared preparation Distance controller.
 //! A network attempt, accepted value and provenance are authoritative only in SessionHandle.
+use crate::notice_ui::Notice;
 use lasercraft::session::LiveReply;
 use serde_json::Value;
 
@@ -192,7 +193,7 @@ pub struct AutomaticDistanceUi {
     manual_debounce_ready: bool,
     pub needs_input_sync: bool,
     pub status_uncertain: bool,
-    pub message: String,
+    pub message: Notice,
     pub generation: u64,
     document_id: String,
     document_revision: u64,
@@ -242,9 +243,9 @@ impl AutomaticDistanceUi {
         self.queued_manual = valid;
         self.manual_debounce_ready = false;
         self.message = if valid.is_some() {
-            String::new()
+            Notice::default()
         } else {
-            "Enter a Distance from 0 to 33 mm".into()
+            Notice::info("Enter a Distance from 0 to 33 mm")
         };
     }
 
@@ -312,7 +313,7 @@ impl AutomaticDistanceUi {
         self.pending = Some(Pending::Begin);
         self.generation = self.generation.wrapping_add(1);
         self.pending_generation = Some(self.generation);
-        self.message = "Measuring Distance…".into();
+        self.message = Notice::progress("Measuring Distance…");
         Some((self.generation, revision))
     }
 
@@ -338,7 +339,8 @@ impl AutomaticDistanceUi {
             self.manual_debounce_ready = false;
             self.uncommitted = false;
             self.needs_input_sync = true;
-            self.message = "Distance changed in this session; review before Process".into();
+            self.message =
+                Notice::warning("Distance changed in this session; review before Process");
         } else if changed && !self.uncommitted {
             self.needs_input_sync = true;
         }
@@ -355,25 +357,28 @@ impl AutomaticDistanceUi {
         }
         if !reply.ok {
             self.status_uncertain = true;
-            self.message = reply
-                .error
-                .clone()
-                .unwrap_or_else(|| "Could not check the Distance; try again".into());
+            self.message = Notice::error(
+                reply
+                    .error
+                    .clone()
+                    .unwrap_or_else(|| "Could not check the Distance; try again".into()),
+            );
             return true;
         }
         let Some(result) = reply.result.as_ref() else {
             self.status_uncertain = true;
-            self.message = "Could not check the Distance; try again".into();
+            self.message = Notice::error("Could not check the Distance; try again");
             return true;
         };
         let Some(next) = result.get("preparation").and_then(Preparation::parse) else {
             self.status_uncertain = true;
-            self.message = "Could not check the Distance; try again".into();
+            self.message = Notice::error("Could not check the Distance; try again");
             return true;
         };
         if !wire_matches_attempt(&next, result) {
             self.status_uncertain = true;
-            self.message = "The measurement changed elsewhere; waiting for an update".into();
+            self.message =
+                Notice::warning("The measurement changed elsewhere; waiting for an update");
             return true;
         }
         self.status_uncertain = false;
@@ -381,17 +386,23 @@ impl AutomaticDistanceUi {
         if changed && let Some(current) = self.current.as_ref() {
             match current.attempt_phase.as_deref() {
                 Some("complete") if current.accepted_automatic_complete() => {
-                    self.message = "Auto-measured Distance accepted".into()
+                    self.message = Notice::done("Auto-measured Distance accepted")
                 }
-                Some("complete") if current.home_only => self.message = "Homing complete. Position the red cross over the material, then measure Distance.".into(),
-                Some("complete") if current.jog => self.message = JOG_COMPLETE.into(),
+                Some("complete") if current.home_only => {
+                    self.message = Notice::done(
+                        "Homing complete. Position the red cross over the material, then measure Distance.",
+                    )
+                }
+                Some("complete") if current.jog => self.message = Notice::done(JOG_COMPLETE),
                 Some("complete") => {}
                 Some("failed") if current.provenance_label() == "Manual Distance" => {}
                 Some("failed") => self.message.clear(),
-                Some("homing") => self.message = "Homing the laser head…".into(),
-                Some(_) if current.home_only => self.message = "Checking device before homing…".into(),
-                Some(_) if current.jog => self.message = JOG_MOVING.into(),
-                Some(_) => self.message = "Measuring Distance…".into(),
+                Some("homing") => self.message = Notice::progress("Homing the laser head…"),
+                Some(_) if current.home_only => {
+                    self.message = Notice::progress("Checking device before homing…")
+                }
+                Some(_) if current.jog => self.message = Notice::progress(JOG_MOVING),
+                Some(_) => self.message = Notice::progress("Measuring Distance…"),
                 None => {}
             }
         }
@@ -413,10 +424,12 @@ impl AutomaticDistanceUi {
             self.status_uncertain = true;
             self.queued_manual = None;
             self.manual_debounce_ready = false;
-            self.message = reply
-                .error
-                .clone()
-                .unwrap_or_else(|| "Distance unavailable; refresh and try again".into());
+            self.message = Notice::error(
+                reply
+                    .error
+                    .clone()
+                    .unwrap_or_else(|| "Distance unavailable; refresh and try again".into()),
+            );
             return true;
         }
         let result = reply.result.as_ref();
@@ -427,12 +440,13 @@ impl AutomaticDistanceUi {
         };
         let Some(next) = prep.and_then(Preparation::parse) else {
             self.status_uncertain = true;
-            self.message = "Could not check the Distance; try again".into();
+            self.message = Notice::error("Could not check the Distance; try again");
             return true;
         };
         if pending == Pending::Begin && result.is_some_and(|v| !wire_matches_attempt(&next, v)) {
             self.status_uncertain = true;
-            self.message = "The measurement changed elsewhere; waiting for an update".into();
+            self.message =
+                Notice::warning("The measurement changed elsewhere; waiting for an update");
             return true;
         }
         self.status_uncertain = false;
@@ -443,12 +457,12 @@ impl AutomaticDistanceUi {
                 self.uncommitted = false;
             }
             self.message = if self.uncommitted {
-                "Finishing latest Distance edit…".into()
+                Notice::progress("Finishing latest Distance edit…")
             } else {
-                "Manual Distance accepted".into()
+                Notice::done("Manual Distance accepted")
             };
         } else {
-            self.message = "Measuring Distance…".into();
+            self.message = Notice::progress("Measuring Distance…");
         }
         true
     }
@@ -576,12 +590,14 @@ impl AutomaticDistanceUi {
 
     /// Replace only this action's temporary editor message. Other editor
     /// feedback may have superseded it while the measurement was running.
-    pub fn settled_editor_feedback(&self, current_message: &str) -> Option<String> {
+    pub fn settled_editor_feedback(&self, current_message: &str) -> Option<Notice> {
         let current = self.current.as_ref();
         if current_message == "Auto-measured Distance accepted"
             && current.is_some_and(|value| !value.accepted_automatic_complete())
         {
-            return Some("Distance changed in this session; review before Process".into());
+            return Some(Notice::warning(
+                "Distance changed in this session; review before Process",
+            ));
         }
         if !matches!(
             current_message,
@@ -596,19 +612,19 @@ impl AutomaticDistanceUi {
             return Some(self.message.clone());
         }
         match current?.attempt_phase.as_deref() {
-            Some("homing") => Some("Homing the laser head…".into()),
-            Some("complete") if current?.jog => Some(JOG_COMPLETE.into()),
+            Some("homing") => Some(Notice::progress("Homing the laser head…")),
+            Some("complete") if current?.jog => Some(Notice::done(JOG_COMPLETE)),
             // Homing says nothing when it works: the cross shows it.
-            Some("complete") if current?.home_only => Some(String::new()),
+            Some("complete") if current?.home_only => Some(Notice::default()),
             Some("complete") if current?.accepted_automatic_complete() => {
-                Some("Auto-measured Distance accepted".into())
+                Some(Notice::done("Auto-measured Distance accepted"))
             }
-            Some("complete") => {
-                Some("Distance changed in this session; review before Process".into())
-            }
-            Some("failed") => self.failure_label().map(str::to_owned),
+            Some("complete") => Some(Notice::warning(
+                "Distance changed in this session; review before Process",
+            )),
+            Some("failed") => self.failure_label().map(Notice::error),
             Some(_) if current_message == "Homing the laser head…" && !current?.home_only => {
-                Some("Measuring Distance…".into())
+                Some(Notice::progress("Measuring Distance…"))
             }
             _ => None,
         }

@@ -84,7 +84,7 @@ impl Studio {
         cx: &mut Context<Self>,
     ) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let value = serde_json::to_value(&generator).unwrap_or_default();
@@ -147,7 +147,7 @@ impl Studio {
             .is_some_and(|queued| queued.dialog_create());
         if !queued && let Some(dialog) = self.generator.as_mut().filter(|d| d.pending) {
             dialog.pending = false;
-            dialog.error = Some(std::mem::take(&mut self.message));
+            dialog.error = Some(std::mem::take(&mut self.message).text);
         }
     }
 
@@ -159,20 +159,21 @@ impl Studio {
         dialog.pending = false;
         match ok {
             Some(true) => {
-                self.message = format!("{} added; Undo removes it", title(&dialog.generator));
+                self.message = Notice::done(format!(
+                    "{} added; Undo removes it",
+                    title(&dialog.generator)
+                ));
                 self.generator = None;
             }
-            Some(false) => dialog.error = Some(std::mem::take(&mut self.message)),
+            Some(false) => dialog.error = Some(std::mem::take(&mut self.message).text),
             None => {}
         }
     }
 
     /// The Applications menu under the rail's Applications button.
     pub(super) fn applications_menu(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut menu = div()
-            .absolute()
-            .left(px(53.))
-            .top(px(48. + 7. * 42.))
+        let mut menu = self
+            .place_tool_menu(div().absolute(), 9, 158.)
             .w(px(158.))
             .bg(rgb(palette().panel))
             .border_1()

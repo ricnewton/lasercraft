@@ -16,7 +16,8 @@ fn fill_type_label(fill_type: FillType) -> &'static str {
 impl Studio {
     fn patch_fill_options(&mut self, patch: FillSettingsPatch) {
         if self.editor_settings_pending() || self.queued_history.is_some() {
-            self.message = "Apply or reset pending settings before changing Fill options".into();
+            self.message =
+                Notice::info("Apply or reset pending settings before changing Fill options");
             return;
         }
         let Some(reply) = self.handle.try_document_request(CommandRequest {
@@ -29,16 +30,19 @@ impl Studio {
             expected_revision: Some(self.metadata.revision),
             discard_document_id: None,
         }) else {
-            self.message = "Lasercraft is busy; try again after the file operation".into();
+            self.message =
+                Notice::warning("Lasercraft is busy; try again after the file operation");
             return;
         };
         self.refresh();
         self.message = if reply.ok {
-            "Fill options applied to selection".into()
+            Notice::done("Fill options applied to selection")
         } else {
-            reply
-                .error
-                .unwrap_or_else(|| "Fill options rejected".into())
+            Notice::error(
+                reply
+                    .error
+                    .unwrap_or_else(|| "Fill options rejected".into()),
+            )
         };
     }
 

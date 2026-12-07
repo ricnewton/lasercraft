@@ -1582,7 +1582,7 @@ fn frame_retention_requires_exact_current_simulator_completion() {
             }
             "unknown" => FrameOutcome::RemoteOutcomeUnknown,
             "admission-error" => FrameOutcome::FailedBeforeConfiguration,
-            _ => FrameOutcome::SimulatedCompleted,
+            _ => FrameOutcome::StopAcknowledgedIdleObserved,
         });
         progress.retired = true;
         if scenario == "physical-refused-sent" {
