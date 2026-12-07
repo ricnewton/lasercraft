@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-167 tools (* marks a required argument), full list sha256 4dc4fbb3fde32d3ac1e758af66cd82f8a659c2deeb06a22e02cca97b6407a26e
+167 tools (* marks a required argument), full list sha256 19c167a48b2ca87f4e1f9e8cbec31441fc3611a3bec7e4de4bfbbf99ee8b653d
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -722,7 +722,7 @@ schema sha256: cf0405dd6b5d566a
 Generate a finger-joint box (panels laid out flat), a jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters take their defaults; unusable ones are refused with what to change.
 arguments: center, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: f709562980a5a91d
+schema sha256: 9333b1232c3389b8
 
 ## create_line
 Create and select one directed open Line from a start point and signed endpoint delta in one Undo step. A required selection epoch refuses changed selection; attached use also requires current document identity and revision.
