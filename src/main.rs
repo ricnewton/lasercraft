@@ -20224,7 +20224,7 @@ impl Studio {
                                 div().id("processing-progress").debug_selector(|| "processing-progress".into()).w(px(240.)).flex().flex_col().gap(px(6.))
                                     .child(div().h(px(8.)).w_full().rounded(px(4.)).bg(rgb(palette().raised)).overflow_hidden()
                                         .child(div().h_full().rounded(px(4.)).bg(rgb(PROCESSED)).w(relative(progress.fraction as f32))))
-                                    .child(div().text_center().text_color(rgb(palette().text_muted)).child(ordinary_process_ui::processing_progress_label(&progress)))))
+                                    .child(div().text_center().text_color(rgb(palette().text_muted)).child(ordinary_process_ui::processing_progress_label(progress.fraction)))))
                             .when_some(ordinary_process_ui::processing_remaining_label(status), |panel, elapsed| panel.child(div().id("processing-elapsed").text_center().child(elapsed))
                             .when(finished && self.processing_repeat == Some((status.attempt_id, status.connection_epoch)), |panel| {
                                 panel.child(div().id("process-repeat-feedback").text_center().text_color(rgb(palette().text_muted)).child(self.upload.message.clone()))
@@ -23795,7 +23795,7 @@ mod tests {
         assert!(studio.observe_processing_status(Some(status.clone())));
         assert_eq!(studio.processing_continue, Some((7, 9)));
         assert_eq!(
-            super::ordinary_process_ui::processing_elapsed_label(
+            lasercraft_ui_model::process::processing_elapsed_label(
                 studio.processing_status.as_ref().unwrap()
             )
             .as_deref(),
@@ -23808,7 +23808,7 @@ mod tests {
         assert!(studio.observe_processing_status(Some(status)));
         assert_eq!(studio.processing_continue, None);
         assert_eq!(
-            super::ordinary_process_ui::processing_elapsed_label(
+            lasercraft_ui_model::process::processing_elapsed_label(
                 studio.processing_status.as_ref().unwrap()
             ),
             None

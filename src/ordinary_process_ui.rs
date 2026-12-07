@@ -1,80 +1,13 @@
 //! Presentation binding for the transient shared ordinary Process selection.
 //! The revision displayed with a draft is the only revision allowed to authorize it.
 use lasercraft::process_preparation::OrdinaryProcessSelection;
-use lasercraft::transport::upload_session::{ProcessingElapsedBasis, ProcessingSnapshot};
+use lasercraft::transport::upload_session::ProcessingSnapshot;
+pub use lasercraft_ui_model::process::{
+    SharedDraft, processing_elapsed_detail, processing_progress_label, processing_remaining_label,
+};
 
-/// Render only the shared observation: this adapter owns no clock or attempt cache.
-pub fn processing_elapsed_label(status: &ProcessingSnapshot) -> Option<String> {
-    let observation = status.elapsed.as_ref()?;
-    let seconds = observation.elapsed_ms / 1_000;
-    let label = if status.error.is_some()
-        || !matches!(
-            status.state.as_str(),
-            "working" | "paused" | "finished" | "stopped"
-        ) {
-        "Last elapsed"
-    } else {
-        "Elapsed"
-    };
-    Some(format!(
-        "{label}: {:02}:{:02}:{:02}",
-        seconds / 3_600,
-        seconds / 60 % 60,
-        seconds % 60
-    ))
-}
-
-/// A modelled countdown is distinct from confirmed machine completion.
-pub fn processing_remaining_label(status: &ProcessingSnapshot) -> Option<String> {
-    if status.error.is_some() || matches!(status.state.as_str(), "unknown" | "interrupted") {
-        return Some("Remaining time unavailable".into());
-    }
-    if status.state == "finished" {
-        return Some("Remaining: 00:00:00".into());
-    }
-    if status.state == "stopped" {
-        return processing_elapsed_label(status);
-    }
-    let Some(ms) = status
-        .elapsed
-        .as_ref()
-        .and_then(|elapsed| elapsed.estimated_remaining_ms)
-    else {
-        return matches!(status.state.as_str(), "working" | "paused")
-            .then(|| "Remaining time unavailable".into());
-    };
-    let seconds = ms.div_ceil(1000);
-    Some(format!(
-        "Approx. remaining: {:02}:{:02}:{:02}",
-        seconds / 3600,
-        seconds / 60 % 60,
-        seconds % 60
-    ))
-}
-
-/// Whole percent done; 100% only once the device reports the job finished.
-pub fn processing_progress_label(progress: &lasercraft::playback::JobProgress) -> String {
-    let percent = (progress.fraction * 100.).floor();
-    format!("{percent:.0}% done")
-}
-
-pub fn processing_elapsed_detail(status: &ProcessingSnapshot) -> Option<String> {
-    let observation = status.elapsed.as_ref()?;
-    let basis = match observation.basis {
-        ProcessingElapsedBasis::HostMonotonicSinceFirstWorkingIncludingPauses => {
-            "Host monotonic time since first observed working state, including pauses. Terminal or unavailable status freezes the observation; this is not machine execution time or a countdown."
-        }
-    };
-    let countdown = if observation.estimated_remaining_ms.is_some() {
-        " Countdown is approximate programmed XY travel/feed time, excluding observed pauses. It omits acceleration, focus motion and firmware overhead; it is not a machine-reported remaining time."
-    } else {
-        ""
-    };
-    Some(format!(
-        "{} · {basis}{countdown}",
-        processing_elapsed_label(status)?
-    ))
-}
+/// The Properties panel's draft of the shared ordinary Process selection.
+pub type OrdinaryProcessUi = SharedDraft<OrdinaryProcessSelection>;
 
 /// Terminal display state is not permission to replay a consumed candidate.
 /// This controls the entrance only; Session rechecks source and authority at publication.
@@ -114,184 +47,17 @@ fn repeat_terminal_identity_matches(
     })
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ObservedSelection {
-    pub revision: u64,
-    pub selection: Option<OrdinaryProcessSelection>,
-}
-
-#[derive(Default)]
-pub struct OrdinaryProcessUi {
-    pub observed: Option<ObservedSelection>,
-    pub dirty: bool,
-    pub conflict: bool,
-    pub needs_control_sync: bool,
-    pub source_refresh_pending: bool,
-    pub pending: bool,
-    pending_generation: Option<u64>,
-    pub generation: u64,
-    document_id: String,
-    document_revision: u64,
-}
-
-impl OrdinaryProcessUi {
-    pub fn observe_document(&mut self, id: &str, revision: u64) {
-        if self.document_id == id && self.document_revision == revision {
-            return;
-        }
-        let replacement = self.document_id != id;
-        self.document_id = id.into();
-        self.document_revision = revision;
-        self.generation = self.generation.wrapping_add(1);
-        // Geometry/order edits do not change the shared setup selection. Keep
-        // local drafts and their original CAS base, but require a fresh read for
-        // this source revision before allowing preparation. Replacement clears
-        // the entire context instead of carrying a draft to another document.
-        self.source_refresh_pending = true;
-        if replacement {
-            self.observed = None;
-            self.dirty = false;
-            self.conflict = false;
-            self.needs_control_sync = false;
-        }
-        self.pending = false;
-        self.pending_generation = None;
-    }
-
-    pub fn local_edit(&mut self) {
-        self.generation = self.generation.wrapping_add(1);
-        self.dirty = true;
-        if self.observed.is_none() {
-            self.conflict = true;
-        }
-    }
-
-    pub fn accept_status(
-        &mut self,
-        id: &str,
-        document_revision: u64,
-        revision: u64,
-        selection: Option<OrdinaryProcessSelection>,
-    ) -> bool {
-        if self.pending || id != self.document_id || document_revision != self.document_revision {
-            return false;
-        }
-        let next = ObservedSelection {
-            revision,
-            selection,
-        };
-        if self.observed.is_some_and(|current| {
-            revision < current.revision
-                || (revision == current.revision && selection != current.selection)
-        }) {
-            return false;
-        }
-        let refreshed = std::mem::replace(&mut self.source_refresh_pending, false);
-        if self.observed == Some(next) {
-            return refreshed;
-        }
-        if self.dirty {
-            // Preserve the revision from which this local draft began. A newer
-            // shared revision must be reviewed, never used to bless this draft.
-            self.conflict = true;
-            return true;
-        }
-        self.observed = Some(next);
-        self.needs_control_sync = true;
-        self.generation = self.generation.wrapping_add(1);
-        true
-    }
-
-    pub fn prepare_plan(
-        &self,
-        local: OrdinaryProcessSelection,
-    ) -> Result<(u64, OrdinaryProcessSelection, bool), &'static str> {
-        if self.source_refresh_pending {
-            return Err("Wait for current Process selection");
-        }
-        if self.conflict {
-            return Err("The selection changed; check it in the editor");
-        }
-        let observed = self.observed.ok_or("Wait for current Process selection")?;
-        if self.needs_control_sync {
-            return Err("Wait for the selection to load");
-        }
-        if self.dirty {
-            return Ok((observed.revision, local, true));
-        }
-        match observed.selection {
-            Some(selection) if selection == local => Ok((observed.revision, selection, false)),
-            Some(_) => Err("Process settings changed; check them in the editor"),
-            None => Ok((observed.revision, local, true)),
-        }
-    }
-
-    pub fn begin_prepare(&mut self) -> u64 {
-        self.pending = true;
-        self.pending_generation = Some(self.generation);
-        self.generation
-    }
-
-    pub fn finish_prepare(&mut self, generation: u64) -> bool {
-        if self.pending_generation != Some(generation) {
-            return false;
-        }
-        self.pending = false;
-        self.pending_generation = None;
-        true
-    }
-
-    pub fn accepted(
-        &mut self,
-        generation: u64,
-        revision: u64,
-        selection: OrdinaryProcessSelection,
-    ) -> bool {
-        if generation != self.generation {
-            return false;
-        }
-        self.observed = Some(ObservedSelection {
-            revision,
-            selection: Some(selection),
-        });
-        self.dirty = false;
-        self.conflict = false;
-        self.needs_control_sync = false;
-        true
-    }
-
-    pub fn use_shared(
-        &mut self,
-        id: &str,
-        document_revision: u64,
-        revision: u64,
-        selection: Option<OrdinaryProcessSelection>,
-    ) -> bool {
-        if id != self.document_id || document_revision != self.document_revision || self.pending {
-            return false;
-        }
-        self.observed = Some(ObservedSelection {
-            revision,
-            selection,
-        });
-        self.source_refresh_pending = false;
-        self.dirty = false;
-        self.conflict = false;
-        self.needs_control_sync = true;
-        self.generation = self.generation.wrapping_add(1);
-        true
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lasercraft::transport::upload_session::ProcessingElapsedBasis;
     use lasercraft::transport::upload_session::ProcessingElapsedObservation;
     use lasercraft::{
         job::MaterialCategory,
         process_preparation::{ProcessMaterialSelection, ProcessPlacementSelection},
         score::PlanarTranslation,
     };
+    use lasercraft_ui_model::process::processing_elapsed_label;
 
     #[test]
     fn repeat_requires_exact_known_terminal_identity() {

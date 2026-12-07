@@ -8,4 +8,5 @@ pub mod layers;
 pub mod layout;
 pub mod objects;
 pub mod panels;
+pub mod process;
 pub mod text;
