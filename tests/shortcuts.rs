@@ -70,7 +70,8 @@ fn shortcut_commands_rebind_refuse_conflicts_list_and_reset() {
 }
 
 #[test]
-fn panel_layout_commands_hide_swap_persist_and_refuse_unknown_panels() {
+fn panel_layout_commands_move_persist_and_refuse_unknown_panels() {
+    use lasercraft::panels::{Dock, Panel, PanelLayout, Target};
     let path = std::env::temp_dir().join(format!(
         "lc-panels-{}-{:?}.json",
         std::process::id(),
@@ -79,16 +80,25 @@ fn panel_layout_commands_hide_swap_persist_and_refuse_unknown_panels() {
     let _ = std::fs::remove_file(&path);
     let owner = SessionOwner::new_with_preferences(path.clone()).unwrap();
     let handle = owner.client();
-    let layout = json!({"hidden":["properties"],"swapped":true});
+    let mut layout = PanelLayout::default();
+    layout
+        .move_panel(
+            Panel::History,
+            Target::Tab {
+                dock: Dock::Right,
+                group: 0,
+            },
+        )
+        .unwrap();
+    layout.set_open(Panel::Properties, false);
+    let layout = serde_json::to_value(&layout).unwrap();
     let reply = handle.action("set_panel_layout", json!({ "layout": layout }), false);
     assert!(reply.ok, "{reply:?}");
     assert_eq!(reply.result.unwrap()["panel_layout"], layout);
-    let reply = handle.action(
-        "set_panel_layout",
-        json!({"layout":{"hidden":["toolbox"]}}),
-        false,
-    );
-    assert_eq!(reply.code.as_deref(), Some("invalid_arguments"));
+    for refused in [json!({"hidden":["toolbox"]}), json!({"swapped":true})] {
+        let reply = handle.action("set_panel_layout", json!({ "layout": refused }), false);
+        assert_eq!(reply.code.as_deref(), Some("invalid_arguments"));
+    }
 
     let restarted = SessionOwner::new_with_preferences(path.clone()).unwrap();
     let read = restarted
@@ -97,9 +107,13 @@ fn panel_layout_commands_hide_swap_persist_and_refuse_unknown_panels() {
         .result
         .unwrap();
     assert_eq!(read["panel_layout"], layout);
+    // `{}` is the default layout.
     let reply = restarted
         .client()
         .action("set_panel_layout", json!({"layout":{}}), false);
-    assert_eq!(reply.result.unwrap()["panel_layout"], json!({}));
+    assert_eq!(
+        reply.result.unwrap()["panel_layout"],
+        serde_json::to_value(PanelLayout::default()).unwrap()
+    );
     let _ = std::fs::remove_file(&path);
 }

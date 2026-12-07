@@ -1,0 +1,7 @@
+//! View models for the editor that do not depend on GPUI: which panels
+//! exist, where each one sits and how big the docks are. The GPUI layer only
+//! lays these out and turns pointer input into calls on them, so the layout
+//! rules are tested here with plain unit tests and can be driven from the CLI
+//! and MCP without a window.
+pub mod layout;
+pub mod panels;

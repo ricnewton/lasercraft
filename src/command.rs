@@ -1116,10 +1116,12 @@ commands! {
     /// chords. A file with clashing or unknown entries is refused and the current shortcuts stay.
     /// The editor window does this by itself when the file changes. No document guards.
     ReloadKeymap(NoArgs) = SET.attached(),
-    /// Show, hide or swap the editor's side panels: `hidden` lists collapsed panels ("objects",
-    /// "properties") and `swapped` puts Objects on the right and Properties on the left. Replaces
-    /// the whole layout ({} is the default) and is saved as an application preference. Read it
-    /// back as application_preferences' panel_layout. No document guards.
+    /// Arrange the editor's panels ("objects", "history", "properties"): `left`, `right` and
+    /// `bottom` docks each hold `groups` of tabbed panels split along the dock plus a `size` in
+    /// pixels, `floating` panels sit over the canvas and `hidden` lists closed panels. Replaces the
+    /// whole layout; parts left out take their defaults ({} is the default layout). Saved as an
+    /// application preference; read it back as application_preferences' panel_layout. No
+    /// document guards.
     SetPanelLayout(PanelLayoutArgs) = SET.attached(),
     /// List every editor action of the attached window (the menus, shortcuts and command palette
     /// share them): id such as "edit.undo", label, category, whether it can run now and why not,

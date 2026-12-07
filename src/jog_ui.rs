@@ -7,7 +7,7 @@ use super::*;
 pub(super) struct JogDrag;
 
 /// Nothing follows the pointer: the panel itself moves.
-struct NoGhost;
+pub(super) struct NoGhost;
 impl Render for NoGhost {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
