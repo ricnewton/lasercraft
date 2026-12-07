@@ -823,16 +823,38 @@ impl Studio {
 pub(super) struct PanelWindow {
     studio: Entity<Studio>,
     panel: Panel,
-    _studio_changed: Subscription,
+    _subscriptions: [Subscription; 2],
 }
 
 impl PanelWindow {
-    fn new(studio: Entity<Studio>, panel: Panel, cx: &mut Context<Self>) -> Self {
-        let _studio_changed = cx.observe(&studio, |_, _, cx| cx.notify());
+    fn new(
+        studio: Entity<Studio>,
+        panel: Panel,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let studio_changed = cx.observe(&studio, |_, _, cx| cx.notify());
+        // A resized window keeps its size across restarts.
+        let resized = cx.observe_window_bounds(window, |this: &mut Self, window, cx| {
+            let size = window.viewport_size();
+            let panel = this.panel;
+            this.studio.update(cx, |s, cx| {
+                let Some(f) = s.panels.windowed().find(|f| f.panel == panel) else {
+                    return;
+                };
+                let (width, height) = (f32::from(size.width), f32::from(size.height));
+                if (f.width - width).abs() < 1. && (f.height - height).abs() < 1. {
+                    return;
+                }
+                let mut next = s.panels.clone();
+                next.set_float_bounds(panel, f.x, f.y, width, height);
+                s.set_panel_layout(next, cx);
+            });
+        });
         Self {
             studio,
             panel,
-            _studio_changed,
+            _subscriptions: [studio_changed, resized],
         }
     }
 }
@@ -842,9 +864,22 @@ impl Render for PanelWindow {
         let panel = self.panel;
         let dark = self.studio.read(cx).appearance;
         theme::apply(theme::is_dark(dark, window.appearance()), cx);
-        let body = self.studio.update(cx, |s, cx| s.panel_body(panel, cx));
+        // The Objects tree's menu and rename box open where the tree is.
+        let (body, overlays) = self.studio.update(cx, |s, cx| {
+            let mut overlays: Vec<AnyElement> = Vec::new();
+            if panel == Panel::Objects {
+                if s.object_tree.input.is_some() {
+                    overlays.push(s.object_rename_popover(cx).into_any_element());
+                }
+                if s.object_tree.menu.is_some() {
+                    overlays.push(s.object_tree_menu(window, cx).into_any_element());
+                }
+            }
+            (s.panel_body(panel, cx), overlays)
+        });
         let studio = self.studio.downgrade();
         div()
+            .relative()
             .size_full()
             .flex()
             .flex_col()
@@ -894,10 +929,16 @@ impl Render for PanelWindow {
                     .overflow_hidden()
                     .child(body),
             )
+            .children(overlays)
     }
 }
 
 impl Studio {
+    /// Whether `panel` is in a window of its own.
+    pub(super) fn panel_in_window(&self, panel: Panel) -> bool {
+        self.panels.windowed().any(|f| f.panel == panel)
+    }
+
     /// Puts a panel back in the dock it belongs to by default.
     pub(super) fn dock_back(&mut self, panel: Panel, cx: &mut Context<Self>) {
         let dock = panel.spec().default_dock;
@@ -978,7 +1019,7 @@ fn open_panel_window(studio: Entity<Studio>, f: lasercraft::panels::Floating, cx
             });
             true
         });
-        cx.new(|cx| PanelWindow::new(view, panel, cx))
+        cx.new(|cx| PanelWindow::new(view, panel, window, cx))
     });
     studio.update(cx, |s, cx| match opened {
         // The layout may have moved the panel out while the window opened.

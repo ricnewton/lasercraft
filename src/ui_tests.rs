@@ -7528,6 +7528,29 @@ fn a_panel_opens_in_its_own_window_and_docks_back_when_it_closes(cx: &mut TestAp
     let handle = view.read_with(cx, |s, _| s.panel_windows[&Panel::Objects].unwrap());
     let mut window_cx = VisualTestContext::from_window(handle, cx);
     window_cx.run_until_parked();
+
+    // The tree's right-click menu opens in the Objects window, not the main one.
+    let id = view.read_with(cx, |s, _| s.document.shapes[0].id());
+    let toggle: &'static str = format!(
+        "object-visible-{:?}",
+        lasercraft::composition::SelectionTarget::Shape { id }
+    )
+    .leak();
+    let at = bounds(&mut window_cx, toggle).center();
+    window_cx.simulate_mouse_down(at, MouseButton::Right, Modifiers::none());
+    window_cx.simulate_mouse_up(at, MouseButton::Right, Modifiers::none());
+    window_cx.run_until_parked();
+    bounds(&mut window_cx, "object-menu");
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("object-menu").is_none());
+
+    // A resized window keeps its new size in the layout.
+    window_cx.simulate_resize(size(px(330.), px(500.)));
+    settle(cx, &view, "objects window size saved", |s| {
+        s.panels
+            .windowed()
+            .any(|f| f.panel == Panel::Objects && f.width == 330. && f.height == 500.)
+    });
     assert!(window_cx.simulate_close());
     settle(cx, &view, "objects docked", |s| {
         s.panels.dock_of(Panel::Objects) == Some(Dock::Left) && s.panel_windows.is_empty()

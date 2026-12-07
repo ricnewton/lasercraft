@@ -22981,12 +22981,14 @@ impl Render for Studio {
             .when(self.rename.is_some(), |root| {
                 root.child(self.rename_overlay(cx))
             })
-            .when(self.object_tree.input.is_some(), |root| {
-                root.child(self.object_rename_popover(cx))
-            })
-            .when(self.object_tree.menu.is_some(), |root| {
-                root.child(self.object_tree_menu(window, cx))
-            })
+            .when(
+                self.object_tree.input.is_some() && !self.panel_in_window(Panel::Objects),
+                |root| root.child(self.object_rename_popover(cx)),
+            )
+            .when(
+                self.object_tree.menu.is_some() && !self.panel_in_window(Panel::Objects),
+                |root| root.child(self.object_tree_menu(window, cx)),
+            )
             .when(self.sheets.dialog.is_some(), |root| {
                 root.child(self.sheet_overlay(window, cx))
             })
