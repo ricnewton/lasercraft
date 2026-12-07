@@ -572,7 +572,12 @@ fn run(args: Args) -> Result<()> {
         return Err(err("software Vulkan ICD missing"));
     }
     let interfaces = check_namespace()?;
-    let runtime = repository.join(format!(".w{:04x}", rand::rng().random::<u16>()));
+    let runtime_name = format!(".w{:04x}", rand::rng().random::<u16>());
+    let mut runtime = repository.join(&runtime_name);
+    if socket_bytes(&runtime) > 107 {
+        // Deep checkouts (CI runners) need a short socket directory elsewhere.
+        runtime = Path::new("/tmp").join(format!("lc{runtime_name}"));
+    }
     if socket_bytes(&runtime) > 107 || runtime.join("bus").as_os_str().as_bytes().len() > 107 {
         return Err(err("private Unix socket path exceeds 107 bytes"));
     }

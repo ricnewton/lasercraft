@@ -51,7 +51,7 @@ fn dummy_links_available() -> bool {
 }
 fn corpus(name: &str) -> Value {
     serde_json::from_slice(
-        &std::fs::read(Path::new(ROOT).join("docs/protocol/simulator").join(name)).unwrap(),
+        &std::fs::read(Path::new(ROOT).join("tests/fixtures/protocol").join(name)).unwrap(),
     )
     .unwrap()
 }

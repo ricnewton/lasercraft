@@ -66,7 +66,7 @@ Time budgets warn, because shared runners are noisy; size budgets fail.
 | Test build with cached dependencies | 15 min | `nightly.yml` |
 | Full test suite (nextest) | 20 min | `nightly.yml` |
 | Test rebuild after touching `src/lib.rs` | 5 min | `nightly.yml` |
-| `lasercraft-cli` and `lasercraft-mcp` release binaries | 22 MB each | `nightly.yml` |
+| `lasercraft-cli` and `lasercraft-mcp` release binaries (stripped) | 24 MB each | `nightly.yml` |
 
 A PR that adds a dependency states its build-time and binary-size cost in the
 description. Lower a limit when the measured value stays well under it.
