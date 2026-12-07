@@ -143,16 +143,25 @@ impl ProjectPersistence for FilesystemProjectPersistence {
                 .open(&temporary)
             {
                 Ok(file) => {
-                    // Saving over a project keeps its permissions.
-                    if let Ok(existing) = fs::metadata(destination) {
-                        file.set_permissions(existing.permissions())?;
-                    }
-                    return Ok(Box::new(FilesystemStage {
+                    let stage = FilesystemStage {
                         file: Some(file),
                         temporary,
                         destination: destination.to_path_buf(),
                         committed: false,
-                    }));
+                    };
+                    // Saving over a project keeps its permissions. A directory's
+                    // are not a file's (Windows refuses its attributes), and the
+                    // rename refuses that destination anyway.
+                    if let Ok(existing) = fs::metadata(destination)
+                        && existing.is_file()
+                    {
+                        stage
+                            .file
+                            .as_ref()
+                            .expect("new stage")
+                            .set_permissions(existing.permissions())?;
+                    }
+                    return Ok(Box::new(stage));
                 }
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
                 Err(error) => return Err(error),
