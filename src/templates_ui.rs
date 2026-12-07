@@ -69,7 +69,7 @@ impl Studio {
             .child(div().flex().justify_between().child("Templates")
                 .child(div().id("templates-close").track_focus(&self.template_controls[0]).tab_stop(true).focus_visible(|s| s.bg(rgb(palette().accent_soft))).cursor_pointer().child("Close")
                     .on_click(cx.listener(|this, _, _, cx| { this.templates_open = false; cx.notify(); }))))
-            .child(div().text_size(px(12.)).text_color(rgb(palette().text_muted)).child("Editable starters added to this canvas. Existing artwork stays; Undo removes the addition. All paths start as Score. Ungroup to set individual operations; choose material before Process. Fabrication and fit are unqualified."));
+            .child(div().text_size(px(12.)).text_color(rgb(palette().text_muted)).child("Editable starters added to this canvas. Existing artwork stays; Undo removes the addition. Each path starts as Cut, Score or Engrave; pick a material, then Process. Fabrication and fit are unqualified."));
         for (index, template) in lasercraft::templates::TEMPLATES.iter().enumerate() {
             static PREVIEWS: std::sync::OnceLock<Vec<std::sync::Arc<Image>>> =
                 std::sync::OnceLock::new();
