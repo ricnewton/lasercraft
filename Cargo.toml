@@ -155,6 +155,14 @@ opt-level = 2
 [profile.dev.package.lasercraft-plan]
 opt-level = 2
 
+# Release rebuilds of the app after a GUI edit take ~30 s on 32 cores, almost
+# all of it compiling the large `lasercraft` crate; linking is under 1 s and
+# more codegen units or opt-level 2 do not help. Incremental reuse cuts this to
+# ~21 s. Only workspace crates build incrementally, and CI turns it off with
+# CARGO_INCREMENTAL=0.
+[profile.release]
+incremental = true
+
 [profile.test]
 debug = "line-tables-only"
 
