@@ -10679,7 +10679,12 @@ impl Studio {
                 } else {
                     self.message.clear();
                     self.preview_revision = Some((guard.document_id, guard.revision));
-                    self.preview_playback = Some(preview_ui::Playback::new(&geometry.outlines));
+                    self.preview_playback = Some(preview_ui::Playback::new(
+                        geometry
+                            .outlines
+                            .iter()
+                            .flat_map(|outline| &outline.contours),
+                    ));
                     self.preview_geometry = Some(geometry);
                     self.scene = Scene::Preview;
                 }
