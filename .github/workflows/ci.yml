@@ -26,6 +26,8 @@ jobs:
     steps:
       - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
+      # Prebuilt, so bootstrap-ubuntu.sh skips compiling it (about 6 min).
+      - uses: taiki-e/install-action@nextest
       - run: ./scripts/bootstrap-ubuntu.sh
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
