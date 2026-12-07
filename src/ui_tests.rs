@@ -7172,6 +7172,52 @@ fn canvas_context_menu_lists_registry_actions_that_apply(cx: &mut TestAppContext
 }
 
 #[gpui::test]
+fn attached_sessions_arrange_the_panels_and_read_the_layout(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Dock, Panel, Toolbar, ToolbarPlace};
+    let path = std::env::temp_dir().join(format!(
+        "lc-ui-panel-cmds-{}-{:?}.json",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_file(&path);
+    let owner = lasercraft::session::SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
+    let handle = view.read_with(cx, |s, _| s.handle.clone());
+    let reply = handle.action(
+        "move_panel",
+        json!({"panel": "history", "target": {"kind": "split", "dock": "bottom", "index": 0}}),
+        false,
+    );
+    assert!(reply.ok, "{reply:?}");
+    let reply = handle.action("close_panel", json!({"panel": "properties"}), false);
+    assert!(reply.ok, "{reply:?}");
+    let reply = handle.action(
+        "move_toolbar",
+        json!({"toolbar": "selection", "place": "float"}),
+        false,
+    );
+    assert!(reply.ok, "{reply:?}");
+    settle(cx, &view, "window follows the commands", |s| {
+        s.panels.dock_of(Panel::History) == Some(Dock::Bottom)
+            && !s.panels.is_open(Panel::Properties)
+            && s.panels.toolbars.get(Toolbar::Selection) == ToolbarPlace::Float
+    });
+    cx.run_until_parked();
+    bounds(cx, "dock-bottom");
+    assert!(cx.debug_bounds("dock-right").is_none());
+    assert!(cx.debug_bounds("top-strip").is_none());
+
+    let state = handle.action("ui_state", json!({}), false).result.unwrap();
+    assert_eq!(state["panels"], json!(["objects", "history"]));
+    assert_eq!(
+        state["panel_layout"]["bottom"]["groups"][0]["panels"],
+        json!(["history"])
+    );
+    assert_eq!(state["panel_layout"]["toolbars"]["selection"], "float");
+    let _ = std::fs::remove_file(&path);
+}
+
+#[gpui::test]
 fn attached_sessions_read_ui_state_and_run_window_actions(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Studio::new_with_fixture(false));
     draw_rectangle(cx, &view);

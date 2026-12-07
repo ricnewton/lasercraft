@@ -483,6 +483,10 @@ impl SessionState {
                 | Command::ResetShortcuts(_)
                 | Command::ReloadKeymap(_)
                 | Command::SetPanelLayout(_)
+                | Command::OpenPanel(_)
+                | Command::ClosePanel(_)
+                | Command::MovePanel(_)
+                | Command::MoveToolbar(_)
                 | Command::SetSnapping(_)
                 | Command::SetGuides(_)
                 | Command::SetAutosave(_)
@@ -547,6 +551,35 @@ impl SessionState {
                     .library
                     .preferences
                     .set_panel_layout(args.layout)
+                    .map(|value| json!(value)),
+                Command::OpenPanel(args) => self
+                    .library
+                    .preferences
+                    .edit_panel_layout(|layout| {
+                        layout.set_open(args.panel, true);
+                        Ok(())
+                    })
+                    .map(|value| json!(value)),
+                Command::ClosePanel(args) => self
+                    .library
+                    .preferences
+                    .edit_panel_layout(|layout| {
+                        layout.set_open(args.panel, false);
+                        Ok(())
+                    })
+                    .map(|value| json!(value)),
+                Command::MovePanel(args) => self
+                    .library
+                    .preferences
+                    .edit_panel_layout(|layout| layout.move_panel(args.panel, args.target))
+                    .map(|value| json!(value)),
+                Command::MoveToolbar(args) => self
+                    .library
+                    .preferences
+                    .edit_panel_layout(|layout| {
+                        layout.toolbars.set(args.toolbar, args.place);
+                        Ok(())
+                    })
                     .map(|value| json!(value)),
                 Command::ReloadKeymap(_) => self
                     .library

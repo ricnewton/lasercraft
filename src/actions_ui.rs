@@ -533,6 +533,10 @@ impl Studio {
             "focus": focus,
             "open": open,
             "menu": self.editor_menu.map(|menu| format!("{menu:?}")),
+            "panels": lasercraft::panels::Panel::all()
+                .filter(|panel| self.panels.is_visible(*panel))
+                .collect::<Vec<_>>(),
+            "panel_layout": self.panels,
             "selected_objects": self.selection.observed.targets.len(),
             "message": self.message,
             "last_action": self.last_ui_action,
