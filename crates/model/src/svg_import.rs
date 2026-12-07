@@ -1097,7 +1097,7 @@ fn leaf_cost(leaf: &SvgGeometry) -> usize {
 }
 
 /// One compound outline from the contours of a path with several subpaths.
-fn compound_leaf(contours: Vec<SvgGeometry>) -> Result<SvgGeometry, SvgImportError> {
+pub(crate) fn compound_leaf(contours: Vec<SvgGeometry>) -> Result<SvgGeometry, SvgImportError> {
     let contours = contours
         .into_iter()
         .map(|leaf| {
