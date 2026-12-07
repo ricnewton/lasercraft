@@ -579,6 +579,16 @@ impl Preferences {
         next.panel_layout = layout;
         self.store(next)
     }
+    /// Changes the saved panel layout; a refused edit changes nothing.
+    pub(crate) fn edit_panel_layout(
+        &mut self,
+        edit: impl FnOnce(&mut PanelLayout) -> Result<(), String>,
+    ) -> Result<PreferenceSnapshot, ActionError> {
+        let mut next = self.snapshot();
+        edit(&mut next.panel_layout)
+            .map_err(|refusal| ActionError::new("invalid_arguments", refusal))?;
+        self.store(next)
+    }
     pub(crate) fn set_appearance(
         &mut self,
         appearance: Appearance,

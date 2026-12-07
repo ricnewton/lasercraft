@@ -3,6 +3,7 @@
 //! command palette and the cheat sheet all go through here.
 use super::*;
 use lasercraft::keymap::{Action, Category, Chord, KeyContext};
+use lasercraft::panels::Preset;
 use lasercraft::path_ops::BooleanOperation;
 
 /// The menu entry id that runs `action`, for actions the menus already
@@ -94,6 +95,8 @@ pub(super) fn menu_id(action: Action) -> Option<&'static str> {
         | A::DockSelectionToolbar
         | A::SwapPanels
         | A::ResetLayout
+        | A::CompactLayout
+        | A::WideLayout
         | A::ConnectDevice
         | A::HomeDevice
         | A::MoveHead
@@ -205,6 +208,8 @@ impl Studio {
             | A::DockSelectionToolbar
             | A::SwapPanels => true,
             A::ResetLayout => self.panels != Default::default(),
+            A::CompactLayout => self.panels != Preset::Compact.layout(),
+            A::WideLayout => self.panels != Preset::Wide.layout(),
             A::ConnectDevice => self.selection_blocker().is_none(),
             A::HomeDevice | A::MoveHead | A::MarkArea | A::Preview | A::Framing | A::Process => {
                 self.editor_activity_blocker(false).is_none()
@@ -443,6 +448,8 @@ impl Studio {
                 self.set_panel_layout(layout, cx);
             }
             A::ResetLayout => self.set_panel_layout(Default::default(), cx),
+            A::CompactLayout => self.set_panel_layout(Preset::Compact.layout(), cx),
+            A::WideLayout => self.set_panel_layout(Preset::Wide.layout(), cx),
             A::AlignLeft
             | A::AlignHorizontalCenter
             | A::AlignRight
@@ -533,6 +540,10 @@ impl Studio {
             "focus": focus,
             "open": open,
             "menu": self.editor_menu.map(|menu| format!("{menu:?}")),
+            "panels": lasercraft::panels::Panel::all()
+                .filter(|panel| self.panels.is_visible(*panel))
+                .collect::<Vec<_>>(),
+            "panel_layout": self.panels,
             "selected_objects": self.selection.observed.targets.len(),
             "message": self.message,
             "last_action": self.last_ui_action,

@@ -186,6 +186,8 @@ actions! {
     DockSelectionToolbar "view.dock_selection_toolbar" [] "Dock selection toolbar at the top" View Editor [],
     SwapPanels "view.swap_panels" [] "Swap side panels" View Editor [],
     ResetLayout "view.reset_layout" [] "Reset panel layout" View Editor [],
+    CompactLayout "view.compact_layout" [] "Compact layout for small windows" View Editor [],
+    WideLayout "view.wide_layout" [] "Wide layout for big screens" View Editor [],
     EditMenu "view.edit_menu" ["edit_menu"] "Open the Edit menu" View Global ["alt-e"],
     ShowMenuBar "view.menu_bar" [] "Open the menu bar" View Global ["f10"],
     TextTool "tools.text" ["text_tool"] "Text tool" Tools Canvas ["t"],
