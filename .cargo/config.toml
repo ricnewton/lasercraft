@@ -9,3 +9,7 @@ LIBRARY_PATH = { value = ".cargo/native-libs", relative = true }
 
 [alias]
 xtask = "run --locked --package xtask --"
+
+# Windows gives the main thread 1 MB of stack; Linux and macOS give 8 MB.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "link-arg=/STACK:8388608"]

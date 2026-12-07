@@ -6237,7 +6237,12 @@ pub mod tests {
             let until = Instant::now() + Duration::from_secs(3);
             let tcp = loop {
                 match listener.accept() {
-                    Ok((tcp, _)) => break tcp,
+                    Ok((tcp, _)) => {
+                        break {
+                            tcp.set_nonblocking(false).unwrap();
+                            tcp
+                        };
+                    }
                     Err(e)
                         if e.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < until =>
                     {

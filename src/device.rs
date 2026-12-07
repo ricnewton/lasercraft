@@ -7176,9 +7176,8 @@ fn prepare_read(
     prepare_read_with(
         profile,
         |bytes| {
-            File::open("/dev/urandom")
-                .and_then(|mut f| f.read_exact(bytes))
-                .map_err(|_| PublicFailure::internal("random_unavailable"))
+            rand::fill(bytes);
+            Ok(())
         },
         now_ms,
     )

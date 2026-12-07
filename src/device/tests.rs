@@ -4706,6 +4706,7 @@ fn guest_production_controller_connect_runtime_mismatch_retires_without_extra_se
                 Err(e) => panic!("synthetic accept {e}"),
             }
         };
+        tcp.set_nonblocking(false).unwrap();
         tcp.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
         tcp.set_write_timeout(Some(Duration::from_secs(2))).unwrap();
         let config = rustls::ServerConfig::builder_with_provider(Arc::new(

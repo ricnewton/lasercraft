@@ -260,6 +260,11 @@ impl SessionServer {
                                 if stop_accept.load(Ordering::Relaxed) {
                                     break;
                                 }
+                                // Windows sockets inherit the listener's
+                                // non-blocking mode; clients use blocking I/O.
+                                if stream.set_nonblocking(false).is_err() {
+                                    continue;
+                                }
                                 if active.fetch_add(1, Ordering::AcqRel) >= MAX_CLIENTS {
                                     active.fetch_sub(1, Ordering::AcqRel);
                                     continue;

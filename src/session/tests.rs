@@ -1761,6 +1761,7 @@ fn prepared_preview_poll_distinguishes_busy_from_absent() {
     assert!(matches!(handle.try_prepared_preview_data(), Some(None)));
 }
 use super::*;
+use std::io::Read;
 
 fn upload_context() -> PlanarJobContext {
     PlanarJobContext {
