@@ -95,6 +95,11 @@ impl Builder {
         points.push(points[0].clone());
         self.new_id("add_path", json!({"points":points}))
     }
+    /// An open line through the points.
+    pub fn line(&mut self, points: &[(f64, f64)]) -> Result<u64> {
+        let points: Vec<_> = points.iter().map(|&(x, y)| json!({"x":x,"y":y})).collect();
+        self.new_id("add_path", json!({"points":points}))
+    }
     /// Text in `family`, centred on `cx` with its baseline at `baseline`.
     pub fn text(
         &mut self,
