@@ -1669,6 +1669,8 @@ struct Studio {
     material_test: Option<material_test_ui::MaterialTestDialog>,
     applications_open: bool,
     generator: Option<generator_ui::GeneratorDialog>,
+    /// The last box created; Box opens with it, on its next sheet.
+    last_box: Option<lasercraft::generators::BoxParams>,
     nesting: Option<nesting_ui::NestingDialog>,
     /// The cut list layer whose settings are open.
     /// The Objects panel shows only this operation's objects; Ctrl+A then
@@ -4573,6 +4575,7 @@ impl Studio {
             material_test: None,
             applications_open: false,
             generator: None,
+            last_box: None,
             nesting: None,
             objects_filter: None,
             layer_menu_open: false,

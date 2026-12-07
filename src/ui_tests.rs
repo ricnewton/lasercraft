@@ -4647,7 +4647,7 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
         studio.generator.is_none() && studio.document.shapes.len() == 5
     });
     let handle = view.read_with(cx, |studio, _| {
-        assert_eq!(studio.message, "Box added; Undo removes it");
+        assert_eq!(studio.message, "Box added, set to Cut; Undo removes it");
         studio.handle.clone()
     });
     let document = handle.document();
@@ -4658,6 +4658,80 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
             id: document.groups[0].id
         }]
     );
+}
+
+#[gpui::test]
+fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext) {
+    use lasercraft::generators::{BoxParams, Generator};
+    let (view, cx) = open(cx, Studio::new());
+    let type_into = |cx: &mut VisualTestContext, field: usize, text: &str| {
+        click(cx, &format!("generator-field-{field}"));
+        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_input(text);
+    };
+    click(cx, "rail-9");
+    click(cx, "applications-box");
+    // A shoe-cleaner-sized open box with a divider each way: too big for
+    // one bed, so Create adds the first sheet of parts.
+    for (field, text) in [(0, "250"), (1, "150"), (2, "100"), (6, "1"), (7, "1")] {
+        type_into(cx, field, text);
+    }
+    click(cx, "generator-open_top");
+    let params = BoxParams {
+        width_mm: 250.,
+        depth_mm: 150.,
+        height_mm: 100.,
+        open_top: true,
+        width_dividers: 1,
+        depth_dividers: 1,
+        ..BoxParams::default()
+    };
+    let (first, sheets) = Generator::Box(params.clone()).parts((300., 300.)).unwrap();
+    assert!(sheets > 1);
+    click(cx, "generator-create");
+    settle(cx, &view, "first sheet added", |studio| {
+        studio.generator.is_none() && studio.document.shapes.len() == first.len()
+    });
+    let handle = view.read_with(cx, |studio, _| {
+        assert_eq!(
+            studio.message,
+            format!(
+                "Box sheet 1 of {sheets} added, set to Cut. For the next one, add a sheet and \
+                 open Box again"
+            )
+        );
+        studio.handle.clone()
+    });
+    let document = handle.document();
+    assert!(document.processing_settings.iter().all(|binding| {
+        binding.active_operation == lasercraft::material_context::VectorOperation::Cut
+    }));
+    let names: Vec<_> = document
+        .object_names
+        .iter()
+        .map(|n| n.name.as_str())
+        .collect();
+    assert!(
+        names.contains(&first[0].name) && names.contains(&"Box"),
+        "{names:?}"
+    );
+    // Box opens again with the same box, on the next sheet.
+    click(cx, "rail-9");
+    click(cx, "applications-box");
+    view.read_with(cx, |studio, _| {
+        let dialog = studio.generator.as_ref().expect("dialog open");
+        assert_eq!(
+            dialog.generator,
+            Generator::Box(BoxParams { sheet: 2, ..params })
+        );
+    });
+    // Too many dividers for the width keep the dialog open with the reason.
+    type_into(cx, 6, "40");
+    click(cx, "generator-create");
+    view.read_with(cx, |studio, _| {
+        let error = studio.generator.as_ref().unwrap().error.clone().unwrap();
+        assert!(error.contains("dividers leave compartments"), "{error}");
+    });
 }
 
 #[gpui::test]

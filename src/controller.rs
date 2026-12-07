@@ -2251,16 +2251,19 @@ impl Controller {
         Ok(ids)
     }
 
-    /// Add a generated box, puzzle or tag as compound paths centred on
-    /// `center` (or the canvas), grouped when there are several, and select
-    /// it; one undoable edit. Returns the new shape ids.
+    /// Add a generated box, puzzle or tag as named compound paths set to
+    /// Cut, centred on `center` (or the canvas), grouped when there are
+    /// several, and select it; one undoable edit. Returns the new shape ids
+    /// and how many sheets the parts need (a box adds the sheet it asks for).
     pub fn generate(
         &mut self,
         generator: &crate::generators::Generator,
         center: Option<Point>,
-    ) -> Result<Vec<u64>, CompositionError> {
+    ) -> Result<(Vec<u64>, usize), CompositionError> {
         self.composition_edit()?;
-        let outlines = generator.outlines()?;
+        let (canvas_width, canvas_height) = (self.document.width_mm, self.document.height_mm);
+        let (parts, sheets) = generator.parts((canvas_width, canvas_height))?;
+        let outlines: Vec<_> = parts.iter().map(|part| &part.outline).collect();
         let invalid = |e: curves::CurveError| CompositionError::validation(e.to_string());
         if self.document.shapes.len() + outlines.len() > MAX_SHAPES {
             return Err(CompositionError::validation(format!(
@@ -2282,7 +2285,6 @@ impl Controller {
             (bounds.width, bounds.height) = (right - bounds.x, bottom - bounds.y);
         }
         let mut next = self.document().clone();
-        let (canvas_width, canvas_height) = (next.width_mm, next.height_mm);
         let center = center.unwrap_or(Point {
             x: canvas_width / 2.,
             y: canvas_height / 2.,
@@ -2304,15 +2306,29 @@ impl Controller {
             top - bounds.y,
         )))
         .map_err(invalid)?;
-        let mut ids = Vec::with_capacity(outlines.len());
-        for outline in outlines {
+        let mut ids = Vec::with_capacity(parts.len());
+        let name = |next: &mut Document, target, name: &str| {
+            next.object_names.push(crate::model::ObjectName {
+                target,
+                name: name.into(),
+            });
+        };
+        for part in parts {
             let id = next.next_id()?;
             next.shapes.push(Shape::Outline {
                 id,
-                outline,
+                outline: part.outline,
                 transform,
             });
+            name(&mut next, GroupMember::Shape { id }, part.name);
             ids.push(id);
+        }
+        // Ready to run: every outline cuts, with the sheet's cut settings.
+        self.initialize_new_vector_bindings(&mut next);
+        for binding in &mut next.processing_settings {
+            if ids.contains(&binding.shape_id) {
+                binding.active_operation = crate::material_context::VectorOperation::Cut;
+            }
         }
         let selection = if ids.len() > 1 {
             let id = next.next_group_id()?;
@@ -2320,12 +2336,13 @@ impl Controller {
                 id,
                 members: ids.iter().map(|&id| GroupMember::Shape { id }).collect(),
             });
+            name(&mut next, GroupMember::Group { id }, generator.title());
             SelectionTarget::Group { id }
         } else {
             SelectionTarget::Shape { id: ids[0] }
         };
         self.commit_composition(next, vec![selection], false)?;
-        Ok(ids)
+        Ok((ids, sheets))
     }
 
     /// Set the corner radius and style of the targeted rectangles in one history step.
