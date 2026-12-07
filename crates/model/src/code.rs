@@ -158,6 +158,12 @@ impl CodeSpec {
         })
     }
 
+    /// The dark modules row by row without the quiet zone, for drawing on
+    /// screen: (columns, rows, dark).
+    pub fn module_grid(&self) -> Result<(usize, usize, Vec<bool>), CodeError> {
+        self.modules().map(|m| (m.columns, m.rows, m.dark))
+    }
+
     /// The filled outline in modules, the symbol's top-left corner at the
     /// origin: runs of dark modules in a row become rectangles, rectangles
     /// spanning the same columns in following rows merge, and the result is

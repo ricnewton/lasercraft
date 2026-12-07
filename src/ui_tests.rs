@@ -8051,6 +8051,101 @@ fn bed_photo_is_marked_on_the_photo_and_shown_under_the_artwork(cx: &mut TestApp
     let _ = std::fs::remove_file(file);
 }
 
+/// "From phone…" shows a QR code for a page this computer serves; a photo
+/// the phone posts there is added and opens corner marking. A pasted photo
+/// and a file dropped on the panel go the same way.
+#[gpui::test]
+fn bed_photo_from_a_phone_paste_or_drop_opens_corner_marking(cx: &mut TestAppContext) {
+    use std::io::{Read, Write};
+    let (view, cx) = open(cx, Studio::new());
+    let png = |shade: u8| {
+        let mut bytes = Vec::new();
+        image::RgbaImage::from_pixel(80, 60, image::Rgba([shade, 120, 90, 255]))
+            .write_to(
+                &mut std::io::Cursor::new(&mut bytes),
+                image::ImageFormat::Png,
+            )
+            .unwrap();
+        bytes
+    };
+    let photo_hash = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |studio, _| {
+            studio
+                .document
+                .bed_photo
+                .as_ref()
+                .map(|photo| photo.asset.info.sha256.clone())
+        })
+    };
+    click(cx, "bed-photo-button");
+    // The button serves on the network address; a test machine may have
+    // none, so serve on loopback.
+    view.update(cx, |studio, cx| {
+        studio.start_phone_upload(std::net::Ipv4Addr::LOCALHOST.into(), cx);
+        cx.notify();
+    });
+    bounds(cx, "bed-photo-qr");
+    let url = view.read_with(cx, |studio, _| {
+        studio.bed_photo.phone.as_ref().unwrap().upload.url.clone()
+    });
+    let (host, token) = url.trim_start_matches("http://").split_once('/').unwrap();
+    // The phone's page sends the photo it took.
+    let photo = png(150);
+    let mut phone = std::net::TcpStream::connect(host).unwrap();
+    write!(
+        phone,
+        "POST /{token} HTTP/1.1\r\nHost: {host}\r\nContent-Length: {}\r\n\r\n",
+        photo.len()
+    )
+    .unwrap();
+    phone.write_all(&photo).unwrap();
+    let mut response = String::new();
+    phone.read_to_string(&mut response).unwrap();
+    assert!(response.starts_with("HTTP/1.1 200"), "{response}");
+    settle(cx, &view, "phone photo added and marking open", |studio| {
+        studio.document.bed_photo.is_some()
+            && studio.bed_photo.marking.is_some()
+            && studio.bed_photo.phone.is_none()
+    });
+    bounds(cx, "bed-photo-marker");
+    assert!(cx.debug_bounds("bed-photo-qr").is_none());
+    let from_phone = photo_hash(cx);
+    click(cx, "bed-photo-cancel");
+
+    cx.write_to_clipboard(gpui::ClipboardItem::new_image(&gpui::Image {
+        format: gpui::ImageFormat::Png,
+        bytes: png(60),
+        id: 0,
+    }));
+    click(cx, "bed-photo-paste");
+    settle(cx, &view, "pasted photo added and marking open", |studio| {
+        studio.bed_photo.marking.is_some()
+    });
+    let pasted = photo_hash(cx);
+    assert_ne!(pasted, from_phone);
+    click(cx, "bed-photo-cancel");
+
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/ui-bed-photo");
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join(format!("{}-dropped.png", std::process::id()));
+    std::fs::write(&file, png(20)).unwrap();
+    let position = center(cx, "bed-photo-panel");
+    cx.simulate_event(gpui::FileDropEvent::Entered {
+        position,
+        paths: gpui::ExternalPaths([file.clone()].into_iter().collect()),
+    });
+    cx.simulate_event(gpui::FileDropEvent::Submit { position });
+    cx.simulate_event(gpui::FileDropEvent::Ended);
+    settle(
+        cx,
+        &view,
+        "dropped photo added and marking open",
+        |studio| studio.bed_photo.marking.is_some(),
+    );
+    assert_ne!(photo_hash(cx), pasted);
+    let _ = std::fs::remove_file(file);
+}
+
 #[gpui::test]
 fn settings_switch_the_app_to_dark_and_keep_it(cx: &mut TestAppContext) {
     use lasercraft::app_preferences::Appearance;

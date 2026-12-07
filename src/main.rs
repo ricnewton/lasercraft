@@ -47,6 +47,7 @@ mod panels_ui;
 mod path_edit_ui;
 mod path_ops_ui;
 mod pen_ui;
+mod phone_photo;
 mod placement_ui;
 mod planning_ui;
 mod prepared_preview_ui;
