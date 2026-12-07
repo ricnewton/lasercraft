@@ -284,7 +284,10 @@ impl<'a> PdfImport<'a> {
                 "S" => self.paint(std::mem::take(&mut path), Paint::Stroke)?,
                 "f" | "F" | "B" | "b" | "f*" | "B*" | "b*" => {
                     path.close_all();
-                    let paint = match operator.ends_with('*') {
+                    // A stroke makes every subpath edge visible, so fill-and-stroke
+                    // keeps the drawn subpaths rather than the even-odd boundary.
+                    let stroked = operator.starts_with(['B', 'b']);
+                    let paint = match operator.ends_with('*') && !stroked {
                         true => Paint::EvenOdd,
                         false => Paint::NonZero,
                     };
@@ -673,6 +676,21 @@ pub(crate) mod tests {
         // Stroked, the same subpaths stay separate cut lines.
         let design = parse_pdf(&pdf(&format!("{outer} {same} S"), "")).unwrap();
         assert_eq!(design.leaves.len(), 2);
+        // Filled and stroked, every drawn edge shows, even with even-odd fill:
+        // two adjacent squares keep their shared dividing edge.
+        for op in ["B*", "b*"] {
+            let design = parse_pdf(&pdf(&format!("0 0 72 72 re 72 0 72 72 re {op}"), "")).unwrap();
+            let [SvgGeometry::Outline { outline }] = &design.leaves[..] else {
+                panic!("one compound outline expected for {op}")
+            };
+            let path = crate::path_ops::outline_path(outline, Default::default()).unwrap();
+            let contours = path
+                .elements()
+                .iter()
+                .filter(|el| matches!(el, kurbo::PathEl::MoveTo(_)))
+                .count();
+            assert_eq!(contours, 2, "{op}");
+        }
     }
 
     #[test]
