@@ -15,13 +15,6 @@ pub fn operation(document: &Document, id: u64) -> VectorOperation {
         .map(|binding| binding.active_operation)
         .unwrap_or(VectorOperation::Fill)
 }
-pub fn label(operation: VectorOperation) -> &'static str {
-    match operation {
-        VectorOperation::Score => "Score",
-        VectorOperation::Cut => "Cut",
-        VectorOperation::Fill => "Engrave",
-    }
-}
 /// Marker colour for an operation in the Objects panel.
 pub fn colour(operation: VectorOperation) -> u32 {
     match operation {
@@ -151,7 +144,7 @@ pub fn summary(document: &Document, targets: &[SelectionTarget]) -> String {
             .iter()
             .filter(|id| operation(document, **id) == op)
             .count();
-        (count > 0).then(|| format!("{count} {}", label(op)))
+        (count > 0).then(|| format!("{count} {}", op.label()))
     })
     .collect::<Vec<_>>()
     .join(" · ")

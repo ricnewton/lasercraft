@@ -44,10 +44,9 @@ impl Studio {
     pub(super) fn toggle_pan_tool(&mut self) {
         self.canvas_pan.tool = !self.canvas_pan.tool;
         self.message = if self.canvas_pan.tool {
-            "Pan: drag the canvas to move the view · Escape to stop"
+            Notice::progress("Pan: drag the canvas to move the view · Escape to stop")
         } else {
-            "Pan off"
-        }
-        .into();
+            Notice::done("Pan off")
+        };
     }
 }

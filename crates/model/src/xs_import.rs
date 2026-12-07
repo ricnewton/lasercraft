@@ -58,24 +58,22 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
         }
         files.insert(name, bytes);
     }
-    let json = |name: &str| -> Value {
-        files
-            .get(name)
-            .and_then(|b| serde_json::from_slice(b).ok())
-            .unwrap_or(Value::Null)
+    // `None` when the file is missing or damaged, told apart from present
+    // but empty values.
+    let json = |name: &str| -> Option<Value> {
+        files.get(name).and_then(|b| serde_json::from_slice(b).ok())
     };
-    let project = json("project.json");
+    let project = json("project.json").unwrap_or_default();
     let canvases = project["modules"]["canvases"]
         .as_array()
         .filter(|c| !c.is_empty())
         .ok_or(DesignError::Invalid)?
         .clone();
-    let profiles = json("profiles.json")["profiles"].clone();
+    let profiles = json("profiles.json").unwrap_or_default()["profiles"].clone();
     let device = project["activeDeviceId"]
         .as_str()
         .or_else(|| project["modules"]["devices"][0].as_str())
-        .map(|id| json(&format!("devices/device-{id}.json")))
-        .unwrap_or(Value::Null);
+        .and_then(|id| json(&format!("devices/device-{id}.json")));
     let mut notes = ImportWarnings::default();
     let mut sheets = Vec::new();
     let mut active_sheet_id = 1;
@@ -85,17 +83,28 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
             break;
         }
         let canvas = json(&format!("canvases/{canvas_id}.json"));
+        let mut complete = canvas.is_some();
+        let canvas = canvas.unwrap_or_default();
         let mut displays = Vec::new();
         let chunks = canvas["chunkLayout"]["chunkIndexes"]
             .as_array()
             .cloned()
             .unwrap_or_else(|| vec![0.into()]);
         for chunk in chunks.iter().filter_map(Value::as_u64) {
-            let chunk = json(&format!("canvases/{canvas_id}/displays-{chunk}.json"));
-            displays.extend(chunk["displays"].as_array().cloned().unwrap_or_default());
+            match json(&format!("canvases/{canvas_id}/displays-{chunk}.json"))
+                .and_then(|chunk| chunk["displays"].as_array().cloned())
+            {
+                Some(chunk) => displays.extend(chunk),
+                None => complete = false,
+            }
         }
         displays.sort_by(|a, b| num(a, "zOrder").total_cmp(&num(b, "zOrder")));
-        let mode = &device["processing"][canvas_id]["modes"]["LASER_PLANE"];
+        // Without the device record the canvas's Output and settings are
+        // unknown: import its objects with Output off rather than guess.
+        let mode = device
+            .as_ref()
+            .map(|device| &device["processing"][canvas_id]["modes"]["LASER_PLANE"])
+            .filter(|mode| mode.is_object());
         let document = canvas_document(&displays, mode, &profiles, &files, fonts, &mut notes)?;
         let id = sheets.len() as u64 + 1;
         if project["activeCanvasId"].as_str() == Some(canvas_id) {
@@ -113,6 +122,11 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
                     .any(|s: &DesignSheet| s.name.eq_ignore_ascii_case(name))
             })
             .unwrap_or_else(|| format!("Sheet {id}"));
+        if !complete {
+            notes.note(format!(
+                "Part of sheet \"{name}\" is missing or damaged in the Studio file, so some of its objects are missing"
+            ));
+        }
         sheets.push(DesignSheet {
             id,
             name,
@@ -170,9 +184,11 @@ fn outline(path: &BezPath, even_odd: bool) -> Option<CompoundOutline> {
     Some(outline)
 }
 
+const UNKNOWN_SETTINGS: &str = "Objects whose Studio settings are missing or damaged were imported with Output off and default settings: check them before turning Output on";
+
 fn canvas_document(
     displays: &[Value],
-    mode: &Value,
+    mode: Option<&Value>,
     profiles: &Value,
     resources: &HashMap<String, Vec<u8>>,
     fonts: &FontRegistry,
@@ -180,8 +196,8 @@ fn canvas_document(
 ) -> Result<Document, DesignError> {
     let mut document = Document::default();
     let mut groups: HashMap<&str, ShapeGroup> = HashMap::new();
-    let ignored: Vec<&str> = mode["ignoredDisplayIds"]
-        .as_array()
+    let ignored: Vec<&str> = mode
+        .and_then(|mode| mode["ignoredDisplayIds"].as_array())
         .into_iter()
         .flatten()
         .filter_map(Value::as_str)
@@ -193,7 +209,10 @@ fn canvas_document(
             break;
         }
         let id = document.shapes.len() as u64 + 1;
-        let settings = settings(display, mode, profiles, notes);
+        let (settings, known) = match mode.map(|mode| settings(display, mode, profiles, notes)) {
+            Some(Ok(settings)) => (settings, true),
+            Some(Err(())) | None => (None, false),
+        };
         let mut shape = match shape(display, id, resources, fonts, notes) {
             Ok(shape) => shape,
             Err(note) => {
@@ -227,7 +246,10 @@ fn canvas_document(
         if display["visible"] == Value::Bool(false) {
             document.hidden_shape_ids.push(id);
         }
-        if display["id"].as_str().is_some_and(|d| ignored.contains(&d)) {
+        if !known {
+            notes.note_once(UNKNOWN_SETTINGS);
+            disabled.push(id);
+        } else if display["id"].as_str().is_some_and(|d| ignored.contains(&d)) {
             disabled.push(id);
         }
         // Studio lists every group an object is in, innermost first.
@@ -425,7 +447,7 @@ fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
         last_baseline_mm: 0.0,
         outline,
     };
-    let layout = fonts.resolve(&spec, Some(&saved)).ok()?;
+    let (layout, _) = fonts.resolve(&spec, Some(&saved)).ok()?;
     Some(Shape::Text {
         id,
         spec,
@@ -436,24 +458,38 @@ fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
 
 /// The display's processing type and its settings: the binding's base profile with each
 /// patch's overrides applied in order. Override keys Lasercraft has no setting for are noted.
+/// A Studio processing kind and its setting values.
+type Settings = (String, Map<String, Value>);
+
+/// A display's processing kind and settings: `Ok(None)` when Studio binds no
+/// settings to it, `Err` when a profile or patch it names is missing.
 fn settings(
     display: &Value,
     mode: &Value,
     profiles: &Value,
     notes: &mut ImportWarnings,
-) -> Option<(String, Map<String, Value>)> {
-    let id = display["id"].as_str()?;
+) -> Result<Option<Settings>, ()> {
+    let Some(id) = display["id"].as_str() else {
+        return Ok(None);
+    };
     let find = |map: &Value, id: &str| -> Option<Value> {
         map.get(id)
             .or_else(|| map.as_object()?.values().find(|v| v["id"] == id))
             .cloned()
     };
-    let binding = mode["bindings"].as_array()?.iter().rev().find(|b| {
-        b["displayIds"]
-            .as_array()
-            .is_some_and(|ids| ids.iter().any(|i| i == id))
-    })?;
-    let profile = find(profiles, binding["baseProfileId"].as_str()?)?;
+    let Some(binding) = mode["bindings"].as_array().and_then(|bindings| {
+        bindings.iter().rev().find(|b| {
+            b["displayIds"]
+                .as_array()
+                .is_some_and(|ids| ids.iter().any(|i| i == id))
+        })
+    }) else {
+        return Ok(None);
+    };
+    let profile = binding["baseProfileId"]
+        .as_str()
+        .and_then(|profile| find(profiles, profile))
+        .ok_or(())?;
     let mut values = profile["values"].as_object().cloned().unwrap_or_default();
     for patch in binding["patchIds"]
         .as_array()
@@ -461,9 +497,7 @@ fn settings(
         .flatten()
         .filter_map(Value::as_str)
     {
-        let Some(patch) = find(&mode["patches"], patch) else {
-            continue;
-        };
+        let patch = find(&mode["patches"], patch).ok_or(())?;
         for (key, value) in patch["overrides"].as_object().into_iter().flatten() {
             if !MAPPED.contains(&key.as_str()) {
                 notes.note(format!("Studio setting {key} was not imported"));
@@ -471,7 +505,8 @@ fn settings(
             values.insert(key.clone(), value.clone());
         }
     }
-    Some((profile["processingType"].as_str()?.to_owned(), values))
+    let kind = profile["processingType"].as_str().ok_or(())?;
+    Ok(Some((kind.to_owned(), values)))
 }
 
 fn vector_settings(
@@ -816,24 +851,120 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_bitmap_whose_image_is_missing_is_skipped_with_a_note() {
+    /// The sample with each file passed through `edit`; `None` leaves it out.
+    fn edited(edit: impl Fn(&str, Vec<u8>) -> Option<Vec<u8>>) -> XsImport {
         use std::io::Write;
         let mut sample = zip::ZipArchive::new(Cursor::new(sample_xs())).unwrap();
         let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
         for i in 0..sample.len() {
             let mut entry = sample.by_index(i).unwrap();
-            if entry.name().starts_with("resources/") {
-                continue;
-            }
             let mut bytes = Vec::new();
             entry.read_to_end(&mut bytes).unwrap();
+            let Some(bytes) = edit(entry.name(), bytes) else {
+                continue;
+            };
             zip.start_file(entry.name(), zip::write::SimpleFileOptions::default())
                 .unwrap();
             zip.write_all(&bytes).unwrap();
         }
         let bytes = zip.finish().unwrap().into_inner();
-        let import = import_xs(&bytes, &FontRegistry::bundled()).unwrap();
+        import_xs(&bytes, &FontRegistry::bundled()).unwrap()
+    }
+
+    fn without(name: &'static str) -> XsImport {
+        edited(|file, bytes| (file != name).then_some(bytes))
+    }
+
+    fn output_on(import: &XsImport) -> Vec<Vec<bool>> {
+        import
+            .design
+            .sheets
+            .iter()
+            .map(|sheet| {
+                let document = &sheet.document;
+                document
+                    .shapes
+                    .iter()
+                    .map(|shape| document.output_enabled(OutputScope::PRIMARY, shape.id()))
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn missing_device_settings_import_every_object_with_output_off() {
+        for import in [
+            without("devices/device-ZH009-1.json"),
+            edited(|file, bytes| {
+                Some(if file.starts_with("devices/") {
+                    b"{damaged".to_vec()
+                } else {
+                    bytes
+                })
+            }),
+        ] {
+            assert!(output_on(&import).iter().flatten().all(|on| !on));
+            assert!(
+                import.notes.iter().any(|n| n == UNKNOWN_SETTINGS),
+                "{:?}",
+                import.notes
+            );
+        }
+    }
+
+    #[test]
+    fn missing_profiles_or_patches_import_their_objects_with_output_off() {
+        let full = output_on(&opened());
+        let import = without("profiles.json");
+        // Every object bound to a profile; the oval has no Studio settings.
+        let output = output_on(&import);
+        assert!(output[0].iter().all(|on| !on));
+        assert_eq!(output[1], [false, true]);
+        assert!(import.notes.iter().any(|n| n == UNKNOWN_SETTINGS));
+        // The rectangle's patch raised its power: without it the
+        // rectangle must not quietly cut at the base power.
+        let import = edited(|file, bytes| {
+            Some(if file.starts_with("devices/") {
+                String::from_utf8(bytes)
+                    .unwrap()
+                    .replace(
+                        "\"patch:1\":{\"id\":\"patch:1\"",
+                        "\"gone\":{\"id\":\"gone\"",
+                    )
+                    .into_bytes()
+            } else {
+                bytes
+            })
+        });
+        let output = output_on(&import);
+        assert!(!output[0][0], "the rectangle's patch is missing");
+        assert_eq!(output[0][1..], full[0][1..]);
+        assert_eq!(output[1], full[1]);
+        assert!(import.notes.iter().any(|n| n == UNKNOWN_SETTINGS));
+        assert!(!opened().notes.iter().any(|n| n == UNKNOWN_SETTINGS));
+    }
+
+    #[test]
+    fn a_missing_canvas_chunk_is_named_in_a_note() {
+        let import = without("canvases/c2/displays-0.json");
+        assert!(import.design.sheets[1].document.shapes.is_empty());
+        assert!(
+            import.notes.iter().any(|n| n
+                == "Part of sheet \"Canvas2\" is missing or damaged in the Studio file, so some of its objects are missing"),
+            "{:?}",
+            import.notes
+        );
+        assert!(
+            !opened()
+                .notes
+                .iter()
+                .any(|n| n.starts_with("Part of sheet"))
+        );
+    }
+
+    #[test]
+    fn a_bitmap_whose_image_is_missing_is_skipped_with_a_note() {
+        let import = edited(|file, bytes| (!file.starts_with("resources/")).then_some(bytes));
         let shapes = &import.design.sheets[0].document.shapes;
         assert_eq!(shapes.len(), 7);
         assert!(!shapes.iter().any(|s| matches!(s, Shape::Bitmap { .. })));

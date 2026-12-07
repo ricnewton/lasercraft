@@ -282,6 +282,7 @@ fn permit_expiring_during_identity_refresh_sends_no_upload_command_or_file_open(
     let network = MemoryNetwork::new();
     let listener = network.clone();
     let address = "127.0.0.1:28900".parse::<std::net::SocketAddr>().unwrap();
+    let (expiry_tx, expiry_rx) = mpsc::channel::<Instant>();
     let server = thread::spawn(move || {
         let mut instruction = accept(&listener, "instruction");
         for id in 1..=2 {
@@ -300,8 +301,13 @@ fn permit_expiring_during_identity_refresh_sends_no_upload_command_or_file_open(
                 )))
                 .unwrap();
         }
+        // The identity refresh after admission: hold its reply until the
+        // permit has expired, however slowly the caller got here.
         assert_eq!(command(&mut instruction)["transactionId"], 10);
-        thread::sleep(Duration::from_millis(400));
+        let expires = expiry_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+        thread::sleep(
+            expires.saturating_duration_since(Instant::now()) + Duration::from_millis(100),
+        );
         instruction.send(Message::binary(reply(10, json!({"machineType":"M1 Ultra","laserPower":20.0,"firmware":{"package_version":"test-v1"}})))).unwrap();
         instruction
             .get_mut()
@@ -331,9 +337,12 @@ fn permit_expiring_during_identity_refresh_sends_no_upload_command_or_file_open(
             attended_fixture::checks(),
         )
         .unwrap();
-    handle
-        .arm_reviewed_upload(review, Duration::from_millis(200))
-        .unwrap();
+    // Long enough that admission wins on a loaded machine; the server holds
+    // the refresh past it.
+    let lifetime = Duration::from_secs(2);
+    handle.arm_reviewed_upload(review, lifetime).unwrap();
+    // The permit expires no later than this.
+    expiry_tx.send(Instant::now() + lifetime).unwrap();
     handle
         .begin_upload(
             &candidate.candidate_id,

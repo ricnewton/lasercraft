@@ -336,7 +336,8 @@ pub fn prepare_frame_plan(
         {
             return Err(FramePlanError::InvalidGeometry);
         }
-        let leaf = on_bed(
+        let Some(leaf) = on_bed(
+            shape,
             FrameBounds {
                 min_x: x,
                 min_y: y,
@@ -344,11 +345,18 @@ pub fn prepare_frame_plan(
                 max_y: bottom,
             },
             document,
-        );
+        )?
+        else {
+            continue;
+        };
         min_x = min_x.min(leaf.min_x);
         min_y = min_y.min(leaf.min_y);
         max_x = max_x.max(leaf.max_x);
         max_y = max_y.max(leaf.max_y);
+    }
+    if min_x > max_x {
+        // Nothing selected is on the bed.
+        return Err(FramePlanError::OutOfBed);
     }
     let bounds = widen_flat_axes(FrameBounds {
         min_x,
@@ -487,12 +495,17 @@ pub fn prepare_whole_design_frame_plan(
     for shape in &document.shapes {
         let id = shape.id();
         selected_ids.push(id);
-        let leaf = frame_leaf_bounds(shape, document)?;
+        let Some(leaf) = frame_leaf_bounds(shape, document)? else {
+            continue;
+        };
         let (x, y, right, bottom) = (leaf.min_x, leaf.min_y, leaf.max_x, leaf.max_y);
         bounds.min_x = bounds.min_x.min(x);
         bounds.min_y = bounds.min_y.min(y);
         bounds.max_x = bounds.max_x.max(right);
         bounds.max_y = bounds.max_y.max(bottom);
+    }
+    if bounds.min_x > bounds.max_x {
+        return Err(FramePlanError::OutOfBed);
     }
     let traced = widen_flat_axes(bounds);
     if traced.min_x >= traced.max_x || traced.min_y >= traced.max_y {
@@ -548,7 +561,10 @@ pub fn prepare_whole_design_frame_plan(
     )
 }
 
-fn frame_leaf_bounds(shape: &Shape, document: &Document) -> Result<FrameBounds, FramePlanError> {
+fn frame_leaf_bounds(
+    shape: &Shape,
+    document: &Document,
+) -> Result<Option<FrameBounds>, FramePlanError> {
     let id = shape.id();
     let (x, y, width, height) = match shape {
         // Text frames its glyph outline; a line frames its endpoints.
@@ -592,7 +608,8 @@ fn frame_leaf_bounds(shape: &Shape, document: &Document) -> Result<FrameBounds, 
     {
         return Err(FramePlanError::InvalidGeometry);
     }
-    Ok(on_bed(
+    on_bed(
+        shape,
         FrameBounds {
             min_x: x,
             min_y: y,
@@ -600,20 +617,71 @@ fn frame_leaf_bounds(shape: &Shape, document: &Document) -> Result<FrameBounds, 
             max_y: bottom,
         },
         document,
-    ))
+    )
 }
 
-/// The part of artwork bounds on the bed. Artwork may hang off the bed, and
-/// only the part on it is burned, so only that part is framed.
-fn on_bed(bounds: FrameBounds, document: &Document) -> FrameBounds {
-    let x = |v: f64| v.clamp(0.0, document.width_mm.min(BED_MM));
-    let y = |v: f64| v.clamp(0.0, document.height_mm.min(BED_MM));
-    FrameBounds {
-        min_x: x(bounds.min_x),
-        min_y: y(bounds.min_y),
-        max_x: x(bounds.max_x),
-        max_y: y(bounds.max_y),
+/// The bounds of what is burned of an artwork. Artwork may hang off the bed
+/// and only the part on it is burned, so only that part is framed: its
+/// outline clipped at the bed edge exactly as processing clips it (a
+/// diagonal across a corner frames nothing, not the corner). `None` when
+/// nothing of it is on the bed.
+fn on_bed(
+    shape: &Shape,
+    bounds: FrameBounds,
+    document: &Document,
+) -> Result<Option<FrameBounds>, FramePlanError> {
+    let (width, height) = (
+        document.width_mm.min(BED_MM),
+        document.height_mm.min(BED_MM),
+    );
+    if bounds.min_x >= 0.0 && bounds.min_y >= 0.0 && bounds.max_x <= width && bounds.max_y <= height
+    {
+        return Ok(Some(bounds));
     }
+    let mut single = Document {
+        shapes: vec![shape.clone()],
+        width_mm: document.width_mm,
+        height_mm: document.height_mm,
+        ..Document::default()
+    };
+    // Score traces the outline itself, whatever the artwork's own operation.
+    single.initialize_vector_bindings();
+    let preview = match crate::processing::compile_processing_document(
+        &single,
+        crate::score::PlanarTranslation::document_coordinates(),
+    ) {
+        Ok(preview) => preview,
+        Err(crate::processing::ProcessingError::NothingOnBed) => return Ok(None),
+        Err(_) => return Err(FramePlanError::InvalidGeometry),
+    };
+    let mut points = preview
+        .items
+        .iter()
+        .flat_map(|item| match &item.contours {
+            Some(contours) => contours
+                .iter()
+                .flat_map(|c| c.emitted_points.iter())
+                .collect::<Vec<_>>(),
+            None => item.emitted_points.iter().collect(),
+        })
+        .peekable();
+    if points.peek().is_none() {
+        return Ok(None);
+    }
+    Ok(Some(points.fold(
+        FrameBounds {
+            min_x: f64::INFINITY,
+            min_y: f64::INFINITY,
+            max_x: f64::NEG_INFINITY,
+            max_y: f64::NEG_INFINITY,
+        },
+        |b, p| FrameBounds {
+            min_x: b.min_x.min(p.x),
+            min_y: b.min_y.min(p.y),
+            max_x: b.max_x.max(p.x),
+            max_y: b.max_y.max(p.y),
+        },
+    )))
 }
 /// Smallest traced extent for a frame around straight horizontal or vertical
 /// artwork (a line, or a flat path), which has no area of its own.
@@ -715,7 +783,9 @@ pub fn prepare_regional_frame_plan(
     let gap_mm = if gap_mm == 0.0 { 0.0 } else { gap_mm };
     let mut leaves = Vec::new();
     for shape in document.output_shapes(crate::output::OutputScope::PRIMARY) {
-        let b = frame_leaf_bounds(shape, document)?;
+        let Some(b) = frame_leaf_bounds(shape, document)? else {
+            continue;
+        };
         if [b.min_x, b.min_y, b.max_x, b.max_y]
             .iter()
             .any(|v| !(0.0..=300.0).contains(v))
@@ -840,138 +910,4 @@ fn union_bounds(a: FrameBounds, b: FrameBounds) -> FrameBounds {
 
 fn valid_sha256(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct FrameAttemptKey {
-    pub attempt_id: u64,
-    pub connection_epoch: u64,
-    pub plan_sha256: String,
-}
-impl FrameAttemptKey {
-    pub fn valid(&self) -> bool {
-        self.attempt_id > 0 && self.connection_epoch > 0 && valid_sha256(&self.plan_sha256)
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FrameState {
-    Prepared,
-    TransferPending,
-    TransferComplete,
-    ConfigurationPending,
-    ConfigurationAcknowledgedExecutionUnknown,
-    StopRequested,
-    StopAcknowledgedExecutionUnverified,
-    CancelledBeforeSend,
-    TransferAbortedProcessingUnverified,
-    RemoteOutcomeUnknown,
-    FailedBeforeSend,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FrameEvent {
-    TransferStarted,
-    TransferCompleted,
-    ConfigurationSent,
-    ConfigurationAcknowledged,
-    StopSent,
-    StopAcknowledged,
-    TransferAbortAcknowledged,
-    Cancelled,
-    FailedBeforeSend,
-    TimedOut,
-    ConnectionLost,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ReduceResult {
-    Applied,
-    Ignored,
-}
-
-pub struct FrameAttemptReducer {
-    key: FrameAttemptKey,
-    state: FrameState,
-    transfer_started: bool,
-    configuration_sent: bool,
-    stop_sent: bool,
-}
-impl FrameAttemptReducer {
-    pub fn new(key: FrameAttemptKey) -> Result<Self, &'static str> {
-        if !key.valid() {
-            return Err("invalid frame attempt key");
-        }
-        Ok(Self {
-            key,
-            state: FrameState::Prepared,
-            transfer_started: false,
-            configuration_sent: false,
-            stop_sent: false,
-        })
-    }
-    pub fn key(&self) -> &FrameAttemptKey {
-        &self.key
-    }
-    pub fn state(&self) -> FrameState {
-        self.state
-    }
-    pub fn apply(&mut self, key: &FrameAttemptKey, event: FrameEvent) -> ReduceResult {
-        if key != &self.key {
-            return ReduceResult::Ignored;
-        }
-        let next = match (self.state, event) {
-            (FrameState::Prepared, FrameEvent::TransferStarted) if !self.transfer_started => {
-                self.transfer_started = true;
-                Some(FrameState::TransferPending)
-            }
-            (FrameState::TransferPending, FrameEvent::TransferCompleted) => {
-                Some(FrameState::TransferComplete)
-            }
-            (FrameState::TransferComplete, FrameEvent::ConfigurationSent)
-                if !self.configuration_sent =>
-            {
-                self.configuration_sent = true;
-                Some(FrameState::ConfigurationPending)
-            }
-            (FrameState::ConfigurationPending, FrameEvent::ConfigurationAcknowledged) => {
-                Some(FrameState::ConfigurationAcknowledgedExecutionUnknown)
-            }
-            (FrameState::ConfigurationAcknowledgedExecutionUnknown, FrameEvent::StopSent)
-            | (FrameState::TransferPending, FrameEvent::StopSent)
-            | (FrameState::TransferComplete, FrameEvent::StopSent)
-            | (FrameState::ConfigurationPending, FrameEvent::StopSent)
-                if !self.stop_sent =>
-            {
-                self.stop_sent = true;
-                Some(FrameState::StopRequested)
-            }
-            (FrameState::StopRequested, FrameEvent::StopAcknowledged) => {
-                Some(FrameState::StopAcknowledgedExecutionUnverified)
-            }
-            (FrameState::TransferPending, FrameEvent::TransferAbortAcknowledged)
-                if !self.configuration_sent =>
-            {
-                Some(FrameState::TransferAbortedProcessingUnverified)
-            }
-            (FrameState::Prepared, FrameEvent::Cancelled) => Some(FrameState::CancelledBeforeSend),
-            (FrameState::Prepared, FrameEvent::FailedBeforeSend) => {
-                Some(FrameState::FailedBeforeSend)
-            }
-            (
-                FrameState::Prepared
-                | FrameState::TransferPending
-                | FrameState::TransferComplete
-                | FrameState::ConfigurationPending
-                | FrameState::ConfigurationAcknowledgedExecutionUnknown
-                | FrameState::StopRequested,
-                FrameEvent::TimedOut | FrameEvent::ConnectionLost,
-            ) => Some(FrameState::RemoteOutcomeUnknown),
-            _ => None,
-        };
-        if let Some(state) = next {
-            self.state = state;
-            ReduceResult::Applied
-        } else {
-            ReduceResult::Ignored
-        }
-    }
 }

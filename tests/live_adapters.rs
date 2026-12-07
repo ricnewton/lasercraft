@@ -849,6 +849,89 @@ fn stale_socket_never_creates_a_standalone_document() {
     );
 }
 
+/// A stand-in session socket: answers each request line with `reply`, or
+/// drops the connection after reading it when `reply` is `None`.
+fn fake_session(index: usize, reply: Option<Value>) -> String {
+    use std::io::BufRead;
+    // Socket paths are short (SUN_LEN), so not under a long temporary name.
+    let folder = std::env::temp_dir().join(format!("lc-{}-{index}", std::process::id()));
+    let _ = fs::remove_dir_all(&folder);
+    fs::DirBuilder::new().mode(0o700).create(&folder).unwrap();
+    let path = folder.join("s");
+    let listener = lasercraft::platform::UnixListener::bind(&path).unwrap();
+    let reply = reply.map(|value| format!("{value}\n"));
+    thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { return };
+            let mut line = String::new();
+            let mut reader = std::io::BufReader::new(stream.try_clone().unwrap());
+            if reader.read_line(&mut line).unwrap_or(0) == 0 {
+                continue;
+            }
+            if let Some(reply) = &reply {
+                let _ = stream.write_all(reply.as_bytes());
+            }
+        }
+    });
+    path.to_str().unwrap().to_owned()
+}
+
+#[test]
+fn cli_and_mcp_report_whether_a_failed_request_may_still_run() {
+    for (index, (reply, code)) in [
+        (
+            Some(json!({"transport_failure":{"code":"session_busy","message":"busy"}})),
+            "session_busy",
+        ),
+        (
+            Some(json!({"transport_failure":{"code":"session_unavailable","message":"closing"}})),
+            "session_unavailable",
+        ),
+        // The request was sent but no reply came: it may still run.
+        (None, "outcome_unknown"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let socket = fake_session(index, reply);
+        let (responses, success, stderr) = invoke(
+            env!("CARGO_BIN_EXE_lasercraft-cli"),
+            &[
+                "--socket",
+                &socket,
+                "api",
+                "call",
+                "add_rectangle",
+                r#"{"x":1,"y":1,"width":5,"height":5}"#,
+            ],
+            &[],
+        );
+        assert!(!success);
+        let envelope = responses
+            .first()
+            .cloned()
+            .unwrap_or_else(|| serde_json::from_str(stderr.trim()).unwrap_or(json!(stderr)));
+        assert!(
+            envelope["code"] == code || stderr.contains(code),
+            "{code}: {responses:?} {stderr}"
+        );
+        assert!(!stderr.contains("transport_error"), "{stderr}");
+        let requests = [
+            json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}),
+            json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+            json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"document","arguments":{}}}),
+        ];
+        let (responses, success, stderr) = invoke(
+            env!("CARGO_BIN_EXE_lasercraft-mcp"),
+            &["--socket", &socket],
+            &requests,
+        );
+        assert!(success, "{stderr}");
+        assert_eq!(responses[1]["result"]["isError"], true);
+        assert_eq!(responses[1]["result"]["structuredContent"]["code"], code);
+    }
+}
+
 #[test]
 fn attached_corner_resize_requires_current_document_and_revision() {
     let handle_owner = lasercraft::session::SessionOwner::new().unwrap();

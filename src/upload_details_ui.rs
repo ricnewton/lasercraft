@@ -714,7 +714,7 @@ impl Studio {
             .child(heading("Distance"))
                 .when_some(details_editor_feedback(&self.message, &self.automatic_distance.message), |panel, message| panel.child(message.to_owned()))
                 .when_some(self.automatic_distance.current.as_ref(), |panel, current| panel.child(format!("Distance source: {}", current.provenance_label())))
-                .when(!self.automatic_distance.message.is_empty(), |panel| panel.child(self.automatic_distance.message.clone()))
+                .when(!self.automatic_distance.message.is_empty(), |panel| panel.child(self.automatic_distance.message.text.clone()))
                 .child(self.setup_input(0, if self.upload.mode==PreparationMode::RetainedPlacement {"Manual Distance (mm), >0–33"} else {"Manual Distance (mm), 0–33"}, false, cx))
                 .when(self.upload.mode==PreparationMode::RetainedPlacement,|el|el
                     .child(div().flex().flex_wrap().gap(px(15.))

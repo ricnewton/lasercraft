@@ -361,6 +361,26 @@ fn convert_to_path_keeps_the_drawing_settings_and_place() {
         transform.translate_x += 300.;
     }
     assert!(off.validate_for_processing().is_err());
+    // With its Output off, it no longer stops a job beside an enabled shape.
+    off.shapes.push(Shape::Rectangle {
+        reflection: Default::default(),
+        corners: Default::default(),
+        transform: Default::default(),
+        id: 999,
+        x: 10.,
+        y: 10.,
+        width: 5.,
+        height: 5.,
+    });
+    let mut binding = off.processing_settings[0].clone();
+    binding.shape_id = 999;
+    off.processing_settings.push(binding);
+    off.output_scopes
+        .push(lasercraft::output::OutputScopeState {
+            scope: lasercraft::output::OutputScope::PRIMARY,
+            disabled_shape_ids: vec![id],
+        });
+    off.validate_for_processing().unwrap();
     assert!(c.document().validate_for_processing().is_ok());
     assert!(c.undo());
     assert_eq!(c.document(), &before);

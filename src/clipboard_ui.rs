@@ -245,7 +245,7 @@ impl Studio {
         if let Some(cut) = &operation.cut {
             self.retire_cut(cut);
         }
-        self.message = "Clipboard operation cancelled; artwork retained".into();
+        self.message = Notice::done("Clipboard operation cancelled; artwork retained");
         true
     }
     pub fn reconcile_clipboard(&mut self) {
@@ -280,7 +280,7 @@ impl Studio {
         {
             self.retire_cut(&cut);
         }
-        self.message = message;
+        self.message = Notice::error(message);
     }
     pub fn clipboard_command(
         &mut self,
@@ -294,19 +294,19 @@ impl Studio {
         self.clipboard.task.take();
         self.install_clipboard_window_guard(window, cx);
         if !window.is_window_active() || self.editor_input_focused(window, cx) {
-            self.message = "Focus the canvas before copying or pasting artwork".into();
+            self.message = Notice::info("Focus the canvas before copying or pasting artwork");
             return;
         }
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if self.clipboard.backend.is_none() {
-            self.message = "Clipboard is unavailable".into();
+            self.message = Notice::error("Clipboard is unavailable");
             return;
         }
         if !self.clipboard_enabled(command) {
-            self.message = "Select artwork to copy or cut".into();
+            self.message = Notice::info("Select artwork to copy or cut");
             return;
         }
         let backend = self.clipboard.backend.as_ref().unwrap().clone();
@@ -323,7 +323,7 @@ impl Studio {
         if command == Command::Paste {
             let context = self.handle.submit_clipboard_context();
             self.clipboard.active = Some(operation.clone());
-            self.message = "Reading clipboard…".into();
+            self.message = Notice::progress("Reading clipboard…");
             self.clipboard.task = Some(cx.spawn_in(window, async move |view, cx| {
                 let context = match context.recv().await {
                     None => Err("Lasercraft stopped; artwork was not pasted".to_owned()),
@@ -408,11 +408,10 @@ impl Studio {
         );
         self.clipboard.active = Some(operation.clone());
         self.message = if command == Command::Cut {
-            "Copying before Cut…"
+            Notice::progress("Copying before Cut…")
         } else {
-            "Copying artwork…"
-        }
-        .into();
+            Notice::progress("Copying artwork…")
+        };
         self.clipboard.task = Some(cx.spawn_in(window, async move |view, cx| {
             let capture = match capture.recv().await {
                 None => Err("Lasercraft stopped; artwork was not copied or cut".to_owned()),
@@ -528,7 +527,7 @@ impl Studio {
         }
         let Some(cut) = &operation.cut else {
             self.clipboard.active = None;
-            self.message = "Artwork copied".into();
+            self.message = Notice::done("Artwork copied");
             return;
         };
         let request = self.clipboard_request(
@@ -573,13 +572,12 @@ impl Studio {
     }
     fn finish_clipboard_reply(&mut self, reply: Option<LiveReply>, cut: bool) {
         self.message = match reply {
-            None => if cut {
+            None => Notice::warning(if cut {
                 "Copied, not cut; Lasercraft is busy"
             } else {
                 "Lasercraft is busy; artwork was not pasted"
-            }
-            .into(),
-            Some(reply) if !reply.ok => format!(
+            }),
+            Some(reply) if !reply.ok => Notice::error(format!(
                 "{}{}",
                 if cut {
                     "Copied, not cut; "
@@ -587,7 +585,7 @@ impl Studio {
                     "Paste failed: "
                 },
                 reply.error.unwrap_or_else(|| "edit refused".into())
-            ),
+            )),
             Some(reply) => {
                 let mismatch = reply
                     .result
@@ -595,14 +593,13 @@ impl Studio {
                     .and_then(|r| r.get("material_context_mismatch"))
                     .and_then(serde_json::Value::as_bool)
                     .unwrap_or(false);
-                if cut {
+                Notice::done(if cut {
                     "Artwork cut"
                 } else if mismatch {
                     "Artwork pasted; original settings retained from another material"
                 } else {
                     "Artwork pasted"
-                }
-                .into()
+                })
             }
         };
         self.refresh();
@@ -614,7 +611,7 @@ impl Studio {
         cx: &mut Context<Self>,
     ) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             cx.notify();
             return;
         }
@@ -698,6 +695,7 @@ impl Studio {
 mod tests {
     use super::{Operation, PREFIX, TRANSPORT_LIMIT, decode_envelope, envelope, paste};
     use crate::cmd;
+    use crate::notice_ui::Notice;
     use crate::{Scene, Studio, Tool};
     use lasercraft::clipboard::{ClipboardFragment, PastePlacement};
     use sha2::{Digest, Sha256};
@@ -782,7 +780,7 @@ mod tests {
         let first = pending_cut(&mut studio);
         studio.cancel_clipboard();
         let second = pending_cut(&mut studio);
-        studio.message = "New operation".into();
+        studio.message = Notice::warning("New operation");
         studio.clipboard_error(first.serial, "Old error".into());
         assert!(studio.clipboard_current(&second));
         assert_eq!(studio.message, "New operation");

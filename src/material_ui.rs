@@ -62,6 +62,21 @@ pub enum CompletionDisposition {
     CurrentFailure,
     Obsolete,
 }
+/// The engine's plain sentences for what a material preview or apply changes.
+pub fn changes(result: Option<&Value>) -> Option<String> {
+    let changes: Vec<_> = result?["changes"]
+        .as_array()?
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    (!changes.is_empty()).then(|| changes.join(" "))
+}
+pub fn applied_message(result: Option<&Value>) -> String {
+    match changes(result) {
+        Some(changes) => format!("Material applied. {changes}"),
+        None => "Material applied".into(),
+    }
+}
 pub fn completion_disposition(
     origin: &MaterialOrigin,
     reply: &LiveReply,
@@ -173,13 +188,6 @@ pub fn operation(row: &Value) -> Option<VectorOperation> {
         "FILL_VECTOR_ENGRAVING" => Some(VectorOperation::Fill),
         "VECTOR_CUTTING" => Some(VectorOperation::Cut),
         _ => None,
-    }
-}
-pub fn operation_label(op: VectorOperation) -> &'static str {
-    match op {
-        VectorOperation::Score => "Score",
-        VectorOperation::Fill => "Engrave",
-        VectorOperation::Cut => "Cut",
     }
 }
 

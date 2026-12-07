@@ -4,9 +4,13 @@ use super::*;
 #[cfg_attr(not(unix), allow(unused_imports))]
 use crate::mark_area_recovery::{RecoveryGeometry, recover_into, snapshot};
 
+/// What a measured Distance was measured for. A different material, thickness
+/// or target is a different board on the bed and needs its own measurement.
+/// The catalogue snapshot and name are not compared: reloading the library or
+/// applying the same material again leaves the board as it was.
 #[derive(Clone, PartialEq)]
 pub(super) struct DistanceMaterial {
-    material: crate::material_context::MaterialIdentity,
+    material_id: i64,
     thickness: f64,
     target: crate::material_context::SoftwareTarget,
 }
@@ -70,7 +74,7 @@ impl SessionState {
             return None;
         };
         Some(DistanceMaterial {
-            material: context.material.clone()?,
+            material_id: context.material.as_ref()?.id,
             thickness: context.effective_thickness_mm,
             target: context.software_target,
         })
@@ -767,6 +771,11 @@ mod tests {
     }
 
     fn material(state: &mut SessionState, id: i64, thickness: f64) {
+        material_from(state, id, thickness, "a");
+    }
+
+    /// `snapshot` stands for the catalogue the material was applied from.
+    fn material_from(state: &mut SessionState, id: i64, thickness: f64, snapshot: &str) {
         let before = state.distance_material();
         let mut doc = state.document.controller.document().clone();
         doc.material_contexts = vec![crate::material_context::MaterialContext {
@@ -774,7 +783,7 @@ mod tests {
                 id,
                 name: format!("Material {id}"),
                 category: "wood".into(),
-                catalogue_snapshot_sha256: "a".repeat(64),
+                catalogue_snapshot_sha256: snapshot.repeat(64),
                 source_manifest_sha256: "b".repeat(64),
                 source_detail_sha256: "c".repeat(64),
             }),
@@ -839,6 +848,83 @@ mod tests {
         handle.state.lock().job.sheet_distances.invalidate_setup();
         switch(&handle, &second);
         assert_eq!(distance(&handle).0, None);
+    }
+
+    /// Applying a material keeps a Distance measured for the same material and
+    /// thickness, whichever catalogue it came from, and says when it clears one.
+    #[test]
+    fn applying_a_material_keeps_a_distance_that_still_applies() {
+        use crate::material_catalogue::{Catalogue, CatalogueCache};
+        let handle_owner = crate::session::SessionOwner::new().unwrap();
+        let handle = handle_owner.client();
+        let mut catalogue: Catalogue = serde_json::from_str(include_str!(
+            "../../tests/fixtures/material-context/birch1137.json"
+        ))
+        .unwrap();
+        catalogue.provenance.material_count = 1;
+        catalogue.provenance.recipe_count = catalogue.materials[0].raw_detail["machineParas"]
+            .as_array()
+            .unwrap()
+            .len();
+        let digest = catalogue.snapshot_sha256().unwrap();
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(format!("distance-material-{}.json", random_id().unwrap()));
+        CatalogueCache::new(path.clone())
+            .replace(&catalogue)
+            .unwrap();
+        assert!(action(&handle, "load_material_catalogue", json!({"path":path})).ok);
+        std::fs::remove_file(&path).unwrap();
+        let apply = |choice: Value, digest: Value| {
+            let state = action(
+                &handle,
+                "canvas_material_state",
+                json!({"scope":crate::output::OutputScope::PRIMARY}),
+            )
+            .result
+            .unwrap();
+            let reply = action(
+                &handle,
+                "apply_canvas_material",
+                json!({
+                    "scope":crate::output::OutputScope::PRIMARY,"material_choice":choice,"explicit_variants":[],
+                    "expected_catalogue_sha256":digest,
+                    "expected_selection_epoch":state["selection_epoch"],
+                    "expected_context_fingerprint":state["context_fingerprint"]
+                }),
+            );
+            assert!(reply.ok, "{reply:?}");
+            reply.result.unwrap()["changes"].clone()
+        };
+        let distance = || handle.state.lock().job.preparation_distance.value_mm;
+        {
+            let mut state = handle.state.lock();
+            let revision = state.job.preparation_distance.revision;
+            state
+                .job
+                .preparation_distance
+                .set_manual(8., revision)
+                .unwrap();
+            state.job.sheet_distances.accepted();
+        }
+        let birch = json!({"kind":"catalogue","material_id":1137});
+        apply(birch.clone(), json!(digest));
+        assert_eq!(distance(), Some(8.));
+        let changes = apply(birch, json!(digest));
+        assert_eq!(changes, json!([]));
+        assert_eq!(distance(), Some(8.));
+        // The same material and thickness from a reloaded catalogue.
+        {
+            let mut state = handle.state.lock();
+            material_from(&mut state, 1137, 3., "d");
+            assert_eq!(state.job.preparation_distance.value_mm, Some(8.));
+        }
+        let changes = apply(json!({"kind":"unknown"}), Value::Null);
+        assert_eq!(distance(), None);
+        assert_eq!(
+            changes.as_array().unwrap().last().unwrap(),
+            "Distance cleared: it was measured for another material or thickness. Measure it again."
+        );
     }
 
     #[test]

@@ -61,11 +61,11 @@ impl Studio {
     ) {
         if editing.is_none() {
             if let Some(reason) = self.composition_blocker() {
-                self.message = reason.into();
+                self.message = Notice::info(reason);
                 return;
             }
             if self.selection.observed.targets.is_empty() {
-                self.message = "Select artwork to save its settings as a recipe".into();
+                self.message = Notice::info("Select artwork to save its settings as a recipe");
                 return;
             }
         }
@@ -172,12 +172,7 @@ impl Studio {
                 form.pending = false;
                 if reply.ok {
                     studio.recipe_form = None;
-                    studio.message = if saved {
-                        "Recipe saved in My materials"
-                    } else {
-                        "Recipe updated"
-                    }
-                    .into();
+                    studio.message = if saved { Notice::done("Recipe saved in My materials") } else { Notice::done("Recipe updated") };
                     studio.load_user_recipes(cx);
                 } else if matches!(
                     reply.code.as_deref(),
@@ -204,7 +199,7 @@ impl Studio {
             .is_some_and(|form| form.document_id != document_id)
         {
             self.recipe_form = None;
-            self.message = "Project changed; recipe not saved".into();
+            self.message = Notice::warning("Project changed; recipe not saved");
         }
     }
 
@@ -364,7 +359,7 @@ impl Studio {
                 studio.refresh();
                 if reply.ok {
                     studio.material.close();
-                    studio.message = "Recipe applied".into();
+                    studio.message = Notice::done("Recipe applied");
                 } else {
                     studio.material.message =
                         reply.error.unwrap_or_else(|| "Recipe not applied".into());
@@ -550,7 +545,7 @@ impl Studio {
                                     "delete_user_recipe",
                                     json!({"id":id}),
                                     cx,
-                                    |studio, _| studio.message = "Recipe deleted".into(),
+                                    |studio, _| studio.message = Notice::done("Recipe deleted"),
                                 )
                             },
                         )),

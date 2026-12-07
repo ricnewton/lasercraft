@@ -2085,6 +2085,7 @@ impl DeviceService {
                 raw_mode: None,
                 raw_sub_mode: None,
                 command_acknowledged: None,
+                command: None,
                 error: None,
                 simulated: true,
                 elapsed: None,
@@ -3555,8 +3556,7 @@ impl DeviceService {
                             && matches!(
                                 snapshot.outcome,
                                 Some(
-                                    crate::upload::FrameOutcome::SimulatedCompleted
-                                        | crate::upload::FrameOutcome::StopAcknowledgedIdleObserved
+                                    crate::upload::FrameOutcome::StopAcknowledgedIdleObserved
                                         | crate::upload::FrameOutcome::DeviceNotIdle
                                         | crate::upload::FrameOutcome::HomingInterrupted
                                         | crate::upload::FrameOutcome::PositionChanged

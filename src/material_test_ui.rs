@@ -89,7 +89,7 @@ impl Studio {
         cx: &mut Context<Self>,
     ) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         let mut grid = MaterialTestGrid::default();
@@ -169,7 +169,7 @@ impl Studio {
             .is_some_and(|queued| queued.dialog_create());
         if !queued && let Some(dialog) = self.material_test.as_mut().filter(|d| d.pending) {
             dialog.pending = false;
-            dialog.error = Some(std::mem::take(&mut self.message));
+            dialog.error = Some(std::mem::take(&mut self.message).text);
         }
     }
 
@@ -182,9 +182,10 @@ impl Studio {
         match ok {
             Some(true) => {
                 self.material_test = None;
-                self.message = "Material test added; each cell keeps its own settings".into();
+                self.message =
+                    Notice::done("Material test added; each cell keeps its own settings");
             }
-            Some(false) => dialog.error = Some(std::mem::take(&mut self.message)),
+            Some(false) => dialog.error = Some(std::mem::take(&mut self.message).text),
             None => {}
         }
     }

@@ -306,12 +306,22 @@ fn follow(
 ) -> Result<(UnixStream, std::thread::JoinHandle<()>), SessionClientError> {
     let mut changes = client.watch()?;
     let socket = changes.socket()?;
-    // The watch starts with each snapshot's current sequence.
+    // The watch starts with each snapshot's current sequence. A session that
+    // closes or stalls before sending all of them fails the subscription
+    // instead of acknowledging one that never updates or blocking requests.
+    socket.set_read_timeout(Some(std::time::Duration::from_secs(2)))?;
     let mut seen: std::collections::HashMap<_, _> = changes
         .by_ref()
         .take(RESOURCES.len())
         .map(|change| (change.snapshot, change.sequence))
         .collect();
+    if seen.len() != RESOURCES.len() {
+        let _ = socket.shutdown(std::net::Shutdown::Both);
+        return Err(SessionClientError::Transport(
+            "The session closed before its snapshots arrived".into(),
+        ));
+    }
+    socket.set_read_timeout(None)?;
     let thread = std::thread::spawn(move || {
         for change in changes {
             if seen.insert(change.snapshot, change.sequence) != Some(change.sequence)

@@ -143,6 +143,10 @@ impl ProjectPersistence for FilesystemProjectPersistence {
                 .open(&temporary)
             {
                 Ok(file) => {
+                    // Saving over a project keeps its permissions.
+                    if let Ok(existing) = fs::metadata(destination) {
+                        file.set_permissions(existing.permissions())?;
+                    }
                     return Ok(Box::new(FilesystemStage {
                         file: Some(file),
                         temporary,
@@ -225,6 +229,26 @@ mod tests {
         assert_eq!(read_document(&path).unwrap(), b"new");
         fs::write(&path, vec![b' '; MAX_FILE_BYTES + 1]).unwrap();
         assert!(read_document(&path).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn saving_over_a_private_file_keeps_it_private() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!(
+            "lasercraft-io-mode-{}-{}",
+            std::process::id(),
+            TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("project.lcraft");
+        fs::write(&path, b"old").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+        write_atomic(&path, b"new").unwrap();
+        let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
+        assert_eq!(fs::read(&path).unwrap(), b"new");
         fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -714,4 +714,190 @@ mod tests {
             assert!(matches!(origin, ProfileOrigin::OfficialRecipe { .. }));
         }
     }
+
+    const BIRCH: i64 = 1137;
+    const WALNUT: i64 = 1138;
+    /// Birch with a second, slower Cut recipe, and a Walnut of the same 3 mm
+    /// whose Cut recipe runs at 80 % power.
+    fn birch_and_walnut(c: &mut Controller) {
+        let mut catalogue: Catalogue = serde_json::from_str(include_str!(
+            "../../tests/fixtures/material-context/birch1137.json"
+        ))
+        .unwrap();
+        let rows = catalogue.materials[0].raw_detail["machineParas"]
+            .as_array_mut()
+            .unwrap();
+        let mut slow = rows.iter().find(|r| r["id"] == 1087248).unwrap().clone();
+        slow["id"] = 1087999.into();
+        slow["speed"] = 4.into();
+        rows.push(slow);
+        let mut walnut = catalogue.materials[0].clone();
+        walnut.id = WALNUT;
+        walnut.raw_detail["id"] = WALNUT.into();
+        walnut.raw_detail["name"] = "Walnut".into();
+        for row in walnut.raw_detail["machineParas"].as_array_mut().unwrap() {
+            row["id"] = (row["id"].as_i64().unwrap() + 1_000_000).into();
+            row["materialId"] = WALNUT.into();
+            if row["processingType"]["code"] == "VECTOR_CUTTING" {
+                row["power"] = 80.into();
+            }
+        }
+        catalogue.materials.push(walnut);
+        let digest = catalogue.snapshot_sha256().unwrap();
+        c.material_catalogue = Some((Arc::new(catalogue), digest));
+    }
+    fn apply(c: &mut Controller, material_id: i64, cut_variant: Option<i64>) -> serde_json::Value {
+        let digest = c.material_catalogue().unwrap().1.to_owned();
+        let explicit_variants = cut_variant
+            .map(|id| VariantChoice {
+                operation: VectorOperation::Cut,
+                recipe_key: cut_key(c, material_id, id),
+                variant_id: id,
+            })
+            .into_iter()
+            .collect();
+        c.apply_canvas_material(&ApplyCanvasMaterial {
+            scope: crate::output::OutputScope::PRIMARY,
+            material_choice: MaterialChoice::Catalogue { material_id },
+            explicit_variants,
+            expected_catalogue_sha256: Some(digest),
+            expected_selection_epoch: c.selection_epoch,
+            expected_context_fingerprint: c.document().material_context_fingerprint(),
+        })
+        .unwrap()
+    }
+    fn cut_key(
+        c: &Controller,
+        material_id: i64,
+        variant: i64,
+    ) -> crate::material_catalogue::RecipeKey {
+        let catalogue = c.material_catalogue().unwrap().0;
+        catalogue
+            .variants(material_id)
+            .unwrap()
+            .into_iter()
+            .find(|v| v.id == variant)
+            .unwrap()
+            .key
+    }
+    /// Picks an official Cut recipe for one object, as the library does.
+    fn pick_cut(c: &mut Controller, id: u64, material_id: i64, variant: i64) {
+        let key = cut_key(c, material_id, variant);
+        let digest = c.material_catalogue().unwrap().1.to_owned();
+        c.apply_material_recipe(&[SelectionTarget::Shape { id }], &digest, &key, variant)
+            .unwrap();
+    }
+    fn cut_recipe(c: &Controller, id: u64) -> (i64, i64) {
+        match &c.document().vector_assignment(id).unwrap().cut.origin {
+            ProfileOrigin::OfficialRecipe { provenance } => {
+                (provenance.recipe_key.material_id, provenance.variant_id)
+            }
+            other => panic!("Cut is not an official recipe: {other:?}"),
+        }
+    }
+
+    /// The attended session: the canvas material was still Walnut (remembered
+    /// from an earlier job) while the artwork had a Birch recipe. Applying the
+    /// canvas material gave the artwork Walnut's recipe and said nothing.
+    /// A recipe is made for one material, so Walnut still replaces it, but
+    /// the preview and the result now say so.
+    #[test]
+    fn applying_another_material_replaces_and_reports_the_old_recipe() {
+        let mut c = Controller::new();
+        birch_and_walnut(&mut c);
+        apply(&mut c, WALNUT, None);
+        let id = c.add_rectangle(0., 0., 10., 10.).unwrap();
+        pick_cut(&mut c, id, BIRCH, 1087248);
+        assert_eq!(cut_recipe(&c, id), (BIRCH, 1087248));
+        let result = apply(&mut c, WALNUT, None);
+        assert_eq!(cut_recipe(&c, id), (WALNUT, 2087248));
+        let binding = c.document().vector_assignment(id).unwrap();
+        assert_eq!(binding.cut.settings.power_percent, 80.);
+        assert_eq!(
+            result["changes"],
+            serde_json::json!([
+                "Cut recipe of 1 object changed from 1/8\"(3mm) Birch Plywood to Walnut, because a recipe is made for one material."
+            ])
+        );
+        let result = apply(&mut c, BIRCH, None);
+        assert_eq!(cut_recipe(&c, id), (BIRCH, 1087248));
+        assert_eq!(
+            result["changes"][0],
+            "Material changed from Walnut to 1/8\"(3mm) Birch Plywood."
+        );
+    }
+
+    /// A material with no Cut recipe keeps the old numbers as custom settings
+    /// and says so, instead of claiming its recipe was applied.
+    #[test]
+    fn a_material_without_a_matching_recipe_reports_kept_custom_settings() {
+        let mut c = Controller::new();
+        birch_and_walnut(&mut c);
+        let (mut catalogue, _) = c.material_catalogue.take().unwrap();
+        let catalogue_mut = Arc::make_mut(&mut catalogue);
+        let mut oak = catalogue_mut.materials[1].clone();
+        oak.id = 1139;
+        oak.raw_detail["id"] = 1139.into();
+        oak.raw_detail["name"] = "Oak".into();
+        let rows = oak.raw_detail["machineParas"].as_array_mut().unwrap();
+        rows.retain(|row| row["processingType"]["code"] != "VECTOR_CUTTING");
+        for row in rows.iter_mut() {
+            row["id"] = (row["id"].as_i64().unwrap() + 1_000_000).into();
+            row["materialId"] = 1139.into();
+        }
+        catalogue_mut.materials.push(oak);
+        let digest = catalogue_mut.snapshot_sha256().unwrap();
+        c.material_catalogue = Some((catalogue, digest));
+        let id = c.add_rectangle(0., 0., 10., 10.).unwrap();
+        pick_cut(&mut c, id, BIRCH, 1087248);
+        let before = c.document().vector_assignment(id).unwrap().cut.settings;
+        let result = apply(&mut c, 1139, None);
+        assert_eq!(
+            c.document().vector_assignment(id).unwrap().cut.settings,
+            before
+        );
+        let changes = result["changes"].to_string();
+        assert!(
+            changes.contains(
+                "Cut settings of 1 object kept as custom settings: Oak has no Cut recipe"
+            ),
+            "{changes}"
+        );
+        assert!(!changes.contains("Cut recipe of"), "{changes}");
+    }
+
+    #[test]
+    fn applying_the_same_material_keeps_the_recipe_the_user_picked() {
+        let mut c = Controller::new();
+        birch_and_walnut(&mut c);
+        let first = c.add_rectangle(0., 0., 10., 10.).unwrap();
+        let result = apply(&mut c, BIRCH, Some(1087999));
+        assert_eq!(
+            result["changes"],
+            serde_json::json!([
+                "Material set to 1/8\"(3mm) Birch Plywood.",
+                "Score settings of 1 object now use the 1/8\"(3mm) Birch Plywood recipe."
+            ])
+        );
+        let second = c.add_rectangle(20., 0., 10., 10.).unwrap();
+        pick_cut(&mut c, first, BIRCH, 1087999);
+        pick_cut(&mut c, second, BIRCH, 1087248);
+        // Again without choosing: the canvas and each object keep their recipe.
+        let result = apply(&mut c, BIRCH, None);
+        assert_eq!(result["changes"], serde_json::json!([]));
+        assert_eq!(cut_recipe(&c, first), (BIRCH, 1087999));
+        assert_eq!(cut_recipe(&c, second), (BIRCH, 1087248));
+        let defaults = c.document().material_contexts[0].defaults.clone().unwrap();
+        assert!(matches!(&defaults.cut.origin,
+            ProfileOrigin::OfficialRecipe { provenance } if provenance.variant_id == 1087999));
+        // Choosing a recipe in Material applies it to every object.
+        let result = apply(&mut c, BIRCH, Some(1087248));
+        assert_eq!(cut_recipe(&c, first), (BIRCH, 1087248));
+        assert_eq!(
+            result["changes"],
+            serde_json::json!([
+                "Cut settings of 1 object now use the 1/8\"(3mm) Birch Plywood recipe."
+            ])
+        );
+    }
 }

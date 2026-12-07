@@ -19,11 +19,11 @@ impl Studio {
     }
     pub(super) fn object_state_action(&mut self, action: &str) {
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if action.starts_with("toggle-") && !self.object_state_enabled() {
-            self.message = "Select objects to hide or lock".into();
+            self.message = Notice::info("Select objects to hide or lock");
             return;
         }
         let targets = &self.selection.observed.targets;

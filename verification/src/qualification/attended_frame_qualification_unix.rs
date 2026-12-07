@@ -74,8 +74,12 @@ struct Receipt<'a> {
     latest_attempt: &'a FrameAttemptSnapshot,
     stop_requested: bool,
     stop_command_accepted: bool,
+    transfer_cancelled: bool,
     stop_acknowledged: bool,
-    stop_request_error: Option<&'a str>,
+    /// The last Stop (and transfer cancel) the owner refused before sending
+    /// anything. A Stop that was sent but never answered shows in the
+    /// attempt's outcome instead.
+    stop_refused_before_send: Option<&'a str>,
     operator_confirmed_rest: bool,
     cleanup: &'a str,
     note: &'static str,
@@ -580,7 +584,8 @@ fn run_attended(
     let run_deadline = Instant::now() + FRAME_WAIT;
     let mut stop_requested = false;
     let mut stop_command_accepted = false;
-    let mut stop_error = None;
+    let mut transfer_cancelled = false;
+    let mut stop_refusal: Option<String> = None;
     let mut line = Vec::with_capacity(64);
     let mut latest = handle.frame_status().ok_or_else(|| {
         active_attempt_error(
@@ -656,12 +661,32 @@ fn run_attended(
             }
         }
         if should_stop {
-            stop_requested = true;
+            // Stop is only admitted once configuration is pending; during the
+            // transfer the same request cancels the transfer instead. Only an
+            // admitted request latches, so a refused Stop keeps listening and
+            // the deadline Stop is tried again.
             match handle.stop_frame(initial.attempt_id, epoch) {
                 Ok(_) => stop_command_accepted = true,
-                Err(error) => stop_error = Some(format!("{}: {}", error.code, error.message)),
+                Err(stop) => match handle.cancel_frame_transfer(initial.attempt_id, epoch) {
+                    Ok(_) => transfer_cancelled = true,
+                    Err(cancel) => {
+                        let refusal = format!(
+                            "stop {}: {}; transfer cancel {}: {}",
+                            stop.code, stop.message, cancel.code, cancel.message
+                        );
+                        if stop_refusal.as_ref() != Some(&refusal) {
+                            eprintln!(
+                                "Stop was refused before sending ({refusal}); still listening."
+                            );
+                        }
+                        stop_refusal = Some(refusal);
+                    }
+                },
             }
-            terminal_deadline = Some(Instant::now() + STOP_WAIT);
+            if stop_command_accepted || transfer_cancelled {
+                stop_requested = true;
+                terminal_deadline = Some(Instant::now() + STOP_WAIT);
+            }
         }
         pause(Instant::now() + POLL, POLL)?;
         latest = handle.frame_status().ok_or_else(|| {
@@ -705,8 +730,9 @@ fn run_attended(
         latest_attempt: &latest,
         stop_requested,
         stop_command_accepted,
+        transfer_cancelled,
         stop_acknowledged,
-        stop_request_error: stop_error.as_deref(),
+        stop_refused_before_send: stop_refusal.as_deref(),
         operator_confirmed_rest,
         cleanup: "owner shutdown follows receipt emission",
         note: "configuration/Stop acknowledgement, transfer progress, and terminal state do not prove physical rest or firmware framing qualification",

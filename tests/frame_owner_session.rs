@@ -326,15 +326,29 @@ fn spawn_peer_mode(
                     "",
                 )))
                 .unwrap();
-            let identity = command(&mut instruction);
-            assert_eq!(
-                identity["transactionId"],
-                negotiation_id + 2,
-                "wire IDs retained"
-            );
+            // The end report brings the ordinary Stop, then the idle readback.
+            let stop = command(&mut instruction);
+            assert_eq!(stop["transactionId"], negotiation_id + 2);
+            assert_eq!(stop["params"], json!({"action":"stop"}));
             instruction
-                .send(Message::binary(reply(negotiation_id + 2, machine_data())))
+                .send(Message::binary(reply(negotiation_id + 2, json!({}))))
                 .unwrap();
+            for (offset, data) in [
+                (3, machine_data()),
+                (4, json!({"curMode":{"mode":"P_IDLE","subMode":""}})),
+                (5, json!({"X":12.3456,"Y":23.4567})),
+                (6, machine_data()),
+            ] {
+                let read = command(&mut instruction);
+                assert_eq!(
+                    read["transactionId"],
+                    negotiation_id + offset,
+                    "wire IDs retained: {read}"
+                );
+                instruction
+                    .send(Message::binary(reply(negotiation_id + offset, data)))
+                    .unwrap();
+            }
             let _ = instruction.read(); // owner disconnects after the retained read
             return;
         }
@@ -1009,7 +1023,7 @@ fn source_edit_before_first_config_poll_retires_without_config_write() {
 }
 
 #[test]
-fn correlated_simulator_frame_completion_retains_instruction_epoch_and_wire_ids() {
+fn correlated_simulator_frame_end_sends_stop_and_retains_instruction_epoch_and_wire_ids() {
     let network = MemoryNetwork::new();
     let listener = network.clone();
     let address = "127.0.0.1:28900".parse::<std::net::SocketAddr>().unwrap();
@@ -1056,7 +1070,11 @@ fn correlated_simulator_frame_completion_retains_instruction_epoch_and_wire_ids(
     );
     wait_until(|| controller.connection_snapshot().pending_operation.is_none());
     let progress = controller.frame_status().unwrap().progress.unwrap();
-    assert_eq!(progress.outcome, Some(FrameOutcome::SimulatedCompleted));
+    assert_eq!(
+        progress.outcome,
+        Some(FrameOutcome::StopAcknowledgedIdleObserved)
+    );
+    assert!(progress.device_finished);
     assert!(!progress.execution_verified);
     assert_eq!(
         controller.connection_snapshot().state,
@@ -1133,7 +1151,9 @@ fn correlated_external_frame_stop_retires_without_reuse() {
 
 #[test]
 fn ordinary_physical_frame_stop_requires_readback_after_clean_file_close() {
-    for fault in ["none", "runtime", "position"] {
+    // "finish": the device reports the outline done and the engine sends the
+    // Stop itself; the readback that follows is the same as for "none".
+    for fault in ["none", "finish", "runtime", "position"] {
         let network = MemoryNetwork::new();
         let listener = network.clone();
         let address = "127.0.0.1:28900".parse::<std::net::SocketAddr>().unwrap();
@@ -1219,6 +1239,21 @@ fn ordinary_physical_frame_stop_requires_readback_after_clean_file_close() {
                 .unwrap();
             file.close(None).unwrap();
             drop(file);
+            if fault == "finish" {
+                // Studio-style end report; frames carry no fresh task id.
+                instruction
+                    .send(Message::binary(packet(
+                        4,
+                        &serde_json::to_vec(&json!({
+                            "type":"request","method":"REPORT","url":"/work/mode","params":{},
+                            "data":{"level":"notice","module":"STATUS_CONTROLLER","type":"WORK_FINISHED",
+                                "info":{"taskId":"","mode":"P_WORK_DONE","subMode":"","timeUse":3}},
+                            "timestamp":1700000000000u64,"transactionId":70001
+                        }))
+                        .unwrap(),
+                    )))
+                    .unwrap();
+            }
             let stop = command(&mut instruction);
             assert_eq!(stop["params"], json!({"action":"stop"}));
             instruction
@@ -1263,7 +1298,7 @@ fn ordinary_physical_frame_stop_requires_readback_after_clean_file_close() {
                     )))
                     .unwrap();
             }
-            if fault == "none" {
+            if matches!(fault, "none" | "finish") {
                 let position = command(&mut instruction);
                 assert_eq!(
                     position["params"]["type"], "position",
@@ -1324,7 +1359,9 @@ fn ordinary_physical_frame_stop_requires_readback_after_clean_file_close() {
                 .and_then(|s| s.progress)
                 .is_some_and(|p| p.phase == FramePhase::ConfigurationAcknowledgedExecutionUnknown)
         });
-        handle.stop_frame(attempt.attempt_id, epoch).unwrap();
+        if fault != "finish" {
+            handle.stop_frame(attempt.attempt_id, epoch).unwrap();
+        }
         pending_rx.recv_timeout(Duration::from_secs(7)).unwrap();
         let pending = handle.frame_status().unwrap();
         assert_eq!(pending.stage, FrameAttemptStage::Active);
@@ -1344,10 +1381,19 @@ fn ordinary_physical_frame_stop_requires_readback_after_clean_file_close() {
         });
         let terminal = handle.frame_status().unwrap();
         assert_eq!(terminal.stage, FrameAttemptStage::Terminal);
-        if fault == "none" {
+        if matches!(fault, "none" | "finish") {
+            let progress = terminal.progress.unwrap();
             assert_eq!(
-                terminal.progress.unwrap().outcome,
+                progress.outcome,
                 Some(FrameOutcome::StopAcknowledgedIdleObserved)
+            );
+            assert_eq!(progress.device_finished, fault == "finish");
+            assert_eq!(
+                progress
+                    .received_packets
+                    .iter()
+                    .any(|packet| packet["data"]["type"] == "WORK_FINISHED"),
+                fault == "finish"
             );
             assert_eq!(
                 handle.device_connection_snapshot().state,

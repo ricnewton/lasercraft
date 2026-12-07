@@ -585,7 +585,9 @@ fn calibrated_physical_process_retains_owner(h: &SessionHandle, out: &std::path:
             .unwrap_or(Value::Null)
     };
     let mut task_ids = Vec::new();
-    for finish_naturally in [false, true] {
+    // The first run opens the lid after the operator's review: the attended
+    // path still reads the interlocks fresh and refuses before transfer.
+    for (lid_opens, finish_naturally) in [(true, false), (false, false), (false, true)] {
         assert!(!h.simulator_authorized());
         wait(|| h.device_connection_snapshot().pending_operation.is_none());
         h.refresh_runtime_connected(epoch).unwrap();
@@ -637,6 +639,35 @@ fn calibrated_physical_process_retains_owner(h: &SessionHandle, out: &std::path:
             .unwrap();
         h.arm_reviewed_process(reviewed, Duration::from_secs(30))
             .unwrap();
+        let accessories = |gap_closed: bool| {
+            json!({"action":"process_accessories","gap_closed":gap_closed,"drawer_closed":true,
+                "heighten_present":false,"heighten_door_closed":false,"smoking_fan_present":true})
+        };
+        if lid_opens {
+            operator(port, accessories(false));
+            h.begin_upload(
+                &candidate.candidate_id,
+                &meta.document_id,
+                meta.revision,
+                epoch,
+                CompletionPolicy::PhysicalProcess,
+            )
+            .unwrap();
+            wait(|| h.device_connection_snapshot().pending_operation.is_none());
+            let attempt = h.upload_status().unwrap();
+            assert_eq!(
+                attempt.outcome,
+                Some(lasercraft::upload_attempt::UploadAttemptOutcome::Failed),
+                "{attempt:?}"
+            );
+            assert_eq!(attempt.sent_bytes, 0);
+            assert_eq!(
+                h.device_connection_snapshot().state,
+                ConnectionState::Connected
+            );
+            operator(port, accessories(true));
+            continue;
+        }
         // The permit binds the completion policy, not just the bytes.
         assert!(
             h.begin_upload(

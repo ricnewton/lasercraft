@@ -4,7 +4,7 @@
 use super::{RetainedError, RetainedInstructionSession, RuntimePhase, StageFailure};
 use crate::device_error::DeviceError::{self, Refused};
 use crate::transport::marking_session::PointEvent;
-use crate::upload_protocol;
+use crate::upload_protocol::{self, record_packet};
 use serde_json::{Value, json};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender, TryRecvError};
@@ -146,18 +146,6 @@ pub fn request(id: u64, action: &str) -> Result<Vec<u8>, RetainedError> {
     }))
     .map_err(|_| failure(StageFailure::InvalidRequest))?;
     upload_protocol::encode(4, &body).map_err(|_| failure(StageFailure::InvalidRequest))
-}
-
-fn record_packet(trace: &mut Vec<Value>, frame: &[u8]) {
-    if trace.len() == 64 {
-        trace.remove(0);
-    }
-    let value = if frame.len() <= 2048 {
-        decode(frame).unwrap_or_else(|_| json!({"invalid_frame_bytes":frame.len()}))
-    } else {
-        json!({"oversized_diagnostic_bytes":frame.len()})
-    };
-    trace.push(value);
 }
 
 fn decode(frame: &[u8]) -> Result<Value, RetainedError> {

@@ -57,11 +57,46 @@ pub struct ProcessingSnapshot {
     pub raw_mode: Option<String>,
     pub raw_sub_mode: Option<String>,
     pub command_acknowledged: Option<String>,
+    /// What became of the latest Pause or Stop request.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub command: Option<ProcessingCommandStatus>,
     pub error: Option<String>,
     pub simulated: bool,
     /// Host-observed elapsed time for this attempt, absent until working is observed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub elapsed: Option<ProcessingElapsedObservation>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct ProcessingCommandStatus {
+    pub command: String,
+    pub outcome: ProcessingCommandOutcome,
+    /// The device's reply code when it refused the command.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code: Option<i64>,
+}
+
+/// A command is never sent twice: a lost reply leaves it `Sent`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProcessingCommandOutcome {
+    /// Accepted here, waiting for the monitor to send it.
+    Queued,
+    /// On the wire; no reply yet, or the reply was lost.
+    Sent,
+    Acknowledged,
+    /// The device replied with a non-zero code; monitoring goes on.
+    Refused,
+    /// Monitoring ended before it could be sent safely.
+    Unsent,
+}
+
+/// The one command slot. `sent` is set when the monitor claims it, after
+/// which it can no longer be replaced.
+#[derive(Clone, Debug)]
+pub(super) struct PendingCommand {
+    pub(super) name: String,
+    pub(super) sent: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -159,7 +194,7 @@ pub struct UploadControl {
     cancelled: Arc<AtomicBool>,
     file: Arc<Mutex<Option<SocketCancel>>>,
     processing: Arc<Mutex<Option<ProcessingSnapshot>>>,
-    command: Arc<Mutex<Option<String>>>,
+    command: Arc<Mutex<Option<PendingCommand>>>,
     processing_wake: Arc<processing_monitor::ProcessingWake>,
     modelled_duration_ms: Option<u64>,
     observer: Option<Arc<dyn Fn() + Send + Sync>>,
@@ -228,18 +263,38 @@ impl UploadControl {
         // Match the monitor's publication lock order so a stale active
         // snapshot cannot enqueue Stop after completion has been published.
         let mut pending = self.command.lock();
-        if pending.is_some() {
+        // Stop replaces a Pause the monitor has not claimed yet.
+        let replaces_pause = command == "stop"
+            && pending
+                .as_ref()
+                .is_some_and(|queued| queued.name == "pause" && !queued.sent);
+        if pending.is_some() && !replaces_pause {
             return false;
         }
-        let Some(snapshot) = self.processing_snapshot() else {
-            return false;
-        };
-        if (command == "pause" && snapshot.state != "working")
-            || !matches!(snapshot.state.as_str(), "prepared" | "working" | "paused")
         {
-            return false;
+            let mut processing = self.processing.lock();
+            let Some(snapshot) = processing.as_mut() else {
+                return false;
+            };
+            if (command == "pause" && snapshot.state != "working")
+                || !matches!(snapshot.state.as_str(), "prepared" | "working" | "paused")
+            {
+                return false;
+            }
+            snapshot.command = Some(ProcessingCommandStatus {
+                command: command.to_owned(),
+                outcome: ProcessingCommandOutcome::Queued,
+                code: None,
+            });
         }
-        *pending = Some(command.to_owned());
+        *pending = Some(PendingCommand {
+            name: command.to_owned(),
+            sent: false,
+        });
+        drop(pending);
+        if let Some(observer) = &self.observer {
+            observer();
+        }
         let _ = self.processing_wake.notify();
         true
     }
@@ -875,9 +930,7 @@ fn frame_admitted_guest_inner(
         None,
         &control.transfer,
         &|snapshot| {
-            if let SessionSnapshot::Frame(mut snapshot) = snapshot
-                && snapshot.outcome != Some(upload::FrameOutcome::SimulatedCompleted)
-            {
+            if let SessionSnapshot::Frame(mut snapshot) = snapshot {
                 if matches!(
                     retention,
                     FrameRetention::Simulator | FrameRetention::Physical { .. }
@@ -912,22 +965,7 @@ fn frame_admitted_guest_inner(
                 on_progress(snapshot.clone());
                 return Ok((snapshot, Some(instruction)));
             }
-            let retained = if retain_simulator
-                && snapshot.outcome == Some(upload::FrameOutcome::SimulatedCompleted)
-            {
-                let instruction = completed.into_retained_instruction().inspect_err(|_| {
-                    let mut unknown = snapshot.clone();
-                    unknown.outcome = Some(upload::FrameOutcome::RemoteOutcomeUnknown);
-                    on_progress(unknown);
-                })?;
-                Some(instruction)
-            } else {
-                None
-            };
-            if retained.is_some() {
-                on_progress(snapshot.clone());
-            }
-            Ok((snapshot, retained))
+            Ok((snapshot, None))
         }
         SessionSnapshot::Normal(_) => Err(UploadSessionError::Protocol),
     }
@@ -1080,19 +1118,17 @@ pub fn upload_admitted_guest_captured_retained(
     macro_rules! refuse {
         ($error:expr) => {{
             let error = $error;
-            if ordinary && !instruction.interrupt.is_cancelled() {
+            // A refusal before anything is sent keeps the connection, so an
+            // open lid or a lapsed review doesn't disconnect the machine.
+            if (ordinary || matches!(error, UploadSessionError::PreflightRefused(_)))
+                && !instruction.interrupt.is_cancelled()
+            {
                 return Ok(RetainedUploadResult {
                     result: Err(error),
                     retained: Some(instruction),
                 });
             }
-            return Err(
-                if !ordinary && matches!(error, UploadSessionError::PreflightRefused(_)) {
-                    UploadSessionError::Admission
-                } else {
-                    error
-                },
-            );
+            return Err(error);
         }};
     }
     let boundary = |check_source: bool| {
@@ -1149,15 +1185,24 @@ pub fn upload_admitted_guest_captured_retained(
     if !ordinary && let Some(error) = boundary(ordinary) {
         refuse!(error);
     }
-    if ordinary {
-        let authorize_read = || {
-            if boundary(ordinary).is_some() {
-                Err(Refused("preflight_changed"))
-            } else {
-                Ok(())
-            }
-        };
-        match instruction.vendor_process_preflight(&control.cancelled, &authorize_read) {
+    let authorize_read = || {
+        if boundary(true).is_some() {
+            Err(Refused("preflight_changed"))
+        } else {
+            Ok(())
+        }
+    };
+    // Both physical paths read the interlocks fresh; the attended path has
+    // already checked idle and homing above under its permit.
+    let preflight = if ordinary {
+        Some(instruction.vendor_process_preflight(&control.cancelled, &authorize_read))
+    } else if policy == CompletionPolicy::PhysicalProcess {
+        Some(instruction.vendor_interlock_preflight(&control.cancelled, &authorize_read))
+    } else {
+        None
+    };
+    if let Some(preflight) = preflight {
+        match preflight {
             Ok(()) => (),
             Err(super::vendor_distance::ProcessPreflightError::Refused(reason)) => {
                 refuse!(UploadSessionError::PreflightRefused(reason))
@@ -2420,7 +2465,21 @@ mod attended_first_write_tests {
             );
         }
         assert_eq!(callback_seen.load(Ordering::Acquire), stage < 2);
-        assert_eq!(result.unwrap_err(), UploadSessionError::Admission);
+        let error = result.unwrap_err();
+        if frame {
+            assert_eq!(error, UploadSessionError::Admission);
+        } else {
+            // A refusal before identity names its reason; later ones are
+            // admission failures. Nothing is sent either way.
+            assert!(
+                matches!(
+                    error,
+                    UploadSessionError::Admission
+                        | UploadSessionError::PreflightRefused("expired" | "source_changed")
+                ),
+                "{error:?}"
+            );
+        }
         peer.join().unwrap();
     }
 }
@@ -2954,14 +3013,21 @@ fn run_pair_inner<'a, 'capture>(
                 && !observed.stopped
                 && let Some(frame_control) = pump.frame_control
             {
-                let mut gate = frame_control.state.lock();
-                if !gate.stop_pending && !gate.cancel_pending {
-                    machine.observe_simulated_lifecycle(observed.started, observed.finished);
-                    if machine.snapshot().outcome == Some(upload::FrameOutcome::SimulatedCompleted)
-                    {
-                        gate.gate = FrameGate::Terminal;
+                let gate = frame_control.state.lock();
+                if !gate.stop_pending && !gate.cancel_pending && observed.started {
+                    machine.observe_simulated_start();
+                    if observed.finished {
+                        machine.observe_device_finished();
                     }
                 }
+            }
+            // The device finished tracing: end the frame with the same guarded
+            // Stop the user's button sends. A Stop already accepted wins.
+            if let SessionMachine::Frame(machine) = &pump.machine
+                && let Some(frame_control) = pump.frame_control
+                && machine.snapshot().device_finished
+            {
+                frame_control.request_stop(machine.snapshot().identity);
             }
             let snapshot = pump.machine.snapshot();
             if let Some(frame_control) = pump.frame_control
@@ -3090,6 +3156,18 @@ fn run_pair_inner<'a, 'capture>(
     Ok(pump)
 }
 
+/// A pushed end-of-work report: the simulator's REPORT /work/mode
+/// WORK_FINISHED (mode P_WORK_DONE), or the NOTIFY /work/result WORK_FINISHED
+/// a real job ended with. Real frames carry no fresh task id, so the frame
+/// machine takes this only after its configuration was acknowledged.
+/// Unconfirmed for real frames until one attended frame is captured.
+fn work_finished_report(event: &serde_json::Value) -> bool {
+    event["type"] == "request"
+        && matches!(event["method"].as_str(), Some("REPORT" | "NOTIFY"))
+        && (event["data"]["type"] == "WORK_FINISHED"
+            || event["data"]["info"]["mode"] == "P_WORK_DONE")
+}
+
 fn processing_state(mode: Option<&str>, sub_mode: Option<&str>) -> &'static str {
     match (mode, sub_mode) {
         (Some("Work"), Some("workReady")) => "prepared",
@@ -3141,6 +3219,7 @@ mod physical_processing_policy_tests {
             raw_mode: None,
             raw_sub_mode: None,
             command_acknowledged: None,
+            command: None,
             error: None,
             simulated: false,
             elapsed: None,
@@ -4164,6 +4243,21 @@ impl Pump<'_, '_> {
         {
             completion.observe(frame);
         }
+        if role == SocketRole::Instruction
+            && let SessionMachine::Frame(machine) = &mut self.machine
+        {
+            machine.record_packet(frame);
+            // The simulator path correlates its task's reports instead.
+            if self.policy != CompletionPolicy::SimulatedCut
+                && machine
+                    .snapshot()
+                    .received_packets
+                    .last()
+                    .is_some_and(work_finished_report)
+            {
+                machine.observe_device_finished();
+            }
+        }
         let event = if frame.get(5).is_some_and(|kind| kind & 127 == 33) {
             if role != SocketRole::File {
                 return Err(self.protocol_error("unexpected_instruction_control"));
@@ -4560,6 +4654,7 @@ mod heartbeat_tests {
             raw_mode: Some("Work".into()),
             raw_sub_mode: Some("workReady".into()),
             command_acknowledged: None,
+            command: None,
             error: None,
             simulated: true,
             elapsed: None,
@@ -4567,13 +4662,51 @@ mod heartbeat_tests {
         assert!(!control.request_processing_command("start"));
         assert!(control.request_processing_command("stop"));
         assert!(!control.request_processing_command("stop"));
-        // The monitor clones the slot while sending; it remains reserved until
+        // The monitor claims the slot while sending; it remains reserved until
         // acknowledgement plus the following correlated runtime observation.
-        assert_eq!(control.command.lock().clone().as_deref(), Some("stop"));
+        let queued = |control: &UploadControl| {
+            control
+                .command
+                .lock()
+                .as_ref()
+                .map(|c| (c.name.clone(), c.sent))
+        };
+        assert_eq!(queued(&control), Some(("stop".into(), false)));
         assert!(!control.request_processing_command("pause"));
-        assert_eq!(control.command.lock().take().as_deref(), Some("stop"));
+        let status = control.processing_snapshot().unwrap().command.unwrap();
+        assert_eq!(
+            (status.command.as_str(), status.outcome),
+            ("stop", ProcessingCommandOutcome::Queued)
+        );
+        control.command.lock().take();
         control.processing.lock().as_mut().unwrap().state = "finished".into();
         assert!(!control.request_processing_command("pause"));
+    }
+
+    #[test]
+    fn stop_replaces_an_unsent_pause_but_not_a_sent_one() {
+        let control = UploadControl::new();
+        *control.processing.lock() = Some(ProcessingSnapshot {
+            attempt_id: 1,
+            connection_epoch: 2,
+            state: "working".into(),
+            raw_mode: Some("Work".into()),
+            raw_sub_mode: Some("working".into()),
+            command_acknowledged: None,
+            command: None,
+            error: None,
+            simulated: true,
+            elapsed: None,
+        });
+        assert!(control.request_processing_command("pause"));
+        assert!(control.request_processing_command("stop"));
+        assert_eq!(control.command.lock().as_ref().unwrap().name, "stop");
+        let status = control.processing_snapshot().unwrap().command.unwrap();
+        assert_eq!(status.command, "stop");
+        control.command.lock().take();
+        assert!(control.request_processing_command("pause"));
+        control.command.lock().as_mut().unwrap().sent = true;
+        assert!(!control.request_processing_command("stop"));
     }
 
     #[test]

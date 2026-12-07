@@ -36,8 +36,6 @@ pub enum FrameOutcome {
     PeerRejected,
     FailedBeforeConfiguration,
     RemoteOutcomeUnknown,
-    /// Correlated modelled Start and completion on an admitted simulator only.
-    SimulatedCompleted,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -130,6 +128,20 @@ pub struct FrameSnapshot {
     pub stop_requested: bool,
     pub retired: bool,
     pub execution_verified: bool,
+    /// The device reported the end of its work while this frame was
+    /// configured; the frame was then ended with the ordinary Stop.
+    pub device_finished: bool,
+    /// The last packets the device sent during this frame, as Mark Area
+    /// records them. Shared so per-tick snapshots stay cheap.
+    #[serde(serialize_with = "serialize_packets")]
+    pub received_packets: Arc<Vec<serde_json::Value>>,
+}
+
+fn serialize_packets<S: serde::Serializer>(
+    packets: &Arc<Vec<serde_json::Value>>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    packets.as_slice().serialize(serializer)
 }
 
 pub struct FrameMachine {
@@ -173,6 +185,8 @@ pub fn new_frame(
             stop_requested: false,
             retired: false,
             execution_verified: false,
+            device_finished: false,
+            received_packets: Arc::default(),
         },
         transfer,
         config_origin: None,
@@ -203,23 +217,36 @@ impl FrameMachine {
         }
     }
 
-    /// Called only by the admitted simulator pump after exact task reports.
-    pub fn observe_simulated_lifecycle(&mut self, started: bool, finished: bool) {
-        if self.snapshot.stop_requested
-            || !matches!(
+    fn running(&self) -> bool {
+        !self.snapshot.stop_requested
+            && matches!(
                 self.snapshot.phase,
                 FramePhase::ConfigurationAcknowledgedExecutionUnknown
                     | FramePhase::SimulatedWorking
             )
-        {
-            return;
-        }
-        if started {
+    }
+
+    /// Called only by the admitted simulator pump after an exact task report.
+    pub fn observe_simulated_start(&mut self) {
+        if self.running() {
             self.snapshot.phase = FramePhase::SimulatedWorking;
-            if finished {
-                self.retire(FrameOutcome::SimulatedCompleted);
-            }
         }
+    }
+
+    /// The device reported the end of its work. Only a configured frame that
+    /// is not already stopping takes it; the caller then requests the
+    /// ordinary guarded Stop. Never a completion or rest claim on its own.
+    pub fn observe_device_finished(&mut self) {
+        if self.running() {
+            self.snapshot.device_finished = true;
+        }
+    }
+
+    pub fn record_packet(&mut self, frame: &[u8]) {
+        crate::upload_protocol::record_packet(
+            Arc::make_mut(&mut self.snapshot.received_packets),
+            frame,
+        );
     }
 
     fn retire(&mut self, outcome: FrameOutcome) -> Option<FrameEffect> {

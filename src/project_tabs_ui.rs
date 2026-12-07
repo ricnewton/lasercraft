@@ -28,14 +28,14 @@ impl Studio {
                 let message = match outcome {
                     ProjectReloadOutcome::Reloaded => {
                         studio.refresh();
-                        Some("Project reloaded after an external change".to_owned())
+                        Some(Notice::done("Project reloaded after an external change"))
                     }
-                    ProjectReloadOutcome::Conflict => Some(
-                        "Project changed on disk. Your unsaved edits have been kept; save a copy before reopening the file.".to_owned(),
-                    ),
-                    ProjectReloadOutcome::Failed(error) => Some(format!(
-                        "Could not reload changed project; current work kept: {error}"
+                    ProjectReloadOutcome::Conflict => Some(Notice::warning(
+                        "Project changed on disk. Your unsaved edits have been kept; save a copy before reopening the file.",
                     )),
+                    ProjectReloadOutcome::Failed(error) => Some(Notice::error(format!(
+                        "Could not reload changed project; current work kept: {error}"
+                    ))),
                     ProjectReloadOutcome::Unchanged | ProjectReloadOutcome::Deferred => None,
                 };
                 if let Some(message) = message {
@@ -213,7 +213,8 @@ impl Studio {
             || self.canvas_gesture.is_some()
             || self.scene != Scene::Editor
         {
-            self.message = "Finish or cancel the current edit before closing Lasercraft".into();
+            self.message =
+                Notice::info("Finish or cancel the current edit before closing Lasercraft");
             return false;
         }
         self.workspace_close_requested = true;
@@ -246,12 +247,14 @@ impl Studio {
                     if unchanged {
                         return true;
                     }
-                    self.message = "Workspace changed while closing; close cancelled".into();
+                    self.message =
+                        Notice::warning("Workspace changed while closing; close cancelled");
                 }
                 Ok(Some(Err(error))) | Err(error) => {
                     self.cancel_workspace_close();
-                    self.message =
-                        format!("Could not remember open projects: {error}. Close cancelled.");
+                    self.message = Notice::error(format!(
+                        "Could not remember open projects: {error}. Close cancelled."
+                    ));
                 }
                 Ok(None) => {}
             }
@@ -287,8 +290,9 @@ impl Studio {
                     }
                     Err(error) => {
                         self.cancel_workspace_close();
-                        self.message =
-                            format!("Could not remember open projects: {error}. Close cancelled.");
+                        self.message = Notice::error(format!(
+                            "Could not remember open projects: {error}. Close cancelled."
+                        ));
                     }
                 }
                 return false;
@@ -322,8 +326,9 @@ impl Studio {
             }
         } else {
             self.cancel_workspace_close();
-            self.message =
-                "Finish device processing or resolve its outcome before closing Lasercraft".into();
+            self.message = Notice::info(
+                "Finish device processing or resolve its outcome before closing Lasercraft",
+            );
         }
         false
     }
@@ -337,7 +342,7 @@ impl Studio {
         self.workspace_close_review = None;
         if review.is_none() {
             self.cancel_workspace_close();
-            self.message = "Workspace close cancelled".into();
+            self.message = Notice::done("Workspace close cancelled");
         }
         review
     }
@@ -362,14 +367,15 @@ impl Studio {
             return false;
         }
         if let Some(reason) = self.file_action_blocker(FileAction::Save) {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return false;
         }
         if self.scene != Scene::Editor
             || self.save_settings_blocked()
             || self.canvas_gesture.is_some()
         {
-            self.message = "Finish or cancel the current edit before changing projects".into();
+            self.message =
+                Notice::info("Finish or cancel the current edit before changing projects");
             return false;
         }
         self.cancel_clipboard();
@@ -377,7 +383,7 @@ impl Studio {
         let command = match cmd::Command::parse(action, arguments) {
             Ok(command) => command,
             Err(error) => {
-                self.message = error.message;
+                self.message = Notice::error(error.message);
                 return false;
             }
         };
@@ -400,15 +406,17 @@ impl Studio {
     fn take_project_reply(&mut self) -> Option<bool> {
         let reply = self.queued_project.as_mut()?.try_take();
         let Some(reply) = reply else {
-            self.message = "Waiting for project…".into();
+            self.message = Notice::progress("Waiting for project…");
             return None;
         };
         self.queued_project = None;
         let reply = reply?;
         if !reply.ok {
-            self.message = reply
-                .error
-                .unwrap_or_else(|| "Project action failed".into());
+            self.message = Notice::error(
+                reply
+                    .error
+                    .unwrap_or_else(|| "Project action failed".into()),
+            );
             return Some(false);
         }
         self.generation += 1;
@@ -419,11 +427,12 @@ impl Studio {
 
     pub(super) fn request_close_project(&mut self) {
         if let Some(reason) = self.file_action_blocker_with_text(FileAction::Close, true) {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if self.scene != Scene::Editor || self.canvas_gesture.is_some() {
-            self.message = "Finish or cancel the current edit before closing this project".into();
+            self.message =
+                Notice::info("Finish or cancel the current edit before closing this project");
             return;
         }
         if self.metadata.dirty || self.text_creation.active {
@@ -491,9 +500,9 @@ impl Studio {
                                             if this.metadata.document_id == key_id {
                                                 this.start_rename(window, cx);
                                             } else {
-                                                this.message =
-                                                    "Project switch is busy; try Rename again"
-                                                        .into();
+                                                this.message = Notice::warning(
+                                                    "Project switch is busy; try Rename again",
+                                                );
                                             }
                                         }
                                         cx.stop_propagation();
@@ -807,7 +816,7 @@ impl Studio {
 
     fn stage_text_close_choice(&mut self, choice: &str) -> bool {
         if self.text_creation.busy {
-            self.message = "Finishing the text operation; choose again when ready".into();
+            self.message = Notice::info("Finishing the text operation; choose again when ready");
             return false;
         }
         if self
@@ -818,7 +827,7 @@ impl Studio {
             })
         {
             self.cancel_close_project();
-            self.message = "Project changed; review its changes before closing".into();
+            self.message = Notice::warning("Project changed; review its changes before closing");
             return false;
         }
         let kind = match choice {
@@ -834,7 +843,7 @@ impl Studio {
             ready: choice == "Discard",
         });
         if choice == "Discard" {
-            self.cancel_text_creation("Text draft discarded");
+            self.cancel_text_creation(Notice::info("Text draft discarded"));
         }
         true
     }
@@ -850,7 +859,7 @@ impl Studio {
             id != &self.metadata.document_id || *revision != self.metadata.revision
         }) {
             self.cancel_workspace_close();
-            self.message = "Project changed; review its changes before closing".into();
+            self.message = Notice::warning("Project changed; review its changes before closing");
             self.refresh();
             return false;
         }

@@ -223,3 +223,65 @@ fn framing_traces_only_the_part_on_a_smaller_page() {
     .unwrap();
     assert_eq!((plan.bounds().min_y, plan.bounds().max_y), (180., 200.));
 }
+
+#[test]
+fn framing_ignores_artwork_whose_outline_misses_the_bed() {
+    use lasercraft::framing::{WholeDesignFrameInput, prepare_whole_design_frame_plan};
+    use lasercraft::model::Point;
+    let mut c = Controller::new();
+    c.add_rectangle(50., 50., 10., 10.).unwrap();
+    let mut document = c.document().clone();
+    // Its bounding box covers the bed's corner, but the line itself never
+    // touches the bed: processing burns none of it. Its end is relative.
+    document.shapes.push(Shape::Line {
+        id: 2,
+        start: Point { x: -10., y: 2. },
+        end_point: Point { x: 12., y: -12. },
+        transform: Default::default(),
+    });
+    document.initialize_vector_bindings();
+    document.validate_for_processing().unwrap();
+    let sha = "a".repeat(64);
+    let input = || WholeDesignFrameInput {
+        document_id: "design",
+        revision: 1,
+        speed_mm_s: 100,
+        return_xy_mm: [0., 0.],
+        position_observation_sha256: &sha,
+        position_observed_at_ms: 1,
+        connection_epoch: 1,
+    };
+    let plan = prepare_whole_design_frame_plan(&document, input()).unwrap();
+    let b = plan.bounds();
+    assert_eq!((b.min_x, b.min_y, b.max_x, b.max_y), (50., 50., 60., 60.));
+    document.shapes.remove(0);
+    document.initialize_vector_bindings();
+    assert!(prepare_whole_design_frame_plan(&document, input()).is_err());
+}
+
+#[test]
+fn cut_options_are_never_dropped_from_an_outline_the_bed_edge_opens() {
+    use lasercraft::model::{CutOptions, ProcessingMode};
+    let mut c = Controller::new();
+    let id = c.add_rectangle(10., 10., 40., 20.).unwrap();
+    c.set_processing_mode(id, ProcessingMode::Cut).unwrap();
+    let mut settings = c.document().processing_settings(id).unwrap().cut;
+    settings.cut_options = CutOptions {
+        tabs_enabled: true,
+        ..CutOptions::OFF
+    };
+    c.set_process_settings(id, ProcessingMode::Cut, settings)
+        .unwrap();
+    let tabs = |gcode: &str| gcode.matches("breakPointStart").count();
+    let on_bed = prepare_ordinary_planar_job(c.document(), context(None)).unwrap();
+    assert!(tabs(&on_bed.gcode) > 0, "{}", on_bed.gcode);
+    // Its left edge moves 2 mm off the bed: the outline would be cut open
+    // and lose its tabs, so preparation is refused instead.
+    c.set_bounds(id, -2., 10., 40., 20.).unwrap();
+    for error in [
+        prepare_planar_job(c.document(), context(None)).unwrap_err(),
+        prepare_ordinary_planar_job(c.document(), context(None)).unwrap_err(),
+    ] {
+        assert!(error.to_string().contains("hangs off the bed"), "{error}");
+    }
+}

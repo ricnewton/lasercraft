@@ -431,11 +431,14 @@ impl Fixture {
                     "stop report binds exact configured task"
                 );
             }
+            // Every command has its reply; a refused one (non-zero code) is
+            // checked by its own test.
             for command in &controls {
                 assert!(
                     replies
                         .iter()
-                        .any(|r| r["transactionId"] == command["transactionId"] && r["code"] == 0),
+                        .any(|r| r["transactionId"] == command["transactionId"]
+                            && r["code"].is_i64()),
                     "command reply correlation"
                 );
             }

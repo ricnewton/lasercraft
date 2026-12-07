@@ -51,7 +51,7 @@ impl Studio {
             &self.document,
             &self.selection.observed.targets,
         ) else {
-            self.message = "Select artwork to array".into();
+            self.message = Notice::info("Select artwork to array");
             return;
         };
         let values: Vec<f64> = if circular {
@@ -217,15 +217,16 @@ impl Studio {
 
     fn confirm_array(&mut self, cx: &App) {
         let Some(layout) = self.array_layout(cx) else {
-            self.message = "Enter whole numbers of copies and numeric spacing and angles".into();
+            self.message =
+                Notice::info("Enter whole numbers of copies and numeric spacing and angles");
             return;
         };
         if let Some(reason) = self.composition_blocker() {
-            self.message = reason.into();
+            self.message = Notice::info(reason);
             return;
         }
         if !self.array_enabled() {
-            self.message = "Select artwork to array".into();
+            self.message = Notice::info("Select artwork to array");
             return;
         }
         self.array_dialog = None;

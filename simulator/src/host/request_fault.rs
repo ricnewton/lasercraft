@@ -29,6 +29,7 @@ pub(super) fn arm(shared: &Shared, command: &Value) -> Result<Value, String> {
                 "late",
                 "wrong-id",
                 "runtime-wrong-task",
+                "runtime-unknown-mode",
             ]
             .contains(k)
         })
@@ -42,8 +43,8 @@ pub(super) fn arm(shared: &Shared, command: &Value) -> Result<Value, String> {
                 && !r.bytes().any(|b| b.is_ascii_control())
         })
         .ok_or("request fault route")?;
-    if kind == "runtime-wrong-task" && route != "/v1/device/runtime-infos" {
-        return Err("wrong-task fault requires runtime route".into());
+    if kind.starts_with("runtime-") && route != "/v1/device/runtime-infos" {
+        return Err("runtime fault requires runtime route".into());
     }
     if kind == "position-invalid-axis" && route != "/v1/peripheral/param" {
         return Err("invalid-axis fault requires position route".into());
@@ -150,7 +151,7 @@ pub(super) fn take(shared: &Shared, owner: &Owner, c: &Connection, r: &Value) ->
         {
             return None;
         }
-        if f.kind == "runtime-wrong-task" && !runtime_task_fault_request(r) {
+        if f.kind.starts_with("runtime-") && !runtime_task_fault_request(r) {
             return None;
         }
         if ["late", "wrong-id"].contains(&f.kind.as_str()) && !timed_observation_request(r) {
