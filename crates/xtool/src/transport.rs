@@ -191,11 +191,21 @@ impl IoControl for TcpIoControl {
     }
 
     fn set_read_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
-        self.0.set_read_timeout(timeout)
+        closed_socket_ok(self.0.set_read_timeout(timeout))
     }
 
     fn set_write_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
-        self.0.set_write_timeout(timeout)
+        closed_socket_ok(self.0.set_write_timeout(timeout))
+    }
+}
+
+/// macOS refuses socket options with EINVAL once the connection is shut down
+/// or reset. Let the next read or write report the closed socket instead, as
+/// it does on Linux and Windows.
+fn closed_socket_ok(result: io::Result<()>) -> io::Result<()> {
+    match result {
+        Err(error) if cfg!(target_os = "macos") && error.raw_os_error() == Some(22) => Ok(()),
+        other => other,
     }
 }
 
