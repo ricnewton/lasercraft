@@ -367,7 +367,16 @@ impl<'a> DxfImport<'a> {
                     .vertices()
                     .map(|v| (point(&v.location), v.bulge))
                     .collect();
-                let placed = self.placed(affine, &polyline.normal);
+                // 3D polylines and meshes are in world coordinates already;
+                // only 2D polylines live in their extrusion's OCS.
+                let world = polyline.is_3d_polyline()
+                    || polyline.is_3d_polygon_mesh()
+                    || polyline.is_polyface_mesh();
+                let placed = if world {
+                    Some(affine)
+                } else {
+                    self.placed(affine, &polyline.normal)
+                };
                 placed.and_then(|placed| {
                     bulge_polyline(&vertices, polyline.is_closed())
                         .map(|(start, segments)| (start, segments, placed))
@@ -883,6 +892,19 @@ mod tests {
         // Edge-on, a circle draws nothing from above and is skipped with a note.
         let edge_on = "0\nCIRCLE\n8\n0\n10\n0\n20\n0\n30\n0\n40\n10\n210\n1\n220\n0\n230\n0\n";
         assert_eq!(parse_dxf(&dxf("", "", edge_on)), Err(SvgImportError::Empty));
+    }
+
+    #[test]
+    fn a_3d_polyline_keeps_its_world_coordinates_whatever_its_extrusion() {
+        // Flag 8 = 3D polyline; its vertices are world points, so the tilted
+        // extrusion must not squash or mirror them.
+        let polyline = "0\nPOLYLINE\n8\n0\n66\n1\n70\n8\n210\n0\n220\n-0.8\n230\n0.6\n\
+            0\nVERTEX\n8\n0\n10\n0\n20\n0\n30\n0\n70\n32\n\
+            0\nVERTEX\n8\n0\n10\n10\n20\n20\n30\n0\n70\n32\n\
+            0\nSEQEND\n8\n0\n";
+        let design = parse_dxf(&dxf("", "", polyline)).unwrap();
+        assert!(close(bounds(&design.leaves), (0.0, -20.0, 10.0, 0.0)));
+        assert!(design.warnings.messages().is_empty());
     }
 
     #[test]
