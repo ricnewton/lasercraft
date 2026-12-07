@@ -117,6 +117,15 @@ fn drag(cx: &mut VisualTestContext, from: Point<Pixels>, to: Point<Pixels>) {
     cx.run_until_parked();
 }
 
+/// Like `drag`, with one more move once the drag has drawn its drop zones.
+fn panel_drag(cx: &mut VisualTestContext, from: Point<Pixels>, to: Point<Pixels>) {
+    press_and_move(cx, from, to, Modifiers::none());
+    cx.simulate_mouse_move(to, MouseButton::Left, Modifiers::none());
+    cx.run_until_parked();
+    cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+    cx.run_until_parked();
+}
+
 /// Presses at `from` and moves to `to` with `modifiers` held, without releasing.
 fn press_and_move(
     cx: &mut VisualTestContext,
@@ -4788,8 +4797,8 @@ fn the_shortcut_editor_searches_finds_by_key_and_follows_the_keymap_file(cx: &mu
 }
 
 #[gpui::test]
-fn side_panels_hide_swap_and_come_back_after_a_restart(cx: &mut TestAppContext) {
-    use lasercraft::panels::{Panel, Side};
+fn panels_toggle_tab_split_float_resize_and_come_back_after_a_restart(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Dock, Panel, PanelLayout};
     let path = std::env::temp_dir().join(format!(
         "lc-ui-panels-{}-{:?}.json",
         std::process::id(),
@@ -4798,66 +4807,103 @@ fn side_panels_hide_swap_and_come_back_after_a_restart(cx: &mut TestAppContext) 
     let _ = std::fs::remove_file(&path);
     let owner = lasercraft::session::SessionOwner::new_with_preferences(path.clone()).unwrap();
     let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
-    let objects_x = |cx: &mut VisualTestContext| bounds(cx, "objects-panel").origin.x;
-    let material_x = |cx: &mut VisualTestContext| bounds(cx, "properties-panel").origin.x;
-    assert!(objects_x(cx) < material_x(cx));
+    cx.simulate_resize(size(px(1400.), px(860.)));
+    cx.run_until_parked();
+    let dock_of =
+        |cx: &mut VisualTestContext, panel| view.read_with(cx, |s, _| s.panels.dock_of(panel));
+    // Default: Objects above History on the left, Properties on the right.
+    assert!(bounds(cx, "objects-panel").origin.x < bounds(cx, "properties-panel").origin.x);
+    assert!(bounds(cx, "panel-tab-objects").origin.y < bounds(cx, "panel-tab-history").origin.y);
 
-    // Ctrl+Alt+B hides Properties to a strip whose button brings it back;
+    // The activity bar and Ctrl+Alt+B close Properties and bring it back;
     // the canvas gets the room.
-    let bed = |cx: &mut VisualTestContext| {
-        view.read_with(cx, |s, _| {
-            drawing_ui::current_layout(&s.drawing_layout).unwrap().scale
-        })
-    };
-    let before = bed(cx);
+    let before = bounds(cx, "canvas-area").size.width;
+    click(cx, "activity-properties");
+    assert!(cx.debug_bounds("properties-panel").is_none());
+    assert!(cx.debug_bounds("dock-right").is_none());
+    assert!(bounds(cx, "canvas-area").size.width > before);
     cx.simulate_keystrokes("ctrl-alt-b");
     cx.run_until_parked();
-    assert!(cx.debug_bounds("properties-panel").is_none());
-    assert!(bed(cx) > before);
-    click(cx, "properties-open");
-    cx.run_until_parked();
     bounds(cx, "properties-panel");
-
-    // Ctrl+B collapses Objects; Swap puts each panel on the other side.
     cx.simulate_keystrokes("ctrl-b");
     cx.run_until_parked();
     assert!(cx.debug_bounds("objects-panel").is_none());
-    cx.simulate_keystrokes("ctrl-b");
-    cx.run_until_parked();
-    view.update_in(cx, |s, window, cx| {
-        s.perform_action(lasercraft::keymap::Action::SwapPanels, window, cx);
-    });
-    cx.run_until_parked();
-    assert!(objects_x(cx) > material_x(cx));
-    settle(cx, &view, "layout saved", |s| !s.preference_busy);
+    click(cx, "activity-objects");
+    bounds(cx, "objects-panel");
 
-    // Changes made while a save runs are saved together afterwards.
-    cx.simulate_keystrokes("ctrl-b ctrl-alt-b");
-    cx.run_until_parked();
-    settle(cx, &view, "both hidden and saved", |s| {
-        !s.preference_busy
-            && !s.panels_pending
-            && s.handle.editor().preferences.panel_layout.hidden.len() == 2
-    });
-    assert_eq!(view.read_with(cx, |s, _| s.panels.hidden.len()), 2);
-    cx.simulate_keystrokes("ctrl-b ctrl-alt-b");
-    cx.run_until_parked();
-    settle(cx, &view, "both shown and saved", |s| {
-        !s.preference_busy && s.handle.editor().preferences.panel_layout.hidden.is_empty()
-    });
+    // Dragging History's tab onto Properties' tab bar tabs them together.
+    let from = center(cx, "panel-tab-history");
+    let to = center(cx, "panel-tab-properties");
+    panel_drag(cx, from, to);
+    assert_eq!(dock_of(cx, Panel::History), Some(Dock::Right));
+    assert!(cx.debug_bounds("properties-panel").is_none());
+    click(cx, "panel-tab-properties");
+    bounds(cx, "properties-panel");
 
-    // A restart keeps the swapped layout; Reset layout puts it back.
-    let restarted = lasercraft::session::SessionOwner::new_with_preferences(path.clone()).unwrap();
-    assert!(restarted.client().editor().preferences.panel_layout.swapped);
-    drop(restarted);
-    assert_eq!(
-        view.read_with(cx, |s, _| s.panels.side(Panel::Objects)),
-        Side::Right
+    // Dropped on the empty bottom dock's zone, Objects docks at the bottom.
+    let area = bounds(cx, "canvas-area");
+    let from = center(cx, "panel-tab-objects");
+    let to = point(area.center().x, area.bottom() - px(20.));
+    panel_drag(cx, from, to);
+    assert_eq!(dock_of(cx, Panel::Objects), Some(Dock::Bottom));
+    assert!(cx.debug_bounds("dock-left").is_none());
+    assert!(bounds(cx, "dock-bottom").origin.y > area.center().y);
+
+    // Dropped on the canvas, it floats where it was let go; its corner
+    // resizes it.
+    let area = bounds(cx, "canvas-area");
+    let from = center(cx, "panel-tab-objects");
+    let to = area.center();
+    panel_drag(cx, from, to);
+    assert_eq!(dock_of(cx, Panel::Objects), None);
+    let card = bounds(cx, "float-objects");
+    assert!(card.contains(&to));
+    let corner = center(cx, "float-resize-objects");
+    panel_drag(cx, corner, corner + point(px(100.), px(40.)));
+    let grown = bounds(cx, "float-objects");
+    assert!((grown.size.width - card.size.width - px(100.)).abs() < px(2.));
+    // Dragged by its title, it keeps the point it was held by.
+    let title = center(cx, "panel-tab-objects");
+    panel_drag(cx, title, title - point(px(80.), px(60.)));
+    let moved = bounds(cx, "float-objects");
+    assert!(
+        (grown.left() - moved.left() - px(80.)).abs() < px(6.),
+        "{grown:?} {moved:?}"
     );
+    assert!(
+        (grown.top() - moved.top() - px(60.)).abs() < px(6.),
+        "{grown:?} {moved:?}"
+    );
+
+    // Dragging the right dock's edge widens it.
+    let edge = center(cx, "dock-edge-right");
+    let width = bounds(cx, "dock-right").size.width;
+    panel_drag(cx, edge, edge - point(px(60.), px(0.)));
+    assert!((bounds(cx, "dock-right").size.width - width - px(60.)).abs() < px(2.));
+    // A window too small for the docks shrinks them, never the canvas below
+    // its minimum.
+    cx.simulate_resize(size(px(700.), px(600.)));
+    cx.run_until_parked();
+    assert!(bounds(cx, "canvas-area").size.width >= px(239.));
+    cx.simulate_resize(size(px(1400.), px(860.)));
+    cx.run_until_parked();
+    settle(cx, &view, "layout saved", |s| {
+        !s.preference_busy && !s.panels_pending
+    });
+
+    // A restart keeps the layout; Reset layout puts the default back.
+    let saved = view.read_with(cx, |s, _| s.panels.clone());
+    let restarted = lasercraft::session::SessionOwner::new_with_preferences(path.clone()).unwrap();
+    assert_eq!(restarted.client().editor().preferences.panel_layout, saved);
+    drop(restarted);
     view.update_in(cx, |s, window, cx| {
         s.perform_action(lasercraft::keymap::Action::ResetLayout, window, cx);
     });
     cx.run_until_parked();
+    assert_eq!(
+        view.read_with(cx, |s, _| s.panels.clone()),
+        PanelLayout::default()
+    );
     assert!(bounds(cx, "objects-panel").origin.x < bounds(cx, "properties-panel").origin.x);
     let _ = std::fs::remove_file(&path);
 }
@@ -5797,7 +5843,6 @@ fn history_panel_lists_named_steps_and_jumps_to_one(cx: &mut TestAppContext) {
     settle(cx, &view, "two rectangles", |studio| {
         studio.document.shapes.len() == 2
     });
-    click(cx, "history-toggle");
     let labels = |cx: &mut VisualTestContext| {
         view.read_with(cx, |studio, _| {
             let (_, history) = studio.history_panel.read.as_ref().unwrap();

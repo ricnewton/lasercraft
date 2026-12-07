@@ -51,7 +51,7 @@ fn main() -> Result<()> {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .ok_or("repo")?
-            .join("examples/projects/workshop-organiser/object-tree-study.lcraft");
+            .join("tests/fixtures/projects/object-tree-study.lcraft");
         let mut controller = Controller::new();
         controller.load_project_bytes(&fs::read(path)?)?;
         let start = std::time::Instant::now();
@@ -157,7 +157,7 @@ fn main() -> Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .ok_or("repository path")?
-        .join("examples/projects/workshop-organiser");
+        .join("tests/fixtures/projects");
     let path = root.join("object-tree-study.lcraft");
     if check {
         if fs::read(&path)? != bytes {

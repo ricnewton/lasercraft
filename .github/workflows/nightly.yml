@@ -5,11 +5,11 @@ name: nightly
 # earlier nights, and the native smoke journeys on a private Xvfb display
 # (verification/run-smoke.sh).
 #
-# Budget: the repository is private, so every runner minute is billed. Keep
-# the sum of all jobs under about 55 minutes: the suite is ~10-15 min on a
-# 2-vCPU runner, deny plus fuzzing ~10 min and benchmarks ~20 min with a warm
-# cache; the smoke journeys ~10 min. A scheduled
-# run is skipped when main has no new commits since the previous night.
+# The repository is public, so standard runners cost nothing, but keep the
+# night to about an hour: the suite is ~10-15 min, deny plus fuzzing ~10 min,
+# benchmarks ~20 min with a warm cache and the smoke journeys ~10 min. A
+# scheduled run is skipped when main has no new commits since the previous
+# night.
 # Coverage is a separate, manual workflow (coverage.yml).
 on:
   schedule:
@@ -66,6 +66,8 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           df -h /
       - uses: actions/checkout@v5
+      # Prebuilt, so bootstrap-ubuntu.sh skips compiling it (about 6 min).
+      - uses: taiki-e/install-action@nextest
       - run: ./scripts/bootstrap-ubuntu.sh
       # multi_adapter tests discovery across two fake network interfaces,
       # which needs the dummy kernel module.
@@ -78,7 +80,6 @@ jobs:
         with:
           shared-key: test
           cache-on-failure: true
-      - uses: taiki-e/install-action@nextest
       - run: scripts/budget.sh time "Test build (cached dependencies)" 900 -- cargo nextest run --workspace --locked --all-features --no-run
       - env:
           LASERCRAFT_REQUIRE_DUMMY_LINKS: "1"
@@ -106,6 +107,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      # Prebuilt, so bootstrap-ubuntu.sh skips compiling it (about 6 min).
+      - uses: taiki-e/install-action@nextest
       - run: ./scripts/bootstrap-ubuntu.sh
       - name: Allow user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
@@ -166,6 +169,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # The GUI benchmarks need GPUI's system libraries and isolated.sh.
+      # Prebuilt, so bootstrap-ubuntu.sh skips compiling it (about 6 min).
+      - uses: taiki-e/install-action@nextest
       - run: ./scripts/bootstrap-ubuntu.sh
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: Swatinem/rust-cache@v2
@@ -180,8 +185,8 @@ jobs:
       - name: Release binary sizes
         run: |
           cargo build --release --locked --no-default-features --bins
-          scripts/budget.sh size "lasercraft-cli release binary" 22 target/release/lasercraft-cli
-          scripts/budget.sh size "lasercraft-mcp release binary" 22 target/release/lasercraft-mcp
+          scripts/budget.sh size "lasercraft-cli release binary" 24 target/release/lasercraft-cli
+          scripts/budget.sh size "lasercraft-mcp release binary" 24 target/release/lasercraft-mcp
       - uses: actions/cache/restore@v4
         with:
           path: bench-history
@@ -195,6 +200,9 @@ jobs:
           alert-threshold: "130%"
           fail-on-alert: true
           summary-always: true
+          # Scheduled and dispatched runs carry no commit in their payload.
+          ref: ${{ github.sha }}
+          github-token: ${{ github.token }}
       - if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4
         with:

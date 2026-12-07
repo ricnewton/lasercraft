@@ -1308,7 +1308,7 @@ enum Startup {
 }
 
 struct Studio {
-    /// Side panels: which are hidden and whether the sides are swapped.
+    /// The docking layout: where each panel sits and which are closed.
     panels: lasercraft::panels::PanelLayout,
     /// The layout last read from preferences, so only a new one replaces `panels`.
     applied_panels: lasercraft::panels::PanelLayout,
@@ -1316,6 +1316,13 @@ struct Studio {
     panels_persist: bool,
     /// A layout change waits for an earlier preference save to finish.
     panels_pending: bool,
+    /// The drag under way, if any, moves a panel (not a dock edge).
+    panel_drag_started: std::rc::Rc<std::cell::Cell<bool>>,
+    center_bounds: panels_ui::CenterBounds,
+    /// Where the panel being dragged is held, from its tab's top left.
+    panel_grab: std::rc::Rc<std::cell::Cell<Point<Pixels>>>,
+    /// Where a floating panel's resize began, and its size then.
+    float_resize_from: Option<(Point<Pixels>, f32, f32)>,
     history_panel: history_ui::HistoryPanel,
     object_tree: object_tree_ui::ObjectTreeUi,
     object_selection_anchor: Option<(String, SelectionTarget)>,
@@ -4473,6 +4480,10 @@ impl Studio {
             applied_panels: Default::default(),
             panels_persist: false,
             panels_pending: false,
+            panel_drag_started: Default::default(),
+            center_bounds: Default::default(),
+            panel_grab: Default::default(),
+            float_resize_from: None,
             history_panel: Default::default(),
             object_selection_anchor: None,
             recent_projects: if startup != Startup::Empty || cfg!(test) {
@@ -14104,6 +14115,8 @@ impl Studio {
             );
         }
         col.child(self.trim_tool_button(cx))
+            .child(div().flex_1())
+            .child(self.activity_bar(cx))
     }
 
     fn shape_menu_overlay(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -16257,7 +16270,7 @@ impl Studio {
     }
 
     fn canvas(&self, viewport: Size<Pixels>, cx: &mut Context<Self>) -> Div {
-        let available_width = f32::from(viewport.width) - self.panels.total_width();
+        let available_width = f32::from(viewport.width);
         let extent = bed_extent(available_width, f32::from(viewport.height));
         let camera = Viewport::new(&self.document, extent, self.zoom);
         let width = (available_width - 52.).max(1.);
@@ -16862,7 +16875,7 @@ impl Studio {
         // With the Objects panel open the tree names the selection; a whole
         // layer is still named here, since this panel then edits the layer.
         if targets.is_empty()
-            || (self.panels.is_open(Panel::Objects) && self.selected_layer().is_none())
+            || (self.panels.is_visible(Panel::Objects) && self.selected_layer().is_none())
         {
             return None;
         }
@@ -16943,7 +16956,7 @@ impl Studio {
                 .justify_between()
                 .gap(px(6.))
                 .child(path.child(div().text_color(rgb(palette().text_muted)).child(caption)))
-                .when(!self.panels.is_open(Panel::Objects), |row| {
+                .when(!self.panels.is_visible(Panel::Objects), |row| {
                     row.child(
                         div()
                             .id("inspector-show-objects")
@@ -16973,127 +16986,16 @@ impl Studio {
         )
     }
     fn objects_panel(&self, cx: &mut Context<Self>) -> Div {
-        let on_left = self.panels.side(Panel::Objects) == lasercraft::panels::Side::Left;
-        if !self.panels.is_open(Panel::Objects) {
-            return div()
-                .w(px(40.))
-                .flex_shrink_0()
-                .h_full()
-                .bg(rgb(palette().panel))
-                .border_r_1()
-                .border_color(rgb(palette().border))
-                .flex()
-                .flex_col()
-                .items_center()
-                .pt(px(4.))
-                .child(
-                    div()
-                        .id("objects-open")
-                        .w(px(32.))
-                        .h(px(52.))
-                        .rounded(px(4.))
-                        .focusable()
-                        .tab_stop(true)
-                        .focus_visible(|s| s.bg(rgb(palette().accent_soft)))
-                        .hover(|s| s.bg(rgb(palette().accent_soft)))
-                        .flex()
-                        .flex_col()
-                        .items_center()
-                        .justify_center()
-                        .gap(px(3.))
-                        .cursor_pointer()
-                        .child(icon(Icon::Shapes, palette().text))
-                        .child(
-                            div()
-                                .text_size(px(14.))
-                                .text_color(rgb(palette().text_muted))
-                                .child(if on_left { "›" } else { "‹" }),
-                        )
-                        .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                            this.hover_hint = (*on).then_some("Show Objects panel");
-                            cx.notify();
-                        }))
-                        .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                            if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                                this.set_panel_open(Panel::Objects, true, cx);
-                                this.canvas_gesture = None;
-                                this.selection_drag = None;
-                                this.canvas_marquee = None;
-                                cx.stop_propagation();
-                                cx.notify();
-                            }
-                        }))
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.set_panel_open(Panel::Objects, true, cx);
-                            this.canvas_gesture = None;
-                            this.selection_drag = None;
-                            this.canvas_marquee = None;
-                            cx.notify();
-                        })),
-                );
-        }
         let rows = self.object_tree_rows(cx);
         div()
             .debug_selector(|| "objects-panel".into())
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
-            .w(px(200.))
-            .flex_shrink_0()
-            .h_full()
+            .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(palette().panel))
-            .border_r_1()
-            .border_color(rgb(palette().border))
             .text_size(px(11.))
-            .child(
-                div()
-                    .h(px(36.))
-                    .px(px(8.))
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child("Objects"),
-                    )
-                    .child(
-                        div()
-                            .id("objects-close")
-                            .focusable()
-                            .tab_stop(true)
-                            .cursor_pointer()
-                            .size(px(24.))
-                            .rounded(px(4.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .hover(|s| s.bg(rgb(palette().window)))
-                            .child(icon(
-                                if on_left {
-                                    Icon::ChevronLeft
-                                } else {
-                                    Icon::ChevronRight
-                                },
-                                palette().text_muted,
-                            ))
-                            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                                this.hover_hint = (*on).then_some("Collapse Objects panel");
-                                cx.notify();
-                            }))
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.tree_close(window, cx);
-                                this.set_panel_open(Panel::Objects, false, cx);
-                                this.canvas_gesture = None;
-                                this.selection_drag = None;
-                                this.canvas_marquee = None;
-                                cx.notify();
-                            })),
-                    ),
-            )
             .child(self.cut_list_panel(cx))
             .child(div().p(px(6.)).child(self.object_subset_buttons(cx)))
             .child(rows)
@@ -17129,16 +17031,14 @@ impl Studio {
                 }
                 panel.child(actions)
             })
-            .child(self.history_panel(cx))
     }
 
     fn inspector(&self, cx: &mut Context<Self>) -> Div {
         let mut p = div()
             .debug_selector(|| "properties-panel".into())
-            .w(px(283.))
+            .w_full()
             .flex()
             .flex_col()
-            .flex_shrink_0()
             .text_color(rgb(palette().text))
             .child(self.device_card(cx));
         p = p.child(
@@ -17773,13 +17673,9 @@ impl Studio {
                 .child(self.cut_options_section(cx));
         }
         div()
-            .w(px(283.))
-            .h_full()
+            .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(palette().panel))
-            .border_l_1()
-            .border_color(rgb(palette().divider))
             .text_color(rgb(palette().text))
             .child(
                 div()
@@ -22777,29 +22673,50 @@ impl Render for Studio {
                     .relative()
                     .child(self.toolbar(cx))
                     .child({
-                        let viewport = editor_canvas_viewport(window.viewport_size());
+                        use lasercraft::panels::Dock;
+                        let mut viewport = editor_canvas_viewport(window.viewport_size());
+                        let [left, right, bottom] = self.panels.fitted_extents(
+                            f32::from(viewport.width) - editor_chrome::TOOL_RAIL_WIDTH,
+                            f32::from(viewport.height),
+                            panels_ui::MIN_CANVAS,
+                        );
+                        viewport.width -= px(left + right);
+                        viewport.height -= px(bottom);
                         div()
                             .flex()
                             .flex_1()
                             .min_h(px(0.))
                             .min_w(px(0.))
-                            .children(self.side_panels(lasercraft::panels::Side::Left, cx))
+                            .children(self.dock_view(Dock::Left, left, cx))
                             .child(
-                                // The selection toolbar floats over the top of
-                                // the canvas, so selecting never re-fits the bed.
                                 div()
-                                    .relative()
                                     .flex()
                                     .flex_col()
                                     .flex_1()
                                     .min_w_0()
                                     .min_h_0()
-                                    .child(self.sheet_tabs(cx))
-                                    .child(self.canvas(viewport, cx))
-                                    .children(self.selection_toolbar(cx))
-                                    .children(self.jog_panel(cx)),
+                                    .child(
+                                        // The selection toolbar floats over the top of
+                                        // the canvas, so selecting never re-fits the bed.
+                                        div()
+                                            .id("canvas-area")
+                                            .debug_selector(|| "canvas-area".into())
+                                            .relative()
+                                            .flex()
+                                            .flex_col()
+                                            .flex_1()
+                                            .min_w_0()
+                                            .min_h_0()
+                                            .on_drag_move(self.float_resize_listener(cx))
+                                            .child(self.sheet_tabs(cx))
+                                            .child(self.canvas(viewport, cx))
+                                            .children(self.selection_toolbar(cx))
+                                            .children(self.jog_panel(cx))
+                                            .children(self.canvas_area_overlays(cx)),
+                                    )
+                                    .children(self.dock_view(Dock::Bottom, bottom, cx)),
                             )
-                            .children(self.side_panels(lasercraft::panels::Side::Right, cx))
+                            .children(self.dock_view(Dock::Right, right, cx))
                     }),
             )
             .when(self.scene != Scene::Editor, |root| {

@@ -50,6 +50,7 @@ path = "tests/trusted_devices.rs"
 [dependencies]
 lasercraft-model = { path = "crates/model" }
 lasercraft-plan = { path = "crates/plan" }
+lasercraft-ui-model = { path = "crates/ui-model" }
 lasercraft-xtool = { path = "crates/xtool" }
 schemars = { workspace = true }
 parking_lot = { workspace = true }
@@ -119,7 +120,7 @@ lasercraft-verification = { path = "verification" }
 gpui-pre-linux = { git = "https://github.com/ricnewton/gpui-pre-linux", rev = "5402dafa763fc6974556da050654e4e3cd24d487" }
 
 [workspace]
-members = [".", "crates/model", "crates/plan", "crates/xtool", "simulator", "verification", "xtask"]
+members = [".", "crates/model", "crates/plan", "crates/ui-model", "crates/xtool", "simulator", "verification", "xtask"]
 default-members = ["."]
 resolver = "3"
 
@@ -167,6 +168,16 @@ opt-level = 2
 opt-level = 2
 [profile.dev.package.lasercraft-plan]
 opt-level = 2
+
+# Release rebuilds of the app after a GUI edit take ~30 s on 32 cores, almost
+# all of it compiling the large `lasercraft` crate; linking is under 1 s and
+# more codegen units or opt-level 2 do not help. Incremental reuse cuts this to
+# ~21 s. Only workspace crates build incrementally, and CI turns it off with
+# CARGO_INCREMENTAL=0.
+[profile.release]
+incremental = true
+# Shipped binaries need no symbol table (about a fifth of their size).
+strip = "symbols"
 
 [profile.test]
 debug = "line-tables-only"

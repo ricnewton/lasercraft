@@ -965,7 +965,7 @@ mod tests {
     #[test]
     fn ordinary_birch_outline_retains_rings_and_recommended_accessories() {
         let mut design = crate::design::decode_design(
-            include_bytes!("../../../examples/projects/hexagon-bubbles/outline.lcraft"),
+            include_bytes!("../../../tests/fixtures/projects/hexagon-bubbles/outline.lcraft"),
             &crate::text::FontRegistry::standard(),
         )
         .unwrap();
@@ -974,7 +974,7 @@ mod tests {
         assert_eq!(sheet.id, design.active_sheet_id);
         let mut document = sheet.document;
         let birch = Document::from_json(include_bytes!(
-            "../../../examples/projects/hexagon-bubbles/filled-reference.lcraft"
+            "../../../tests/fixtures/projects/hexagon-bubbles/filled-reference.lcraft"
         ))
         .unwrap();
         document.material_contexts = birch.material_contexts;

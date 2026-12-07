@@ -62,7 +62,8 @@ cargo run --release
 ```
 
 `cargo run --release -- --demo` opens a sample coaster box to explore. There are
-more examples in [examples/](examples/README.md).
+more projects to open, including boxes, ornaments, a sign and a jigsaw, in
+[examples/](examples/README.md).
 `cargo xtask install-desktop` adds Lasercraft and the simulator to your
 application menu.
 

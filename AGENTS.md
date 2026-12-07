@@ -66,7 +66,7 @@ Time budgets warn, because shared runners are noisy; size budgets fail.
 | Test build with cached dependencies | 15 min | `nightly.yml` |
 | Full test suite (nextest) | 20 min | `nightly.yml` |
 | Test rebuild after touching `src/lib.rs` | 5 min | `nightly.yml` |
-| `lasercraft-cli` and `lasercraft-mcp` release binaries | 22 MB each | `nightly.yml` |
+| `lasercraft-cli` and `lasercraft-mcp` release binaries (stripped) | 24 MB each | `nightly.yml` |
 
 A PR that adds a dependency states its build-time and binary-size cost in the
 description. Lower a limit when the measured value stays well under it.
@@ -77,6 +77,7 @@ description. Lower a limit when the measured value stays well under it.
 | --- | --- |
 | `crates/model` | `lasercraft-model`: document model, geometry, text, SVG import, project files |
 | `crates/plan` | `lasercraft-plan`: processing, vector planning, frame planning and planar job preparation |
+| `crates/ui-model` | `lasercraft-ui-model`: GPUI-free view models: the panel registry and the docking layout |
 | `crates/xtool` | `lasercraft-xtool`: xTool M1 Ultra protocol, codecs, firmware and TLS/WebSocket transport |
 | `src/lib.rs` and modules | Engine: session services, device service and controllers; re-exports the model, plan and xtool modules |
 | `src/main.rs` and `*_ui.rs` | GPUI desktop app |

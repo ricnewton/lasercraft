@@ -77,16 +77,14 @@ fn modified_click(j: &mut Journey, p: Point, modifier: &str, label: &str) -> Res
     result
 }
 fn artwork_transform(im: &image::DynamicImage) -> Result<(Point, f64, [u32; 4])> {
-    // Measure the cyan artwork envelope, whose fixture extremes are (30,30)..(170,130),
-    // below the rulers and the blue underline of the active sheet tab.
+    // Measure the artwork envelope, whose fixture extremes are (30,30)..(170,130),
+    // below the rulers and the sheet tabs. Layer 1 draws dark strokes; the bed
+    // grid is light grey.
     let mut pixels = Vec::new();
     for y in 240..im.height() - 80 {
         for x in 280..im.width() - 285 {
             let p = im.get_pixel(x, y).0;
-            if p[2] > 220
-                && i16::from(p[2]) - i16::from(p[0]) > 35
-                && i16::from(p[1]) - i16::from(p[0]) > 15
-            {
+            if p[..3].iter().all(|channel| *channel < 90) {
                 pixels.push((x, y));
             }
         }
@@ -95,7 +93,7 @@ fn artwork_transform(im: &image::DynamicImage) -> Result<(Point, f64, [u32; 4])>
         .iter()
         .map(|p| p.0)
         .min()
-        .ok_or("cyan artwork not rendered")?;
+        .ok_or("artwork not rendered")?;
     let right = pixels.iter().map(|p| p.0).max().ok_or("right")?;
     let top = pixels.iter().map(|p| p.1).min().ok_or("top")?;
     let bottom = pixels.iter().map(|p| p.1).max().ok_or("bottom")?;

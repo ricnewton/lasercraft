@@ -184,10 +184,22 @@ struct StoredPreferences {
     snapping: Snapping,
     #[serde(default, skip_serializing_if = "is_default")]
     autosave: Autosave,
-    #[serde(default, skip_serializing_if = "is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "is_default",
+        deserialize_with = "layout_or_default"
+    )]
     panel_layout: PanelLayout,
     #[serde(default, skip_serializing_if = "is_default")]
     appearance: Appearance,
+}
+/// A saved layout this build can't read starts from the default layout
+/// rather than losing every other preference.
+fn layout_or_default<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<PanelLayout, D::Error> {
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(serde_json::from_value(value).unwrap_or_default())
 }
 fn is_default<T: Default + PartialEq>(value: &T) -> bool {
     *value == T::default()

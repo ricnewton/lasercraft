@@ -1,12 +1,10 @@
-//! The History section of the Objects panel: every undo step by name, the
-//! current one marked; a click undoes or redoes to that step (LightBurn's
-//! Undo History).
+//! The History panel: every undo step by name, the current one marked; a
+//! click undoes or redoes to that step (LightBurn's Undo History).
 use super::*;
 use lasercraft::controller::{HistoryPositionArgs, UndoHistory};
 
 #[derive(Default)]
 pub(super) struct HistoryPanel {
-    pub open: bool,
     /// The history read for this document, sheet and revision.
     pub read: Option<((String, u64, u64), UndoHistory)>,
 }
@@ -14,7 +12,7 @@ pub(super) struct HistoryPanel {
 impl Studio {
     /// Reads the history again when the open panel's document has changed.
     pub(super) fn refresh_history_panel(&mut self) {
-        if !self.history_panel.open {
+        if !self.panels.is_visible(Panel::History) {
             return;
         }
         let key = (
@@ -22,8 +20,10 @@ impl Studio {
             self.metadata.active_sheet_id,
             self.metadata.revision,
         );
-        if self.history_panel.read.as_ref().map(|(read, _)| read) != Some(&key) {
-            self.history_panel.read = Some((key, self.handle.undo_history()));
+        if self.history_panel.read.as_ref().map(|(read, _)| read) != Some(&key)
+            && let Some(history) = self.handle.try_undo_history()
+        {
+            self.history_panel.read = Some((key, history));
         }
     }
 
@@ -34,35 +34,12 @@ impl Studio {
     }
 
     pub(super) fn history_panel(&self, cx: &mut Context<Self>) -> Div {
-        let open = self.history_panel.open;
-        let header = div()
-            .id("history-toggle")
-            .debug_selector(|| "history-toggle".into())
-            .h(px(32.))
-            .px(px(8.))
-            .flex()
-            .items_center()
-            .justify_between()
-            .border_t_1()
-            .border_color(rgb(palette().border))
-            .focusable()
-            .tab_stop(true)
-            .focus_visible(|s| s.bg(rgb(palette().accent_soft)))
-            .cursor_pointer()
-            .child("History")
-            .child(if open { "⌄" } else { "›" })
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.history_panel.open = !this.history_panel.open;
-                this.refresh_history_panel();
-                cx.notify();
-            }));
-        let panel = div().flex().flex_col().child(header);
-        let Some((_, history)) = self.history_panel.read.as_ref().filter(|_| open) else {
-            return panel;
+        let Some((_, history)) = self.history_panel.read.as_ref() else {
+            return div();
         };
         let mut list = div()
             .id("history-steps")
-            .max_h(px(220.))
+            .size_full()
             .overflow_y_scroll()
             .flex()
             .flex_col();
@@ -105,6 +82,6 @@ impl Studio {
                     .child(label.to_owned()),
             );
         }
-        panel.child(list)
+        div().size_full().child(list)
     }
 }

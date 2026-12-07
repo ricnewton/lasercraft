@@ -664,8 +664,10 @@ impl SessionHandle {
     pub fn can_redo(&self) -> bool {
         self.with_state(|s| s.document.controller.can_redo())
     }
-    pub fn undo_history(&self) -> crate::controller::UndoHistory {
-        self.with_state(|s| s.document.controller.undo_history())
+    /// The undo history, or nothing while the engine is busy, so a view
+    /// drawing a frame never waits on it.
+    pub fn try_undo_history(&self) -> Option<crate::controller::UndoHistory> {
+        self.try_with_state(|s| s.document.controller.undo_history())
     }
 
     pub(super) fn local_result(

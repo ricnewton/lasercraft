@@ -121,7 +121,7 @@ fn physical_enrollment_requires_review_and_never_grants_simulator_authority() {
     let h_owner = lasercraft::session::SessionOwner::new().unwrap();
     let h = h_owner.client();
     h.open_file(
-        root.join("examples/projects/hexagon-bubbles/outline.lcraft")
+        root.join("tests/fixtures/projects/hexagon-bubbles/outline.lcraft")
             .to_str()
             .unwrap(),
         true,

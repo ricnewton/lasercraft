@@ -83,8 +83,12 @@ path = "src/materials/download_materials.rs"
 test = false
 
 [[bin]]
-name = "generate_sample_projects"
-path = "src/fixtures/generate_sample_projects.rs"
+name = "generate_examples"
+path = "src/examples/main.rs"
+
+[[bin]]
+name = "hexagon-bubbles-fixture"
+path = "src/fixtures/hexagon-bubbles-fixture.rs"
 test = false
 
 [[bin]]
