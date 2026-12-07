@@ -7218,6 +7218,47 @@ fn attached_sessions_arrange_the_panels_and_read_the_layout(cx: &mut TestAppCont
 }
 
 #[gpui::test]
+fn layout_presets_fit_small_and_big_windows_and_reset_to_the_default(cx: &mut TestAppContext) {
+    use lasercraft::panels::{Dock, Panel, PanelLayout, Preset, Toolbar, ToolbarPlace};
+    let (view, cx) = open(cx, Studio::new_with_fixture(false));
+    let handle = view.read_with(cx, |s, _| s.handle.clone());
+    let run = |cx: &mut VisualTestContext, action: &str| {
+        let reply = handle.action("run_action", json!({"action": action}), false);
+        assert!(reply.ok, "{action}: {reply:?}");
+        cx.run_until_parked();
+    };
+
+    // Compact puts Objects and History in one tab group on a narrower left dock.
+    run(cx, "view.compact_layout");
+    settle(cx, &view, "compact layout", |s| {
+        s.panels == Preset::Compact.layout()
+    });
+    cx.run_until_parked();
+    bounds(cx, "panel-tab-objects");
+    bounds(cx, "panel-tab-history");
+    assert!(cx.debug_bounds("split-left-0").is_none());
+    let compact_canvas = bounds(cx, "canvas-area").size.width;
+
+    // Wide gives the docks more room and the tools a row at the top.
+    run(cx, "view.wide_layout");
+    settle(cx, &view, "wide layout", |s| {
+        s.panels == Preset::Wide.layout()
+    });
+    cx.run_until_parked();
+    view.read_with(cx, |s, _| {
+        assert_eq!(s.panels.toolbars.get(Toolbar::Tools), ToolbarPlace::Top);
+        assert_eq!(s.panels.dock_of(Panel::Properties), Some(Dock::Right));
+    });
+    assert!(bounds(cx, "canvas-area").size.width < compact_canvas);
+
+    run(cx, "view.reset_layout");
+    settle(cx, &view, "default layout", |s| {
+        s.panels == PanelLayout::default()
+    });
+    assert_eq!(PanelLayout::default(), Preset::Default.layout());
+}
+
+#[gpui::test]
 fn attached_sessions_read_ui_state_and_run_window_actions(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Studio::new_with_fixture(false));
     draw_rectangle(cx, &view);

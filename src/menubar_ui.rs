@@ -120,6 +120,8 @@ fn items(menu: EditorMenu) -> Option<&'static [Item]> {
             A(X::DockSelectionToolbar),
             A(X::SwapPanels),
             A(X::ResetLayout),
+            A(X::CompactLayout),
+            A(X::WideLayout),
             Sep,
             A(X::CommandPalette),
         ],

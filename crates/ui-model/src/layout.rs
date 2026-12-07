@@ -255,6 +255,42 @@ impl TryFrom<LayoutWire> for PanelLayout {
     }
 }
 
+/// A ready-made layout.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Preset {
+    /// Objects above History on the left, Properties on the right, the
+    /// selection toolbar docked at the top: close to xTool Studio.
+    Default,
+    /// For small windows such as 1100×740: Objects and History share one
+    /// narrow tab group and Properties is narrower.
+    Compact,
+    /// For big screens: wider docks, and the tools in the top strip beside
+    /// the selection toolbar.
+    Wide,
+}
+
+impl Preset {
+    pub const ALL: [Preset; 3] = [Preset::Default, Preset::Compact, Preset::Wide];
+    pub fn layout(self) -> PanelLayout {
+        let mut layout = PanelLayout::default();
+        match self {
+            Preset::Default => {}
+            Preset::Compact => {
+                layout.left = DockLayout::new(190., [Group::new([Panel::Objects, Panel::History])]);
+                layout.right.size = 260.;
+            }
+            Preset::Wide => {
+                layout.left.size = 280.;
+                layout.right.size = 340.;
+                layout.toolbars.tools = ToolbarPlace::Top;
+            }
+        }
+        layout.normalize();
+        layout
+    }
+}
+
 impl Default for PanelLayout {
     /// Objects above History on the left, Properties on the right, close to
     /// xTool Studio's arrangement.
@@ -871,6 +907,25 @@ mod tests {
             serde_json::from_str(r#"{"toolbars":{"selection":"float"}}"#).unwrap();
         assert_eq!(partial.toolbars.tools, ToolbarPlace::Left);
         assert_eq!(partial.toolbars.selection, ToolbarPlace::Float);
+    }
+
+    #[test]
+    fn presets_are_normal_layouts_and_default_is_the_default() {
+        assert_eq!(Preset::Default.layout(), PanelLayout::default());
+        let compact = Preset::Compact.layout();
+        assert_eq!(
+            panels(&compact, Dock::Left),
+            [vec![Panel::Objects, Panel::History]]
+        );
+        assert!(compact.extent(Dock::Left) + compact.extent(Dock::Right) < 483.);
+        let wide = Preset::Wide.layout();
+        assert!(wide.extent(Dock::Left) + wide.extent(Dock::Right) > 483.);
+        assert_eq!(wide.toolbars.tools, ToolbarPlace::Top);
+        for preset in Preset::ALL {
+            let mut again = preset.layout();
+            again.normalize();
+            assert_eq!(again, preset.layout());
+        }
     }
 
     #[test]
