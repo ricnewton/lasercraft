@@ -15,8 +15,9 @@ pub use lasercraft_plan::{
 };
 pub use lasercraft_xtool::{
     accessory_settings, checksum, device_diagnostics, device_error, device_settings, envelope,
-    file_transfer, firmware, firmware_update, frame_job, hardware_position, identity, marking,
-    parity, placement_reads, runtime, transport, upload, upload_io, upload_protocol,
+    file_transfer, firmware, firmware_update, frame_attempt, frame_job, frame_position,
+    hardware_position, identity, marking, parity, placement_reads, runtime, transport, upload,
+    upload_io, upload_protocol,
 };
 
 pub use lasercraft_xtool::{automatic_distance, evidence_sink};
@@ -59,10 +60,6 @@ pub mod private_frame_evidence;
 #[cfg(feature = "diagnostics")]
 pub mod private_upload_evidence;
 pub mod upload_attempt;
-
-pub mod frame_attempt;
-
-pub mod frame_position;
 
 pub mod app_preferences;
 pub mod keymap;
