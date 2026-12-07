@@ -11,9 +11,10 @@ connection epoch, cancellation and busy guards.
 
 Source-derived requests are independently encoded in `transport/vendor_distance.rs`.
 Before motion, read idle runtime, reset interruption, safety key, cover,
-drawer/riser support, installed head, absolute position and attitude. Unknown or
-refusing values stop the attempt. Reset interruption being false is not evidence
-of completed homing. Supported head fields match the observed
+drawer/riser support, installed head, homing state (or Home first when the reset
+was interrupted), absolute position and attitude. Unknown or refusing values stop
+the attempt. Reset interruption being false is not evidence of completed homing,
+so homing must read inactive before the probe move, as for a jog. Supported head fields match the observed
 corpus: driving 3, drived 41, drivingLock 1, drivingError 0.
 
 Move to X minus 16.5 mm, Y unchanged (probe coordinates rounded to three decimals),
