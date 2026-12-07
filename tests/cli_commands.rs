@@ -321,6 +321,7 @@ fn process_times_lists_recorded_job_times_from_application_data() {
             .env("XDG_DATA_HOME", root.join("data"))
             .env("XDG_CONFIG_HOME", root.join("config"))
             .env("XDG_RUNTIME_DIR", root.join("runtime"))
+            .env("LOCALAPPDATA", root.join("local"))
             .output()
             .unwrap();
         assert!(output.status.success(), "{output:?}");
@@ -349,6 +350,7 @@ fn process_times_lists_recorded_job_times_from_application_data() {
         .env("XDG_DATA_HOME", root.join("data"))
         .env("XDG_CONFIG_HOME", root.join("config"))
         .env("XDG_RUNTIME_DIR", root.join("runtime"))
+        .env("LOCALAPPDATA", root.join("local"))
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .spawn()

@@ -706,31 +706,43 @@ pub fn discover_sessions() -> anyhow::Result<Vec<SessionDescriptor>> {
 }
 
 pub(super) fn runtime_base() -> anyhow::Result<PathBuf> {
-    if let Some(root) = std::env::var_os("XDG_RUNTIME_DIR") {
-        let root = PathBuf::from(root);
-        check_private_dir(&root)?;
-        let preferred = root.join(format!("lasercraft-{}", current_uid()));
-        match private_dir(&preferred) {
-            Ok(()) => {
-                let probe = preferred.join(format!(".probe-{}", random_id()?));
-                if private_dir(&probe).is_ok() {
-                    let _ = fs::remove_dir(&probe);
-                    return Ok(preferred);
-                }
-            }
-            Err(error) if preferred.exists() => return Err(error),
-            Err(_) => (), // A read-only runtime root can occur in a sandboxed launch.
-        }
+    // Windows has no owner-only mode bits or peer credentials to check, so the
+    // socket lives only in the user's own profile, whose ACL keeps other users
+    // out. Environment-chosen folders such as XDG_RUNTIME_DIR are not trusted.
+    #[cfg(windows)]
+    {
+        let profile = crate::platform::default_data_home()
+            .ok_or_else(|| anyhow::anyhow!("LOCALAPPDATA is not set to an absolute path"))?;
+        let fallback = profile.join("lasercraft").join("runtime");
+        fs::create_dir_all(profile.join("lasercraft"))?;
+        private_dir(&fallback)?;
+        Ok(fallback)
     }
-    // Linux keeps the shared /tmp; macOS and Windows have a per-user temp dir.
-    let temp = if cfg!(target_os = "linux") {
-        PathBuf::from("/tmp")
-    } else {
-        std::env::temp_dir()
-    };
-    let fallback = temp.join(format!("lasercraft-{}", current_uid()));
-    private_dir(&fallback)?;
-    Ok(fallback)
+    #[cfg(unix)]
+    {
+        if let Some(root) = std::env::var_os("XDG_RUNTIME_DIR") {
+            let root = PathBuf::from(root);
+            check_private_dir(&root)?;
+            let preferred = root.join(format!("lasercraft-{}", crate::platform::current_uid()));
+            match private_dir(&preferred) {
+                Ok(()) => {
+                    let probe = preferred.join(format!(".probe-{}", random_id()?));
+                    if private_dir(&probe).is_ok() {
+                        let _ = fs::remove_dir(&probe);
+                        return Ok(preferred);
+                    }
+                }
+                Err(error) if preferred.exists() => return Err(error),
+                Err(_) => (), // A read-only runtime root can occur in a sandboxed launch.
+            }
+        }
+        // /tmp, not macOS's per-user temp_dir(): that path is long enough to push
+        // the socket past the 104-byte sun_path limit.
+        let fallback =
+            PathBuf::from("/tmp").join(format!("lasercraft-{}", crate::platform::current_uid()));
+        private_dir(&fallback)?;
+        Ok(fallback)
+    }
 }
 pub(super) fn private_dir(path: &Path) -> anyhow::Result<()> {
     match crate::platform::create_private_dir(path) {
@@ -752,7 +764,7 @@ fn check_private_dir(path: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-use crate::platform::{check_peer, current_uid};
+use crate::platform::check_peer;
 
 pub(super) fn decode_session_reply(bytes: &[u8]) -> Result<LiveReply, SessionClientError> {
     #[derive(Deserialize)]
