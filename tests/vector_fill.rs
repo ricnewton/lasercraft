@@ -677,7 +677,7 @@ fn birch_bubbles_use_recommended_accessory_heads_without_changing_motion() {
     // Actual shipped outline geometry/settings plus the retained, source-derived
     // 3 mm Birch material context. This exercises assembly, not material Apply UI.
     let mut design = lasercraft::design::decode_design(
-        include_bytes!("../examples/projects/hexagon-bubbles/outline.lcraft"),
+        include_bytes!("fixtures/projects/hexagon-bubbles/outline.lcraft"),
         &lasercraft::text::FontRegistry::standard(),
     )
     .unwrap();
@@ -686,7 +686,7 @@ fn birch_bubbles_use_recommended_accessory_heads_without_changing_motion() {
     assert_eq!(sheet.id, design.active_sheet_id);
     let mut document = sheet.document;
     let birch = Document::from_json(include_bytes!(
-        "../examples/projects/hexagon-bubbles/filled-reference.lcraft"
+        "fixtures/projects/hexagon-bubbles/filled-reference.lcraft"
     ))
     .unwrap();
     document.material_contexts = birch.material_contexts;

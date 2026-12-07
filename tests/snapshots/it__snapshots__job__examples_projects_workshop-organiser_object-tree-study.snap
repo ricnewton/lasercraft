@@ -1,6 +1,0 @@
----
-source: tests/snapshots.rs
-expression: snapshot
----
-# Planning refused
-validation_error: No design elements are available on the canvas.

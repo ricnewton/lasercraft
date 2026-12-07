@@ -9,7 +9,7 @@ use lasercraft::{
     vector_fill::FillPhase,
 };
 use serde_json::json;
-use std::{fmt::Write, path::Path};
+use std::path::Path;
 
 pub fn generate(root: &Path, native: &[u8], check: bool) -> Result<()> {
     let mut c = Controller::new();
@@ -25,10 +25,7 @@ pub fn generate(root: &Path, native: &[u8], check: bool) -> Result<()> {
         .iter()
         .filter_map(|s| matches!(s, Shape::Ellipse { .. }).then_some((s.id(), s.bounds())))
         .collect();
-    let mut svg = String::from(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300mm\" height=\"300mm\" viewBox=\"0 0 300 300\">\n<g fill=\"none\" stroke=\"black\" stroke-width=\"0.5\">\n",
-    );
-    for (id, (x, y, w, h)) in &circles {
+    for (id, (_, _, w, h)) in &circles {
         assert_eq!(w, h);
         c.set_vector_operation(*id, VectorOperation::Fill, c.vector_state().selection_epoch)?;
         c.set_fill_settings(
@@ -44,41 +41,11 @@ pub fn generate(root: &Path, native: &[u8], check: bool) -> Result<()> {
             },
             c.vector_state().selection_epoch,
         )?;
-        writeln!(
-            svg,
-            "<circle cx=\"{}\" cy=\"{}\" r=\"{}\"/>",
-            x + w / 2.,
-            y + h / 2.,
-            w / 2.
-        )?;
     }
-    svg.push_str("</g>\n");
-    let Shape::RegularPolygon {
-        nominal_width,
-        nominal_height,
-        count,
-        transform,
-        ..
-    } = &c.document().shapes[8]
-    else {
-        panic!("missing native hexagon")
-    };
-    let points = lasercraft::primitives::world_vertices(
-        *nominal_width,
-        *nominal_height,
-        *count,
-        None,
-        *transform,
-    )?;
-    let points = points
-        .iter()
-        .map(|p| format!("{},{}", p.x, p.y))
-        .collect::<Vec<_>>()
-        .join(" ");
-    writeln!(
-        svg,
-        "<polygon points=\"{points}\" fill=\"none\" stroke=\"red\" stroke-width=\"0.1\"/>\n</svg>"
-    )?;
+    assert!(matches!(
+        c.document().shapes[8],
+        Shape::RegularPolygon { count: 6, .. }
+    ));
     let prepared =
         compile_prepared_document(c.document(), PlanarTranslation::document_coordinates())?;
     assert_eq!(prepared.items.len(), 9);
@@ -124,7 +91,6 @@ pub fn generate(root: &Path, native: &[u8], check: bool) -> Result<()> {
         prepared
     );
     output(&root.join("outline.lcraft"), &bytes, check)?;
-    output(&root.join("outline.svg"), svg.as_bytes(), check)?;
     println!(
         "Checked eight native 0.5 mm Outline engravings with unpowered centres, then hexagon Cut"
     );

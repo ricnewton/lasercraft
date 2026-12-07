@@ -13,84 +13,19 @@ expression: snapshot
   },
   "object_count": 9,
   "object_pass_count": 9,
-  "ordered_object_ids": [1,2,3,4,5,6,7,8,9],
+  "ordered_object_ids": [3,4,5,6,7,8,9,2,1],
   "vector_execution_count": 0,
   "fill": [
-    {
-      "source_id": 1,
-      "operation": "fill",
-      "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
-        "speed_mm_s": 200.0,
-        "passes": 1,
-        "laser": "laser_20W",
-        "process_head": "LASER",
-        "density_lines_per_cm": 100,
-        "scan_mode": "zMode",
-        "scan_angle_degrees": 0.0,
-        "angle_type": "incremental",
-        "cross_angle": false,
-        "kerf_enabled": false,
-        "kerf_distance_mm": 0.0,
-        "defocus_enabled": false,
-        "defocus_distance_mm": 3.0,
-        "ramp_enabled": false,
-        "ramp_length_mm": 0.5,
-        "ramp_min_power_percent": 1.0,
-        "ramp_outer_edge": false,
-        "fill_type": "regular",
-        "offset_fill_direction": "IN_TO_OUT"
-      },
-      "pixel_width": 65,
-      "pixel_height": 65,
-      "pitch_mm": 0.1,
-      "overscan_mm": 10.0,
-      "scan_policy": "regular_rectangle_z_mode_scalar_v2"
-    },
-    {
-      "source_id": 2,
-      "operation": "fill",
-      "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
-        "speed_mm_s": 200.0,
-        "passes": 1,
-        "laser": "laser_20W",
-        "process_head": "LASER",
-        "density_lines_per_cm": 100,
-        "scan_mode": "zMode",
-        "scan_angle_degrees": 0.0,
-        "angle_type": "incremental",
-        "cross_angle": false,
-        "kerf_enabled": false,
-        "kerf_distance_mm": 0.0,
-        "defocus_enabled": false,
-        "defocus_distance_mm": 3.0,
-        "ramp_enabled": false,
-        "ramp_length_mm": 0.5,
-        "ramp_min_power_percent": 1.0,
-        "ramp_outer_edge": false,
-        "fill_type": "regular",
-        "offset_fill_direction": "IN_TO_OUT"
-      },
-      "pixel_width": 105,
-      "pixel_height": 105,
-      "pitch_mm": 0.1,
-      "overscan_mm": 10.0,
-      "scan_policy": "regular_rectangle_z_mode_scalar_v2"
-    },
     {
       "source_id": 3,
       "operation": "fill",
       "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
+        "power_percent": 35.0,
         "speed_mm_s": 200.0,
         "passes": 1,
         "laser": "laser_20W",
         "process_head": "LASER",
-        "density_lines_per_cm": 100,
+        "density_lines_per_cm": 60,
         "scan_mode": "zMode",
         "scan_angle_degrees": 0.0,
         "angle_type": "incremental",
@@ -106,9 +41,9 @@ expression: snapshot
         "fill_type": "regular",
         "offset_fill_direction": "IN_TO_OUT"
       },
-      "pixel_width": 65,
-      "pixel_height": 65,
-      "pitch_mm": 0.1,
+      "pixel_width": 364,
+      "pixel_height": 33,
+      "pitch_mm": 0.16666666666666666,
       "overscan_mm": 10.0,
       "scan_policy": "regular_rectangle_z_mode_scalar_v2"
     },
@@ -116,13 +51,12 @@ expression: snapshot
       "source_id": 4,
       "operation": "fill",
       "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
+        "power_percent": 35.0,
         "speed_mm_s": 200.0,
         "passes": 1,
         "laser": "laser_20W",
         "process_head": "LASER",
-        "density_lines_per_cm": 100,
+        "density_lines_per_cm": 60,
         "scan_mode": "zMode",
         "scan_angle_degrees": 0.0,
         "angle_type": "incremental",
@@ -138,9 +72,9 @@ expression: snapshot
         "fill_type": "regular",
         "offset_fill_direction": "IN_TO_OUT"
       },
-      "pixel_width": 145,
-      "pixel_height": 145,
-      "pitch_mm": 0.1,
+      "pixel_width": 336,
+      "pixel_height": 336,
+      "pitch_mm": 0.16666666666666666,
       "overscan_mm": 10.0,
       "scan_policy": "regular_rectangle_z_mode_scalar_v2"
     },
@@ -148,13 +82,12 @@ expression: snapshot
       "source_id": 5,
       "operation": "fill",
       "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
+        "power_percent": 35.0,
         "speed_mm_s": 200.0,
         "passes": 1,
         "laser": "laser_20W",
         "process_head": "LASER",
-        "density_lines_per_cm": 100,
+        "density_lines_per_cm": 60,
         "scan_mode": "zMode",
         "scan_angle_degrees": 0.0,
         "angle_type": "incremental",
@@ -170,9 +103,9 @@ expression: snapshot
         "fill_type": "regular",
         "offset_fill_direction": "IN_TO_OUT"
       },
-      "pixel_width": 65,
-      "pixel_height": 65,
-      "pitch_mm": 0.1,
+      "pixel_width": 116,
+      "pixel_height": 18,
+      "pitch_mm": 0.16666666666666666,
       "overscan_mm": 10.0,
       "scan_policy": "regular_rectangle_z_mode_scalar_v2"
     },
@@ -180,13 +113,12 @@ expression: snapshot
       "source_id": 6,
       "operation": "fill",
       "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
+        "power_percent": 35.0,
         "speed_mm_s": 200.0,
         "passes": 1,
         "laser": "laser_20W",
         "process_head": "LASER",
-        "density_lines_per_cm": 100,
+        "density_lines_per_cm": 60,
         "scan_mode": "zMode",
         "scan_angle_degrees": 0.0,
         "angle_type": "incremental",
@@ -202,9 +134,9 @@ expression: snapshot
         "fill_type": "regular",
         "offset_fill_direction": "IN_TO_OUT"
       },
-      "pixel_width": 75,
-      "pixel_height": 75,
-      "pitch_mm": 0.1,
+      "pixel_width": 266,
+      "pixel_height": 24,
+      "pitch_mm": 0.16666666666666666,
       "overscan_mm": 10.0,
       "scan_policy": "regular_rectangle_z_mode_scalar_v2"
     },
@@ -212,13 +144,12 @@ expression: snapshot
       "source_id": 7,
       "operation": "fill",
       "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
+        "power_percent": 35.0,
         "speed_mm_s": 200.0,
         "passes": 1,
         "laser": "laser_20W",
         "process_head": "LASER",
-        "density_lines_per_cm": 100,
+        "density_lines_per_cm": 60,
         "scan_mode": "zMode",
         "scan_angle_degrees": 0.0,
         "angle_type": "incremental",
@@ -234,9 +165,9 @@ expression: snapshot
         "fill_type": "regular",
         "offset_fill_direction": "IN_TO_OUT"
       },
-      "pixel_width": 45,
-      "pixel_height": 45,
-      "pitch_mm": 0.1,
+      "pixel_width": 125,
+      "pixel_height": 18,
+      "pitch_mm": 0.16666666666666666,
       "overscan_mm": 10.0,
       "scan_policy": "regular_rectangle_z_mode_scalar_v2"
     },
@@ -244,13 +175,12 @@ expression: snapshot
       "source_id": 8,
       "operation": "fill",
       "settings": {
-        "engraving_style": "outline",
-        "power_percent": 40.0,
+        "power_percent": 35.0,
         "speed_mm_s": 200.0,
         "passes": 1,
         "laser": "laser_20W",
         "process_head": "LASER",
-        "density_lines_per_cm": 100,
+        "density_lines_per_cm": 60,
         "scan_mode": "zMode",
         "scan_angle_degrees": 0.0,
         "angle_type": "incremental",
@@ -266,26 +196,57 @@ expression: snapshot
         "fill_type": "regular",
         "offset_fill_direction": "IN_TO_OUT"
       },
-      "pixel_width": 45,
-      "pixel_height": 45,
-      "pitch_mm": 0.1,
+      "pixel_width": 229,
+      "pixel_height": 24,
+      "pitch_mm": 0.16666666666666666,
+      "overscan_mm": 10.0,
+      "scan_policy": "regular_rectangle_z_mode_scalar_v2"
+    },
+    {
+      "source_id": 9,
+      "operation": "fill",
+      "settings": {
+        "power_percent": 35.0,
+        "speed_mm_s": 200.0,
+        "passes": 1,
+        "laser": "laser_20W",
+        "process_head": "LASER",
+        "density_lines_per_cm": 60,
+        "scan_mode": "zMode",
+        "scan_angle_degrees": 0.0,
+        "angle_type": "incremental",
+        "cross_angle": false,
+        "kerf_enabled": false,
+        "kerf_distance_mm": 0.0,
+        "defocus_enabled": false,
+        "defocus_distance_mm": 3.0,
+        "ramp_enabled": false,
+        "ramp_length_mm": 0.5,
+        "ramp_min_power_percent": 1.0,
+        "ramp_outer_edge": false,
+        "fill_type": "regular",
+        "offset_fill_direction": "IN_TO_OUT"
+      },
+      "pixel_width": 225,
+      "pixel_height": 24,
+      "pitch_mm": 0.16666666666666666,
       "overscan_mm": 10.0,
       "scan_policy": "regular_rectangle_z_mode_scalar_v2"
     }
   ],
-  "fill_count": 8,
-  "processing_length_mm": 1076.4008240638366,
-  "ordering": "stable_layer_priority",
+  "fill_count": 7,
+  "processing_length_mm": 11932.519196861633,
+  "ordering": "document_order",
   "vector_plan_qualification": "explicit_legacy",
   "repeat_order": "object_contiguous_same_direction",
-  "max_curve_deviation_mm": null,
-  "gcode_bytes": 48955,
-  "gcode_sha256": "56105b119a283e947fba9511a5a319a54cda3ffcdbab863ea94d54e8f0247d7f",
+  "max_curve_deviation_mm": 0.005407491731336416,
+  "gcode_bytes": 164803,
+  "gcode_sha256": "62d78374161928a4b96941c567ae3863ede74ca19670652d07b05bb53fb2e8d5",
   "machine_sequence_verified": false,
   "device_acceptance_verified": false
 }
 
-# G-code (3769 lines)
+# G-code (11739 lines)
 # M1 LITE HEAD
 G0 F9600
 M4 S0
@@ -311,64 +272,64 @@ M4010 S1
 M204 V0
 
 
-# blockConfig={"powerFactor":0.4,"offset":{"x":0,"y":0},"useOffset":true}
+# blockConfig={"powerFactor":0.35,"offset":{"x":0,"y":0},"useOffset":true}
 
 
 G1F12000S0
-G0X4.319Y31.537
+G0X111.442Y97.675
 G0Z10.000
-G1X14.319
-G1X15.419S400
-G1X25.419S0
-G1X25.819Y31.637S0
-G1X15.819
-G1X13.919S400
-G1X3.919S0
-G1X3.619Y31.737S0
-G1X13.619
-G1X16.119S400
-G1X26.119S0
-G1X26.319Y31.837S0
-G1X16.319
-G1X13.419S400
-G1X3.419S0
-G1X3.219Y31.937S0
-G1X13.219
-G1X16.519S400
-G1X26.519S0
-G1X26.719Y32.037S0
-G1X16.719
-G1X15.419S400
-G1X14.319S0
-G1X13.019S400
-G1X3.019S0
-G1X2.919Y32.137S0
-G1X12.919
-G1X14.019S400
-G1X15.719S0
-G1X16.819S400
-G1X26.819S0
-G1X26.919Y32.237S0
-G1X16.919
-G1X16.019S400
-G1X13.719S0
-G1X12.819S400
-G1X2.819S0
-G1X2.719Y32.337S0
-G1X12.719
-G1X13.519S400
-G1X16.219S0
-G1X17.019S400
-G1X27.019S0
-G1X27.119Y32.437S0
-G1X17.119
-G1X16.419S400
-G1X13.319S0
-G1X12.619S400
-G1X2.619S0
-... 3669 lines omitted ...
-G1X19.869Y7.787
-G1X49.869Y7.787
+G1X121.442
+G1X122.775S350
+G1X140.775S0
+G1X141.942S350
+G1X151.942S0
+G1X190.108Y97.842S0
+G1X180.108
+G1X178.442S350
+G1X176.608S0
+G1X172.775S350
+G1X166.442S0
+G1X164.775S350
+G1X162.775S0
+G1X161.108S350
+G1X158.942S0
+G1X157.942S350
+G1X155.775S0
+G1X154.108S350
+G1X149.608S0
+G1X144.942S350
+G1X142.275S0
+G1X140.442S350
+G1X137.608S0
+G1X133.775S350
+G1X131.942S0
+G1X130.275S350
+G1X128.608S0
+G1X126.942S350
+G1X123.275S0
+G1X120.942S350
+G1X110.942S0
+G1X110.775Y98.008S0
+G1X120.775
+G1X123.442S350
+G1X126.942S0
+G1X128.608S350
+G1X130.275S0
+G1X131.942S350
+G1X133.775S0
+G1X137.608S350
+G1X140.108S0
+G1X142.442S350
+G1X144.942S0
+G1X149.608S350
+G1X154.108S0
+G1X155.775S350
+G1X157.775S0
+G1X159.108S350
+G1X161.108S0
+... 11639 lines omitted ...
+G1X230.263Y98.017
+G1X230Y98
 # motion_end
 # M1 LITE LASER VECTOR TAIL
 # blockConfig={"useOffset":false}

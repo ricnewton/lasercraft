@@ -1,5 +1,6 @@
-//! Regenerate the native bubbles example through shared controller actions.
-//! `cargo run -p lasercraft-verification --bin generate_sample_projects -- --check` checks tracked output.
+//! Regenerates the hexagon bubbles test fixtures through shared controller
+//! actions. These are test inputs, not user examples.
+//! `cargo run -p lasercraft-verification --bin hexagon-bubbles-fixture -- --check` checks tracked output.
 mod engraved_bubbles;
 use lasercraft::{Controller, automation, model::Shape, score::PlanarTranslation};
 use serde_json::{Value, json};
@@ -27,7 +28,7 @@ fn main() -> Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
-        .join("examples/projects/hexagon-bubbles");
+        .join("tests/fixtures/projects/hexagon-bubbles");
     let mut c = Controller::new();
     action(
         &mut c,
@@ -148,7 +149,6 @@ fn main() -> Result<()> {
     }
     output(&root.join("score-outline.lcraft"), &project, check)?;
     let svg = c.svg()?;
-    output(&root.join("score-outline.svg"), svg.as_bytes(), check)?;
     let mut imported = Controller::new();
     action(
         &mut imported,
@@ -186,7 +186,7 @@ fn main() -> Result<()> {
     assert_eq!(filled_preview.fill_items.len(), 8);
     assert_eq!(filled_preview.items.len(), 1);
     println!(
-        "{} native outline project/SVG; nine processing paths and project round-trip verified",
+        "{} native outline projects; nine processing paths and project round-trip verified",
         if check { "Checked" } else { "Generated" }
     );
     Ok(())
