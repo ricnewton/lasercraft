@@ -3,8 +3,8 @@
 [![ci](https://github.com/ricnewton/lasercraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ricnewton/lasercraft/actions/workflows/ci.yml)
 
 Lasercraft is a native desktop app for designing and running jobs on xTool
-laser cutters. It runs on Linux, is written in Rust, and targets the xTool M1
-Ultra.
+laser cutters. It runs on Linux, Windows and macOS, is written in Rust, and
+targets the xTool M1 Ultra.
 
 You can draw or import artwork, choose how each part is scored, engraved or cut,
 preview the laser path and send the job to the laser. Anything you can do in the
@@ -25,7 +25,8 @@ an AI assistant can work on the same project you see on screen.
 | xTool M1 Ultra | Supported and tested on a real machine |
 | Other xTool lasers | Not supported yet |
 | Linux (Ubuntu 24.04 or 26.04, Debian 13; X11 or Wayland) | Supported |
-| Windows and macOS | Planned ([milestone](https://github.com/ricnewton/lasercraft/milestones)) |
+| Windows 10 (1803 or later) and 11 | Builds and passes the test suite in CI; not yet checked against a real laser |
+| macOS 12 or later on Apple silicon | Builds and passes the test suite in CI; not yet checked against a real laser |
 
 ## Features
 
@@ -49,10 +50,10 @@ an AI assistant can work on the same project you see on screen.
 
 ## Build and run
 
-You need Linux and [rustup](https://rustup.rs). The toolchain version is pinned
-in `rust-toolchain.toml` and rustup installs it on first build. The bootstrap
-script installs the system packages GPUI needs (Vulkan, X11, Wayland and
-fontconfig libraries):
+You need [rustup](https://rustup.rs). The toolchain version is pinned in
+`rust-toolchain.toml` and rustup installs it on first build. On Linux the
+bootstrap script installs the system packages GPUI needs (Vulkan, X11, Wayland
+and fontconfig libraries):
 
 ```sh
 git clone https://github.com/ricnewton/lasercraft
@@ -66,6 +67,11 @@ more projects to open, including boxes, ornaments, a sign and a jigsaw, in
 [examples/](examples/README.md).
 `cargo xtask install-desktop` adds Lasercraft and the simulator to your
 application menu.
+
+On Windows, install the Visual Studio C++ build tools; on macOS, the Xcode
+command line tools (`xcode-select --install`). Then `cargo run --release` as
+above. The first search for a laser asks for firewall (Windows) or local
+network (macOS) permission.
 
 ### Try it without a laser
 

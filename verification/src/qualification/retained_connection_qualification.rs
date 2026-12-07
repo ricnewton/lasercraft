@@ -2,16 +2,16 @@
 //! The owner profile stays private; only allowlisted observations reach the
 //! exclusive 0600 output file. Root operates the real device separately.
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use lasercraft_verification::support::private_qualification;
 
-#[cfg(not(unix))]
+#[cfg(not(target_os = "linux"))]
 fn main() {
-    eprintln!("retained qualification requires Unix private-file permissions");
+    eprintln!("retained qualification needs Linux (private files through /proc)");
     std::process::exit(1);
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn main() {
     match unix::run() {
         Ok((status, phase, evidence, code)) => {
@@ -25,7 +25,7 @@ fn main() {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 mod unix {
     use super::private_qualification::{RawReservation, read_config};
     use lasercraft::ErrorCode;

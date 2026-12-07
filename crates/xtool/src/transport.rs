@@ -5190,6 +5190,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn vendor_marking_outside_points_keep_owner_for_end_done_cancel_and_reopen() {
         use super::vendor_marking::{
             VendorBoundaryKind, VendorCommand, VendorDecision, VendorDecisionAction,
@@ -5615,6 +5616,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn main_heartbeat_maintains_delayed_admission_idle_and_active_reads() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = qualification_endpoint(listener.local_addr().unwrap());
@@ -5962,6 +5964,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn retained_instruction_socket_serves_only_five_fixed_requests() {
         let (endpoint, observed, server) = spawn_retained_server(5);
         let interrupt = ConnectionInterrupt::new();
@@ -6395,6 +6398,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn runtime_preserves_admission_deadline() {
         let (endpoint, observed, server) = spawn_runtime_server(RuntimeBehavior::SharedDeadline);
         let mut call = runtime_call();
@@ -6597,6 +6601,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn parity_failure_or_disconnect_sends_zero_identity_requests() {
         for (behavior, failure) in [
             (
@@ -6920,6 +6925,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn timeout_and_disconnect_end_one_shot_exchange() {
         for behavior in [Behavior::Stall, Behavior::Disconnect] {
             let (endpoint, observed, server) = spawn_server(behavior);

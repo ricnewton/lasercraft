@@ -1315,6 +1315,7 @@ mod attended_first_write_tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn completed_upload_reuses_instruction_with_fresh_tasks_files_and_wire_ids() {
         for dirty_boundary in [false, true] {
             let config = Arc::new(

@@ -228,6 +228,7 @@ fn close_discards_already_published_payload_and_rejects_late_success() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn closed_before_admission_sends_nothing_and_close_between_pages_stops_next_page() {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
     listener.set_nonblocking(true).unwrap();

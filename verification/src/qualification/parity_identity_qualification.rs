@@ -4,16 +4,16 @@
 //! discovers, logs, caches, retries, or persists them. The only command paths
 //! are fixed by the library. No GUI, CLI, or MCP route calls this example.
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use lasercraft_verification::support::private_qualification;
 
-#[cfg(not(unix))]
+#[cfg(not(target_os = "linux"))]
 fn main() {
-    eprintln!("parity identity qualification requires Unix private-file permissions");
+    eprintln!("parity identity qualification needs Linux (private files through /proc)");
     std::process::exit(2);
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn main() {
     match unix::run() {
         Ok(outcome) => {
@@ -32,7 +32,7 @@ fn main() {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 mod unix {
     use super::private_qualification::{
         RawReservation, output_state as shared_output_state, parse_pin, read_config,

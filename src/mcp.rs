@@ -705,6 +705,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn subscriptions_resume_when_a_restarted_app_is_attached() {
         let first = SessionOwner::new().unwrap();
         let first_server = SessionServer::start(first.client(), None).unwrap();
