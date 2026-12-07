@@ -1,0 +1,199 @@
+[package]
+name = "lasercraft-verification"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+autobins = false
+autotests = false
+default-run = "native-runner"
+description = "Private native runner, verification journeys, fixtures and protocol checks"
+
+# One binary for in-process tests (tests/it.rs). Certificate observation
+# needs real TLS sockets, so those tests stay separate.
+[[test]]
+name = "it"
+path = "tests/it.rs"
+
+[[test]]
+name = "discovery_certificate_timeout"
+path = "tests/discovery_certificate_timeout.rs"
+
+[dev-dependencies]
+tokio = { version = "=1.53.2", features = ["test-util"] }
+roxmltree = "=0.20.0"
+
+[dependencies]
+lasercraft = { path = "..", default-features = false, features = ["diagnostics"] }
+lasercraft-simulator = { path = "../simulator", default-features = false }
+flume = "=0.12.0"
+tokio = { version = "=1.53.2", features = ["rt", "time", "sync", "macros", "test-util"] }
+aes = { workspace = true }
+cbc = { workspace = true }
+image = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+libc = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+base64 = { workspace = true }
+zip = { workspace = true }
+crc32fast = "=1.5.2"
+regex = { workspace = true }
+rustls = { workspace = true }
+md5 = { workspace = true }
+tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
+x11rb = "=0.13.2"
+
+[[bin]]
+name = "accessory_settings_qualification"
+path = "src/qualification/accessory_settings_qualification.rs"
+
+[[bin]]
+name = "archive-fixture"
+path = "src/fixtures/archive-fixture.rs"
+test = false
+
+[[bin]]
+name = "attended_frame_qualification"
+path = "src/qualification/attended_frame_qualification.rs"
+
+[[bin]]
+name = "browse_materials"
+path = "src/materials/browse_materials.rs"
+test = false
+
+[[bin]]
+name = "canonical-transfer-check"
+path = "src/checks/canonical-transfer-check.rs"
+test = false
+
+[[bin]]
+name = "clipboard-transfer-check"
+path = "src/checks/clipboard-transfer-check.rs"
+
+[[bin]]
+name = "conic-selector-check"
+path = "src/checks/conic-selector-check.rs"
+
+[[bin]]
+name = "download_materials"
+path = "src/materials/download_materials.rs"
+test = false
+
+[[bin]]
+name = "generate_sample_projects"
+path = "src/fixtures/generate_sample_projects.rs"
+test = false
+
+[[bin]]
+name = "guest_connection_qualification"
+path = "src/qualification/guest_connection_qualification.rs"
+
+[[bin]]
+name = "identity_qualification"
+path = "src/qualification/identity_qualification.rs"
+
+[[bin]]
+name = "inspect_frame_plan"
+path = "src/checks/inspect_frame_plan.rs"
+test = false
+
+[[bin]]
+name = "job-archive-check"
+path = "src/checks/job-archive-check.rs"
+
+[[bin]]
+name = "material_startup_check"
+path = "src/materials/material_startup_check.rs"
+test = false
+
+[[bin]]
+name = "native-arc-check"
+path = "src/checks/native-arc-check.rs"
+
+[[bin]]
+name = "native-runner"
+path = "src/runner/main.rs"
+
+[[bin]]
+name = "native_canonical_fixture"
+path = "src/fixtures/native_canonical_fixture.rs"
+test = false
+
+[[bin]]
+name = "original-fixture-check"
+path = "src/checks/original-fixture-check.rs"
+test = false
+
+[[bin]]
+name = "parity_identity_qualification"
+path = "src/qualification/parity_identity_qualification.rs"
+
+[[bin]]
+name = "path-distance-reference"
+path = "src/checks/path-distance-reference.rs"
+
+[[bin]]
+name = "placement_reads_qualification"
+path = "src/qualification/placement_reads_qualification.rs"
+
+[[bin]]
+name = "planned-transfer-check"
+path = "src/checks/planned-transfer-check.rs"
+
+[[bin]]
+name = "retained_connection_qualification"
+path = "src/qualification/retained_connection_qualification.rs"
+
+[[bin]]
+name = "runtime_qualification"
+path = "src/qualification/runtime_qualification.rs"
+
+[[bin]]
+name = "setup-fixture-check"
+path = "src/checks/setup-fixture-check.rs"
+
+[[bin]]
+name = "simulator-workflow-check"
+path = "src/checks/simulator-workflow-check.rs"
+
+[[bin]]
+name = "simulator_marking_server"
+path = "src/fixtures/simulator_marking_server.rs"
+test = false
+
+[[bin]]
+name = "simulator_workflow"
+path = "src/checks/simulator_workflow.rs"
+test = false
+
+[[bin]]
+name = "spaced-model-check"
+path = "src/checks/spaced-model-check.rs"
+test = false
+
+[[bin]]
+name = "vector-output-check"
+path = "src/checks/vector-output-check.rs"
+test = false
+
+[[bin]]
+name = "object-tree-example"
+path = "src/fixtures/object-tree-example.rs"
+test = false
+
+[[bin]]
+name = "canvas-selection"
+path = "src/journeys/canvas-selection.rs"
+test = false
+
+[[bin]]
+name = "restart-workspace"
+path = "src/journeys/restart-workspace.rs"
+test = false
+
+[[bin]]
+name = "file-dialogs"
+path = "src/journeys/file-dialogs.rs"

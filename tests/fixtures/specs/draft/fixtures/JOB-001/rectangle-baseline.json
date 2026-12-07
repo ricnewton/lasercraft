@@ -1,0 +1,70 @@
+{
+  "schema": "JOB-001-score-motion-oracle-v1",
+  "case": "rectangle-baseline",
+  "scope": "offline M1 Ultra planar Score, unfilled rectangle, one pass",
+  "sourceRectMm": {
+    "x": 50.03162841135007,
+    "y": 50.03162841135008,
+    "width": 99.96837158864993,
+    "height": 49.814747876378114,
+    "angleDegrees": 0,
+    "isFill": false
+  },
+  "sourceSvg": {
+    "viewBox": "49.53162841135007 49.53162841135008 100.96837158864993 50.814747876378114",
+    "pathD": "M50.031628411350084 50.03162841135008L150 50.03162841135008 150 99.84637628772819 50.031628411350084 99.84637628772819 50.031628411350084 50.03162841135008Z",
+    "closedPathVerticesMm": [
+      [50.031628411350084, 50.03162841135008],
+      [150, 50.03162841135008],
+      [150, 99.84637628772819],
+      [50.031628411350084, 99.84637628772819],
+      [50.031628411350084, 50.03162841135008]
+    ]
+  },
+  "displayedSettings": {
+    "powerPercent": 1,
+    "speedMmPerSecond": 20,
+    "passes": 1
+  },
+  "manifest": {
+    "processMode": "LASER_PLANE",
+    "elementType": "Vector",
+    "processingType": "VECTOR_ENGRAVING",
+    "processHead": "LASER",
+    "elementX": 50.032,
+    "elementY": 50.032,
+    "elementWidth": 99.96837158864993,
+    "elementHeight": 49.814747876378114,
+    "power": 10,
+    "speed": 1200,
+    "repeat": 1,
+    "transform": [
+      { "originalKey": "P1", "targetKey": "X", "factor": 1, "offset": 29 },
+      { "originalKey": "P2", "targetKey": "Y", "factor": 1, "offset": 0 }
+    ],
+    "processingData": {
+      "pathPlanning": "auto",
+      "fillPlanning": "separate",
+      "lineSpacing": 0.025
+    }
+  },
+  "expectedVectorMotion": [
+    { "line": 27, "mode": "G0", "x": 21.032, "y": 50.032 },
+    { "line": 28, "mode": "G1", "x": 121, "y": 50.032, "s": 10, "f": 1200 },
+    { "line": 29, "mode": "G1", "x": 121, "y": 99.846 },
+    { "line": 30, "mode": "G1", "x": 21.032, "y": 99.846 },
+    { "line": 31, "mode": "G1", "x": 21.032, "y": 50.032 }
+  ],
+  "precision": {
+    "source": "retained full-precision canvas and generated SVG values",
+    "emittedCoordinatesDecimalPlacesAtMost": 3,
+    "emittedCoordinatesOmitTrailingZeros": true,
+    "comparison": "numeric coordinate equality after rounding source X minus 29 and source Y to three decimal places, for this fixture only"
+  },
+  "evidence": {
+    "canvas": { "name": "LOCAL-FIXTURE-canvas.json", "bytes": 1299, "sha256": "0b0a343ed9dd6e3cd452cf441d86f41a8966ed5a8b7673af85a3d1cb366f6671" },
+    "svg": { "name": "LOCAL-FIXTURE-vector.svg", "bytes": 416, "sha256": "2739b5bff4826b9607d873da2813c09916f0c268892dbc72bfa729e2127013d1" },
+    "manifest": { "name": "LOCAL-FIXTURE-1-laser_manifest.json", "bytes": 3454, "sha256": "bd2b1b399e53e0759d2670d3b7581066299cc3f92979b460c1490750c2c831c3" },
+    "gcode": { "name": "LOCAL-FIXTURE-1-laser_gcode.txt", "bytes": 640, "sha256": "fa720cbef11c7a91d7ec93021bcf777a085df315bf484b522750df460a60e4d4" }
+  }
+}

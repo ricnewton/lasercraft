@@ -1,0 +1,74 @@
+{
+  "schema": "lasercraft.m1-ultra.marking-circle-corpus.v1",
+  "reference": {
+    "application": "xTool Studio 1.9.11",
+    "extension": "M1 Ultra 1.9.36",
+    "m1_source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "xcs_base_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+    "source_probe": "docs/verification/workflow-reset/wr07/source-marking-shapes/probe.json",
+    "source_ranges": {
+      "shape_rules": {"start": 449019, "end_exclusive": 449767, "sha256": "f61ee2823ca1cfde99c34cd2141ef8754cff232e8af7a025224581c0da64e294"},
+      "capture": {"start": 459457, "end_exclusive": 459868, "sha256": "da76a17a43d473a29abf2fa657939317c8e66fe11f7776bd8548ba6bf08a0c97"},
+      "end": {"start": 461109, "end_exclusive": 461694, "sha256": "bf796795051b01f2d79a5c2cbb82f49ec65d1b9116de23d6a9d7b34587c3232a"},
+      "circle_bounds": {"start": 94392, "end_exclusive": 94729, "sha256": "a3250bb3cc5e5c813869f1f2b200630d0bba3e905ab8d31579592e7e663f040c"},
+      "round_factory": {"start": 44063, "end_exclusive": 44276, "sha256": "2a69d0e584677ed02ca7dedaa480b47187bc0224bff224ca8d0afb29a8ecd70a"}
+    }
+  },
+  "classification": {
+    "source_derived": "Exact isolated modal consumer/geometry consequences for the pinned source and tested primitive numeric inputs; not ordinary Studio runtime observation",
+    "modelled": "Independent Lasercraft simulator contract, local bounded validation and hand-authored expected state; not firmware traffic",
+    "unknown": "Physical point envelope, units/datum/calibration, downstream containment, Studio project persistence and matching-state ordinary Studio UI"
+  },
+  "scope": {
+    "shape": "circle",
+    "source_min_points": 3,
+    "source_max_points": 3,
+    "normalization": "pinned source one-decimal decimal-exponent rounding before adjacent duplicate suppression",
+    "model_coordinate_system": "simulated bed millimetres, 0 through 300 inclusive; not physical coordinates",
+    "point_origin": "out-of-band operator moves model head, then presses mark_point; no GUI/CLI/MCP point-payload action",
+    "document_geometry": "unchanged; marked region is session overlay only"
+  },
+  "wire_amendment_proposal": {
+    "old_rectangle": {"route": "/simulator/marking/v1", "schema": "lasercraft.simulator.marking.v1", "accepted_shape": "rectangle", "change": "none"},
+    "circle": {"route": "/simulator/marking/v2", "schema": "lasercraft.simulator.marking.v2", "begin": {"method": "PUT", "params": {"action": "begin"}, "data": {"schema": "lasercraft.simulator.marking.v2", "marking_id": "fixture-circle-01", "shape": "circle"}}, "end": {"method": "PUT", "params": {"action": "end"}, "data": {"schema": "lasercraft.simulator.marking.v2", "marking_id": "fixture-circle-01"}}, "cancel": {"method": "PUT", "params": {"action": "cancel"}, "data": {"schema": "lasercraft.simulator.marking.v2", "marking_id": "fixture-circle-01"}}, "response": {"type": "response", "transactionId": "same numeric request ID", "code": 0, "message": "", "data": {"schema": "lasercraft.simulator.marking.v2", "marking_id": "fixture-circle-01", "state": "collecting for Begin; review for End; cancelled for Cancel"}}, "point_event": {"type": "event", "url": "/simulator/marking/v2", "data": {"schema": "lasercraft.simulator.marking.v2", "event": "point", "marking_id": "fixture-circle-01", "sequence": 1, "x_mm": 100.0, "y_mm": 110.0}}},
+    "state": {"version": "lasercraft.simulator.marking-state.v2", "shape_tag": "circle", "draft_points": "ordered array of zero through three normalized points", "review_points": "ordered three-point array", "overlay": "tagged circle containing original three points, finite center/radius/bounds, stable overlay ID and overlay revision", "old_rectangle_state": "retained and not reinterpreted"},
+    "compatibility": "v1 Begin with circle, v2 Begin with rectangle or unknown shape, mixed routes/schemas, and a v1 event during a v2 Circle attempt are rejected. This is a proposed simulator version, not a vendor version."
+  },
+  "cases": [
+    {"id": "CC01", "class": "source_derived", "initial": "Circle point-capture mode with empty draft", "steps": [
+      {"receive": {"x": 100.04, "y": 110.04}, "expect_temporary": [{"x": 100.0, "y": 110.0}]},
+      {"receive": {"x": 100.03, "y": 110.03}, "expect_temporary": [{"x": 100.0, "y": 110.0}]},
+      {"receive": {"x": 110.0, "y": 100.0}, "expect_count": 2},
+      {"receive": {"x": 120.0, "y": 110.0}, "expect_temporary": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 110.0}]}
+    ]},
+    {"id": "CC02", "class": "source_derived", "initial_points": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 110.0}], "steps": [
+      {"receive": {"x": 120.06, "y": 110.04}, "expect_temporary": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.1, "y": 110.0}], "expect_count": 3},
+      {"receive": {"x": 120.08, "y": 110.03}, "expect_count": 3, "expect_last": {"x": 120.1, "y": 110.0}}
+    ]},
+    {"id": "CC03", "class": "source_derived", "initial_points": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 110.0}], "steps": [
+      {"undo": true, "expect_temporary": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}]},
+      {"receive": {"x": 121.0, "y": 111.0}, "expect_temporary": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 121.0, "y": 111.0}]}
+    ], "source_basis": "Modal Undo removes only the last temporary point in the existing pinned marking consumer corpus; shape-specific capture remains three-point capped"},
+    {"id": "CC04", "class": "source_derived", "initial_points": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}], "end": {"expect_temporary": [], "expect_regions": [], "expect_receive_calls": [null], "expect_warning": "device.m1lite.not_enough_points"}},
+    {"id": "CC05", "class": "source_derived", "initial_points": [{"x": 105.0, "y": 100.0}, {"x": 105.0, "y": 110.0}, {"x": 105.0, "y": 120.0}], "end": {"expect_temporary": [], "expect_regions": [], "expect_receive_calls": [], "expect_warning": "device.m1lite.same_line_points3"}},
+    {"id": "CC06", "class": "source_derived", "initial_points": [{"x": 100.0, "y": 105.0}, {"x": 110.0, "y": 105.0}, {"x": 120.0, "y": 105.0}], "end": {"expect_temporary": [], "expect_regions": [], "expect_receive_calls": [], "expect_warning": "device.m1lite.same_line_points3"}},
+    {"id": "CC07", "class": "source_derived", "initial_points": [{"x": 0.0, "y": 10.0}, {"x": 10.0, "y": 0.0}, {"x": 20.0, "y": 10.0}], "end": {"expect_region_type": "CIRCLE", "expect_bounds": {"x": 0.0, "y": 0.0, "width": 20.0, "height": 20.0}, "expect_warning": null}},
+    {"id": "CC08", "class": "modelled", "initial_points": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 110.0}], "end": {"expect_phase": "review_after_correlated_end_ack", "expect_center_mm": {"x": 110.0, "y": 110.0}, "expect_radius_mm": 10.0, "expect_bounds_mm": {"x": 100.0, "y": 100.0, "width": 20.0, "height": 20.0}, "expect_document_revision_delta": 0, "expect_done_before_ack": "refused"}, "then": [{"action": "done", "expect_overlay_count": 1, "expect_overlay_shape": "circle", "expect_document_json": "unchanged"}, {"action": "preview", "expect_selected_overlay_id": "area-fixture-circle-01"}, {"action": "delete", "expect_overlay_count": 0}]},
+    {"id": "CC09", "class": "modelled_local_finite_policy", "initial_points": [{"x": 1.0, "y": 1.0}, {"x": 2.0, "y": 2.0}, {"x": 3.0, "y": 3.0}], "source_result": "modal permits End but circle bounds are nonfinite", "local_end": {"expect_error": "degenerate_circle", "expect_no_end_wire_write": true, "expect_phase": "collecting", "expect_points_retained": true, "expect_done": "refused", "recovery": "Undo or replace third point; never serialize nonfinite geometry"}},
+    {"id": "CC10", "class": "modelled", "operator_sequence": [{"move_head_mm": {"X": 100.0, "Y": 110.0}}, {"mark_point": true, "expect_event_sequence": 1}, {"move_head_mm": {"X": 110.0, "Y": 100.0}}, {"mark_point": true, "expect_event_sequence": 2}, {"move_head_mm": {"X": 120.0, "Y": 110.0}}, {"mark_point": true, "expect_event_sequence": 3}], "expect_draft_points": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 110.0}], "ordinary_position_read_emits_point": false, "gui_cli_mcp_point_payload_action": false},
+    {"id": "CC11", "class": "modelled_guard", "mutation": "v1 Begin carrying shape circle, v2 Begin carrying rectangle or unknown enum, or route/schema mismatch", "expect": "reject before draft or instruction write"},
+    {"id": "CC12", "class": "modelled_guard", "mutation": "wrong response transaction ID, marking ID, schema, response type, success code, or phase", "expect": "never acknowledge Begin/End; preserve or retire ambiguous owner according to existing instruction policy; never enable Done"},
+    {"id": "CC13", "class": "modelled_guard", "mutation": "point event wrong type, route, schema, marking ID, repeated/regressing sequence or malformed axes", "expect": "no point appended; fail or retire current model attempt under existing bounded mailbox policy"},
+    {"id": "CC14", "class": "modelled_guard", "mutation": "nonfinite, negative, or greater-than-300 model head coordinate; event float NaN/Infinity represented only by private test injection, never JSON numeric literals", "expect": "no point appended; typed coordinate refusal and current attempt failure"},
+    {"id": "CC15", "class": "modelled_guard", "mutation": "stale document ID/revision, marking revision, owner generation/token, connection epoch, wrong endpoint/TLS pin, or reused ID after reconnect", "expect": "zero first writes when preflight stale; active stale draft retired; no overlay confirmed"},
+    {"id": "CC16", "class": "modelled_terminal_policy", "initial": {"phase": "collecting", "temporary": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 110.0}], "geometry": "finite circle"}, "ordered_steps": [
+      {"action": "end", "expect": "one v2 End request sent and awaiting its correlated reply; Done unavailable"},
+      {"event_before_end_reply": {"schema": "lasercraft.simulator.marking.v2", "event": "point", "marking_id": "fixture-circle-01", "sequence": 4, "x_mm": 120.0, "y_mm": 90.0}, "expect_temporary": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 90.0}], "expect_geometry": "diagonal collinear after replacement"},
+      {"correlated_end_reply": {"state": "review", "code": 0}, "expect_local_phase": "failed_ended", "expect_owner": "released", "expect_overlay_count": 0, "expect_done": "refused", "expect_undo_or_recapture": "refused", "expect_recovery": "new guarded Begin required", "expect_additional_end_requests": 0}
+    ], "rationale": "Pre-ACK events are drained in wire order and finite geometry is revalidated after the acknowledged End. Successful End is terminal for this collector even when the resulting local geometry is invalid; no retry or synthetic return to Collecting."},
+    {"id": "CC17", "class": "modelled_guard", "mutation": "Cancel, End refusal, or connection loss with three captured points", "expect": "Cancel ACK clears draft without overlay; End refusal never enables Done; ambiguous loss retires owner and leaves no confirmed Circle"},
+    {"id": "CC18", "class": "modelled_guard", "mutation": "New/Open/restart after confirmed Circle", "expect": "overlay absent, artwork document lifecycle unchanged; no claimed Studio customData persistence"},
+    {"id": "CC19", "class": "modelled_guard", "initial": {"phase": "review", "review_points": [{"x": 100.0, "y": 110.0}, {"x": 110.0, "y": 100.0}, {"x": 120.0, "y": 110.0}], "correlated_end_ack": true}, "mutation": "point event sequence 4 arrives after correlated End reply", "expect": "event cannot alter Review geometry, overlay or Done eligibility; no new collector opens implicitly"}
+  ],
+  "unknowns": ["No observed firmware circle route/envelope or physical mm/datum", "No actual Studio runtime Circle picker/capture/review/confirmed comparison", "No qualified circle containment-origin or placement effect", "No observed project save/reopen persistence for Circle", "Polygon and Line are separate future shape contracts"]
+}

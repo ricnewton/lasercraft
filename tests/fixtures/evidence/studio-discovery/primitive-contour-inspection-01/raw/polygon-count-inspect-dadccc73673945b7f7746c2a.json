@@ -1,0 +1,3627 @@
+{
+  "schema_version": 1,
+  "mode": "polygon-count-inspect",
+  "invocation": "dadccc73673945b7f7746c2a",
+  "utc": "2026-10-12T07:24:48.008Z",
+  "target": {
+    "id": "027BF6F8AF9CD11963279F9AB9597EC3",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single"
+  },
+  "expectedBaselineSha256": "4ec379dee3e4dd5b45442df75d4b798738264adb783c851df330fe9119080ae0",
+  "actions": [
+    {
+      "kind": "click",
+      "x": 25.5,
+      "y": 277
+    },
+    {
+      "kind": "click",
+      "x": 126.94531631469727,
+      "y": 381
+    },
+    {
+      "kind": "choose-tool",
+      "label": "Polygon",
+      "rail": {
+        "id": "RECT",
+        "x": 25.5,
+        "y": 277
+      },
+      "item": {
+        "x": 126.94531631469727,
+        "y": 381,
+        "text": "Polygon",
+        "outer": "<div data-v-01c8eafe=\"\" class=\"action-trigger__side-menu-item\"><span data-v-01c8eafe=\"\" class=\"action-trigger__dropdown-prefix\"><div data-v-01c8eafe=\"\" class=\"flex items-center justify-end\"><span class=\"inline-flex items-center justify-center shrink-0 mr-1\" style=\"width: 14px; height: 14px;\"></span><svg class=\"svg-icon x-icon\" aria-hidden=\"true\" style=\"font-size: 14px;\"><use href=\"#icon-new-editor-left-polygon\" fill=\"currentColor\"></use></svg></div></span><span data-v-01c8eafe=\"\" class=\"flex-1 o"
+      }
+    },
+    {
+      "kind": "held-drag",
+      "from": [
+        650,
+        300
+      ],
+      "to": [
+        760,
+        345
+      ],
+      "moves": 8,
+      "lastMoveShift": false
+    },
+    {
+      "kind": "release",
+      "x": 760,
+      "y": 345,
+      "modifiers": 0
+    },
+    {
+      "kind": "click",
+      "x": 1339,
+      "y": 952
+    },
+    {
+      "kind": "restore-ordinary-undo",
+      "shapeId": "da4db486-f252-4c4c-88bd-c7f952c0c48a"
+    },
+    {
+      "kind": "click",
+      "x": 25.5,
+      "y": 277
+    },
+    {
+      "kind": "click",
+      "x": 129.50104522705078,
+      "y": 315.3138122558594
+    },
+    {
+      "kind": "choose-tool",
+      "label": "Rectangle",
+      "rail": {
+        "id": "REGULAR_POLYGON",
+        "x": 25.5,
+        "y": 277
+      },
+      "item": {
+        "x": 129.50104522705078,
+        "y": 315.3138122558594,
+        "text": "Rectangle\nR",
+        "outer": "<div data-v-01c8eafe=\"\" class=\"action-trigger__side-menu-item\"><span data-v-01c8eafe=\"\" class=\"action-trigger__dropdown-prefix\"><div data-v-01c8eafe=\"\" class=\"flex items-center justify-end\"><span class=\"inline-flex items-center justify-center shrink-0 mr-1\" style=\"width: 14px; height: 14px;\"></span><svg class=\"svg-icon x-icon\" aria-hidden=\"true\" style=\"font-size: 14px;\"><use href=\"#icon-new-editor-left-rectangle\" fill=\"currentColor\"></use></svg></div></span><span data-v-01c8eafe=\"\" class=\"flex-1"
+      }
+    }
+  ],
+  "screens": [
+    {
+      "path": "C:/LasercraftLab/Evidence/PRIMITIVE-PARAMETERS-20261012/run-polygon-count-inspect-ddcc000dff3134dfd95a27ee/polygon-count-inspect-before.png",
+      "bytes": 66880,
+      "sha256": "c889446d847838ef7a71b6074359b8651c2c59ade17fcdab3890f5638f5b64f5"
+    },
+    {
+      "path": "C:/LasercraftLab/Evidence/PRIMITIVE-PARAMETERS-20261012/run-polygon-count-inspect-ddcc000dff3134dfd95a27ee/polygon-count-inspect-selected-tool.png",
+      "bytes": 67188,
+      "sha256": "7ef50990f77377847f2f0983b4be9e76b013757b0a9075c5eb6350d17cb7e78d"
+    },
+    {
+      "path": "C:/LasercraftLab/Evidence/PRIMITIVE-PARAMETERS-20261012/run-polygon-count-inspect-ddcc000dff3134dfd95a27ee/polygon-count-inspect-held.png",
+      "bytes": 68173,
+      "sha256": "2ebde763e3d22a6a47dd0e4442702235ab60de6fbf950f28deb09b7c84d25a6d"
+    },
+    {
+      "path": "C:/LasercraftLab/Evidence/PRIMITIVE-PARAMETERS-20261012/run-polygon-count-inspect-ddcc000dff3134dfd95a27ee/polygon-count-inspect-drawn.png",
+      "bytes": 88032,
+      "sha256": "9a4e313d1356eb6c1286bd7c2876cb5b677c20d6e076462ed74a717e28928346"
+    },
+    {
+      "path": "C:/LasercraftLab/Evidence/PRIMITIVE-PARAMETERS-20261012/run-polygon-count-inspect-ddcc000dff3134dfd95a27ee/polygon-count-inspect-parameter-inspection.png",
+      "bytes": 88032,
+      "sha256": "9a4e313d1356eb6c1286bd7c2876cb5b677c20d6e076462ed74a717e28928346"
+    },
+    {
+      "path": "C:/LasercraftLab/Evidence/PRIMITIVE-PARAMETERS-20261012/run-polygon-count-inspect-ddcc000dff3134dfd95a27ee/polygon-count-inspect-restored.png",
+      "bytes": 66880,
+      "sha256": "c889446d847838ef7a71b6074359b8651c2c59ade17fcdab3890f5638f5b64f5"
+    }
+  ],
+  "status": "passed: bounded ordinary primitive and passive parameter inspection; no numeric write",
+  "limits": [
+    "PIXI/raw JSON and UI observations; no compiled processing or native XS conclusion",
+    "Parameter fields are inspected only; no numeric writes or inferred ranges"
+  ],
+  "before": {
+    "label": "before",
+    "title": "ellbaseline - xTool Studio",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single",
+    "focused": true,
+    "viewport": {
+      "width": 1920,
+      "height": 982,
+      "dpr": 1
+    },
+    "disconnected": true,
+    "zoom": "294%",
+    "distance": "10",
+    "activeElement": {
+      "tag": "BODY",
+      "id": ""
+    },
+    "rails": [
+      {
+        "id": "RECT",
+        "rect": {
+          "x": 7.5,
+          "y": 259,
+          "width": 36,
+          "height": 36
+        },
+        "className": "xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-outline-none xt-px-3 xt-min-w-[64px] xt-rounded-medium xt-border-small xt-text-button-medium xt-h-medium !xt-bg-background-active action-trigger__button !border-transparent !shadow-none size-9 w-9 p-0 text-text-icon",
+        "icon": "#icon-new-editor-left-rectangle",
+        "outer": "<button data-v-70530df1=\"\" data-v-01c8eafe=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-ou"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+        "type": "PATH",
+        "json": {
+          "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+          "name": null,
+          "type": "PATH",
+          "x": 145.00000000000003,
+          "y": 145,
+          "angle": 0,
+          "scale": {
+            "x": 0.9999999999999996,
+            "y": 1.000000000000002
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 145.00000000000003,
+          "offsetY": 145,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 1,
+          "groupTags": [],
+          "groupTag": "9adb5074-d89e-4ff2-8b5e-78942b2e2140",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "from": {
+              "templateId": "sha256:da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+            },
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 2.834645669291339,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            0.9999999999999996,
+            0,
+            0,
+            1.000000000000002,
+            145.00000000000003,
+            145
+          ],
+          "width": 9.999999999999996,
+          "height": 10.00000000000002,
+          "isFill": false,
+          "lineColor": 10036991,
+          "fillColor": "#9928ff",
+          "points": [],
+          "fillRule": "nonzero",
+          "graphicX": 145.00000000000003,
+          "graphicY": 145,
+          "isCompoundPath": false,
+          "pathCornerData": null,
+          "dPath": "M0 0H10V10H0Z"
+        },
+        "bounds": {
+          "x": 787.2760000000001,
+          "y": 486.27599999999995,
+          "width": 29.44799999999998,
+          "height": 29.448000000000093
+        },
+        "worldMatrix": {
+          "a": 2.944799999999999,
+          "b": 0,
+          "c": 0,
+          "d": 2.944800000000006,
+          "tx": 787.2760000000001,
+          "ty": 486.27599999999995
+        },
+        "selectedFlags": {}
+      }
+    ],
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": "Cut",
+      "parameterPreset": "User-defined parameters",
+      "module": "Laser module-20W",
+      "power": "1%",
+      "speed": "16mm/s",
+      "passes": "1"
+    },
+    "processingOverview": [
+      "Cut",
+      "User-defined parameters",
+      "Laser module-20W",
+      "1%",
+      "16mm/s",
+      "1",
+      "Preview",
+      "Framing",
+      "Process"
+    ],
+    "parameterInspection": {
+      "inputs": [
+        {
+          "value": "10",
+          "type": "text",
+          "placeholder": "Distance",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1719,
+            "y": 155,
+            "width": 113.328125,
+            "height": 22
+          },
+          "nearby": "mm",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        }
+      ],
+      "labels": [
+        {
+          "text": "",
+          "rect": {
+            "x": 1809,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1839,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1880,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "Mode",
+          "rect": {
+            "x": 1653,
+            "y": 81,
+            "width": 31.15625,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Lasering on flat surface",
+          "rect": {
+            "x": 1692.15625,
+            "y": 77,
+            "width": 211.84375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-8becd466=\"\" quaternary=\"\" color=\"#f7f9fb\" class=\"h-6 mode-btn pr-0 w-full flex items-center justify-end\" data-auto-test=\"mode-switch:entry\"><div data-v-8becd466=\"\" class=\"mode-btn-text flex-1 min-w-0\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"toolt"
+        },
+        {
+          "text": "Material",
+          "rect": {
+            "x": 1653,
+            "y": 113,
+            "width": 43.3125,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Unknown Material",
+          "rect": {
+            "x": 1704.3125,
+            "y": 109,
+            "width": 199.6875,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-64821bea=\"\" quaternary=\"\" size=\"tiny\" class=\"h-6 material-btn pr-0 w-full flex items-center justify-end\"><!----><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"tooltip-trigger\"><div class=\"xt_ellipsis_container xt-overflow-hidden xt-text-ellipsis xt-brea"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1653,
+            "y": 154,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": true,
+          "outer": "<button data-v-26ec60d5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1685,
+            "y": 154,
+            "width": 26,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1866,
+            "y": 152,
+            "width": 30,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        }
+      ]
+    },
+    "body": "1\n16\nX: 0 mm\nY: 0 mm\n294%\nxTool M1 Ultra 20w\nNot connected\nMode\nLasering on flat surface\nMaterial\nUnknown Material\nmm\nSettings overview\nCut\nUser-defined parameters\nLaser module-20W\n1%\n16mm/s\n1\nPreview\nFraming\nProcess"
+  },
+  "historicalBaselineVerified": true,
+  "mutationStarted": true,
+  "selectedTool": {
+    "label": "selected-tool",
+    "title": "ellbaseline - xTool Studio",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single",
+    "focused": true,
+    "viewport": {
+      "width": 1920,
+      "height": 982,
+      "dpr": 1
+    },
+    "disconnected": true,
+    "zoom": "294%",
+    "distance": "10",
+    "activeElement": {
+      "tag": "BODY",
+      "id": ""
+    },
+    "rails": [
+      {
+        "id": "REGULAR_POLYGON",
+        "rect": {
+          "x": 7.5,
+          "y": 259,
+          "width": 36,
+          "height": 36
+        },
+        "className": "xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-outline-none xt-px-3 xt-min-w-[64px] xt-rounded-medium xt-border-small xt-text-button-medium xt-h-medium !xt-bg-background-active action-trigger__button !border-transparent !shadow-none size-9 w-9 p-0 text-text-icon",
+        "icon": "#icon-new-editor-left-polygon",
+        "outer": "<button data-v-70530df1=\"\" data-v-01c8eafe=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-ou"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+        "type": "PATH",
+        "json": {
+          "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+          "name": null,
+          "type": "PATH",
+          "x": 145.00000000000003,
+          "y": 145,
+          "angle": 0,
+          "scale": {
+            "x": 0.9999999999999996,
+            "y": 1.000000000000002
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 145.00000000000003,
+          "offsetY": 145,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 1,
+          "groupTags": [],
+          "groupTag": "9adb5074-d89e-4ff2-8b5e-78942b2e2140",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "from": {
+              "templateId": "sha256:da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+            },
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 2.834645669291339,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            0.9999999999999996,
+            0,
+            0,
+            1.000000000000002,
+            145.00000000000003,
+            145
+          ],
+          "width": 9.999999999999996,
+          "height": 10.00000000000002,
+          "isFill": false,
+          "lineColor": 10036991,
+          "fillColor": "#9928ff",
+          "points": [],
+          "fillRule": "nonzero",
+          "graphicX": 145.00000000000003,
+          "graphicY": 145,
+          "isCompoundPath": false,
+          "pathCornerData": null,
+          "dPath": "M0 0H10V10H0Z"
+        },
+        "bounds": {
+          "x": 787.2760000000001,
+          "y": 486.27599999999995,
+          "width": 29.44799999999998,
+          "height": 29.448000000000093
+        },
+        "worldMatrix": {
+          "a": 2.944799999999999,
+          "b": 0,
+          "c": 0,
+          "d": 2.944800000000006,
+          "tx": 787.2760000000001,
+          "ty": 486.27599999999995
+        },
+        "selectedFlags": {}
+      }
+    ],
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": "Cut",
+      "parameterPreset": "User-defined parameters",
+      "module": "Laser module-20W",
+      "power": "1%",
+      "speed": "16mm/s",
+      "passes": "1"
+    },
+    "processingOverview": [
+      "Cut",
+      "User-defined parameters",
+      "Laser module-20W",
+      "1%",
+      "16mm/s",
+      "1",
+      "Preview",
+      "Framing",
+      "Process"
+    ],
+    "parameterInspection": {
+      "inputs": [
+        {
+          "value": "10",
+          "type": "text",
+          "placeholder": "Distance",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1719,
+            "y": 155,
+            "width": 113.328125,
+            "height": 22
+          },
+          "nearby": "mm",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        }
+      ],
+      "labels": [
+        {
+          "text": "",
+          "rect": {
+            "x": 1809,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1839,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1880,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "Mode",
+          "rect": {
+            "x": 1653,
+            "y": 81,
+            "width": 31.15625,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Lasering on flat surface",
+          "rect": {
+            "x": 1692.15625,
+            "y": 77,
+            "width": 211.84375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-8becd466=\"\" quaternary=\"\" color=\"#f7f9fb\" class=\"h-6 mode-btn pr-0 w-full flex items-center justify-end\" data-auto-test=\"mode-switch:entry\"><div data-v-8becd466=\"\" class=\"mode-btn-text flex-1 min-w-0\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"toolt"
+        },
+        {
+          "text": "Material",
+          "rect": {
+            "x": 1653,
+            "y": 113,
+            "width": 43.3125,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Unknown Material",
+          "rect": {
+            "x": 1704.3125,
+            "y": 109,
+            "width": 199.6875,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-64821bea=\"\" quaternary=\"\" size=\"tiny\" class=\"h-6 material-btn pr-0 w-full flex items-center justify-end\"><!----><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"tooltip-trigger\"><div class=\"xt_ellipsis_container xt-overflow-hidden xt-text-ellipsis xt-brea"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1653,
+            "y": 154,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": true,
+          "outer": "<button data-v-26ec60d5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1685,
+            "y": 154,
+            "width": 26,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1866,
+            "y": 152,
+            "width": 30,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        }
+      ]
+    },
+    "body": "1\n16\nX: 0 mm\nY: 0 mm\n294%\nxTool M1 Ultra 20w\nNot connected\nMode\nLasering on flat surface\nMaterial\nUnknown Material\nmm\nSettings overview\nCut\nUser-defined parameters\nLaser module-20W\n1%\n16mm/s\n1\nPreview\nFraming\nProcess"
+  },
+  "heldActive": false,
+  "held": {
+    "label": "held",
+    "title": "ellbaseline - xTool Studio",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single",
+    "focused": true,
+    "viewport": {
+      "width": 1920,
+      "height": 982,
+      "dpr": 1
+    },
+    "disconnected": true,
+    "zoom": "294%",
+    "distance": "10",
+    "activeElement": {
+      "tag": "BODY",
+      "id": ""
+    },
+    "rails": [
+      {
+        "id": "REGULAR_POLYGON",
+        "rect": {
+          "x": 7.5,
+          "y": 259,
+          "width": 36,
+          "height": 36
+        },
+        "className": "xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-outline-none xt-px-3 xt-min-w-[64px] xt-rounded-medium xt-border-small xt-text-button-medium xt-h-medium !xt-bg-background-active action-trigger__button !border-transparent !shadow-none size-9 w-9 p-0 text-text-icon",
+        "icon": "#icon-new-editor-left-polygon",
+        "outer": "<button data-v-70530df1=\"\" data-v-01c8eafe=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-ou"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+        "type": "PATH",
+        "json": {
+          "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+          "name": null,
+          "type": "PATH",
+          "x": 145.00000000000003,
+          "y": 145,
+          "angle": 0,
+          "scale": {
+            "x": 0.9999999999999996,
+            "y": 1.000000000000002
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 145.00000000000003,
+          "offsetY": 145,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 1,
+          "groupTags": [],
+          "groupTag": "9adb5074-d89e-4ff2-8b5e-78942b2e2140",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "from": {
+              "templateId": "sha256:da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+            },
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 2.834645669291339,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            0.9999999999999996,
+            0,
+            0,
+            1.000000000000002,
+            145.00000000000003,
+            145
+          ],
+          "width": 9.999999999999996,
+          "height": 10.00000000000002,
+          "isFill": false,
+          "lineColor": 10036991,
+          "fillColor": "#9928ff",
+          "points": [],
+          "fillRule": "nonzero",
+          "graphicX": 145.00000000000003,
+          "graphicY": 145,
+          "isCompoundPath": false,
+          "pathCornerData": null,
+          "dPath": "M0 0H10V10H0Z"
+        },
+        "bounds": {
+          "x": 787.2760000000001,
+          "y": 486.27599999999995,
+          "width": 29.44799999999998,
+          "height": 29.448000000000093
+        },
+        "worldMatrix": {
+          "a": 2.944799999999999,
+          "b": 0,
+          "c": 0,
+          "d": 2.944800000000006,
+          "tx": 787.2760000000001,
+          "ty": 486.27599999999995
+        },
+        "selectedFlags": {}
+      }
+    ],
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": "Cut",
+      "parameterPreset": "User-defined parameters",
+      "module": "Laser module-20W",
+      "power": "1%",
+      "speed": "16mm/s",
+      "passes": "1"
+    },
+    "processingOverview": [
+      "Cut",
+      "User-defined parameters",
+      "Laser module-20W",
+      "1%",
+      "16mm/s",
+      "1",
+      "Preview",
+      "Framing",
+      "Process"
+    ],
+    "parameterInspection": {
+      "inputs": [
+        {
+          "value": "10",
+          "type": "text",
+          "placeholder": "Distance",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1719,
+            "y": 155,
+            "width": 113.328125,
+            "height": 22
+          },
+          "nearby": "mm",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        }
+      ],
+      "labels": [
+        {
+          "text": "",
+          "rect": {
+            "x": 1809,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1839,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1880,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "Mode",
+          "rect": {
+            "x": 1653,
+            "y": 81,
+            "width": 31.15625,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Lasering on flat surface",
+          "rect": {
+            "x": 1692.15625,
+            "y": 77,
+            "width": 211.84375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-8becd466=\"\" quaternary=\"\" color=\"#f7f9fb\" class=\"h-6 mode-btn pr-0 w-full flex items-center justify-end\" data-auto-test=\"mode-switch:entry\"><div data-v-8becd466=\"\" class=\"mode-btn-text flex-1 min-w-0\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"toolt"
+        },
+        {
+          "text": "Material",
+          "rect": {
+            "x": 1653,
+            "y": 113,
+            "width": 43.3125,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Unknown Material",
+          "rect": {
+            "x": 1704.3125,
+            "y": 109,
+            "width": 199.6875,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-64821bea=\"\" quaternary=\"\" size=\"tiny\" class=\"h-6 material-btn pr-0 w-full flex items-center justify-end\"><!----><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"tooltip-trigger\"><div class=\"xt_ellipsis_container xt-overflow-hidden xt-text-ellipsis xt-brea"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1653,
+            "y": 154,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": true,
+          "outer": "<button data-v-26ec60d5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1685,
+            "y": 154,
+            "width": 26,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1866,
+            "y": 152,
+            "width": 30,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        }
+      ]
+    },
+    "body": "1\n16\nX: 0 mm\nY: 0 mm\n294%\nxTool M1 Ultra 20w\nNot connected\nMode\nLasering on flat surface\nMaterial\nUnknown Material\nmm\nSettings overview\nCut\nUser-defined parameters\nLaser module-20W\n1%\n16mm/s\n1\nPreview\nFraming\nProcess"
+  },
+  "drawn": {
+    "label": "drawn",
+    "title": "ellbaseline - xTool Studio",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single",
+    "focused": true,
+    "viewport": {
+      "width": 1920,
+      "height": 982,
+      "dpr": 1
+    },
+    "disconnected": true,
+    "zoom": "294%",
+    "distance": "10",
+    "activeElement": {
+      "tag": "BODY",
+      "id": ""
+    },
+    "rails": [
+      {
+        "id": "REGULAR_POLYGON",
+        "rect": {
+          "x": 7.5,
+          "y": 259,
+          "width": 36,
+          "height": 36
+        },
+        "className": "xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-outline-none xt-px-3 xt-min-w-[64px] xt-rounded-medium xt-border-small xt-text-button-medium xt-h-medium action-trigger__button !border-transparent !shadow-none size-9 w-9 p-0 text-text-icon",
+        "icon": "#icon-new-editor-left-polygon",
+        "outer": "<button data-v-70530df1=\"\" data-v-01c8eafe=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-ou"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+        "type": "PATH",
+        "json": {
+          "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+          "name": null,
+          "type": "PATH",
+          "x": 145.00000000000003,
+          "y": 145,
+          "angle": 0,
+          "scale": {
+            "x": 0.9999999999999996,
+            "y": 1.000000000000002
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 145.00000000000003,
+          "offsetY": 145,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 1,
+          "groupTags": [],
+          "groupTag": "9adb5074-d89e-4ff2-8b5e-78942b2e2140",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "from": {
+              "templateId": "sha256:da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+            },
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 2.834645669291339,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            0.9999999999999996,
+            0,
+            0,
+            1.000000000000002,
+            145.00000000000003,
+            145
+          ],
+          "width": 9.999999999999996,
+          "height": 10.00000000000002,
+          "isFill": false,
+          "lineColor": 10036991,
+          "fillColor": "#9928ff",
+          "points": [],
+          "fillRule": "nonzero",
+          "graphicX": 145.00000000000003,
+          "graphicY": 145,
+          "isCompoundPath": false,
+          "pathCornerData": null,
+          "dPath": "M0 0H10V10H0Z"
+        },
+        "bounds": {
+          "x": 787.2760000000001,
+          "y": 486.27599999999995,
+          "width": 29.44799999999998,
+          "height": 29.448000000000093
+        },
+        "worldMatrix": {
+          "a": 2.944799999999999,
+          "b": 0,
+          "c": 0,
+          "d": 2.944800000000006,
+          "tx": 787.2760000000001,
+          "ty": 486.27599999999995
+        },
+        "selectedFlags": {}
+      },
+      {
+        "id": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+        "type": "REGULAR_POLYGON",
+        "json": {
+          "id": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+          "name": null,
+          "type": "REGULAR_POLYGON",
+          "x": 83.22758856012493,
+          "y": 81.74409127954361,
+          "angle": 0,
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 80.72534637326814,
+          "offsetY": 81.74409127954361,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 2,
+          "groupTags": [],
+          "groupTag": "81505224-19a7-4a1b-aadc-58cebcb7067a",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1,
+            "width": 1,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            80.72534637326814,
+            81.74409127954361
+          ],
+          "width": 32.3494955230536,
+          "height": 11.460880195599026,
+          "isFill": false,
+          "lineColor": 16421416,
+          "fillColor": "#f9932b",
+          "count": 3,
+          "oWidth": 37.353979896767186,
+          "oHeight": 15.281173594132028,
+          "primitiveCornerData": null
+        },
+        "bounds": {
+          "x": 605.3686027918559,
+          "y": 300,
+          "width": 95.26279441628822,
+          "height": 33.75
+        },
+        "worldMatrix": {
+          "a": 2.9448000000000003,
+          "b": 0,
+          "c": 0,
+          "d": 2.9448000000000003,
+          "tx": 598,
+          "ty": 300
+        },
+        "selectedFlags": {}
+      }
+    ],
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": null,
+      "parameterPreset": null,
+      "module": null,
+      "power": null,
+      "speed": null,
+      "passes": null
+    },
+    "processingOverview": [],
+    "parameterInspection": {
+      "inputs": [
+        {
+          "value": "83.23",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 572.15625,
+            "y": 30,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "81.74",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 657.15625,
+            "y": 30,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "32.35",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 572.15625,
+            "y": 56,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "11.46",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 657.15625,
+            "y": 56,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "0°",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 743.15625,
+            "y": 30,
+            "width": 66,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "0",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 743.15625,
+            "y": 56,
+            "width": 40,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "3",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 833.15625,
+            "y": 30,
+            "width": 50,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "10",
+          "type": "text",
+          "placeholder": "Distance",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1719,
+            "y": 155,
+            "width": 113.328125,
+            "height": 22
+          },
+          "nearby": "mm",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "1",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1832,
+            "y": 369,
+            "width": 64,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "20",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1832,
+            "y": 417,
+            "width": 64,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "1",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1832,
+            "y": 450,
+            "width": 64,
+            "height": 22
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        }
+      ],
+      "labels": [
+        {
+          "text": "",
+          "rect": {
+            "x": 1809,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1839,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1880,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "Mode",
+          "rect": {
+            "x": 1653,
+            "y": 81,
+            "width": 31.15625,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Lasering on flat surface",
+          "rect": {
+            "x": 1692.15625,
+            "y": 77,
+            "width": 211.84375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-8becd466=\"\" quaternary=\"\" color=\"#f7f9fb\" class=\"h-6 mode-btn pr-0 w-full flex items-center justify-end\" data-auto-test=\"mode-switch:entry\"><div data-v-8becd466=\"\" class=\"mode-btn-text flex-1 min-w-0\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"toolt"
+        },
+        {
+          "text": "Material",
+          "rect": {
+            "x": 1653,
+            "y": 113,
+            "width": 43.3125,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Unknown Material",
+          "rect": {
+            "x": 1704.3125,
+            "y": 109,
+            "width": 199.6875,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-64821bea=\"\" quaternary=\"\" size=\"tiny\" class=\"h-6 material-btn pr-0 w-full flex items-center justify-end\"><!----><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"tooltip-trigger\"><div class=\"xt_ellipsis_container xt-overflow-hidden xt-text-ellipsis xt-brea"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1653,
+            "y": 154,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": true,
+          "outer": "<button data-v-26ec60d5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1685,
+            "y": 154,
+            "width": 26,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1866,
+            "y": 152,
+            "width": 30,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1649,
+            "y": 203,
+            "width": 20,
+            "height": 20
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-border-none hover:xt-"
+        },
+        {
+          "text": "Output",
+          "rect": {
+            "x": 1821.171875,
+            "y": 201,
+            "width": 37.828125,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1875,
+            "y": 205,
+            "width": 28,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" class=\"xt_switch_root xt-peer xt-p-0 xt-m-0 xt-inline-flex xt-shrink-0 xt-cursor-pointer xt-items-center xt-rounded-full xt-border-2 xt-border-transparent xt-shadow-sm xt-transition-colors focus-visible:xt-outline-none focus-visible:xt-ring-2 focus-visible:xt-ring-ring focus-visible:xt-ring-offset-2 focus-visible:xt-ring-"
+        },
+        {
+          "text": "User-defined",
+          "rect": {
+            "x": 1649,
+            "y": 277,
+            "width": 106.71875,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button role=\"combobox\" type=\"button\" aria-controls=\"reka-select-content-v-3036\" aria-expanded=\"false\" aria-required=\"false\" aria-autocomplete=\"none\" dir=\"ltr\" data-state=\"closed\" class=\"xt_select_trigger_root xt-box-border xt-flex xt-relative xt-cursor-pointer xt-items-center xt-justify-between xt-whitespace-nowrap xt-h-auto active:xt-ring-[2px] a"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1875,
+            "y": 281,
+            "width": 20,
+            "height": 20
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-de760672=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "Click to start grid test",
+          "rect": {
+            "x": 1657,
+            "y": 313,
+            "width": 238,
+            "height": 32
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-35e68f5d=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-background-default xt-text-text-secondary xt"
+        },
+        {
+          "text": "Power",
+          "rect": {
+            "x": 1657,
+            "y": 353,
+            "width": 32.4375,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Speed",
+          "rect": {
+            "x": 1657,
+            "y": 401,
+            "width": 33.046875,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Pass",
+          "rect": {
+            "x": 1657,
+            "y": 449,
+            "width": 22.609375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Kerf offset",
+          "rect": {
+            "x": 1657,
+            "y": 477,
+            "width": 54.28125,
+            "height": 32
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label h-8\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"-"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1867,
+            "y": 485,
+            "width": 28,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" class=\"xt_switch_root xt-peer xt-p-0 xt-m-0 xt-inline-flex xt-shrink-0 xt-cursor-pointer xt-items-center xt-rounded-full xt-border-2 xt-border-transparent xt-shadow-sm xt-transition-colors focus-visible:xt-outline-none focus-visible:xt-ring-2 focus-visible:xt-ring-ring focus-visible:xt-ring-offset-2 focus-visible:xt-ring-"
+        },
+        {
+          "text": "Defocus",
+          "rect": {
+            "x": 1657,
+            "y": 513,
+            "width": 42.90625,
+            "height": 32
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label h-8\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"-"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1867,
+            "y": 521,
+            "width": 28,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-72b4e895=\"\" class=\"xt_switch_root xt-peer xt-p-0 xt-m-0 xt-inline-flex xt-shrink-0 xt-cursor-pointer xt-items-center xt-rounded-full xt-border-2 xt-border-transparent xt-shadow-sm xt-transition-colors focus-visible:xt-outline-none focus-visible:xt-ring-2 focus-visible:xt-ring-ring focus-visible:xt-ring-offset-2 focus-visible:xt-ring-"
+        }
+      ]
+    },
+    "body": "1\nArrange\nAlign\nReflect\nEdit\nOffset\n16\nX: 0 mm\nY: 0 mm\n294%\nxTool M1 Ultra 20w\nNot connected\nMode\nLasering on flat surface\nMaterial\nUnknown Material\nmm\nPolygon\nOutput\nScore\nEngrave\nCut\nUser-defined\nClick to start grid test\nPower\n(%)\nSpeed\n(mm/s)\nPass\nKerf offset\nDefocus\nPreview\nFraming\nProcess"
+  },
+  "observed": {
+    "type": "REGULAR_POLYGON",
+    "id": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+    "rawJson": {
+      "id": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+      "name": null,
+      "type": "REGULAR_POLYGON",
+      "x": 83.22758856012493,
+      "y": 81.74409127954361,
+      "angle": 0,
+      "scale": {
+        "x": 1,
+        "y": 1
+      },
+      "skew": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "localSkew": {
+        "x": 0,
+        "y": 0
+      },
+      "offsetX": 80.72534637326814,
+      "offsetY": 81.74409127954361,
+      "lockRatio": true,
+      "isClosePath": true,
+      "zOrder": 2,
+      "groupTags": [],
+      "groupTag": "81505224-19a7-4a1b-aadc-58cebcb7067a",
+      "layerTag": "#000000",
+      "layerColor": "#000000",
+      "visible": true,
+      "originColor": "#000000",
+      "enableTransform": true,
+      "visibleState": true,
+      "lockState": false,
+      "resourceOrigin": "",
+      "customData": {
+        "tabBreaks": {},
+        "startPoint": {}
+      },
+      "rootComponentId": "",
+      "minCanvasVersion": "0.0.0",
+      "alpha": 1,
+      "fill": {
+        "paintType": "color",
+        "visible": true,
+        "color": 0,
+        "alpha": 1
+      },
+      "stroke": {
+        "paintType": "color",
+        "visible": false,
+        "color": 0,
+        "alpha": 1,
+        "width": 1,
+        "cap": "butt",
+        "join": "miter",
+        "miterLimit": 4,
+        "alignment": 0.5
+      },
+      "effects": [],
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        80.72534637326814,
+        81.74409127954361
+      ],
+      "width": 32.3494955230536,
+      "height": 11.460880195599026,
+      "isFill": false,
+      "lineColor": 16421416,
+      "fillColor": "#f9932b",
+      "count": 3,
+      "oWidth": 37.353979896767186,
+      "oHeight": 15.281173594132028,
+      "primitiveCornerData": null
+    },
+    "actualBounds": {
+      "x": 605.3686027918559,
+      "y": 300,
+      "width": 95.26279441628822,
+      "height": 33.75
+    },
+    "worldMatrix": {
+      "a": 2.9448000000000003,
+      "b": 0,
+      "c": 0,
+      "d": 2.9448000000000003,
+      "tx": 598,
+      "ty": 300
+    },
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": null,
+      "parameterPreset": null,
+      "module": null,
+      "power": null,
+      "speed": null,
+      "passes": null
+    },
+    "processingOverview": []
+  },
+  "parameterControl": {
+    "field": "count",
+    "observedValue": "3",
+    "rect": {
+      "x": 833.15625,
+      "y": 30,
+      "width": 50,
+      "height": 24
+    },
+    "type": "text",
+    "attributes": [
+      {
+        "name": "class",
+        "value": "xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !xt-text-text-primary xt-transition-width xt-duration-150 xt-ease-in-out !xt-transition-none !xt-duration-0 !xt-ease-none group-hover:!xt-pl-[4px] group-focus-within:!xt-pl-[4px] !xt-h-[24px]"
+      },
+      {
+        "name": "type",
+        "value": "text"
+      },
+      {
+        "name": "value",
+        "value": "3"
+      },
+      {
+        "name": "style",
+        "value": "width: 100%; text-align: left; cursor: default;"
+      }
+    ],
+    "propertyLimits": {
+      "min": "",
+      "max": "",
+      "step": ""
+    },
+    "parentText": "",
+    "ancestors": [
+      {
+        "tag": "DIV",
+        "className": "xt_input_number_container !xt-h-[24px] xt-group xt-overflow-hidden xt-box-border xt-relative xt-border-solid xt-border-[1px] xt-border-transparent xt-flex xt-items-center xt-justify-start xt-text-text-tertiary xt-text-left hover:xt-bg-background-input-hover hover:xt-text-text-primary focus-within:xt-bg-transparent focus-within:hover:xt-bg-transparent focus-within:xt-border-brand-default focus-within:xt-text-text-primary xt-h-small xt-rounded-small [&>[data-slot=input]]:has-[[data-slot=increment]]:xt-px-[4px] [&>[data-slot=input]]:has-[[data-slot=increment]]:xt-py-[2px] [&>[data-slot=input]]:has-[[data-slot=decrement]]:xt-px-[4px] [&>[data-slot=input]]:has-[[data-slot=decrement]]:xt-py-[2px] xt-w-full xt-bg-transparent xt-cursor-ew-resize",
+        "html": "<div class=\"xt_input_number_container !xt-h-[24px] xt-group xt-overflow-hidden xt-box-border xt-relative xt-border-solid xt-border-[1px] xt-border-transparent xt-flex xt-items-center xt-justify-start xt-text-text-tertiary xt-text-left hover:xt-bg-background-input-hover hover:xt-text-text-primary focus-within:xt-bg-transparent focus-within:hover:xt-bg-transparent focus-within:xt-border-brand-default focus-within:xt-text-text-primary xt-h-small xt-rounded-small [&amp;>[data-slot=input]]:has-[[data-slot=increment]]:xt-px-[4px] [&amp;>[data-slot=input]]:has-[[data-slot=increment]]:xt-py-[2px] [&amp;>[data-slot=input]]:has-[[data-slot=decrement]]:xt-px-[4px] [&amp;>[data-slot=input]]:has-[[data-slot=decrement]]:xt-py-[2px] xt-w-full xt-bg-transparent xt-cursor-ew-resize\"><!----><div class=\"xt_input_number_prefix_slot_container\"><div class=\"flex items-center justify-center shrink-0 ml-1\"><svg class=\"svg-icon x-icon w-3 h-3 shrink-0 text-tertiary\" aria-hidden=\"true\"><use href=\"#icon-new-editor-text-star-count\" fill=\"currentColor\"></use></svg></div></div><!----><input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !xt-text-text-primary xt-transition-width xt-duration-150 xt-ease-in-out !xt-transition-none !xt-duration-0 !xt-ease-none group-hover:!xt-pl-[4px] group-focus-within:!xt-pl-[4px] !xt-h-[24px]\" type=\"text\" value=\"3\" style=\"width: 100%; text-align: left; cursor: default;\"><!----><!----></div>"
+      },
+      {
+        "tag": "DIV",
+        "className": "xt_input_number_root",
+        "html": "<div invert-wheel-change=\"false\" class=\"xt_input_number_root\" role=\"group\"><div class=\"xt_input_number_container !xt-h-[24px] xt-group xt-overflow-hidden xt-box-border xt-relative xt-border-solid xt-border-[1px] xt-border-transparent xt-flex xt-items-center xt-justify-start xt-text-text-tertiary xt-text-left hover:xt-bg-background-input-hover hover:xt-text-text-primary focus-within:xt-bg-transparent focus-within:hover:xt-bg-transparent focus-within:xt-border-brand-default focus-within:xt-text-text-primary xt-h-small xt-rounded-small [&amp;>[data-slot=input]]:has-[[data-slot=increment]]:xt-px-[4px] [&amp;>[data-slot=input]]:has-[[data-slot=increment]]:xt-py-[2px] [&amp;>[data-slot=input]]:has-[[data-slot=decrement]]:xt-px-[4px] [&amp;>[data-slot=input]]:has-[[data-slot=decrement]]:xt-py-[2px] xt-w-full xt-bg-transparent xt-cursor-ew-resize\"><!----><div class=\"xt_input_number_prefix_slot_container\"><div class=\"flex items-center justify-center shrink-0 ml-1\"><svg class=\"svg-icon x-icon w-3 h-3 shrink-0 text-tertiary\" aria-hidden=\"true\"><use href=\"#icon-new-editor-text-star-count\" fill=\"currentColor\"></use></svg></div></div><!----><input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !xt-text-text-primary xt-transition-width xt-duration-150 xt-ease-in-out !xt-transition-none !xt-duration-0 !xt-ease-none group-hover:!xt-pl-[4px] group-focus-within:!xt-pl-[4px] !xt-h-[24px]\" type=\"text\" value=\"3\" style=\"width: 100%; text-align: left; cursor: default;\"><!----><!----></div><!----></div>"
+      },
+      {
+        "tag": "DIV",
+        "className": "xt_input_number_container_top xt-relative",
+        "html": "<div class=\"xt_input_number_container_top xt-relative\"><div invert-wheel-change=\"false\" class=\"xt_input_number_root\" role=\"group\"><div class=\"xt_input_number_container !xt-h-[24px] xt-group xt-overflow-hidden xt-box-border xt-relative xt-border-solid xt-border-[1px] xt-border-transparent xt-flex xt-items-center xt-justify-start xt-text-text-tertiary xt-text-left hover:xt-bg-background-input-hover hover:xt-text-text-primary focus-within:xt-bg-transparent focus-within:hover:xt-bg-transparent focus-within:xt-border-brand-default focus-within:xt-text-text-primary xt-h-small xt-rounded-small [&amp;>[data-slot=input]]:has-[[data-slot=increment]]:xt-px-[4px] [&amp;>[data-slot=input]]:has-[[data-slot=increment]]:xt-py-[2px] [&amp;>[data-slot=input]]:has-[[data-slot=decrement]]:xt-px-[4px] [&amp;>[data-slot=input]]:has-[[data-slot=decrement]]:xt-py-[2px] xt-w-full xt-bg-transparent xt-cursor-ew-resize\"><!----><div class=\"xt_input_number_prefix_slot_container\"><div class=\"flex items-center justify-center shrink-0 ml-1\"><svg class=\"svg-icon x-icon w-3 h-3 shrink-0 text-tertiary\" aria-hidden=\"true\"><use href=\"#icon-new-editor-text-star-count\" fill=\"currentColor\"></use></svg></div></div><!----><input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !xt-text-text-primary xt-transition-width xt-duration-150 xt-ease-in-out !xt-transition-none !xt-duration-0 !xt-ease-none group-hover:!xt-pl-[4px] group-focus-within:!xt-pl-[4px] !xt-h-[24px]\" type=\"text\" value=\"3\" style=\"width: 100%; text-align: left; cursor: default;\"><!----><!----></div><!----></div><!----></div>"
+      }
+    ],
+    "hit": {
+      "tag": "INPUT",
+      "className": "xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !xt-text-text-primary xt-transition-width xt-duration-150 xt-ease-in-out !xt-transition-none !xt-duration-0 !xt-ease-none group-hover:!xt-pl-[4px] group-focus-within:!xt-pl-[4px] !xt-h-[24px]",
+      "isInput": true,
+      "withinInput": true,
+      "withinParent": true,
+      "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !xt-text-text-primary xt-transition-width xt-duration-150 xt-ease-in-out !xt-transition-none !xt-duration-0 !xt-ease-none group-hover:!xt-pl-[4px] group"
+    }
+  },
+  "vertexCarrierInspection": {
+    "objectId": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+    "objectType": "REGULAR_POLYGON",
+    "ownKeys": [
+      "_eventsCount",
+      "_maskRefCount",
+      "vertexData",
+      "_geometryPointsLength",
+      "cornerRuntime",
+      "renderedCornerDerivation",
+      "count",
+      "_trackedPointers"
+    ],
+    "primitiveCornerDataKind": "undefined",
+    "primitiveCornerDataOwnData": false,
+    "primitiveCornerDataLength": null,
+    "literalPrimitiveCornerData": null
+  },
+  "materializedGeometryInspection": {
+    "objectId": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+    "objectType": "REGULAR_POLYGON",
+    "coordinateFrame": "unknown",
+    "completeness": "unknown",
+    "methodCalls": 0,
+    "fields": {
+      "vertexData": {
+        "kind": "null"
+      },
+      "_geometryPointsLength": {
+        "kind": "number",
+        "value": 12
+      },
+      "cornerRuntime": {
+        "kind": "object",
+        "ownKeyCount": 1,
+        "preview": {
+          "editablePathRuntime": {
+            "kind": "object",
+            "ownKeyCount": 7,
+            "preview": {
+              "sourceRevision": {
+                "kind": "number",
+                "value": 8
+              },
+              "cornerSpecRevision": {
+                "kind": "number",
+                "value": 0
+              },
+              "source": {
+                "kind": "object",
+                "ownKeyCount": 1,
+                "preview": {
+                  "contours": {
+                    "kind": "array",
+                    "length": 1,
+                    "preview": [
+                      {
+                        "kind": "depth-limit",
+                        "truncated": true
+                      }
+                    ],
+                    "truncated": false
+                  }
+                },
+                "truncated": false
+              },
+              "runtime": {
+                "kind": "object",
+                "ownKeyCount": 3,
+                "preview": {
+                  "adapter": {
+                    "kind": "object",
+                    "ownKeyCount": 1,
+                    "keys": [
+                      "toCornerGraph"
+                    ],
+                    "valuesOmitted": true,
+                    "truncated": false
+                  },
+                  "tolerance": {
+                    "kind": "object",
+                    "ownKeyCount": 4,
+                    "keys": [
+                      "minSegmentLength",
+                      "minRadius",
+                      "angleEpsilon",
+                      "numericEpsilon"
+                    ],
+                    "valuesOmitted": true,
+                    "truncated": false
+                  },
+                  "cache": {
+                    "kind": "object",
+                    "ownKeyCount": 7,
+                    "keys": [
+                      "cornerSpecRevision",
+                      "geometryParameterRevision",
+                      "graph",
+                      "metric",
+                      "result",
+                      "sourceRevision",
+                      "derivationCache"
+                    ],
+                    "valuesOmitted": true,
+                    "truncated": false
+                  }
+                },
+                "truncated": false
+              },
+              "selectionSummaryCache": {
+                "kind": "object",
+                "ownKeyCount": 3,
+                "preview": {
+                  "cornerSpecRevision": {
+                    "kind": "number",
+                    "value": 0
+                  },
+                  "data": {
+                    "kind": "object",
+                    "ownKeyCount": 3,
+                    "keys": [
+                      "desiredRadius",
+                      "nodeCount",
+                      "style"
+                    ],
+                    "valuesOmitted": true,
+                    "truncated": false
+                  },
+                  "sourceRevision": {
+                    "kind": "number",
+                    "value": 8
+                  }
+                },
+                "truncated": false
+              },
+              "selectionWithNodesCache": {
+                "kind": "undefined"
+              },
+              "sourceBoundsCache": {
+                "kind": "undefined"
+              }
+            },
+            "truncated": false
+          }
+        },
+        "truncated": false
+      },
+      "renderedCornerDerivation": {
+        "kind": "undefined"
+      }
+    },
+    "contourProjection": {
+      "path": [
+        "cornerRuntime",
+        "editablePathRuntime",
+        "source",
+        "contours"
+      ],
+      "status": "materialized",
+      "coordinateFrame": "unknown",
+      "completeness": "unknown",
+      "data": {
+        "kind": "array",
+        "length": 1,
+        "preview": [
+          {
+            "kind": "object",
+            "ownKeyCount": 3,
+            "preview": {
+              "id": {
+                "kind": "string",
+                "value": "749aabd1-6b0e-43b9-9fc9-fe718ba550ae",
+                "truncated": false
+              },
+              "closed": {
+                "kind": "boolean",
+                "value": true
+              },
+              "nodes": {
+                "kind": "array",
+                "length": 3,
+                "preview": [
+                  {
+                    "kind": "object",
+                    "ownKeyCount": 5,
+                    "preview": {
+                      "id": {
+                        "kind": "string",
+                        "value": "aa8c7161-2a09-47c2-bf0f-3a8909885e75",
+                        "truncated": false
+                      },
+                      "position": {
+                        "kind": "object",
+                        "ownKeyCount": 2,
+                        "preview": {
+                          "x": {
+                            "kind": "number",
+                            "value": 18.676989948383593
+                          },
+                          "y": {
+                            "kind": "number",
+                            "value": 0
+                          }
+                        },
+                        "truncated": false
+                      },
+                      "controlMode": {
+                        "kind": "string",
+                        "value": "straight",
+                        "truncated": false
+                      },
+                      "controlPoints": {
+                        "kind": "undefined"
+                      },
+                      "corner": {
+                        "kind": "undefined"
+                      }
+                    },
+                    "truncated": false
+                  },
+                  {
+                    "kind": "object",
+                    "ownKeyCount": 5,
+                    "preview": {
+                      "id": {
+                        "kind": "string",
+                        "value": "55a56667-caf7-46b1-9a2e-c2a9b62b9a0b",
+                        "truncated": false
+                      },
+                      "position": {
+                        "kind": "object",
+                        "ownKeyCount": 2,
+                        "preview": {
+                          "x": {
+                            "kind": "number",
+                            "value": 34.851737709910395
+                          },
+                          "y": {
+                            "kind": "number",
+                            "value": 11.46088019559902
+                          }
+                        },
+                        "truncated": false
+                      },
+                      "controlMode": {
+                        "kind": "string",
+                        "value": "straight",
+                        "truncated": false
+                      },
+                      "controlPoints": {
+                        "kind": "undefined"
+                      },
+                      "corner": {
+                        "kind": "undefined"
+                      }
+                    },
+                    "truncated": false
+                  },
+                  {
+                    "kind": "object",
+                    "ownKeyCount": 5,
+                    "preview": {
+                      "id": {
+                        "kind": "string",
+                        "value": "fa0f135e-a7f0-4dd2-a147-74c9125ce812",
+                        "truncated": false
+                      },
+                      "position": {
+                        "kind": "object",
+                        "ownKeyCount": 2,
+                        "preview": {
+                          "x": {
+                            "kind": "number",
+                            "value": 2.5022421868567974
+                          },
+                          "y": {
+                            "kind": "number",
+                            "value": 11.460880195599026
+                          }
+                        },
+                        "truncated": false
+                      },
+                      "controlMode": {
+                        "kind": "string",
+                        "value": "straight",
+                        "truncated": false
+                      },
+                      "controlPoints": {
+                        "kind": "undefined"
+                      },
+                      "corner": {
+                        "kind": "undefined"
+                      }
+                    },
+                    "truncated": false
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "truncated": false
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  "restorationStarted": true,
+  "beforeRestoration": {
+    "label": "before-restoration",
+    "title": "ellbaseline - xTool Studio",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single",
+    "focused": true,
+    "viewport": {
+      "width": 1920,
+      "height": 982,
+      "dpr": 1
+    },
+    "disconnected": true,
+    "zoom": "294%",
+    "distance": "10",
+    "activeElement": {
+      "tag": "BODY",
+      "id": ""
+    },
+    "rails": [
+      {
+        "id": "REGULAR_POLYGON",
+        "rect": {
+          "x": 7.5,
+          "y": 259,
+          "width": 36,
+          "height": 36
+        },
+        "className": "xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-outline-none xt-px-3 xt-min-w-[64px] xt-rounded-medium xt-border-small xt-text-button-medium xt-h-medium action-trigger__button !border-transparent !shadow-none size-9 w-9 p-0 text-text-icon",
+        "icon": "#icon-new-editor-left-polygon",
+        "outer": "<button data-v-70530df1=\"\" data-v-01c8eafe=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-ou"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+        "type": "PATH",
+        "json": {
+          "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+          "name": null,
+          "type": "PATH",
+          "x": 145.00000000000003,
+          "y": 145,
+          "angle": 0,
+          "scale": {
+            "x": 0.9999999999999996,
+            "y": 1.000000000000002
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 145.00000000000003,
+          "offsetY": 145,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 1,
+          "groupTags": [],
+          "groupTag": "9adb5074-d89e-4ff2-8b5e-78942b2e2140",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "from": {
+              "templateId": "sha256:da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+            },
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 2.834645669291339,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            0.9999999999999996,
+            0,
+            0,
+            1.000000000000002,
+            145.00000000000003,
+            145
+          ],
+          "width": 9.999999999999996,
+          "height": 10.00000000000002,
+          "isFill": false,
+          "lineColor": 10036991,
+          "fillColor": "#9928ff",
+          "points": [],
+          "fillRule": "nonzero",
+          "graphicX": 145.00000000000003,
+          "graphicY": 145,
+          "isCompoundPath": false,
+          "pathCornerData": null,
+          "dPath": "M0 0H10V10H0Z"
+        },
+        "bounds": {
+          "x": 787.2760000000001,
+          "y": 486.27599999999995,
+          "width": 29.44799999999998,
+          "height": 29.448000000000093
+        },
+        "worldMatrix": {
+          "a": 2.944799999999999,
+          "b": 0,
+          "c": 0,
+          "d": 2.944800000000006,
+          "tx": 787.2760000000001,
+          "ty": 486.27599999999995
+        },
+        "selectedFlags": {}
+      },
+      {
+        "id": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+        "type": "REGULAR_POLYGON",
+        "json": {
+          "id": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+          "name": null,
+          "type": "REGULAR_POLYGON",
+          "x": 83.22758856012493,
+          "y": 81.74409127954361,
+          "angle": 0,
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 80.72534637326814,
+          "offsetY": 81.74409127954361,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 2,
+          "groupTags": [],
+          "groupTag": "81505224-19a7-4a1b-aadc-58cebcb7067a",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1,
+            "width": 1,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            80.72534637326814,
+            81.74409127954361
+          ],
+          "width": 32.3494955230536,
+          "height": 11.460880195599026,
+          "isFill": false,
+          "lineColor": 16421416,
+          "fillColor": "#f9932b",
+          "count": 3,
+          "oWidth": 37.353979896767186,
+          "oHeight": 15.281173594132028,
+          "primitiveCornerData": null
+        },
+        "bounds": {
+          "x": 605.3686027918559,
+          "y": 300,
+          "width": 95.26279441628822,
+          "height": 33.75
+        },
+        "worldMatrix": {
+          "a": 2.9448000000000003,
+          "b": 0,
+          "c": 0,
+          "d": 2.9448000000000003,
+          "tx": 598,
+          "ty": 300
+        },
+        "selectedFlags": {}
+      }
+    ],
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": null,
+      "parameterPreset": null,
+      "module": null,
+      "power": null,
+      "speed": null,
+      "passes": null
+    },
+    "processingOverview": [],
+    "parameterInspection": {
+      "inputs": [
+        {
+          "value": "83.23",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 572.15625,
+            "y": 30,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "81.74",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 657.15625,
+            "y": 30,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "32.35",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 572.15625,
+            "y": 56,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "11.46",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 657.15625,
+            "y": 56,
+            "width": 43,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "0°",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 743.15625,
+            "y": 30,
+            "width": 66,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "0",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 743.15625,
+            "y": 56,
+            "width": 40,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "3",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 833.15625,
+            "y": 30,
+            "width": 50,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "10",
+          "type": "text",
+          "placeholder": "Distance",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1719,
+            "y": 155,
+            "width": 113.328125,
+            "height": 22
+          },
+          "nearby": "mm",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "1",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1832,
+            "y": 369,
+            "width": 64,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "20",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1832,
+            "y": 417,
+            "width": 64,
+            "height": 24
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        },
+        {
+          "value": "1",
+          "type": "text",
+          "placeholder": "",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1832,
+            "y": 450,
+            "width": 64,
+            "height": 22
+          },
+          "nearby": "",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        }
+      ],
+      "labels": [
+        {
+          "text": "",
+          "rect": {
+            "x": 1809,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1839,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1880,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "Mode",
+          "rect": {
+            "x": 1653,
+            "y": 81,
+            "width": 31.15625,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Lasering on flat surface",
+          "rect": {
+            "x": 1692.15625,
+            "y": 77,
+            "width": 211.84375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-8becd466=\"\" quaternary=\"\" color=\"#f7f9fb\" class=\"h-6 mode-btn pr-0 w-full flex items-center justify-end\" data-auto-test=\"mode-switch:entry\"><div data-v-8becd466=\"\" class=\"mode-btn-text flex-1 min-w-0\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"toolt"
+        },
+        {
+          "text": "Material",
+          "rect": {
+            "x": 1653,
+            "y": 113,
+            "width": 43.3125,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Unknown Material",
+          "rect": {
+            "x": 1704.3125,
+            "y": 109,
+            "width": 199.6875,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-64821bea=\"\" quaternary=\"\" size=\"tiny\" class=\"h-6 material-btn pr-0 w-full flex items-center justify-end\"><!----><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"tooltip-trigger\"><div class=\"xt_ellipsis_container xt-overflow-hidden xt-text-ellipsis xt-brea"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1653,
+            "y": 154,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": true,
+          "outer": "<button data-v-26ec60d5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1685,
+            "y": 154,
+            "width": 26,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1866,
+            "y": 152,
+            "width": 30,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1649,
+            "y": 203,
+            "width": 20,
+            "height": 20
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-border-none hover:xt-"
+        },
+        {
+          "text": "Output",
+          "rect": {
+            "x": 1821.171875,
+            "y": 201,
+            "width": 37.828125,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1875,
+            "y": 205,
+            "width": 28,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" class=\"xt_switch_root xt-peer xt-p-0 xt-m-0 xt-inline-flex xt-shrink-0 xt-cursor-pointer xt-items-center xt-rounded-full xt-border-2 xt-border-transparent xt-shadow-sm xt-transition-colors focus-visible:xt-outline-none focus-visible:xt-ring-2 focus-visible:xt-ring-ring focus-visible:xt-ring-offset-2 focus-visible:xt-ring-"
+        },
+        {
+          "text": "User-defined",
+          "rect": {
+            "x": 1649,
+            "y": 277,
+            "width": 106.71875,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button role=\"combobox\" type=\"button\" aria-controls=\"reka-select-content-v-3036\" aria-expanded=\"false\" aria-required=\"false\" aria-autocomplete=\"none\" dir=\"ltr\" data-state=\"closed\" class=\"xt_select_trigger_root xt-box-border xt-flex xt-relative xt-cursor-pointer xt-items-center xt-justify-between xt-whitespace-nowrap xt-h-auto active:xt-ring-[2px] a"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1875,
+            "y": 281,
+            "width": 20,
+            "height": 20
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-de760672=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "Click to start grid test",
+          "rect": {
+            "x": 1657,
+            "y": 313,
+            "width": 238,
+            "height": 32
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-35e68f5d=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-background-default xt-text-text-secondary xt"
+        },
+        {
+          "text": "Power",
+          "rect": {
+            "x": 1657,
+            "y": 353,
+            "width": 32.4375,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Speed",
+          "rect": {
+            "x": 1657,
+            "y": 401,
+            "width": 33.046875,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Pass",
+          "rect": {
+            "x": 1657,
+            "y": 449,
+            "width": 22.609375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Kerf offset",
+          "rect": {
+            "x": 1657,
+            "y": 477,
+            "width": 54.28125,
+            "height": 32
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label h-8\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"-"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1867,
+            "y": 485,
+            "width": 28,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" class=\"xt_switch_root xt-peer xt-p-0 xt-m-0 xt-inline-flex xt-shrink-0 xt-cursor-pointer xt-items-center xt-rounded-full xt-border-2 xt-border-transparent xt-shadow-sm xt-transition-colors focus-visible:xt-outline-none focus-visible:xt-ring-2 focus-visible:xt-ring-ring focus-visible:xt-ring-offset-2 focus-visible:xt-ring-"
+        },
+        {
+          "text": "Defocus",
+          "rect": {
+            "x": 1657,
+            "y": 513,
+            "width": 42.90625,
+            "height": 32
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label h-8\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"-"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1867,
+            "y": 521,
+            "width": 28,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-72b4e895=\"\" class=\"xt_switch_root xt-peer xt-p-0 xt-m-0 xt-inline-flex xt-shrink-0 xt-cursor-pointer xt-items-center xt-rounded-full xt-border-2 xt-border-transparent xt-shadow-sm xt-transition-colors focus-visible:xt-outline-none focus-visible:xt-ring-2 focus-visible:xt-ring-ring focus-visible:xt-ring-offset-2 focus-visible:xt-ring-"
+        }
+      ]
+    },
+    "body": "1\nArrange\nAlign\nReflect\nEdit\nOffset\n16\nX: 0 mm\nY: 0 mm\n294%\nxTool M1 Ultra 20w\nNot connected\nMode\nLasering on flat surface\nMaterial\nUnknown Material\nmm\nPolygon\nOutput\nScore\nEngrave\nCut\nUser-defined\nClick to start grid test\nPower\n(%)\nSpeed\n(mm/s)\nPass\nKerf offset\nDefocus\nPreview\nFraming\nProcess"
+  },
+  "restored": {
+    "label": "restored",
+    "title": "ellbaseline - xTool Studio",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single",
+    "focused": true,
+    "viewport": {
+      "width": 1920,
+      "height": 982,
+      "dpr": 1
+    },
+    "disconnected": true,
+    "zoom": "294%",
+    "distance": "10",
+    "activeElement": {
+      "tag": "BODY",
+      "id": ""
+    },
+    "rails": [
+      {
+        "id": "RECT",
+        "rect": {
+          "x": 7.5,
+          "y": 259,
+          "width": 36,
+          "height": 36
+        },
+        "className": "xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-outline-none xt-px-3 xt-min-w-[64px] xt-rounded-medium xt-border-small xt-text-button-medium xt-h-medium !xt-bg-background-active action-trigger__button !border-transparent !shadow-none size-9 w-9 p-0 text-text-icon",
+        "icon": "#icon-new-editor-left-rectangle",
+        "outer": "<button data-v-70530df1=\"\" data-v-01c8eafe=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-ou"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+        "type": "PATH",
+        "json": {
+          "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+          "name": null,
+          "type": "PATH",
+          "x": 145.00000000000003,
+          "y": 145,
+          "angle": 0,
+          "scale": {
+            "x": 0.9999999999999996,
+            "y": 1.000000000000002
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 145.00000000000003,
+          "offsetY": 145,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 1,
+          "groupTags": [],
+          "groupTag": "9adb5074-d89e-4ff2-8b5e-78942b2e2140",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "from": {
+              "templateId": "sha256:da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+            },
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 2.834645669291339,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            0.9999999999999996,
+            0,
+            0,
+            1.000000000000002,
+            145.00000000000003,
+            145
+          ],
+          "width": 9.999999999999996,
+          "height": 10.00000000000002,
+          "isFill": false,
+          "lineColor": 10036991,
+          "fillColor": "#9928ff",
+          "points": [],
+          "fillRule": "nonzero",
+          "graphicX": 145.00000000000003,
+          "graphicY": 145,
+          "isCompoundPath": false,
+          "pathCornerData": null,
+          "dPath": "M0 0H10V10H0Z"
+        },
+        "bounds": {
+          "x": 787.2760000000001,
+          "y": 486.27599999999995,
+          "width": 29.44799999999998,
+          "height": 29.448000000000093
+        },
+        "worldMatrix": {
+          "a": 2.944799999999999,
+          "b": 0,
+          "c": 0,
+          "d": 2.944800000000006,
+          "tx": 787.2760000000001,
+          "ty": 486.27599999999995
+        },
+        "selectedFlags": {}
+      }
+    ],
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": "Cut",
+      "parameterPreset": "User-defined parameters",
+      "module": "Laser module-20W",
+      "power": "1%",
+      "speed": "16mm/s",
+      "passes": "1"
+    },
+    "processingOverview": [
+      "Cut",
+      "User-defined parameters",
+      "Laser module-20W",
+      "1%",
+      "16mm/s",
+      "1",
+      "Preview",
+      "Framing",
+      "Process"
+    ],
+    "parameterInspection": {
+      "inputs": [
+        {
+          "value": "10",
+          "type": "text",
+          "placeholder": "Distance",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1719,
+            "y": 155,
+            "width": 113.328125,
+            "height": 22
+          },
+          "nearby": "mm",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        }
+      ],
+      "labels": [
+        {
+          "text": "",
+          "rect": {
+            "x": 1809,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1839,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1880,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "Mode",
+          "rect": {
+            "x": 1653,
+            "y": 81,
+            "width": 31.15625,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Lasering on flat surface",
+          "rect": {
+            "x": 1692.15625,
+            "y": 77,
+            "width": 211.84375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-8becd466=\"\" quaternary=\"\" color=\"#f7f9fb\" class=\"h-6 mode-btn pr-0 w-full flex items-center justify-end\" data-auto-test=\"mode-switch:entry\"><div data-v-8becd466=\"\" class=\"mode-btn-text flex-1 min-w-0\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"toolt"
+        },
+        {
+          "text": "Material",
+          "rect": {
+            "x": 1653,
+            "y": 113,
+            "width": 43.3125,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Unknown Material",
+          "rect": {
+            "x": 1704.3125,
+            "y": 109,
+            "width": 199.6875,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-64821bea=\"\" quaternary=\"\" size=\"tiny\" class=\"h-6 material-btn pr-0 w-full flex items-center justify-end\"><!----><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"tooltip-trigger\"><div class=\"xt_ellipsis_container xt-overflow-hidden xt-text-ellipsis xt-brea"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1653,
+            "y": 154,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": true,
+          "outer": "<button data-v-26ec60d5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1685,
+            "y": 154,
+            "width": 26,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1866,
+            "y": 152,
+            "width": 30,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        }
+      ]
+    },
+    "body": "1\n16\nX: 0 mm\nY: 0 mm\n294%\nxTool M1 Ultra 20w\nNot connected\nMode\nLasering on flat surface\nMaterial\nUnknown Material\nmm\nSettings overview\nCut\nUser-defined parameters\nLaser module-20W\n1%\n16mm/s\n1\nPreview\nFraming\nProcess"
+  },
+  "finalPassive": {
+    "label": "final-passive",
+    "title": "ellbaseline - xTool Studio",
+    "url": "atomm://renderer/editor/?source=newProject&type=new&mode=single",
+    "focused": true,
+    "viewport": {
+      "width": 1920,
+      "height": 982,
+      "dpr": 1
+    },
+    "disconnected": true,
+    "zoom": "294%",
+    "distance": "10",
+    "activeElement": {
+      "tag": "BODY",
+      "id": ""
+    },
+    "rails": [
+      {
+        "id": "RECT",
+        "rect": {
+          "x": 7.5,
+          "y": 259,
+          "width": 36,
+          "height": 36
+        },
+        "className": "xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-outline-none xt-px-3 xt-min-w-[64px] xt-rounded-medium xt-border-small xt-text-button-medium xt-h-medium !xt-bg-background-active action-trigger__button !border-transparent !shadow-none size-9 w-9 p-0 text-text-icon",
+        "icon": "#icon-new-editor-left-rectangle",
+        "outer": "<button data-v-70530df1=\"\" data-v-01c8eafe=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-background-hover active:xt-bg-background-active focus-visible:xt-ou"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+        "type": "PATH",
+        "json": {
+          "id": "32f4b6c8-4825-453e-b314-0eeb6fe52c45",
+          "name": null,
+          "type": "PATH",
+          "x": 145.00000000000003,
+          "y": 145,
+          "angle": 0,
+          "scale": {
+            "x": 0.9999999999999996,
+            "y": 1.000000000000002
+          },
+          "skew": {
+            "x": 0,
+            "y": 0
+          },
+          "pivot": {
+            "x": 0,
+            "y": 0
+          },
+          "localSkew": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetX": 145.00000000000003,
+          "offsetY": 145,
+          "lockRatio": true,
+          "isClosePath": true,
+          "zOrder": 1,
+          "groupTags": [],
+          "groupTag": "9adb5074-d89e-4ff2-8b5e-78942b2e2140",
+          "layerTag": "#000000",
+          "layerColor": "#000000",
+          "visible": true,
+          "originColor": "#000000",
+          "enableTransform": true,
+          "visibleState": true,
+          "lockState": false,
+          "resourceOrigin": "",
+          "customData": {
+            "from": {
+              "templateId": "sha256:da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+            },
+            "tabBreaks": {},
+            "startPoint": {}
+          },
+          "rootComponentId": "",
+          "minCanvasVersion": "0.0.0",
+          "alpha": 1,
+          "fill": {
+            "paintType": "color",
+            "visible": false,
+            "color": 0,
+            "alpha": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 2.834645669291339,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "effects": [],
+          "transform": [
+            0.9999999999999996,
+            0,
+            0,
+            1.000000000000002,
+            145.00000000000003,
+            145
+          ],
+          "width": 9.999999999999996,
+          "height": 10.00000000000002,
+          "isFill": false,
+          "lineColor": 10036991,
+          "fillColor": "#9928ff",
+          "points": [],
+          "fillRule": "nonzero",
+          "graphicX": 145.00000000000003,
+          "graphicY": 145,
+          "isCompoundPath": false,
+          "pathCornerData": null,
+          "dPath": "M0 0H10V10H0Z"
+        },
+        "bounds": {
+          "x": 787.2760000000001,
+          "y": 486.27599999999995,
+          "width": 29.44799999999998,
+          "height": 29.448000000000093
+        },
+        "worldMatrix": {
+          "a": 2.944799999999999,
+          "b": 0,
+          "c": 0,
+          "d": 2.944800000000006,
+          "tx": 787.2760000000001,
+          "ty": 486.27599999999995
+        },
+        "selectedFlags": {}
+      }
+    ],
+    "selectedIds": [],
+    "processingUi": {
+      "mode": "Lasering on flat surface",
+      "material": "Unknown Material",
+      "operation": "Cut",
+      "parameterPreset": "User-defined parameters",
+      "module": "Laser module-20W",
+      "power": "1%",
+      "speed": "16mm/s",
+      "passes": "1"
+    },
+    "processingOverview": [
+      "Cut",
+      "User-defined parameters",
+      "Laser module-20W",
+      "1%",
+      "16mm/s",
+      "1",
+      "Preview",
+      "Framing",
+      "Process"
+    ],
+    "parameterInspection": {
+      "inputs": [
+        {
+          "value": "10",
+          "type": "text",
+          "placeholder": "Distance",
+          "ariaLabel": null,
+          "title": "",
+          "rect": {
+            "x": 1719,
+            "y": 155,
+            "width": 113.328125,
+            "height": 22
+          },
+          "nearby": "mm",
+          "outer": "<input class=\"xt_input_number_element xt-box-border xt-border-none xt-outline-none xt-shadow-none xt-bg-transparent xt-text-text-tertiary xt-text-left xt-box-border hover:xt-text-text-primary active:xt-text-text-primary focus:xt-text-text-primary selection:!xt-bg-brand-selection xt-flex-1 xt-h-small xt-py-[4px] xt-px-[4px] xt-rounded-small xt-border-none xt-text-12-regular xt-text-[12px] group-hover:xt-pl-[21px] group-focus-within:xt-pl-[21px] !x"
+        }
+      ],
+      "labels": [
+        {
+          "text": "",
+          "rect": {
+            "x": 1809,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1839,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-436c6fb5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1880,
+            "y": 20,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        },
+        {
+          "text": "Mode",
+          "rect": {
+            "x": 1653,
+            "y": 81,
+            "width": 31.15625,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Lasering on flat surface",
+          "rect": {
+            "x": 1692.15625,
+            "y": 77,
+            "width": 211.84375,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-8becd466=\"\" quaternary=\"\" color=\"#f7f9fb\" class=\"h-6 mode-btn pr-0 w-full flex items-center justify-end\" data-auto-test=\"mode-switch:entry\"><div data-v-8becd466=\"\" class=\"mode-btn-text flex-1 min-w-0\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"toolt"
+        },
+        {
+          "text": "Material",
+          "rect": {
+            "x": 1653,
+            "y": 113,
+            "width": 43.3125,
+            "height": 16
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<label data-v-06667533=\"\" class=\"xform-label\"><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger x-ellipsis-text-trigger\" data-slot=\"tooltip-trigger\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-root x-ellipsis-text-root-single xform-label-ellipsis\"><span data-v-7b4e4c31=\"\" class=\"x-ellipsis-text-content\" style=\"--x-e"
+        },
+        {
+          "text": "Unknown Material",
+          "rect": {
+            "x": 1704.3125,
+            "y": 109,
+            "width": 199.6875,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-64821bea=\"\" quaternary=\"\" size=\"tiny\" class=\"h-6 material-btn pr-0 w-full flex items-center justify-end\"><!----><span data-state=\"closed\" data-grace-area-trigger=\"\" class=\"xt_tooltip_trigger xt-block xt-overflow-hidden xt-w-full\" data-slot=\"tooltip-trigger\"><div class=\"xt_ellipsis_container xt-overflow-hidden xt-text-ellipsis xt-brea"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1653,
+            "y": 154,
+            "width": 24,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": true,
+          "outer": "<button data-v-26ec60d5=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1685,
+            "y": 154,
+            "width": 26,
+            "height": 24
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button data-v-bc28a006=\"\" type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none !xt-p-0 xt-bg-transparent xt-text-foreground xt-bo"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1866,
+            "y": 152,
+            "width": 30,
+            "height": 28
+          },
+          "ariaSelected": null,
+          "ariaPressed": null,
+          "disabled": false,
+          "outer": "<button type=\"button\" class=\"xt_button_root xt-flex xt-items-center xt-justify-center xt-inline-flex xt-items-center xt-justify-center xt-whitespace-nowrap xt-cursor-pointer xt-transition-[background-color,color,border-color,opacity] xt-duration-200 xt-ease-in-out xt-outline-none xt-bg-transparent xt-text-foreground xt-border-none hover:xt-bg-backg"
+        }
+      ]
+    },
+    "body": "1\n16\nX: 0 mm\nY: 0 mm\n294%\nxTool M1 Ultra 20w\nNot connected\nMode\nLasering on flat surface\nMaterial\nUnknown Material\nmm\nSettings overview\nCut\nUser-defined parameters\nLaser module-20W\n1%\n16mm/s\n1\nPreview\nFraming\nProcess"
+  },
+  "finalBaselineVerified": true
+}

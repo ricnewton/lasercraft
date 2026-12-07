@@ -1,0 +1,57 @@
+{
+  "case": "retained-native-two-open-vectors-default",
+  "basis": "native-two-vector-order.md; pinned original A and B machine coordinates; independent expected edges, not production output",
+  "tolerance": 1e-06,
+  "powered_length": 40,
+  "order": [
+    "B0",
+    "A0"
+  ],
+  "source_order": [
+    "original-B",
+    "original-A"
+  ],
+  "edges": {
+    "A0": {
+      "points": [
+        [
+          151,
+          100
+        ],
+        [
+          171,
+          100
+        ]
+      ],
+      "power": 10,
+      "feed": 1200,
+      "identity": {
+        "source_id": "original-A",
+        "contour_index": 0,
+        "pass_index": 0
+      },
+      "direction": "forward"
+    },
+    "B0": {
+      "points": [
+        [
+          21,
+          50
+        ],
+        [
+          41,
+          50
+        ]
+      ],
+      "power": 10,
+      "feed": 1200,
+      "identity": {
+        "source_id": "original-B",
+        "contour_index": 0,
+        "pass_index": 0
+      },
+      "direction": "forward"
+    }
+  },
+  "notes": "G0 connectors may change position only with laser unpowered. Native source evidence permits B then A. Header layout and non-motion header bytes are outside this fixture."
+}

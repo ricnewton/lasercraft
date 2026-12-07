@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "provenance": "vendor-observed literal values copied from one completed ordinary Polygon count-3 inspection; no expected generator",
+  "scope": "one default nonsquare REGULAR_POLYGON at 1920x982 DPR1 and 294% zoom",
+  "raw_receipt_sha256": "58d16dd6d31fab11f574e7dbae5690d745a7cfc73dc7106afcddf2d86fe0d73a",
+  "shape_id": "da4db486-f252-4c4c-88bd-c7f952c0c48a",
+  "shape_type": "REGULAR_POLYGON",
+  "count": 3,
+  "contour_id": "749aabd1-6b0e-43b9-9fc9-fe718ba550ae",
+  "closed": true,
+  "nodes": [
+    {"id": "aa8c7161-2a09-47c2-bf0f-3a8909885e75", "position": {"x": 18.676989948383593, "y": 0}, "control_mode": "straight"},
+    {"id": "55a56667-caf7-46b1-9a2e-c2a9b62b9a0b", "position": {"x": 34.851737709910395, "y": 11.46088019559902}, "control_mode": "straight"},
+    {"id": "fa0f135e-a7f0-4dd2-a147-74c9125ce812", "position": {"x": 2.5022421868567974, "y": 11.460880195599026}, "control_mode": "straight"}
+  ],
+  "document_transform": [1, 0, 0, 1, 80.72534637326814, 81.74409127954361],
+  "raw_document_bbox": {"x": 83.22758856012493, "y": 81.74409127954361, "width": 32.3494955230536, "height": 11.460880195599026},
+  "pixi_world_matrix": {"a": 2.9448000000000003, "b": 0, "c": 0, "d": 2.9448000000000003, "tx": 598, "ty": 300},
+  "actual_pixi_bounds": {"x": 605.3686027918559, "y": 300, "width": 95.26279441628822, "height": 33.75},
+  "observed_geometry_buffer_length": 12,
+  "contour_projection_truncated": false,
+  "coordinate_frame": "unproven: the two one-fixture affine bbox agreements are compatible with local contour coordinates",
+  "completeness": "only one observed materialized contour; no general Polygon geometry or export completeness claim"
+}

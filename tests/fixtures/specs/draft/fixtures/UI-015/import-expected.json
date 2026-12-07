@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 1,
+  "fixture": "UI-015",
+  "scope": "Open unfilled SVG quadratic/cubic import; second import occurs with quadratic already present",
+  "provenance": {
+    "svgBundleSha256": "19de30c93fee0e71757c424bf90b314e8b339ee208e92231a034260b4f98ef6f",
+    "runtimeEvidenceObtainedBy": "Coordinator using reference application; this fixture normalized from supplied host serializations",
+    "excludedEvidence": [
+      "/tmp/UI015-cubic.json (incomplete chooser entry; contains quadratic only)"
+    ]
+  },
+  "cases": [
+    {
+      "id": "quadratic",
+      "input": {
+        "file": "quadratic.svg",
+        "sha256": "b66f4ceea4f9211e4fb33fdf68212cdf1b1164571ce9f3f32017fe1a4935cb81",
+        "commands": [
+          {
+            "type": "M",
+            "values": [
+              10,
+              10
+            ]
+          },
+          {
+            "type": "Q",
+            "values": [
+              30,
+              50,
+              50,
+              10
+            ]
+          }
+        ],
+        "isClosed": false,
+        "isFilled": false
+      },
+      "analyticBounds": {
+        "x": 10,
+        "y": 10,
+        "width": 40,
+        "height": 20
+      },
+      "controlBounds": {
+        "x": 10,
+        "y": 10,
+        "width": 40,
+        "height": 40
+      },
+      "referenceImport": {
+        "evidenceFile": "/tmp/UI015-quadratic.json",
+        "evidenceSha256": "0882b0c753d3b0df52c9f9ca30abb63d1a8665f2b9e283466769552721e3f48f",
+        "leafIndex": 0,
+        "storedDPath": "M 10 10 Q 30 50 50 10",
+        "worldCommands": [
+          {
+            "type": "M",
+            "values": [
+              130.00000000000009,
+              140.00976562500003
+            ]
+          },
+          {
+            "type": "Q",
+            "values": [
+              150.00000000000009,
+              180.00976562500003,
+              170.00000000000009,
+              140.00976562500003
+            ]
+          }
+        ],
+        "bounds": {
+          "x": 130.00000000000006,
+          "y": 140.00976562500006,
+          "width": 40,
+          "height": 19.98046875
+        },
+        "translation": [
+          120.00000000000007,
+          130.00976562500003
+        ],
+        "toolbarHeight": 19.98,
+        "toolbarHeightEvidence": "Coordinator reported",
+        "worldPathRaw": "M130.00000000000009 140.00976562500003Q150.00000000000009 180.00976562500003 170.00000000000009 140.00976562500003"
+      },
+      "rendererReproduction": {
+        "method": "Independent host midpoint arithmetic based on static renderer rules; not Studio output",
+        "assumedScale": 1,
+        "tolerance": 0.1,
+        "returnedPointsIncludingEndpoint": 27,
+        "extremumSampleParameters": [
+          0.484375,
+          0.515625
+        ],
+        "extremumSampleCoordinates": [
+          [
+            29.375,
+            29.98046875
+          ],
+          [
+            30.625,
+            29.98046875
+          ]
+        ],
+        "analyticHeightMinusSampledHeight": 0.01953125
+      }
+    },
+    {
+      "id": "cubic",
+      "input": {
+        "file": "cubic.svg",
+        "sha256": "e479364da23c87482755f742558f542a070aa8e9cc0523c0cb71c608b4109e61",
+        "commands": [
+          {
+            "type": "M",
+            "values": [
+              10,
+              60
+            ]
+          },
+          {
+            "type": "C",
+            "values": [
+              10,
+              20,
+              50,
+              20,
+              50,
+              60
+            ]
+          }
+        ],
+        "isClosed": false,
+        "isFilled": false
+      },
+      "analyticBounds": {
+        "x": 10,
+        "y": 30,
+        "width": 40,
+        "height": 30
+      },
+      "controlBounds": {
+        "x": 10,
+        "y": 20,
+        "width": 40,
+        "height": 40
+      },
+      "referenceImport": {
+        "evidenceFile": "/tmp/UI015-cubic-imported.json",
+        "evidenceSha256": "21f655b68eb2245be09cce0972b26eb977023b43ebc564161483f23db948b3ea",
+        "leafIndex": 1,
+        "storedDPath": "M 10 60 C 10 20 50 20 50 60",
+        "worldCommands": [
+          {
+            "type": "M",
+            "values": [
+              134.00000000000003,
+              168.98535156250003
+            ]
+          },
+          {
+            "type": "C",
+            "values": [
+              134.00000000000003,
+              128.98535156250003,
+              174.00000000000003,
+              128.98535156250003,
+              174.00000000000003,
+              168.98535156250003
+            ]
+          }
+        ],
+        "bounds": {
+          "x": 134,
+          "y": 139.0146484375,
+          "width": 40,
+          "height": 29.970703125
+        },
+        "translation": [
+          124.00000000000001,
+          108.98535156250003
+        ],
+        "roundedHeight": 29.97,
+        "worldPathRaw": "M134.00000000000003 168.98535156250003C134.00000000000003 128.98535156250003 174.00000000000003 128.98535156250003 174.00000000000003 168.98535156250003"
+      },
+      "rendererReproduction": {
+        "method": "Independent host midpoint arithmetic based on static renderer rules; not Studio output",
+        "assumedScale": 1,
+        "tolerance": 0.1,
+        "returnedPointsIncludingEndpoint": 33,
+        "extremumSampleParameters": [
+          0.484375,
+          0.515625
+        ],
+        "extremumSampleCoordinates": [
+          [
+            29.06280517578125,
+            30.029296875
+          ],
+          [
+            30.93719482421875,
+            30.029296875
+          ]
+        ],
+        "analyticHeightMinusSampledHeight": 0.029296875
+      }
+    }
+  ],
+  "limits": [
+    "No native generation evidence in this fixture",
+    "Placement is state dependent; cubic was second import",
+    "Analytic bounds are comparison data, not the observed layout bounds",
+    "Effective runtime sampling scale not directly measured; scale 1 reproduction matches both observed heights"
+  ],
+  "persistence": {
+    "savedProject": {
+      "file": "/tmp/UI-015-curves.xs",
+      "sha256": "bc2cebeb866f12d3b2d6bb842aae66fb6154d75cc54c03f975a55349790a9ec0",
+      "container": "ZIP",
+      "protocol": "xcs-workspace-v2",
+      "persistenceSchemaVersion": "2.0.0",
+      "projectSchemaVersion": "2.1.0",
+      "displayMember": "canvases/e108e4cd-c603-43eb-af38-6b6a42ffe02e/displays-0.json",
+      "displayMemberSha256": "ce4935776280f49a6ecfee3a8c47a00eef4e5fdd38ee44051623ade4fa56e609"
+    },
+    "reopenedEvidence": {
+      "file": "/tmp/UI015-reopened.json",
+      "sha256": "3b9d2a026f1409f91823126e8255165bd27d6e289f3116b1c4e577c837ec086a",
+      "sequence": "Coordinator closed tab and reopened recent project card"
+    },
+    "cases": [
+      {
+        "id": "quadratic",
+        "saved": {
+          "id": "c295471f-537a-4c4a-89a0-232bf5f6eb6d",
+          "x": 130,
+          "y": 140.009766,
+          "width": 40,
+          "height": 19.980469,
+          "offsetX": 120,
+          "offsetY": 130.009766,
+          "graphicX": 120,
+          "graphicY": 130.009766,
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            120,
+            130.009766
+          ],
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 0.566929,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "dPath": "M 10 10 Q 30 50 50 10"
+        },
+        "reopened": {
+          "id": "c295471f-537a-4c4a-89a0-232bf5f6eb6d",
+          "x": 130.00000000000006,
+          "y": 140.00976600000004,
+          "width": 40,
+          "height": 19.98046875,
+          "offsetX": 120.00000000000007,
+          "offsetY": 130.009766,
+          "graphicX": 120.00000000000007,
+          "graphicY": 130.009766,
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            120.00000000000009,
+            130.009766
+          ],
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 0.566929,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "dPath": "M 10 10 Q 30 50 50 10",
+          "path": "M130.00000000000009 140.009766Q150.00000000000009 180.009766 170.00000000000009 140.009766"
+        },
+        "localDPathRetained": true,
+        "sampledHeightRetainedWithinFloatingPrecision": true
+      },
+      {
+        "id": "cubic",
+        "saved": {
+          "id": "e81c5c0c-5f26-4f0e-ba0f-584f055d0780",
+          "x": 200,
+          "y": 100,
+          "width": 40,
+          "height": 29.970703,
+          "offsetX": 190,
+          "offsetY": 69.970703,
+          "graphicX": 190,
+          "graphicY": 69.970703,
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            190,
+            69.970703
+          ],
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 0.566929,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "dPath": "M 10 60 C 10 20 50 20 50 60"
+        },
+        "reopened": {
+          "id": "e81c5c0c-5f26-4f0e-ba0f-584f055d0780",
+          "x": 200,
+          "y": 100.00000000000003,
+          "width": 40.00000000000006,
+          "height": 29.97070312499997,
+          "offsetX": 190,
+          "offsetY": 69.970703125,
+          "graphicX": 190,
+          "graphicY": 69.970703125,
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            190,
+            69.970703125
+          ],
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "stroke": {
+            "paintType": "color",
+            "visible": true,
+            "color": 0,
+            "alpha": 1,
+            "width": 0.566929,
+            "cap": "butt",
+            "join": "miter",
+            "miterLimit": 4,
+            "alignment": 0.5
+          },
+          "dPath": "M 10 60 C 10 20 50 20 50 60",
+          "path": "M200 129.970703125C200 89.970703125 240 89.970703125 240 129.970703125"
+        },
+        "localDPathRetained": true,
+        "sampledHeightRetainedWithinFloatingPrecision": true
+      }
+    ]
+  },
+  "widthEdit": {
+    "sequence": "Coordinator toggled Q ratio lock false, set width 80, captured, pressed Ctrl+Z, captured; cubic unchanged",
+    "states": [
+      {
+        "state": "width80",
+        "evidenceFile": "/tmp/UI015-width80.json",
+        "sha256": "0391301f3895a2421a3f31faf848de204bdff33e41bcf0690d12e7c7fb2a3b95",
+        "leaves": [
+          {
+            "id": "c295471f-537a-4c4a-89a0-232bf5f6eb6d",
+            "x": 130.0000000000001,
+            "y": 140.00976600000004,
+            "width": 80.00000000000006,
+            "height": 19.98046875,
+            "scale": {
+              "x": 2,
+              "y": 1
+            },
+            "lockRatio": false,
+            "dPath": "M 10 10 Q 30 50 50 10",
+            "path": "M130.00000000000014 140.009766Q170.00000000000014 180.009766 210.00000000000014 140.009766",
+            "offsetX": 110.00000000000013,
+            "offsetY": 130.009766,
+            "transform": [
+              2,
+              0,
+              0,
+              1,
+              110.00000000000014,
+              130.009766
+            ]
+          },
+          {
+            "id": "e81c5c0c-5f26-4f0e-ba0f-584f055d0780",
+            "x": 200,
+            "y": 100.00000000000003,
+            "width": 40.00000000000006,
+            "height": 29.97070312499997,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "lockRatio": true,
+            "dPath": "M 10 60 C 10 20 50 20 50 60",
+            "path": "M200 129.970703125C200 89.970703125 240 89.970703125 240 129.970703125",
+            "offsetX": 190,
+            "offsetY": 69.970703125,
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              190,
+              69.970703125
+            ]
+          }
+        ]
+      },
+      {
+        "state": "undo",
+        "evidenceFile": "/tmp/UI015-width-undo.json",
+        "sha256": "67a85aef6fb461788925d10986b6f015ee8244126d2e84a328bb48b5f2e8fcef",
+        "leaves": [
+          {
+            "id": "c295471f-537a-4c4a-89a0-232bf5f6eb6d",
+            "x": 130.00000000000006,
+            "y": 140.00976600000004,
+            "width": 40,
+            "height": 19.98046875,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "lockRatio": false,
+            "dPath": "M 10 10 Q 30 50 50 10",
+            "path": "M130.00000000000009 140.009766Q150.00000000000009 180.009766 170.00000000000009 140.009766",
+            "offsetX": 120.00000000000007,
+            "offsetY": 130.009766,
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              120.00000000000009,
+              130.009766
+            ]
+          },
+          {
+            "id": "e81c5c0c-5f26-4f0e-ba0f-584f055d0780",
+            "x": 200,
+            "y": 100.00000000000003,
+            "width": 40.00000000000006,
+            "height": 29.97070312499997,
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "lockRatio": true,
+            "dPath": "M 10 60 C 10 20 50 20 50 60",
+            "path": "M200 129.970703125C200 89.970703125 240 89.970703125 240 129.970703125",
+            "offsetX": 190,
+            "offsetY": 69.970703125,
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              190,
+              69.970703125
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

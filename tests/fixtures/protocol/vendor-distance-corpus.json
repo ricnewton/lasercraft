@@ -1,0 +1,4209 @@
+{
+  "schema": "lasercraft.simulator.vendor-distance.source-contract.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "extensions_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_member": "M1Ultra/index.js",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "pins": [
+      {
+        "name": "decimal rounder",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 102895,
+        "end_byte": 102925,
+        "sha256": "27e9733d668c89ff8a9d669ac1f291ca34c7e1f02611cbcc936eee9a44b29881"
+      },
+      {
+        "name": "number predicate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 57466,
+        "end_byte": 57525,
+        "sha256": "51a2e477278f783e5d45f2bb1ceed61b1faae23fd188cdeca200be60d9303f1f"
+      },
+      {
+        "name": "object-like predicate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 31780,
+        "end_byte": 31826,
+        "sha256": "8ef785a705c3fef4ff3b85b77d36e055a6cec656b6c741bc32fba602f3cfddd9"
+      },
+      {
+        "name": "measurement error enum",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 61682,
+        "end_byte": 62024,
+        "sha256": "e5728f1be02f2d8766540f9fcf00d7d0e34663da15c9170086f5ce619463f713"
+      },
+      {
+        "name": "workhead enum",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 62322,
+        "end_byte": 63454,
+        "sha256": "f1628babd97b11cda6f3507f3b33b7da44c4a5b75c235f592e79341cef6d6351"
+      },
+      {
+        "name": "touch offset constants",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 112746,
+        "end_byte": 112971,
+        "sha256": "685f72eb298530e4b2769a8f11b14b103df755ab9387f2a703b9d6d2edc92530"
+      },
+      {
+        "name": "20W head configuration",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 115819,
+        "end_byte": 116193,
+        "sha256": "90ebe7893cf932bbf774c1c020fa222d46a4eb632692036c8b811fdac31fbbaa"
+      },
+      {
+        "name": "getHeadPosition V2 descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 190876,
+        "end_byte": 191000,
+        "sha256": "477ac4ca633fa4345fb537e1a5dfd99ef49f7880377ed63718613e4876afcd21"
+      },
+      {
+        "name": "measure V2 descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 191003,
+        "end_byte": 191123,
+        "sha256": "efd29c6d094185396e12ce0fa03b3c9be9f516104bb639d6771df12ee6d66ec1"
+      },
+      {
+        "name": "moveHead V2 descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 191689,
+        "end_byte": 191761,
+        "sha256": "57536fcf39df0a42c5082d4c143d15507729fbb4a800fb63c690f2be3b2b1ec7"
+      },
+      {
+        "name": "getAttitude V2 descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 192001,
+        "end_byte": 192091,
+        "sha256": "e445e6490770000efebc5c07b718bee4929235610abd6602bed52e2cdd03c988"
+      },
+      {
+        "name": "getStatus V2 descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 189677,
+        "end_byte": 189737,
+        "sha256": "24d01fbbf479cbdb4a3dc465412177fffa52116c63e4c0ad244084cfc1274b92"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "descriptor argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "GET default and executor handoff",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "executor result extraction",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      },
+      {
+        "name": "runtime status mapping",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 118629,
+        "end_byte": 118794,
+        "sha256": "3d293e792f41c1ff9b6ab8c195915132c9d156919a438e9f2f6cec8412d93db0"
+      },
+      {
+        "name": "runtime mode key",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 103867,
+        "end_byte": 103908,
+        "sha256": "914dac939554e520e60e5977a1300542c952678e5d1b7084374f8e413d2bed8a"
+      },
+      {
+        "name": "offset selection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 565433,
+        "end_byte": 565587,
+        "sha256": "1f768a47558e5e7bbc4c51821fb07c05c7c1def1160855a11d827ce482ca80a2"
+      },
+      {
+        "name": "return move helper",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 565612,
+        "end_byte": 565913,
+        "sha256": "919c66406351e794b84c93219641ffbcf6f8ae34955e3e2dac53ce92bf76e708"
+      },
+      {
+        "name": "touch move helper",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 565913,
+        "end_byte": 566230,
+        "sha256": "b6bdc86e28809cdb6b1b1826b55f5d613cd64cb04cfe9d124834de56aa31b1e0"
+      },
+      {
+        "name": "relative recovery helper",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 566230,
+        "end_byte": 566343,
+        "sha256": "669616f0a58243836b72ee062b9425294db3dd1d995b2b31ba98ac8cc575c8b8"
+      },
+      {
+        "name": "measurement consumer",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 566443,
+        "end_byte": 567966,
+        "sha256": "e480d5cf77d366a07e8525f60d480f8794c3177d7c1fe61a84cb691f2b7a08e7"
+      },
+      {
+        "name": "status consumer",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 588977,
+        "end_byte": 589326,
+        "sha256": "7f9bebd2ae2b7aa8d805d2380691a9c43e931693e7bef944581d71ec6c90fc7d"
+      },
+      {
+        "name": "planar Distance button caller",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 469619,
+        "end_byte": 470171,
+        "sha256": "0e68b22937014fb9525059cae1b22f0509deb7c152865a94e3de50bb07a722d1"
+      },
+      {
+        "name": "caller entry guard list",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 155131,
+        "end_byte": 155238,
+        "sha256": "0960c3c144c3741433dfab419f296f97aee6522b4f925c7504a3d0529ae7512e"
+      }
+    ]
+  },
+  "descriptors": {
+    "getHeadPosition": {
+      "name": "getHeadPosition",
+      "url": "/v1/peripheral/param",
+      "method": "GET",
+      "params": {
+        "type": "position"
+      },
+      "data": {
+        "aix": "all",
+        "datatype": "absolute"
+      }
+    },
+    "measure": {
+      "name": "measure",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "workhead_ZHeight"
+      },
+      "timeout": 15000,
+      "method": "GET",
+      "data": {
+        "action": "get"
+      }
+    },
+    "moveHead": {
+      "name": "moveHead",
+      "url": "/v1/laser-head/parameter",
+      "timeout": 15000,
+      "method": "PUT"
+    },
+    "getAttitude": {
+      "name": "getAttitude",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "attitude"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    "getStatus": {
+      "name": "getStatus",
+      "url": "/v1/device/runtime-infos",
+      "method": "GET"
+    }
+  },
+  "head": {
+    "driving": 3,
+    "touchOffset": {
+      "x": -16.5,
+      "y": 0
+    },
+    "measureOffset": 6.83
+  },
+  "cases": [
+    {
+      "name": "success",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 10
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 10,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "attitude-1",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 1,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "attitudeState false",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "attitude-2",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 2,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "attitudeState false",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "range-4-pending-recovery",
+      "input": {
+        "raw": 168.3,
+        "error": 4,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": true,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "recover_relative",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "relative_motion",
+              "waitTime": 300,
+              "f": 8400,
+              "x": 16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "recover_relative"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.out_of_max_range",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "range-7-pending-recovery",
+      "input": {
+        "raw": 168.3,
+        "error": 7,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": true,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "recover_relative",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "relative_motion",
+              "waitTime": 300,
+              "f": 8400,
+              "x": 16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "recover_relative"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.out_of_min_range",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "interrupted",
+      "input": {
+        "raw": 168.3,
+        "error": 6,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": true
+    },
+    {
+      "name": "position-refused",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": {
+          "stage": "position",
+          "kind": "refuse"
+        },
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "attitude-refused",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": {
+          "stage": "attitude",
+          "kind": "refuse"
+        },
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          {},
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "touch_move-refused",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": {
+          "stage": "touch_move",
+          "kind": "refuse"
+        },
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          {},
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "probe-refused",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": {
+          "stage": "probe",
+          "kind": "refuse"
+        },
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          {},
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "return_absolute-refused",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": {
+          "stage": "return_absolute",
+          "kind": "refuse"
+        },
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "probe-timeout",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": {
+          "stage": "probe",
+          "kind": "ECONNABORTED"
+        },
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.measure_timeout",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "status-refusal-falls-back-idle",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": {
+          "stage": "status",
+          "kind": "refuse"
+        },
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 10
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 10,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "entry-guard-refusal",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": true,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "corrected-minus-one",
+      "input": {
+        "raw": 58.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 0
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 0,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "below-minus-one",
+      "input": {
+        "raw": 57.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "recover_relative",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "relative_motion",
+              "waitTime": 300,
+              "f": 8400,
+              "x": 16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "recover_relative"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.out_of_min_range",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "33",
+      "input": {
+        "raw": 398.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 33
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 33,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "34",
+      "input": {
+        "raw": 408.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 34
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 34,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "numeric-string",
+      "input": {
+        "raw": "168.3",
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "recover_relative",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "relative_motion",
+              "waitTime": 300,
+              "f": 8400,
+              "x": 16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "recover_relative"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.out_of_min_range",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "null",
+      "input": {
+        "raw": null,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "recover_relative",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "relative_motion",
+              "waitTime": 300,
+              "f": 8400,
+              "x": 16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "recover_relative"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.out_of_min_range",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "NaN",
+      "input": {
+        "raw": {
+          "$nonfinite": "NaN"
+        },
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": {
+            "$nonfinite": "NaN"
+          }
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": {
+        "$nonfinite": "NaN"
+      },
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "Infinity",
+      "input": {
+        "raw": {
+          "$nonfinite": "Infinity"
+        },
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": {
+            "$nonfinite": "Infinity"
+          }
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": {
+        "$nonfinite": "Infinity"
+      },
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "missing-value",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": true
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "recover_relative",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "relative_motion",
+              "waitTime": 300,
+              "f": 8400,
+              "x": 16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "recover_relative"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.out_of_min_range",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    },
+    {
+      "name": "numeric-error-8",
+      "input": {
+        "raw": 168.3,
+        "error": 8,
+        "attitude": 0,
+        "position": {
+          "X": 100,
+          "Y": 80
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.5,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100,
+              "y": 80
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 10
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 10,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "missing-position-defaults-zero",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {},
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": -16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 0,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 10
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 10,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "fractional-position-absolute-return",
+      "input": {
+        "raw": 168.3,
+        "error": 0,
+        "attitude": 0,
+        "position": {
+          "X": 100.1234,
+          "Y": 80.1234
+        },
+        "failure": null,
+        "pendingRecovery": false,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.623,
+              "y": 80.123
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "return_absolute",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "go_to",
+              "waitTime": 1000,
+              "f": 8400,
+              "x": 100.1234,
+              "y": 80.1234
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "tour",
+          "value": "POST_MEASURE_SUCCESS"
+        },
+        {
+          "action": "return_absolute"
+        },
+        {
+          "action": "update",
+          "field": "focalLen",
+          "value": 10
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.measure_guide.auto_measurement_success",
+          "success"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": 10,
+      "breakMeasureStatus": false
+    },
+    {
+      "name": "fractional-position-relative-recovery",
+      "input": {
+        "raw": 168.3,
+        "error": 4,
+        "attitude": 0,
+        "position": {
+          "X": 100.1234,
+          "Y": 80.1234
+        },
+        "failure": null,
+        "pendingRecovery": true,
+        "guardFailure": false,
+        "missingValue": false
+      },
+      "requests": [
+        {
+          "stage": "position",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "position"
+            },
+            "data": {
+              "aix": "all",
+              "datatype": "absolute"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "attitude",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "attitude"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {}
+        },
+        {
+          "stage": "touch_move",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {
+              "canOpenGap": false
+            },
+            "data": {
+              "action": "go_to",
+              "waitTime": 2000,
+              "f": 8400,
+              "x": 83.623,
+              "y": 80.123
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "probe",
+          "request": {
+            "method": "GET",
+            "url": "/v1/peripheral/param",
+            "params": {
+              "type": "workhead_ZHeight"
+            },
+            "data": {
+              "action": "get"
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "recover_relative",
+          "request": {
+            "method": "PUT",
+            "url": "/v1/laser-head/parameter",
+            "params": {},
+            "data": {
+              "action": "relative_motion",
+              "waitTime": 300,
+              "f": 8400,
+              "x": 16.5,
+              "y": 0
+            }
+          },
+          "options": {
+            "timeout": 15000
+          }
+        },
+        {
+          "stage": "status",
+          "request": {
+            "method": "GET",
+            "url": "/v1/device/runtime-infos",
+            "params": {},
+            "data": {}
+          },
+          "options": {}
+        }
+      ],
+      "calls": [
+        {
+          "action": "entry_guards",
+          "guards": [
+            "connect",
+            "checkMeasureRange"
+          ]
+        },
+        {
+          "action": "position"
+        },
+        {
+          "action": "attitude"
+        },
+        {
+          "action": "touch_move"
+        },
+        {
+          "action": "probe"
+        },
+        {
+          "action": "recover_relative"
+        },
+        {
+          "action": "status"
+        }
+      ],
+      "messages": [
+        [
+          "device.m1lite.out_of_max_range",
+          "error"
+        ]
+      ],
+      "updates": [
+        {
+          "currentStatus": "IDLE"
+        }
+      ],
+      "updated": "not updated",
+      "breakMeasureStatus": null
+    }
+  ],
+  "coordinate_boundary": {
+    "initial": {
+      "X": 100.1234,
+      "Y": 80.1234
+    },
+    "touch": {
+      "x": 83.623,
+      "y": 80.123
+    },
+    "absolute_return": {
+      "x": 100.1234,
+      "y": 80.1234
+    },
+    "relative_delta": {
+      "x": 16.5,
+      "y": 0
+    },
+    "relative_target": {
+      "x": 100.123,
+      "y": 80.123
+    },
+    "provenance": "Original source emits rounded touch, unrounded absolute return and inverse relative delta. Relative target is arithmetic model projection from those requests; pending recovery has no observed acknowledgement or physical outcome."
+  },
+  "proposed_model_refused_requests": [
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "attitude"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "attitude",
+        "extra": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "attitude"
+      },
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "attitude"
+      },
+      "data": []
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "attitude"
+      },
+      "data": null
+    },
+    {
+      "method": "POST",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "canOpenGap": false
+      },
+      "data": {
+        "action": "go_to",
+        "waitTime": 2000,
+        "f": 8400,
+        "x": 83.5,
+        "y": 80
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "canOpenGap": false,
+        "extra": 1
+      },
+      "data": {
+        "action": "go_to",
+        "waitTime": 2000,
+        "f": 8400,
+        "x": 83.5,
+        "y": 80
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "canOpenGap": false
+      },
+      "data": {
+        "action": "go_to",
+        "waitTime": 2000,
+        "f": 8400,
+        "x": 83.5,
+        "y": 80,
+        "extra": 1
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "canOpenGap": false
+      },
+      "data": []
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "canOpenGap": false
+      },
+      "data": null
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "workhead_ZHeight"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "workhead_ZHeight",
+        "extra": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "workhead_ZHeight"
+      },
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "workhead_ZHeight"
+      },
+      "data": []
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "workhead_ZHeight"
+      },
+      "data": null
+    },
+    {
+      "method": "POST",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "go_to",
+        "waitTime": 1000,
+        "f": 8400,
+        "x": 100,
+        "y": 80
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "extra": 1
+      },
+      "data": {
+        "action": "go_to",
+        "waitTime": 1000,
+        "f": 8400,
+        "x": 100,
+        "y": 80
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "go_to",
+        "waitTime": 1000,
+        "f": 8400,
+        "x": 100,
+        "y": 80,
+        "extra": 1
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": []
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": null
+    }
+  ],
+  "provenance": {
+    "requests": "Executed original descriptor, merge, V2 executor, movement helpers, measurement and button caller; source-derived, not captured measurement traffic",
+    "responses": "Synthetic execCmd success/data fixture seam; existing generic transport corpus qualifies outer response separately",
+    "collaborators": "checkOverRange records published guard list but does not execute guards; logs/telemetry are inert; reactive fields and primitive inputs synthetic; imported metadata/status/event enums symbolic; full app not evaluated",
+    "position": "model coordinates and motion acknowledgement only; no physical duration/accuracy or sensor datum claim",
+    "nonfinite": "Tagged JSON preserves original NaN/Infinity outcome, proposed simulator finite-only policy must reject those values",
+    "refused_requests": "Proposed strict simulator policy, not firmware refusals"
+  },
+  "scope": "Contract/probe only. No simulator implementation, socket, VM, hardware, or production codec/state imported."
+}

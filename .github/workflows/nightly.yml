@@ -1,0 +1,202 @@
+name: nightly
+# The full isolated test suite, a supply-chain check (cargo deny), a short
+# fuzzing pass over the decoders that read untrusted bytes, the engine
+# and GUI benchmarks (benches/engine.rs, src/ui_bench.rs) compared with
+# earlier nights, and the native smoke journeys on a private Xvfb display
+# (verification/run-smoke.sh).
+#
+# Budget: the repository is private, so every runner minute is billed. Keep
+# the sum of all jobs under about 55 minutes: the suite is ~10-15 min on a
+# 2-vCPU runner, deny plus fuzzing ~10 min and benchmarks ~20 min with a warm
+# cache; the smoke journeys ~10 min. A scheduled
+# run is skipped when main has no new commits since the previous night.
+# Coverage is a separate, manual workflow (coverage.yml).
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Seconds to fuzz each target
+        default: "30"
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+  # Pinned so the fuzz build cache survives between nights.
+  FUZZ_TOOLCHAIN: nightly-2026-12-05
+
+jobs:
+  changes:
+    runs-on: ubuntu-slim
+    timeout-minutes: 3
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 50
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" != schedule ] \
+              || [ -n "$(git log -1 --since='25 hours ago' --format=%H)" ]; then
+            echo run=true >> "$GITHUB_OUTPUT"
+          else
+            echo "No commits on main in the last day; skipping."
+            echo run=false >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - name: Free disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@v5
+      - run: ./scripts/bootstrap-ubuntu.sh
+      # multi_adapter tests discovery across two fake network interfaces,
+      # which needs the dummy kernel module.
+      - name: Allow user namespaces and dummy links
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo modprobe dummy
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: test
+          cache-on-failure: true
+      - uses: taiki-e/install-action@nextest
+      - run: scripts/budget.sh time "Test build (cached dependencies)" 900 -- cargo nextest run --workspace --locked --all-features --no-run
+      - env:
+          LASERCRAFT_REQUIRE_DUMMY_LINKS: "1"
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: ${{ github.workspace }}/scripts/netns-runner.sh
+        run: scripts/budget.sh time "Full test suite" 1200 -- scripts/isolated.sh cargo nextest run --workspace --locked --all-features
+      - name: Seeded marking and Distance soak
+        env:
+          LASERCRAFT_MARKING_SEQUENCE_SEEDS: "20"
+          LASERCRAFT_DISTANCE_SEQUENCE_SEEDS: "40"
+        run: >-
+          scripts/budget.sh time "Marking and Distance soak" 600 --
+          cargo nextest run -p lasercraft-verification --lib --locked --all-features
+          -E 'test(deterministic_marking_sequences) | test(seeded_controlled_distance_workflow_sequences)'
+      - name: Rebuild after touching src/lib.rs
+        run: |
+          touch src/lib.rs
+          scripts/budget.sh time "Test rebuild after src/lib.rs" 300 -- cargo nextest run --workspace --locked --all-features --no-run
+      - if: always()
+        run: df -h /
+
+  smoke:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/bootstrap-ubuntu.sh
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: smoke
+      - run: verification/run-smoke.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-journeys
+          path: target/native-e2e/runs
+          retention-days: 30
+          if-no-files-found: ignore
+
+  deny-and-fuzz:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-fuzz
+      - run: rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz -> target
+          shared-key: nightly-fuzz
+      - uses: actions/cache@v4
+        with:
+          path: fuzz/corpus
+          key: fuzz-corpus-${{ github.run_id }}
+          restore-keys: fuzz-corpus-
+      - name: Fuzz each target
+        if: ${{ !cancelled() }}
+        run: fuzz/run.sh "${{ inputs.fuzz_seconds || '30' }}"
+      # Licences, advisories, bans and sources (deny.toml); runs even if a
+      # fuzz target failed.
+      - name: cargo deny
+        if: ${{ !cancelled() }}
+        run: cargo deny --all-features check
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-artifacts
+          path: fuzz/artifacts
+          if-no-files-found: ignore
+
+  # Fails when a benchmark is more than 30% slower than the stored history
+  # (kept in the Actions cache), and writes the comparison to the job summary.
+  bench:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      # The GUI benchmarks need GPUI's system libraries and isolated.sh.
+      - run: ./scripts/bootstrap-ubuntu.sh
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: bench
+      - run: cargo bench --locked --no-default-features --bench engine -- --output-format bencher | tee bench.txt
+      # Startup and canvas frames (src/ui_bench.rs), compared with the rest.
+      # Built first because the isolated run has no network.
+      - run: |
+          cargo test --release --locked --bin lasercraft --no-run
+          scripts/isolated.sh cargo test --release --locked --bin lasercraft ui_bench -- --ignored --nocapture | tee -a bench.txt
+      - name: Release binary sizes
+        run: |
+          cargo build --release --locked --no-default-features --bins
+          scripts/budget.sh size "lasercraft-cli release binary" 22 target/release/lasercraft-cli
+          scripts/budget.sh size "lasercraft-mcp release binary" 22 target/release/lasercraft-mcp
+      - uses: actions/cache/restore@v4
+        with:
+          path: bench-history
+          key: bench-history-${{ github.run_id }}
+          restore-keys: bench-history-
+      - uses: benchmark-action/github-action-benchmark@v1
+        with:
+          tool: cargo
+          output-file-path: bench.txt
+          external-data-json-path: bench-history/data.json
+          alert-threshold: "130%"
+          fail-on-alert: true
+          summary-always: true
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: bench-history
+          key: bench-history-${{ github.run_id }}

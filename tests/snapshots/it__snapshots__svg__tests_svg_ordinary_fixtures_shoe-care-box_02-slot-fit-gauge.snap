@@ -1,0 +1,178 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+# Import result
+{"shape_ids":[1,2],"group_id":1}
+
+# Document
+{
+  "version": 28,
+  "width_mm": 300.0,
+  "height_mm": 300.0,
+  "shapes": [
+    {
+      "kind": "path",
+      "id": 1,
+      "points": [
+        {"x":90.0,"y":121.5},
+        {"x":95.0,"y":121.5},
+        {"x":95.0,"y":131.5},
+        {"x":97.6,"y":131.5},
+        {"x":97.6,"y":121.5},
+        {"x":103.0,"y":121.5},
+        {"x":103.0,"y":131.5},
+        {"x":105.65,"y":131.5},
+        {"x":105.65,"y":121.5},
+        {"x":111.0,"y":121.5},
+        {"x":111.0,"y":131.5},
+        {"x":113.7,"y":131.5},
+        {"x":113.7,"y":121.5},
+        {"x":119.0,"y":121.5},
+        {"x":119.0,"y":131.5},
+        {"x":121.75,"y":131.5},
+        {"x":121.75,"y":121.5},
+        {"x":127.0,"y":121.5},
+        {"x":127.0,"y":131.5},
+        {"x":129.8,"y":131.5},
+        {"x":129.8,"y":121.5},
+        {"x":135.0,"y":121.5},
+        {"x":135.0,"y":131.5},
+        {"x":137.85,"y":131.5},
+        {"x":137.85,"y":121.5},
+        {"x":143.0,"y":121.5},
+        {"x":143.0,"y":131.5},
+        {"x":145.9,"y":131.5},
+        {"x":145.9,"y":121.5},
+        {"x":151.0,"y":121.5},
+        {"x":151.0,"y":131.5},
+        {"x":153.95,"y":131.5},
+        {"x":153.95,"y":121.5},
+        {"x":159.0,"y":121.5},
+        {"x":159.0,"y":131.5},
+        {"x":162.0,"y":131.5},
+        {"x":162.0,"y":121.5},
+        {"x":167.0,"y":121.5},
+        {"x":167.0,"y":131.5},
+        {"x":170.05,"y":131.5},
+        {"x":170.05,"y":121.5},
+        {"x":175.0,"y":121.5},
+        {"x":175.0,"y":131.5},
+        {"x":178.1,"y":131.5},
+        {"x":178.1,"y":121.5},
+        {"x":183.0,"y":121.5},
+        {"x":183.0,"y":131.5},
+        {"x":186.15,"y":131.5},
+        {"x":186.15,"y":121.5},
+        {"x":191.0,"y":121.5},
+        {"x":191.0,"y":131.5},
+        {"x":194.2,"y":131.5},
+        {"x":194.2,"y":121.5},
+        {"x":210.0,"y":121.5},
+        {"x":210.0,"y":156.5},
+        {"x":95.0,"y":156.5},
+        {"x":90.0,"y":151.5},
+        {"x":90.0,"y":121.5}
+      ]
+    },
+    {
+      "kind": "path",
+      "id": 2,
+      "points": [
+        {"x":90.0,"y":166.5},
+        {"x":130.0,"y":166.5},
+        {"x":130.0,"y":178.5},
+        {"x":90.0,"y":178.5},
+        {"x":90.0,"y":166.5}
+      ]
+    }
+  ],
+  "processing_settings": [
+    {
+      "shape_id": 1,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 2,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    }
+  ],
+  "material_contexts": [],
+  "groups": [{"id":1,"members":[{"kind":"shape","id":1},{"kind":"shape","id":2}]}],
+  "processing_ordering": "document_order",
+  "planning_assignments": [],
+  "output_scopes": []
+}
+
+# Exported SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300" fill="none" stroke="#000" stroke-width="0.2">
+  <title>LaserCraft vector layout</title>
+    <path d="M90 121.5 L95 121.5 L95 131.5 L97.6 131.5 L97.6 121.5 L103 121.5 L103 131.5 L105.65 131.5 L105.65 121.5 L111 121.5 L111 131.5 L113.7 131.5 L113.7 121.5 L119 121.5 L119 131.5 L121.75 131.5 L121.75 121.5 L127 121.5 L127 131.5 L129.8 131.5 L129.8 121.5 L135 121.5 L135 131.5 L137.85 131.5 L137.85 121.5 L143 121.5 L143 131.5 L145.9 131.5 L145.9 121.5 L151 121.5 L151 131.5 L153.95 131.5 L153.95 121.5 L159 121.5 L159 131.5 L162 131.5 L162 121.5 L167 121.5 L167 131.5 L170.05 131.5 L170.05 121.5 L175 121.5 L175 131.5 L178.1 131.5 L178.1 121.5 L183 121.5 L183 131.5 L186.15 131.5 L186.15 121.5 L191 121.5 L191 131.5 L194.2 131.5 L194.2 121.5 L210 121.5 L210 156.5 L95 156.5 L90 151.5 L90 121.5"/>
+    <path d="M90 166.5 L130 166.5 L130 178.5 L90 178.5 L90 166.5"/>
+</svg>

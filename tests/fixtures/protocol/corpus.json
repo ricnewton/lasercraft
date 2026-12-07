@@ -1,0 +1,51 @@
+{
+  "schema": "lasercraft.m1-ultra-simulator.corpus.v1",
+  "profile": {
+    "model": "M1 Ultra",
+    "laser_watts": 20,
+    "studio": "1.9.11",
+    "extension": "1.9.36",
+    "firmware": "40.41.018.2020.01.ht4"
+  },
+  "conventions": {
+    "scope": "Normalized semantic cases, not replayable captured traffic",
+    "time": "virtual milliseconds unless an observed timestamp is explicitly cited",
+    "distance": "millimetres",
+    "position": "millimetres; Z optional",
+    "wire_numbers": "unsigned big-endian unless stated",
+    "synthetic_identity": "M1 Ultra 20 W fixture; no serial, MAC, UUID, token or certificate material"
+  },
+  "reference_fixtures": [
+    {"path":"../../product/specs/approved/fixtures/PROTO-003/identity-request.bin","sha256":"0b7cde346022f80a3bf26cae3eff1a51a1ddf5054e625d6d0dc7e1371421f932","class":"modelled","evidence":["E12"]},
+    {"path":"../../product/specs/approved/fixtures/PROTO-003/response-success.bin","sha256":"3757d07299eef70c392278d8619e61ee971742a176b929bcde4c68762ac632ed","class":"modelled","evidence":["E12"]},
+    {"path":"../../product/specs/approved/fixtures/PROTO-003/event-same-id.bin","sha256":"e8fa48dd8ae41d5e5b3092dd8df43dfbe9bdecdaf28a188a33cbdb18f15f3aa8","class":"modelled","evidence":["E12"]},
+    {"path":"../../product/specs/approved/fixtures/PROTO-003/response-wrong-id.bin","sha256":"885c13eacd68fc182329c47bbdf00443cc04019fd288a50658e427d3a793b429","class":"modelled","evidence":["E12"]}
+  ],
+  "cases": [
+    {"id":"C01","owner":"shared","family":"envelope","class":"source-derived","evidence":["E1","E7"],"stimulus":{"bytes":"BA BE | BE24 body length | kind | BE16 CRC16/ARC body | BE16 CRC16/ARC prefix[0:8] | body","kinds":{"instruction_json":4,"file":33,"file_data_no_body_crc":161}},"expect":{"header_bytes":10,"body_length_counts_utf8_bytes":true,"bad_length_or_crc":"reject_before_dispatch"}},
+    {"id":"C02","owner":"shared","family":"correlation","class":"modelled","evidence":["E12"],"stimulus":{"pending_transaction_id":7,"frames":["event-same-id.bin","response-wrong-id.bin","response-success.bin","response-success.bin"]},"expect":{"classifications":["not_response","unmatched_response","matched_response","already_complete"],"completed_count":1}},
+    {"id":"C03","owner":"WR-03","family":"connection","class":"observed","evidence":["E2","E3"],"stimulus":{"tls_websocket":{"path":"/websocket","query":{"function":["instruction","file_stream"],"id":"same opaque UUID-shaped value for the pair"},"origin":"atomm://renderer"},"order":["instruction_open","parity_success","file_created_near_first_identity_request","file_open"]},"expect":{"roles_separate":true,"upgrade_status":101,"file_id_equals_instruction_id":true,"ordinary_reconnect_same_worker_can_reuse_id":true}},
+    {"id":"C04","owner":"WR-03","family":"identity_status","class":"observed","evidence":["E1","E9","E12"],"stimulus":{"requests":[{"method":"GET","url":"/v1/device/machineInfo","params":{},"data":{}},{"method":"GET","url":"/v1/device/runtime-infos","params":{},"data":{}}],"reply":{"type":"response","code":0,"transactionId":"matching pending ID","data":{"curMode":{"mode":"P_IDLE","subMode":""}}}},"expect":{"identity_profile":"M1 Ultra 20 W synthetic fixture","runtime_mode":"P_IDLE","reply_correlation":"matching numeric ID and response type","cpu_temperature_unit":"unknown"}},
+    {"id":"C05","owner":"WR-03","family":"position","class":"source-derived","evidence":["E6","E8"],"stimulus":{"request":{"method":"GET","url":"/v1/peripheral/param","params":{"type":"position"},"data":{"aix":"all","datatype":"absolute"}},"seed_position_mm":{"x":45.81999969482422,"y":27.03999900817871}},"expect":{"x_mm":45.81999969482422,"y_mm":27.03999900817871,"z":"absent_not_zero"}},
+    {"id":"C06","owner":"WR-03","family":"operator_motion","class":"modelled","evidence":["E6","E8"],"stimulus":{"operator":{"move_head_absolute_mm":{"x":52.5,"y":33.25}},"client":"repeat C05 getter"},"expect":{"next_polled_position_mm":{"x":52.5,"y":33.25},"event_not_required":true,"no_vendor_move_command":true}},
+    {"id":"C07","owner":"WR-03","family":"heartbeat","class":"source-derived","evidence":["E3","E5"],"stimulus":{"file_role":{"advance_virtual_ms":5000,"body_hex":"02","kind":33},"peer_reply_body_hex":"82"},"expect":{"pong_consumed_as_heartbeat":true,"not_transfer_ack":true,"not_machine_ready":true,"repeat_schedule":"from send or recognized pong; no catch-up burst"}},
+    {"id":"C08","owner":"WR-03","family":"correlation_reconnect","class":"modelled","evidence":["E3","E12"],"stimulus":{"old_epoch":{"pending_id":7,"disconnect":true},"new_epoch":{"pending_id":7,"late_old_reply":true,"new_matching_reply":true}},"expect":{"late_old_reply":"quarantine","new_matching_reply":"complete_once","wrong_id":"leave_pending","event_same_id":"leave_pending"}},
+    {"id":"C09","owner":"WR-04","family":"transfer_handshake","class":"source-derived","evidence":["E7"],"stimulus":{"file_bytes_hex":"00 41 42 43 FF","request":{"method":"PUT","url":"/v1/filetransfer/upload","data":{"filetype":1,"filename":"tmp.gcode","filesize":5,"digesttype":1,"digestdata":"MD5 lowercase hex of 00 41 42 43 FF","channel":1,"packetsize":1048576}},"synthetic_peer_packetsize":3},"expect":{"digestdata":"81b9e6d19672b71a87ed4b896944b727","payload_packet_size":3,"channel_range":[1,255],"peer_size_is_modelled":true}},
+    {"id":"C10","owner":"WR-04","family":"transfer_window","class":"source-derived","evidence":["E7"],"stimulus":{"channel":1,"file_bytes_hex":"00 41 42 43 FF","range_request_body_hex":"01 01 00 00 00 00 01 00 00 04","negotiated_payload_size":3},"expect":{"reply_bodies_hex":["81 01 00 00 00 00 01 41 42 43","81 01 00 00 00 00 04 FF"],"outer_kind":161,"outer_body_crc":0,"header_crc_required":true}},
+    {"id":"C11","owner":"WR-04","family":"transfer_finish_config","class":"source-derived","evidence":["E7"],"stimulus":{"finish":{"url":"/v1/filetransfer/finish","data":{"channel":1,"code":0}},"next_request":{"method":"PUT","url":"/v1/processing/upload/config","params":{"gcodeType":"combine","fileType":"normal","operate":"normal"},"data":{}}},"expect":{"config_only_after_finish_code_zero":true,"finish_is_peer_originated":true,"config_reply_does_not_mean_started":true}},
+    {"id":"C12","owner":"WR-04","family":"wait_start_finish","class":"modelled","evidence":["E8","E13"],"stimulus":{"after_config":"WORK_PREPARED synthetic projection","advance_virtual_ms":120000,"operator":["press_start","advance_to_completion"]},"expect":{"during_wait":"prepared_not_running","software_start_request_count":0,"after_button":"working","after_completion":"finished","status_tokens":["WORK_PREPARED","WORK_STARTED","WORK_FINISHED"],"event_transport_shape":"synthetic_not_firmware_observed"}},
+    {"id":"C13","owner":"WR-04","family":"pause_stop","class":"source-derived","evidence":["E8"],"stimulus":{"requests":[{"method":"PUT","url":"/v1/processing/state","params":{"action":"pause"}},{"method":"PUT","url":"/v1/processing/state","params":{"action":"stop"}}]},"expect":{"pause_status_token":"WORK_PAUSED","stop_status_token":"WORK_STOPED","route_reply_only":"command_ack_not_confirmed_machine_state"}},
+    {"id":"C14","owner":"WR-04","family":"refusal_fault","class":"modelled","evidence":["E8"],"stimulus":{"operator":{"set_interlock":"open","press_start":true}},"expect":{"start":"refused","machine_state":"prepared","fault_exposed":true,"laser_state":"off"}},
+    {"id":"C15","owner":"WR-04","family":"transfer_abort","class":"source-derived","evidence":["E7"],"stimulus":{"request":{"method":"PUT","url":"/v1/filetransfer/finish","data":{"code":-9,"message":"File transfer aborted","channel":1}}},"expect":{"transfer_task":"aborted","processing_stop":"separate_action","no_upload_config":true}},
+    {"id":"C16","owner":"WR-04","family":"disconnect_unknown","class":"modelled","evidence":["E7","E8"],"stimulus":{"phase":"config request in flight","fault":"disconnect before correlated response"},"expect":{"job_outcome":"unknown","automatic_resend":false,"new_epoch_required":true,"local_preview_not_machine_idle_proof":true}},
+    {"id":"C17","owner":"WR-04","family":"event_budget","class":"modelled","evidence":["E15"],"stimulus":{"prepared_wait_ms":120000,"file_heartbeat_period_ms":5000,"status_events":240,"operator_press_start_after_wait":true},"expect":{"session_survives":true,"start_receivable":true,"completion_receivable":true,"old_finite_event_budget_mutant":"fail"}}
+  ],
+  "required_mutations": [
+    {"id":"M01","base":"C02","change":"response transactionId 7 -> 8","must_detect":"pending not completed"},
+    {"id":"M02","base":"C05","change":"position 52.5 mm -> 52.5 inches","must_detect":"unit mismatch"},
+    {"id":"M03","base":"C10","change":"BE40 absolute offset 1 -> 4 in first chunk","must_detect":"window coverage/order mismatch"},
+    {"id":"M04","base":"C11","change":"send config before peer finish","must_detect":"invalid sequence"},
+    {"id":"M05","base":"C17","change":"terminate after a finite number of idle events/heartbeats","must_detect":"sustained wait failure"},
+    {"id":"M06","base":"C13","change":"treat command ack as confirmed stopped state","must_detect":"state assertion failure"}
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "spec": "PROTO-001 draft",
+  "provenance": "Generated from original invented SYN/ALT opaque headers and synthetic bodies; no capture bytes, vendor assets, secrets, or vendor source used. Not known wire-valid; never replay.",
+  "fixtures": [
+    {
+      "file": "valid-empty-object.bin",
+      "bytes": 12,
+      "sha256": "b1798a596e2afc2e13312cfe3f73fdf3b468ba4341f05e9f7fe9b86c603511cb",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 2,
+        "observedTailBytes": 2,
+        "bodyClass": "json_object"
+      }
+    },
+    {
+      "file": "valid-small-object.bin",
+      "bytes": 41,
+      "sha256": "f6d9c6329744b00f32cb1dc14e64f186b16d4f86679b5e5e19e1355b8e4fbeb6",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 31,
+        "observedTailBytes": 31,
+        "bodyClass": "json_object"
+      }
+    },
+    {
+      "file": "valid-unicode-object.bin",
+      "bytes": 24,
+      "sha256": "a9965dc59109ae11a369e6fac5114d8dd36b5f90bf79f068bf1b32e3941cccba",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 14,
+        "observedTailBytes": 14,
+        "bodyClass": "json_object"
+      }
+    },
+    {
+      "file": "valid-nonjson-binary.bin",
+      "bytes": 13,
+      "sha256": "29ac0d999d579255cb4eeadd886042b63c870c605538ce3530682924afa24a1f",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 3,
+        "observedTailBytes": 3,
+        "bodyClass": "invalid_utf8"
+      }
+    },
+    {
+      "file": "short-prefix.bin",
+      "bytes": 9,
+      "sha256": "8ee66f2ec3af8a9e585f9a29b3cfe607c5137bbb371f72de9451a2a8823b70f6",
+      "expected": {
+        "envelopeStatus": "too_short",
+        "declaredBodyBytes": null,
+        "observedTailBytes": null,
+        "bodyClass": "not_attempted"
+      }
+    },
+    {
+      "file": "declared-too-long.bin",
+      "bytes": 12,
+      "sha256": "f3b436107adc67e61e5479e1186d7b22e68ec727b51c5952e19f52a3f3ac9cc5",
+      "expected": {
+        "envelopeStatus": "length_mismatch_truncated",
+        "declaredBodyBytes": 5,
+        "observedTailBytes": 2,
+        "bodyClass": "not_attempted"
+      }
+    },
+    {
+      "file": "extra-trailing.bin",
+      "bytes": 13,
+      "sha256": "4e6732e009fa9501fb89d1c25d37ac41d82202f7cc0d20a9da13c82f92eb0e0b",
+      "expected": {
+        "envelopeStatus": "length_mismatch_extra",
+        "declaredBodyBytes": 2,
+        "observedTailBytes": 3,
+        "bodyClass": "not_attempted"
+      }
+    },
+    {
+      "file": "malformed-utf8.bin",
+      "bytes": 22,
+      "sha256": "77f2a8928e5cea7fc79deba553eb65216890353ee49a12a96f903545c0ffde75",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 12,
+        "observedTailBytes": 12,
+        "bodyClass": "invalid_utf8"
+      }
+    },
+    {
+      "file": "malformed-json.bin",
+      "bytes": 16,
+      "sha256": "e4a613550e695d4cfd1735d41491eb8bc79bd64883b0291f54882bc61b904778",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 6,
+        "observedTailBytes": 6,
+        "bodyClass": "invalid_json"
+      }
+    },
+    {
+      "file": "changed-opaque-header.bin",
+      "bytes": 12,
+      "sha256": "f5c5db2e0849d3b48fdf485cb69a52806dcce09f8cd47b422bce9eae6bf43391",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 2,
+        "observedTailBytes": 2,
+        "bodyClass": "json_object"
+      }
+    },
+    {
+      "file": "valid-json-array.bin",
+      "bytes": 12,
+      "sha256": "9abf287c6f303bee05f385f1e8ff0e6b66c2e17e080767c639c900b71710a863",
+      "expected": {
+        "envelopeStatus": "match",
+        "declaredBodyBytes": 2,
+        "observedTailBytes": 2,
+        "bodyClass": "valid_json_non_object"
+      }
+    },
+    {
+      "file": "oversize-input.bin",
+      "bytes": 65546,
+      "sha256": "8ad80699c456c25190f69a055d82beb1d490729021eaba890f6712bfa6d92673",
+      "expected": {
+        "envelopeStatus": "input_too_large",
+        "declaredBodyBytes": null,
+        "observedTailBytes": null,
+        "bodyClass": "not_attempted"
+      }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+# Summary
+{
+  "output_scope": {"canvas":"primary","target":"project_primary","mode":"laser_plane"},
+  "context": {
+    "profile": "m1_ultra20_w_neutral_offline",
+    "material_category": "wood",
+    "translation": {"x_offset_mm":0.0,"y_offset_mm":0.0,"provenance":"document_coordinates"},
+    "manual_distance_mm": 10.0
+  },
+  "object_count": 9,
+  "object_pass_count": 9,
+  "ordered_object_ids": [1,2,3,4,5,6,7,8,9],
+  "vector_execution_count": 0,
+  "fill_count": 0,
+  "processing_length_mm": 359.1077851278302,
+  "ordering": "stable_layer_priority",
+  "vector_plan_qualification": "explicit_legacy",
+  "repeat_order": "object_contiguous_same_direction",
+  "max_curve_deviation_mm": 0.0007536958057601513,
+  "gcode_bytes": 141017,
+  "gcode_sha256": "1cf3e7f03bdc31bf9a96f9b0d1f95fd8c091880c9ec52a17a890a67f9f404b93",
+  "machine_sequence_verified": false,
+  "device_acceptance_verified": false
+}
+
+# G-code (8445 lines)
+# M1 LITE HEAD
+G0 F9600
+M4 S0
+M19 S1
+M18 S0
+G90
+G0 Z0
+
+# M1 LITE LASER VECTOR START
+# gc={}
+G198 P84 "M9033 V75"
+G198 P85 "M9401 D2 V500"
+M9064 B3
+G198 P70 "M9064 B3"
+G198 P78 "M9064 B3"
+M9039 C2
+G198 P69 "M9039 C2"
+G198 P76 "M9039 V50"
+G198 P76 "M9043 H11 I11 J11 K11 L11 M11"
+
+
+M4010 S1
+M204 V0
+
+
+# blockConfig={"powerFactor":0.5,"offset":{"x":0,"y":0},"useOffset":true}
+G0X33Y47
+G0Z10.000
+G0X33Y47
+G1X33Y47.018S500F4500
+G1X33Y47.037
+G1X32.999Y47.055
+G1X32.999Y47.074
+G1X32.999Y47.092
+G1X32.998Y47.11
+G1X32.997Y47.129
+G1X32.996Y47.147
+G1X32.995Y47.166
+G1X32.994Y47.184
+G1X32.993Y47.202
+G1X32.992Y47.221
+G1X32.99Y47.239
+G1X32.989Y47.257
+G1X32.987Y47.276
+G1X32.986Y47.294
+G1X32.984Y47.312
+G1X32.982Y47.331
+G1X32.98Y47.349
+G1X32.977Y47.367
+G1X32.975Y47.385
+G1X32.973Y47.404
+G1X32.97Y47.422
+G1X32.968Y47.44
+G1X32.965Y47.458
+G1X32.962Y47.477
+G1X32.959Y47.495
+G1X32.956Y47.513
+G1X32.953Y47.531
+G1X32.949Y47.549
+G1X32.946Y47.567
+G1X32.942Y47.585
+G1X32.939Y47.603
+G1X32.935Y47.621
+G1X32.931Y47.639
+G1X32.927Y47.657
+G1X32.923Y47.675
+G1X32.919Y47.693
+G1X32.915Y47.711
+G1X32.91Y47.729
+G1X32.906Y47.747
+G1X32.901Y47.765
+G1X32.896Y47.782
+G1X32.891Y47.8
+G1X32.886Y47.818
+G1X32.881Y47.836
+G1X32.876Y47.853
+G1X32.871Y47.871
+G1X32.865Y47.888
+G1X32.86Y47.906
+G1X32.854Y47.924
+... 8345 lines omitted ...
+G1X35Y20
+G1X65Y20
+# motion_end
+# M1 LITE LASER VECTOR TAIL
+# blockConfig={"useOffset":false}
+M4021 S1
+# M1 LITE TAIL
+G90
+G0 S0
+M3 S0
+G0 F10000
+G1 F10000
+G0 Z0
+G0 U0
+G0 W0
+G0 X0 Y0
+G4 P0.1
+M109 S0
+M6

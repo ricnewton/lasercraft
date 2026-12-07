@@ -1,0 +1,42 @@
+{
+  "element": {
+    "x": 147.178,
+    "y": 147.883,
+    "width": 60,
+    "height": 45,
+    "cWidth": 10.000002,
+    "cHeight": 7.500006,
+    "power": 10,
+    "speed": 4800,
+    "repeat": 2,
+    "overDist": 10,
+    "z": 10,
+    "dpi": [
+      152.4,
+      152.4
+    ]
+  },
+  "params": {
+    "transform": [
+      {
+        "originalKey": "P1",
+        "targetKey": "X",
+        "factor": 1,
+        "offset": 29
+      },
+      {
+        "originalKey": "P2",
+        "targetKey": "Y",
+        "factor": 1,
+        "offset": 0
+      }
+    ],
+    "focalLen": 10
+  },
+  "source_mm": [
+    10,
+    7.5
+  ],
+  "source_rgba_sha256": "ef3929bd4d191366b1313b495938c530749cb21a7257847f6686ddfd0821036c",
+  "derived_png_sha256": "38dbf01d2de1658c001c5cceb496f0bd459231e1ed523efa0290330f61c07d1c"
+}

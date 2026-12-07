@@ -1,0 +1,369 @@
+{
+  "provenance": {
+    "app_version": "lasercraft-starter-materials-1",
+    "extension_version": "none",
+    "started_at_utc": "2026-12-05T00:00:00Z",
+    "finished_at_utc": "2026-12-05T00:00:00Z",
+    "list_url": "lasercraft:assets/materials/starter-m1-ultra-20w.json",
+    "detail_url_template": "lasercraft:assets/materials/starter-m1-ultra-20w.json#{id}",
+    "request": {
+      "scope": "starter_materials",
+      "device": "ZH009",
+      "powers": [
+        "20"
+      ],
+      "processingModes": [
+        "LASER_PLANE"
+      ],
+      "sources": {
+        "1137": "xTool material API record captured 2026-10-10T15:58:55Z (Studio 1.9.11); copied unchanged from tests/fixtures/material-context/birch1137.json",
+        "900001": "Estimated by Lasercraft, not from xTool or a test burn. Score and Fill copy the 3mm birch 20 W recipe; Cut is birch 90% 6 mm/s raised to 100% 4 mm/s for denser MDF. Run a test grid first.",
+        "900002": "Estimated by Lasercraft, not from xTool or a test burn. Black acrylic only: a blue diode does not cut clear acrylic. Run a test grid first.",
+        "900003": "Estimated by Lasercraft, not from xTool or a test burn. Thin card burns easily: low power, faster cut. Run a test grid first."
+      }
+    },
+    "source_manifest_sha256": "879c0c88523146596c45f2f69e25cbc2c57598731892c2da7ff7e80c53c1d389",
+    "material_count": 4,
+    "recipe_count": 19,
+    "complete_for_query": true
+  },
+  "materials": [
+    {"id":1137,"raw_detail":{"annotations":null,"ap2miniPurifierGear":0,"backpackPurifierGear":100,"categoryCode":"Wood","categoryName":"Wood","channel":"xtool","code":"P5020104","color":"","createdAt":1706264772,"createdBy":28742,"deletedAt":null,"diameter":0,"fanGear":3,"flexibility":"rigid","glbModel":null,"height":0,"id":1137,"images":["https://image-res.xtool.com/resource/static/xtool/mt/material/0712/P5020104.png"],"isCreator":false,"isDangerous":true,"isHandle":false,"isMirror":false,"length":300,"machineParas":[{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":null,"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087242,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"10"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/d06682fa-1d51-403d-a7a8-4cb42acab5b4/Birch%20plywood%20xTool%20M1Ultra-10W%20(2).jpg","list":[{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":150},"point":[52,57,67,68.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":150},"point":[70,57,85,68.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":150},"point":[88,57,103,68.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":150},"point":[106,57,121,68.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":150},"point":[124,57,139,68.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":125},"point":[52,71.5,67,83]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":125},"point":[70,71.5,85,83]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":125},"point":[88,71.5,103,83]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":125},"point":[106,71.5,121,83]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":125},"point":[124,71.5,139,83]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":100},"point":[52,86,67,97.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":100},"point":[70,86,85,97.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":100},"point":[88,86,103,97.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":100},"point":[106,86,121,97.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":100},"point":[124,86,139,97.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":75},"point":[52,100.5,67,112]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":75},"point":[70,100.5,85,112]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":75},"point":[88,100.5,103,112]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":75},"point":[106,100.5,121,112]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":75},"point":[124,100.5,139,112]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":50},"point":[52,115,67,126.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":50},"point":[70,115,85,126.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":50},"point":[88,115,103,126.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":50},"point":[106,115,121,126.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":50},"point":[124,115,139,126.5]}]},"minPower":0,"name":"","planType":null,"power":70,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"VECTOR_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":75,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":{"code":"100","id":38,"name":"100"},"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087243,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"10"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/9c454206-d5a7-4bef-bc54-1703517ad88d/Birch%20plywood%20xTool%20M1Ultra-10W.jpg","list":[{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":300},"point":[52,57,67,68.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":300},"point":[70,57,85,68.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":300},"point":[88,57,103,68.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":300},"point":[106,57,121,68.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":300},"point":[124,57,139,68.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":250},"point":[52,71.5,67,83]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":250},"point":[70,71.5,85,83]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":250},"point":[88,71.5,103,83]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":250},"point":[106,71.5,121,83]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":250},"point":[124,71.5,139,83]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":200},"point":[52,86,67,97.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":200},"point":[70,86,85,97.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":200},"point":[88,86,103,97.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":200},"point":[106,86,121,97.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":200},"point":[124,86,139,97.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":150},"point":[52,100.5,67,112]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":150},"point":[70,100.5,85,112]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":150},"point":[88,100.5,103,112]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":150},"point":[106,100.5,121,112]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":150},"point":[124,100.5,139,112]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":100},"point":[52,115,67,126.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":100},"point":[70,115,85,126.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":100},"point":[88,115,103,126.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":100},"point":[106,115,121,126.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":100},"point":[124,115,139,126.5]}]},"minPower":0,"name":"","planType":null,"power":80,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"FILL_VECTOR_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":200,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":{"code":"grayscale","id":46,"name":"Grayscale"},"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":{"code":"100","id":38,"name":"100"},"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087244,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"10"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://image-res.xtool.com/resource/xtool/xcs-cms/materials/33c7ba73-5fb7-4c2d-a86c-8bfc936ee277/Birch%20plywood%20xTool-M1Ultra-10W-58%25-200mms-100%E7%BA%BF-%E7%81%B0%E5%BA%A6.jpg","list":null},"minPower":0,"name":"","planType":null,"power":58,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"BITMAP_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":200,"supportMatrix":false,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":null,"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087245,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"20"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/8a118126-a874-44c9-98aa-f5d90b091602/Birch%20plywood%20xTool%20M1Ultra-20W%20(2).jpg","list":[{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":150},"point":[49.21,55.12,64.78,67.43]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":150},"point":[67.69,54.9,83.87,67.43]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":150},"point":[86.55,55.06,102.41,67.43]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":150},"point":[105.22,55.05,121.04,67.32]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":150},"point":[123.77,54.93,139.83,67.33]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":125},"point":[49.23,69.7,64.92,82.26]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":125},"point":[67.61,69.95,83.68,82.41]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":125},"point":[86.38,69.93,102.53,82.24]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":125},"point":[105.07,69.91,121.2,82.43]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":125},"point":[123.85,69.91,139.88,82.32]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":100},"point":[48.71,84.76,65.18,97.43]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":100},"point":[67.83,84.97,83.62,97.41]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":100},"point":[86.45,84.89,102.54,97.46]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":100},"point":[105.07,84.95,121.22,97.49]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":100},"point":[123.87,84.94,139.97,97.47]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":75},"point":[49.18,100.11,64.95,112.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":75},"point":[67.67,99.89,83.74,112.57]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":75},"point":[86.59,100.11,102.4,112.52]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":75},"point":[105.33,100.09,121.22,112.58]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":75},"point":[123.97,100.08,139.94,112.36]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":50},"point":[49.07,115.04,65.04,127.58]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":50},"point":[67.43,114.95,83.84,127.55]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":50},"point":[86.37,114.94,102.63,127.55]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":50},"point":[105.16,115.04,121.24,127.67]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":50},"point":[123.87,114.87,140,127.51]}]},"minPower":0,"name":"","planType":null,"power":50,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"VECTOR_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":75,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":{"code":"100","id":38,"name":"100"},"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087246,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"20"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/f2d7d1ec-1332-49d2-81f8-9f0ec13f6a0d/Birch%20plywood%20xTool%20M1Ultra-20W.jpg","list":[{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":300},"point":[52,61,67,72.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":300},"point":[70,61,85,72.5]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":300},"point":[88,61,103,72.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":300},"point":[106,61,121,72.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":300},"point":[124,61,139,72.5]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":250},"point":[52,75.5,67,87]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":250},"point":[70,75.5,85,87]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":250},"point":[88,75.5,103,87]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":250},"point":[106,75.5,121,87]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":250},"point":[124,75.5,139,87]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":200},"point":[52,90,67,101.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":200},"point":[70,90,85,101.5]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":200},"point":[88,90,103,101.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":200},"point":[106,90,121,101.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":200},"point":[124,90,139,101.5]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":150},"point":[52,104.5,67,116]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":150},"point":[70,104.5,85,116]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":150},"point":[88,104.5,103,116]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":150},"point":[106,104.5,121,116]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":150},"point":[124,104.5,139,116]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":100},"point":[52,119,67,130.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":100},"point":[70,119,85,130.5]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":100},"point":[88,119,103,130.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":100},"point":[106,119,121,130.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":100},"point":[124,119,139,130.5]}]},"minPower":0,"name":"","planType":null,"power":40,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"FILL_VECTOR_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":200,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":{"code":"grayscale","id":46,"name":"Grayscale"},"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":{"code":"100","id":38,"name":"100"},"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087247,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"20"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://image-res.xtool.com/resource/xtool/xcs-cms/materials/deba5590-9b8b-4fc7-9f15-4c121a3308f8/Birch%20plywood%20xTool-M1Ultra-20W%2030%25-200mms-100%E7%BA%BF-%E7%81%B0%E5%BA%A6.jpg","list":null},"minPower":0,"name":"","planType":null,"power":30,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"BITMAP_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":200,"supportMatrix":false,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":null,"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087248,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"20"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/31379d81-76e4-4d96-b252-f217de617204/3mm%20Birch%20Plywood%20xTool%20M1Ultra-20W.jpg","list":[{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":16},"point":[36.56,50.01,49.97,60.16]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":16},"point":[51.31,50.1,64.41,60.11]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":16},"point":[65.9,50.11,78.97,60.11]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":16},"point":[80.38,50.16,93.58,60.13]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":16},"point":[94.94,50.22,108.06,60.15]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":16},"point":[109.46,50.15,122.53,60.12]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":16},"point":[124.01,50.08,137.12,60.13]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":16},"point":[138.48,49.87,152.03,60.14]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":14},"point":[36.84,61.45,49.86,71.59]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":14},"point":[51.46,61.54,64.32,71.47]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":14},"point":[65.98,61.59,78.93,71.48]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":14},"point":[80.49,61.58,93.41,71.53]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":14},"point":[95.08,61.6,107.88,71.43]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":14},"point":[109.61,61.53,122.41,71.45]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":14},"point":[124.21,61.44,136.92,71.5]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":14},"point":[138.61,61.4,151.69,71.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":12},"point":[36.8,72.85,49.85,82.79]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":12},"point":[51.6,72.95,64.29,82.73]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":12},"point":[66.09,72.96,78.78,82.69]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":12},"point":[80.51,72.94,93.27,82.71]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":12},"point":[95.13,72.94,107.98,82.74]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":12},"point":[109.64,72.93,122.41,82.72]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":12},"point":[124.15,72.88,136.9,82.73]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":12},"point":[138.61,72.81,151.57,82.75]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":10},"point":[36.79,84.03,49.92,94.15]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":10},"point":[51.55,84.12,64.32,94.03]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":10},"point":[66.05,84.13,78.84,94.03]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":10},"point":[80.51,84.15,93.33,94.08]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":10},"point":[95.15,84.12,107.95,94.02]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":10},"point":[109.62,84.06,122.35,94.05]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":10},"point":[124.19,84.1,136.9,94.01]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":10},"point":[138.53,83.97,151.49,94.09]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":8},"point":[36.97,95.41,49.85,105.36]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":8},"point":[51.66,95.49,64.3,105.29]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":8},"point":[66.2,95.52,78.85,105.22]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":8},"point":[80.69,95.55,93.34,105.2]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":8},"point":[95.24,95.55,107.82,105.14]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":8},"point":[109.57,95.51,122.36,105.22]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":8},"point":[124.29,95.59,136.87,105.18]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":8},"point":[138.55,95.53,151.42,105.25]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":6},"point":[36.93,106.84,49.92,116.69]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":6},"point":[51.56,106.86,64.39,116.56]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":6},"point":[66.12,106.84,78.88,116.6]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":6},"point":[80.68,106.89,93.31,116.4]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":6},"point":[95.23,106.87,107.81,116.37]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":6},"point":[109.65,106.91,122.33,116.37]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":6},"point":[124.25,106.81,136.85,116.34]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":6},"point":[138.63,106.68,151.43,116.48]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":4},"point":[36.72,117.9,49.99,128.03]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":4},"point":[51.49,118.07,64.27,127.85]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":4},"point":[66.03,118.13,78.78,127.79]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":4},"point":[80.52,118.17,93.27,127.82]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":4},"point":[95.08,118.09,107.66,127.78]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":4},"point":[109.4,118.11,122.2,127.79]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":4},"point":[123.98,118.1,136.72,127.74]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":4},"point":[138.55,118.09,151.35,127.77]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":2},"point":[36.7,129.15,49.9,139.16]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":2},"point":[51.41,129.22,64.28,139.12]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":2},"point":[65.85,129.25,78.73,139.11]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":2},"point":[80.42,129.3,93.3,139.05]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":2},"point":[94.88,129.3,107.74,139.07]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":2},"point":[109.32,129.2,122.39,139.07]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":2},"point":[123.78,129.12,136.83,139.04]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":2},"point":[138.33,129.08,151.58,139.11]}]},"minPower":0,"name":"","planType":null,"power":90,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"VECTOR_CUTTING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":6,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":null,"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087255,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"10"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/dec9b1a7-5d1c-4374-a726-42c6401c840b/3mm%20Birch%20plywood%20xTool%20M1Ultra-10W.jpg","list":[{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":8},"point":[67.26,74.21,85.19,87.73]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":8},"point":[86.97,74.1,104.77,87.77]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":8},"point":[106.58,74.18,124.21,87.8]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":6},"point":[67.3,89.52,85.04,102.81]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":6},"point":[87.05,89.44,104.7,102.88]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":6},"point":[106.6,89.39,124.07,102.8]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":4},"point":[67.33,104.61,84.9,118.34]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":4},"point":[86.78,104.66,104.66,118.25]},{"data":{"colKey":"speed","power":100,"rowKey":"power","speed":4},"point":[106.4,104.71,124.48,118.18]}]},"minPower":0,"name":"","planType":null,"power":90,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"LASER_PLANE"},"processingType":{"code":"VECTOR_CUTTING"},"reliefCleanUp":false,"repeat":2,"rotaryAttachmentType":"","sliceNumber":0,"speed":4,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":{"code":"100","id":38,"name":"100"},"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087243,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"10"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/9c454206-d5a7-4bef-bc54-1703517ad88d/Birch%20plywood%20xTool%20M1Ultra-10W.jpg","list":[{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":300},"point":[52,57,67,68.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":300},"point":[70,57,85,68.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":300},"point":[88,57,103,68.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":300},"point":[106,57,121,68.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":300},"point":[124,57,139,68.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":250},"point":[52,71.5,67,83]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":250},"point":[70,71.5,85,83]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":250},"point":[88,71.5,103,83]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":250},"point":[106,71.5,121,83]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":250},"point":[124,71.5,139,83]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":200},"point":[52,86,67,97.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":200},"point":[70,86,85,97.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":200},"point":[88,86,103,97.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":200},"point":[106,86,121,97.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":200},"point":[124,86,139,97.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":150},"point":[52,100.5,67,112]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":150},"point":[70,100.5,85,112]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":150},"point":[88,100.5,103,112]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":150},"point":[106,100.5,121,112]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":150},"point":[124,100.5,139,112]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":100},"point":[52,115,67,126.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":100},"point":[70,115,85,126.5]},{"data":{"colKey":"speed","power":70,"rowKey":"power","speed":100},"point":[88,115,103,126.5]},{"data":{"colKey":"speed","power":80,"rowKey":"power","speed":100},"point":[106,115,121,126.5]},{"data":{"colKey":"speed","power":90,"rowKey":"power","speed":100},"point":[124,115,139,126.5]}]},"minPower":0,"name":"","planType":null,"power":80,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"RELIEF_PROCESS"},"processingType":{"code":"FILL_VECTOR_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":200,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0},{"associationDeviceCodes":null,"bitmapEngraveMode":"","bitmapMode":null,"bladeType":null,"brushValue":0,"colorDensity":0,"colorIntensity":0,"cutPressure":0,"cutValue":0,"cuttingDrop":false,"cuttingDropValue":0,"density":{"code":"100","id":38,"name":"100"},"deviceMode":{"code":"ZH009"},"dotTime":0,"dpi":0,"frequency":0,"id":1087246,"isCreator":false,"isDefault":false,"isPrintTexture":false,"laserPower":{"code":"20"},"laserSource":{"code":"blue"},"materialId":1137,"matrixInfo":{"image":"https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/f2d7d1ec-1332-49d2-81f8-9f0ec13f6a0d/Birch%20plywood%20xTool%20M1Ultra-20W.jpg","list":[{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":300},"point":[52,61,67,72.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":300},"point":[70,61,85,72.5]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":300},"point":[88,61,103,72.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":300},"point":[106,61,121,72.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":300},"point":[124,61,139,72.5]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":250},"point":[52,75.5,67,87]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":250},"point":[70,75.5,85,87]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":250},"point":[88,75.5,103,87]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":250},"point":[106,75.5,121,87]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":250},"point":[124,75.5,139,87]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":200},"point":[52,90,67,101.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":200},"point":[70,90,85,101.5]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":200},"point":[88,90,103,101.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":200},"point":[106,90,121,101.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":200},"point":[124,90,139,101.5]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":150},"point":[52,104.5,67,116]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":150},"point":[70,104.5,85,116]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":150},"point":[88,104.5,103,116]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":150},"point":[106,104.5,121,116]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":150},"point":[124,104.5,139,116]},{"data":{"colKey":"speed","power":20,"rowKey":"power","speed":100},"point":[52,119,67,130.5]},{"data":{"colKey":"speed","power":30,"rowKey":"power","speed":100},"point":[70,119,85,130.5]},{"data":{"colKey":"speed","power":40,"rowKey":"power","speed":100},"point":[88,119,103,130.5]},{"data":{"colKey":"speed","power":50,"rowKey":"power","speed":100},"point":[106,119,121,130.5]},{"data":{"colKey":"speed","power":60,"rowKey":"power","speed":100},"point":[124,119,139,130.5]}]},"minPower":0,"name":"","planType":null,"power":40,"powerCutoffType":"FOLLOW_ACTUALLY_POWER","processAngle":0,"processHead":{"code":"LASER"},"processingMode":{"code":"RELIEF_PROCESS"},"processingType":{"code":"FILL_VECTOR_ENGRAVING"},"reliefCleanUp":false,"repeat":1,"rotaryAttachmentType":"","sliceNumber":0,"speed":200,"supportMatrix":true,"supportWhiteModel":false,"zAxisMove":false,"zDecline":0,"zLayers":0}],"matrixUpdatedAt":0,"name":{"cs":"3mm březová překližka","de":"3mm Birken-Sperrholz","en":"1/8\"(3mm) Birch Plywood","es":"Contrachapado de abeto de 3mm","fr":"3mm Birkenspeicherbois","id":"Kayu lapis birch 1/8\" (3 mm)","it":"Plywood di betulla da 3mm","ja":"3mmバーチ合板","ko":"3mm 자작나무 합판","pl":"Sklejka brzozowa 3mm","ru":"Березовая фанера 3мм","sl":"3mm breza vezanega lesa","uk":"Березова фанера 3мм","vi":"Ván ép birch 1/8\" (3 mm)","zh":"3mm桦木胶合板","zh-hant":"3mm桦木胶合板"},"precautionCodes":["FLAMMABLE","TURN_ON_AIR_PUMP","ODOR_PROTECTION"],"purifierGear":4,"purifierV3Gear":50,"ra2Model":null,"ra3Model":null,"renderPara":{"distMaterialOpts":{"metalness":0.05,"roughness":0.9},"materialOpts":{"metalness":0.1,"roughness":0.7}},"reverseColor":false,"saleUrl":"https://www.xtool.com/search?type=product,page,article&q=1%2F8%22%283mm%29+Birch+Plywood","secondCategoryCode":"PLYWOOD","secondCategoryName":"Plywood","status":"published","thickness":3,"typeName":"Raw","updatedAt":1783073597,"updatedBy":28742,"weight":1250,"width":300,"xcode":"PL003-01","xcsUsed":["glbModel","deviceDynamicFields","purifierV3Gear","backpackPurifierGear","ap2miniPurifierGear","axis_y_transmission_ratio_roll_material"]},"raw_list":{"brandSupplier":"","categoryCode":"Wood","categoryName":"Wood","categoryNameMulti":null,"channel":"xtool","color":"","effectImages":["https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/e7b3153b-9652-42ab-b96f-c39063fd1418/.jpg","https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/e00cf27d-d4ef-4575-855e-0bb728a822c2/.jpg","https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/5b09cfd2-5c99-40f2-934d-7277217ed012/.jpg","https://storage-us.atomm.com/resource/xtool/xcs-cms/materials/b69e53fb-fad2-4505-b58e-f2c0c00e2fd2/.jpg"],"hasRecommendParams":true,"id":1137,"images":["https://image-res.xtool.com/resource/static/xtool/mt/material/0712/P5020104.png"],"isDangerous":true,"isMirror":false,"lastUseAt":0,"name":{"cs":"3mm březová překližka","de":"3mm Birken-Sperrholz","en":"1/8\"(3mm) Birch Plywood","es":"Contrachapado de abeto de 3mm","fr":"3mm Birkenspeicherbois","id":"Kayu lapis birch 1/8\" (3 mm)","it":"Plywood di betulla da 3mm","ja":"3mmバーチ合板","ko":"3mm 자작나무 합판","pl":"Sklejka brzozowa 3mm","ru":"Березовая фанера 3мм","sl":"3mm breza vezanega lesa","uk":"Березова фанера 3мм","vi":"Ván ép birch 1/8\" (3 mm)","zh":"3mm桦木胶合板","zh-hant":"3mm桦木胶合板"},"precautionCodes":["FLAMMABLE","TURN_ON_AIR_PUMP","ODOR_PROTECTION"],"processEffectImages":[],"relatedUserMaterialId":0,"remark":"","reverseColor":false,"saleUrl":"https://www.xtool.com/search?type=product,page,article&q=1%2F8%22%283mm%29+Birch+Plywood","secondCategoryCode":"PLYWOOD","secondCategoryNameMulti":null,"status":"","supportProcessHeads":["LASER"],"supportProcessingModes":["LASER_PLANE","RELIEF_PROCESS"],"thickness":null,"typeName":"Raw","xtoolCode":""},"source_detail_sha256":"927f033760fc5979f597e17e6d0e8582d715058a1a8b365aff97245ae312d10a","source_list_sha256":"7dafb10ae417c413efbbd08702488c25c7eb68b4d97c4556ffbc5a2b7bff335e"},
+    {
+      "id": 900001,
+      "raw_list": {
+        "categoryCode": "Wood",
+        "channel": "lasercraft",
+        "id": 900001,
+        "name": {
+          "en": "1/8\"(3mm) MDF (estimated settings)"
+        },
+        "thickness": 3
+      },
+      "raw_detail": {
+        "categoryCode": "Wood",
+        "channel": "lasercraft",
+        "id": 900001,
+        "machineParas": [
+          {
+            "density": null,
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900011,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900001,
+            "planType": null,
+            "power": 50,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "VECTOR_ENGRAVING"
+            },
+            "repeat": 1,
+            "speed": 75
+          },
+          {
+            "density": {
+              "code": "100",
+              "name": "100"
+            },
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900012,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900001,
+            "planType": null,
+            "power": 40,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "FILL_VECTOR_ENGRAVING"
+            },
+            "repeat": 1,
+            "speed": 200
+          },
+          {
+            "density": null,
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900013,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900001,
+            "planType": null,
+            "power": 100,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "VECTOR_CUTTING"
+            },
+            "repeat": 1,
+            "speed": 4
+          }
+        ],
+        "name": {
+          "en": "1/8\"(3mm) MDF (estimated settings)"
+        },
+        "thickness": 3
+      },
+      "source_list_sha256": "c13b1c6c41bb1ca3dda3e0800e369645ebb1e2e7b31640190fa3feec061d44da",
+      "source_detail_sha256": "0f95e65f2c8df8a2877e4929efeb3aa799d13193dd6ad5986f824f207d09517e"
+    },
+    {
+      "id": 900002,
+      "raw_list": {
+        "categoryCode": "Acrylic",
+        "channel": "lasercraft",
+        "id": 900002,
+        "name": {
+          "en": "1/8\"(3mm) Black Acrylic (estimated settings)"
+        },
+        "thickness": 3
+      },
+      "raw_detail": {
+        "categoryCode": "Acrylic",
+        "channel": "lasercraft",
+        "id": 900002,
+        "machineParas": [
+          {
+            "density": null,
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900021,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900002,
+            "planType": null,
+            "power": 30,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "VECTOR_ENGRAVING"
+            },
+            "repeat": 1,
+            "speed": 75
+          },
+          {
+            "density": {
+              "code": "100",
+              "name": "100"
+            },
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900022,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900002,
+            "planType": null,
+            "power": 30,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "FILL_VECTOR_ENGRAVING"
+            },
+            "repeat": 1,
+            "speed": 200
+          },
+          {
+            "density": null,
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900023,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900002,
+            "planType": null,
+            "power": 100,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "VECTOR_CUTTING"
+            },
+            "repeat": 1,
+            "speed": 4
+          }
+        ],
+        "name": {
+          "en": "1/8\"(3mm) Black Acrylic (estimated settings)"
+        },
+        "thickness": 3
+      },
+      "source_list_sha256": "538ff90c3c0f02f1c20b9318e01df95cf0b970ea043e0f424839c1ce7bdbcb59",
+      "source_detail_sha256": "1a917a77ad2538a74c113bde829abe191d32cd8750902f2dcada576747140694"
+    },
+    {
+      "id": 900003,
+      "raw_list": {
+        "categoryCode": "Paper",
+        "channel": "lasercraft",
+        "id": 900003,
+        "name": {
+          "en": "Card, 300 g/m² (estimated settings)"
+        },
+        "thickness": 0.4
+      },
+      "raw_detail": {
+        "categoryCode": "Paper",
+        "channel": "lasercraft",
+        "id": 900003,
+        "machineParas": [
+          {
+            "density": null,
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900031,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900003,
+            "planType": null,
+            "power": 10,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "VECTOR_ENGRAVING"
+            },
+            "repeat": 1,
+            "speed": 100
+          },
+          {
+            "density": {
+              "code": "100",
+              "name": "100"
+            },
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900032,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900003,
+            "planType": null,
+            "power": 15,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "FILL_VECTOR_ENGRAVING"
+            },
+            "repeat": 1,
+            "speed": 200
+          },
+          {
+            "density": null,
+            "deviceMode": {
+              "code": "ZH009"
+            },
+            "id": 900033,
+            "isDefault": false,
+            "laserPower": {
+              "code": "20"
+            },
+            "laserSource": {
+              "code": "blue"
+            },
+            "materialId": 900003,
+            "planType": null,
+            "power": 30,
+            "processHead": {
+              "code": "LASER"
+            },
+            "processingMode": {
+              "code": "LASER_PLANE"
+            },
+            "processingType": {
+              "code": "VECTOR_CUTTING"
+            },
+            "repeat": 1,
+            "speed": 20
+          }
+        ],
+        "name": {
+          "en": "Card, 300 g/m² (estimated settings)"
+        },
+        "thickness": 0.4
+      },
+      "source_list_sha256": "39be3d8b4484b1edf30028594adf6fb41971c9fcdc4c732ed01211efe106c5f2",
+      "source_detail_sha256": "59b52a3cd570e5b289821e65428294c3adcb39b5714bdf837232c7dab71b0497"
+    }
+  ]
+}

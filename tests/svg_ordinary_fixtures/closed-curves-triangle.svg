@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100" fill="none" stroke="black">
+  <g transform="translate(2,3)">
+    <path d="M 10,10 C 20,0 30,0 40,10 Z M 50,50 L 60,50 L 55,60 Z"/>
+  </g>
+</svg>

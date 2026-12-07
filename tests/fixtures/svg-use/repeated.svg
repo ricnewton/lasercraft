@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100" fill="none" stroke="black">
+  <use href="#tile" x="10" y="10"/>
+  <defs><g id="tile"><rect width="3" height="4"/></g></defs>
+  <use href="#tile" x="30" y="20"/>
+  <rect x="50" y="10" width="2" height="2"/>
+</svg>

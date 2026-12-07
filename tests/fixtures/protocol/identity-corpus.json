@@ -1,0 +1,465 @@
+{
+  "schema": "lasercraft.simulator.identity-corpus.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "worker_member": ".vite/renderer/packages/shared-cdn/core/atomm-sharedworker.esm.CM8d1Iq1.js",
+    "worker_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "base_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+    "pins": [
+      {
+        "name": "shipped device metadata",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 779450,
+        "end_byte": 806712,
+        "sha256": "b3a639a06d0474526556e4e71a66a5df5db61f4166c87b8a56c69b19b1363083"
+      },
+      {
+        "name": "socket guest defaults",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 611501,
+        "end_byte": 611619,
+        "sha256": "b3a9f5dee7990578baac17f57c93022954ce2749d9f9379446e2e11cc7d918ce"
+      },
+      {
+        "name": "ParityService.execute",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 580230,
+        "end_byte": 582022,
+        "sha256": "be86bba7d3e0e76c034dff64c0630c1a41b6f9449b20dfda2b487854762188c8"
+      },
+      {
+        "name": "power normalize",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 823398,
+        "end_byte": 823862,
+        "sha256": "b9e0ffa338c97016efae2ab38c01db3d7f6a38b231a644f677d035be466411b1"
+      },
+      {
+        "name": "power helpers",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 853816,
+        "end_byte": 854046,
+        "sha256": "4cd728bebe572c0547e5df34e287465b35ffa12af24c278554fb16fe0cf4af03"
+      },
+      {
+        "name": "serial string",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 861267,
+        "end_byte": 861328,
+        "sha256": "1cbfbfd9a418ae62f99c25251b1a4fab1f68f22098631978ffcad4a5aa2c1ccf"
+      },
+      {
+        "name": "serial normalization",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 861468,
+        "end_byte": 861501,
+        "sha256": "8f433e0e7b781a6c031982ff21a319bc6be057fd6510bb09e8482baae926ff3c"
+      },
+      {
+        "name": "interface projection",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 920513,
+        "end_byte": 920865,
+        "sha256": "682056b47b870ca51a49b88f1397193544efec1cb2fd14c062de25b8ae8389c3"
+      },
+      {
+        "name": "laser-head parser",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 1339800,
+        "end_byte": 1340131,
+        "sha256": "3007a0d445b25784cb149ebd76ff93d6828c1562fe01201deda1310f6b160b75"
+      },
+      {
+        "name": "V2 requestMachineInfo",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 1341135,
+        "end_byte": 1345762,
+        "sha256": "5d555409042340f80a32215fec337e35bb06943a744b4deb634f100ae3b211cb"
+      },
+      {
+        "name": "getAccessoriesFirmware",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 1683127,
+        "end_byte": 1683401,
+        "sha256": "791ce22a68bd3105dc1280815f235bbd0cd0b34777725bce6aa31dede1b6f9a5"
+      },
+      {
+        "name": "M1 firmware content ID",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 504841,
+        "end_byte": 504884,
+        "sha256": "0a6048caaf63923fc8bc018efd28f403754669a21ea5d05b6a54ede95f4dc0b6"
+      },
+      {
+        "name": "isEmpty source predicate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 57182,
+        "end_byte": 57441,
+        "sha256": "336d6d94cf22fb494d422abbe89ad59726895c6ff85b637c1c5a1241b522decb"
+      },
+      {
+        "name": "M1 deviceInfo transform",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 186171,
+        "end_byte": 186708,
+        "sha256": "9ed3a447bbf293c5a8d5f888d361cfa39a72719df1e84600d362f811954d35ed"
+      }
+    ]
+  },
+  "scope": "source request/consumer checks with stubbed network/cache boundaries; JSON-only Object.entries/map and string-empty accessory helpers; synthetic identity and local guest admission policy",
+  "valid_guest_requests": [
+    {
+      "type": "request",
+      "method": "GET",
+      "url": "/v1/user/parity",
+      "params": {},
+      "data": {
+        "userID": "mk-guest",
+        "userKey": "bWFrZWJsb2NrLXh0b29s",
+        "timezone": "UTC",
+        "token": ""
+      }
+    },
+    {
+      "type": "request",
+      "method": "GET",
+      "url": "/v1/user/parity",
+      "params": {},
+      "data": {
+        "userID": "mk-guest",
+        "userKey": "bWFrZWJsb2NrLXh0b29s",
+        "timezone": "Europe/London",
+        "token": ""
+      }
+    },
+    {
+      "type": "request",
+      "method": "GET",
+      "url": "/v1/user/parity",
+      "params": {},
+      "data": {
+        "userID": "mk-guest",
+        "userKey": "bWFrZWJsb2NrLXh0b29s",
+        "timezone": "America/New_York",
+        "token": ""
+      }
+    },
+    {
+      "type": "request",
+      "method": "GET",
+      "url": "/v1/user/parity",
+      "params": {},
+      "data": {
+        "userID": "mk-guest",
+        "userKey": "bWFrZWJsb2NrLXh0b29s",
+        "timezone": "Etc/GMT+1",
+        "token": ""
+      }
+    },
+    {
+      "type": "request",
+      "method": "GET",
+      "url": "/v1/user/parity",
+      "params": {},
+      "data": {
+        "userID": "mk-guest",
+        "userKey": "bWFrZWJsb2NrLXh0b29s",
+        "timezone": "Asia/Kathmandu",
+        "token": ""
+      }
+    },
+    {
+      "type": "request",
+      "method": "GET",
+      "url": "/v1/user/parity",
+      "params": {},
+      "data": {
+        "userID": "mk-guest",
+        "userKey": "bWFrZWJsb2NrLXh0b29s",
+        "timezone": "",
+        "token": ""
+      }
+    }
+  ],
+  "refused_guest_requests": [
+    {
+      "id": "wrong-user",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "not-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": "UTC",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "wrong-key",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "wrong",
+          "timezone": "UTC",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "nonempty-token",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": "UTC",
+          "token": "not-a-cloud-token"
+        }
+      }
+    },
+    {
+      "id": "timezone-number",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": 123,
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "timezone-control",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": "UTC\n",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "timezone-overlong",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "timezone-object",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": {},
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "timezone-empty-component",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": "Europe//London",
+          "token": ""
+        }
+      }
+    },
+    {
+      "id": "extra-field",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": "UTC",
+          "token": "",
+          "extra": true
+        }
+      }
+    },
+    {
+      "id": "missing-token",
+      "request": {
+        "type": "request",
+        "method": "GET",
+        "url": "/v1/user/parity",
+        "params": {},
+        "data": {
+          "userID": "mk-guest",
+          "userKey": "bWFrZWJsb2NrLXh0b29s",
+          "timezone": "UTC"
+        }
+      }
+    }
+  ],
+  "head_mapping": {
+    "driving": 3,
+    "laserType": "ACTIVE_LASER",
+    "laserPower": 20,
+    "evidence": "source metadata mapping; identity value is a model projection, not captured V2 wire"
+  },
+  "machine_request": {
+    "method": "GET",
+    "url": "/v1/device/machineInfo",
+    "params": {},
+    "data": {}
+  },
+  "machine_response": {
+    "machineType": "M1 Ultra",
+    "laserPower": 20,
+    "laserType": "ACTIVE_LASER",
+    "deviceCode": "ZH009",
+    "deviceName": "Lasercraft M1 Ultra simulator",
+    "deviceId": "lasercraft-simulator",
+    "sn": "SIMULATOR-M1-ULTRA-0001",
+    "uuid": "",
+    "machineSubType": "",
+    "mac": "",
+    "ip": {
+      "wlan0-ip": "127.0.0.1",
+      "usb0-ip": "",
+      "eth0-0-ip": ""
+    },
+    "firmware": {
+      "package_version": "m1-ultra-workflow-1",
+      "version": {},
+      "buildTime": "",
+      "modules": [],
+      "accessories": {
+        "airassistV2_app": "",
+        "airassist_app": ""
+      }
+    }
+  },
+  "connection_projection": {
+    "protocolVersion": "V2",
+    "deviceCode": "ZH009",
+    "version": "m1-ultra-workflow-1",
+    "deviceSnCode": "SIMULATOR-M1-ULTRA-0001",
+    "deviceName": "Lasercraft M1 Ultra simulator",
+    "machineProfile": {
+      "machineType": "LASER",
+      "profile": {
+        "laserType": [
+          "ACTIVE_LASER"
+        ],
+        "laserPower": [
+          20
+        ]
+      }
+    },
+    "deviceId": "lasercraft-simulator",
+    "uuid": "",
+    "firmware": {
+      "buildTime": "",
+      "version": "m1-ultra-workflow-1",
+      "modules": []
+    },
+    "deviceIP": {
+      "wlan": [
+        "127.0.0.1"
+      ],
+      "usb": [],
+      "eth": []
+    },
+    "extraInfo": {
+      "machineType": "M1 Ultra",
+      "laserPower": 20,
+      "laserType": "ACTIVE_LASER",
+      "deviceCode": "ZH009",
+      "deviceName": "Lasercraft M1 Ultra simulator",
+      "deviceId": "lasercraft-simulator",
+      "sn": "SIMULATOR-M1-ULTRA-0001",
+      "uuid": "",
+      "machineSubType": "",
+      "mac": "",
+      "ip": {
+        "wlan0-ip": "127.0.0.1",
+        "usb0-ip": "",
+        "eth0-0-ip": ""
+      },
+      "firmware": {
+        "package_version": "m1-ultra-workflow-1",
+        "version": {},
+        "buildTime": "",
+        "modules": [],
+        "accessories": {
+          "airassistV2_app": "",
+          "airassist_app": ""
+        }
+      }
+    }
+  },
+  "extension_projection": {
+    "deviceName": "Lasercraft M1 Ultra simulator",
+    "version": "m1-ultra-workflow-1",
+    "versionObj": {},
+    "accessoriesFirmware": [
+      {
+        "contentId": "xTool-m1-ultra-firmware",
+        "contentVersion": "m1-ultra-workflow-1",
+        "children": []
+      }
+    ],
+    "ip": "127.0.0.1",
+    "usbIp": "",
+    "ethIp": "",
+    "snCode": "SIMULATOR-M1-ULTRA-0001",
+    "mac": "",
+    "deviceCode": "ZH009",
+    "machineSubType": "",
+    "power": 20,
+    "airPumpV2": false,
+    "airPumpV2Firmware": ""
+  },
+  "consumer_checks": [
+    "full identity accepted by V2 connection and M1 extension consumers",
+    "wrong device code rejected",
+    "missing serial rejected",
+    "wrong serial rejected",
+    "old minimal firmware reply rejected by M1 transform"
+  ],
+  "actual_simulator_reply_checked": false
+}

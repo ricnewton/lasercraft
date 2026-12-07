@@ -1,0 +1,24 @@
+{
+  "candidate_records_per_pass": 792,
+  "passes": [
+    {
+      "pass_index": 0,
+      "records": 792,
+      "exact_candidate": true,
+      "first_difference": null
+    },
+    {
+      "pass_index": 1,
+      "records": 792,
+      "exact_candidate": true,
+      "first_difference": null
+    }
+  ],
+  "repeat_count_matches": true,
+  "derived_sha256": "38dbf01d2de1658c001c5cceb496f0bd459231e1ed523efa0290330f61c07d1c",
+  "scan_helper_sha256": "d29b4fafaa310a75cbc7531470a185504d2149bddb69cb539f2c2a42d3f88930",
+  "limits": "Retained numeric records only; does not reproduce vendor template bytes or prove generalized manual-Z placement.",
+  "full_gcode_bytes": 20117,
+  "full_gcode_sha256": "fa9bf419ab72c4fc14a69d35872fc1ed79113d9862f6b95d66f98a8f77384b11",
+  "full_gcode_pinned": true
+}

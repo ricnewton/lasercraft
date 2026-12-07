@@ -1,0 +1,7973 @@
+{
+  "status": "passed",
+  "script_sha256": "f7c43f852cf79e39f776f64898c0e5192265b7f8fb4061d51d6929d6a1ba4da1",
+  "source": {
+    "source_path": "lasercraft-work/evidence/lasercraft-editor-core-20261011/dist.chIg-lt2.js",
+    "source_sha256": "19de30c93fee0e71757c424bf90b314e8b339ee208e92231a034260b4f98ef6f",
+    "ranges": [
+      {
+        "file": "tee.js",
+        "utf8_offset": 588074,
+        "utf8_end_exclusive": 591033,
+        "bytes": 2959,
+        "sha256": "2665740374f745544a92af9ab306be4fdf5c027c794d4b1f94cc38aca007578f"
+      },
+      {
+        "file": "controller.js",
+        "utf8_offset": 1278192,
+        "utf8_end_exclusive": 1279247,
+        "bytes": 1055,
+        "sha256": "3610c19c71cf3b68abf0afdbc2a64186b9c3bb0ebb86a1848ebda1d8963b204d"
+      },
+      {
+        "file": "ordinary-align.js",
+        "utf8_offset": 1772237,
+        "utf8_end_exclusive": 1773061,
+        "bytes": 824,
+        "sha256": "a4bf889d1a31e6800d9f7504027a8fbad7a07a3c4105ee299a4ee189e509634b"
+      }
+    ]
+  },
+  "collaborators": [
+    "Supplied axis-aligned world bounds union (cC)",
+    "Position divided by viewport scale",
+    "ES sets supplied world position; no renderer matrix execution"
+  ],
+  "trace_anchors": [
+    {
+      "name": "bounds-wrapper",
+      "utf8_offset": 591033,
+      "utf8_end_exclusive": 591411,
+      "sha256": "037042a1c76ff644e95160c56c1f1d722195e48b0ad2aa1e7a74581fc14b6b9a"
+    },
+    {
+      "name": "transformed-corners",
+      "utf8_offset": 84760,
+      "utf8_end_exclusive": 85257,
+      "sha256": "05c73154df8eed2ae11a6a1db552ff2092de9fb99785ffc932d1df59c27164fb"
+    },
+    {
+      "name": "group-oriented-bounds",
+      "utf8_offset": 86471,
+      "utf8_end_exclusive": 87360,
+      "sha256": "8f2ea0340d79c0b191fb099acdd58289a39377bb1a9c3512aa0470967e25872c"
+    },
+    {
+      "name": "selected-roots",
+      "utf8_offset": 1990656,
+      "utf8_end_exclusive": 1990932,
+      "sha256": "79d7f5aa067437469b2fcca7e5fa72386ceb4d3a9dbeb8c331e53befcb964653"
+    },
+    {
+      "name": "matrix-translation",
+      "utf8_offset": 578944,
+      "utf8_end_exclusive": 579099,
+      "sha256": "0cdd3953406aef19b5f8874a91b80f73e632e11e2922a32de9ab349515037164"
+    },
+    {
+      "name": "text-transformer-bounds",
+      "utf8_offset": 1042276,
+      "utf8_end_exclusive": 1042432,
+      "sha256": "12797fd1035e468fb4ce0a44f723f7e3f2eeeb5fae71893203ed36cabb2fd43a"
+    },
+    {
+      "name": "bitmap-transformer-bounds",
+      "utf8_offset": 1250473,
+      "utf8_end_exclusive": 1250895,
+      "sha256": "5f07e832c494668e19ee84fd06571e02ce4ae04d5eba966327784b687f838748"
+    },
+    {
+      "name": "corner-transformer-bounds",
+      "utf8_offset": 679192,
+      "utf8_end_exclusive": 679508,
+      "sha256": "77d476f6369e2a8d2523ad02a34ed1dbb8c62fe664f86140935685397ebdb3ce"
+    },
+    {
+      "name": "dash-transformer-bounds",
+      "utf8_offset": 2289334,
+      "utf8_end_exclusive": 2289605,
+      "sha256": "861ed3c13f32da7570617d98f3b55af81ce0f3856830f13afaa2b2b4e1954e7e"
+    }
+  ],
+  "cases": 48,
+  "results": [
+    {
+      "mode": "LEFT",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        20,
+        20,
+        20
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 20,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "LEFT",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        20,
+        20,
+        20
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 20,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "LEFT",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        20,
+        20,
+        20
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 20,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "LEFT",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        20,
+        20,
+        20
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 20,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "LEFT",
+      "reference": "B",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        160,
+        160,
+        160
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 160,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "LEFT",
+      "reference": "B",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        160,
+        160,
+        160
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 160,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "LEFT",
+      "reference": "B",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        160,
+        160,
+        160
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 160,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "LEFT",
+      "reference": "B",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        160,
+        160,
+        160
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 160,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        20,
+        25,
+        60
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 25,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 70,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 60,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        20,
+        25,
+        60
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 25,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 70,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 60,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        20,
+        25,
+        60
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 25,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 70,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 60,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        20,
+        25,
+        60
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 25,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 70,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 60,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "B",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        155,
+        160,
+        195
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 155,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 200,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 195,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "B",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        155,
+        160,
+        195
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 155,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 200,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 195,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "B",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        155,
+        160,
+        195
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 155,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 200,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 195,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "RIGHT",
+      "reference": "B",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        155,
+        160,
+        195
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 155,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 200,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 195,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        20,
+        22.5,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 22.5,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 67.5,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 40,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        20,
+        22.5,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 22.5,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 67.5,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 40,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        20,
+        22.5,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 22.5,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 67.5,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 40,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        20,
+        22.5,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 22.5,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 67.5,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 40,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "B",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        157.5,
+        160,
+        177.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 157.5,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 202.5,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 177.5,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "B",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        157.5,
+        160,
+        177.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 157.5,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 202.5,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 177.5,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "B",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        157.5,
+        160,
+        177.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 157.5,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 202.5,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 177.5,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "VERTICAL_CENTER",
+      "reference": "B",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        157.5,
+        160,
+        177.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 157.5,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 202.5,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 177.5,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        40,
+        40,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 40,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        40,
+        40,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 40,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        40,
+        40,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 40,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        40,
+        40,
+        40
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 40,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 75,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 40,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "B",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        130,
+        130,
+        130
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 130,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "B",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        130,
+        130,
+        130
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 130,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "B",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        130,
+        130,
+        130
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 130,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "TOP",
+      "reference": "B",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        130,
+        130,
+        130
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 130,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 165,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 130,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        40,
+        23,
+        68
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 23,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 58,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 68,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        40,
+        23,
+        68
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 23,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 58,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 68,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        40,
+        23,
+        68
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 23,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 58,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 68,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        40,
+        23,
+        68
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 23,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 58,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 68,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "B",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        147,
+        130,
+        175
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 147,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 182,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 175,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "B",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        147,
+        130,
+        175
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 147,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 182,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 175,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "B",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        147,
+        130,
+        175
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 147,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 182,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 175,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "BOTTOM",
+      "reference": "B",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        147,
+        130,
+        175
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 147,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 182,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 175,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        40,
+        31.5,
+        54
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 31.5,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 66.5,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 54,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "outer-A",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        40,
+        31.5,
+        54
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 31.5,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 66.5,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 54,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        40,
+        31.5,
+        54
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 31.5,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 66.5,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 54,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "outer-A",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        40,
+        31.5,
+        54
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 31.5,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 66.5,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 54,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "outer-A",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "B",
+      "reverse": false,
+      "scale": 1,
+      "expected_root_positions": [
+        138.5,
+        130,
+        152.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 138.5,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 173.5,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 152.5,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "B",
+      "reverse": false,
+      "scale": 2,
+      "expected_root_positions": [
+        138.5,
+        130,
+        152.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 138.5,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 173.5,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 152.5,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "B",
+      "reverse": true,
+      "scale": 1,
+      "expected_root_positions": [
+        138.5,
+        130,
+        152.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 138.5,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 173.5,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 152.5,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    },
+    {
+      "mode": "HORIZONTAL_CENTER",
+      "reference": "B",
+      "reverse": true,
+      "scale": 2,
+      "expected_root_positions": [
+        138.5,
+        130,
+        152.5
+      ],
+      "before": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 40,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 75,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 270,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "after": [
+        [
+          {
+            "id": 1,
+            "zOrder": 1,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 20,
+              "y": 138.5,
+              "width": 10,
+              "height": 12
+            }
+          },
+          {
+            "id": 2,
+            "zOrder": 2,
+            "groupTag": "outer-A",
+            "groupTags": [
+              "inner-A",
+              "outer-A"
+            ],
+            "bounds": {
+              "x": 65,
+              "y": 173.5,
+              "width": 20,
+              "height": 8
+            }
+          }
+        ],
+        [
+          {
+            "id": 3,
+            "zOrder": 3,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 160,
+              "y": 130,
+              "width": 30,
+              "height": 20
+            }
+          },
+          {
+            "id": 4,
+            "zOrder": 4,
+            "groupTag": "B",
+            "groupTags": [
+              "B"
+            ],
+            "bounds": {
+              "x": 205,
+              "y": 165,
+              "width": 15,
+              "height": 25
+            }
+          }
+        ],
+        {
+          "id": 5,
+          "zOrder": 5,
+          "groupTags": [],
+          "bounds": {
+            "x": 300,
+            "y": 152.5,
+            "width": 25,
+            "height": 15
+          }
+        }
+      ],
+      "target_key": "B",
+      "changed": true,
+      "repeat_changed": false
+    }
+  ],
+  "limits": [
+    "Not actual Studio renderer bounds or native UI/history",
+    "Nested membership tags and flat root arrays supplied; original getSelectedObjsAndGroups not executed",
+    "No rotated/stroked/text/bitmap bound qualification",
+    "No production, persistence, adapters or GUI verification"
+  ]
+}

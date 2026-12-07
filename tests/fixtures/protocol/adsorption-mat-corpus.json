@@ -1,0 +1,141 @@
+{
+  "schema": "lasercraft.simulator.adsorption-mat.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "pins": [
+      {
+        "name": "adsorption mat getter and boolean projection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 193747,
+        "end_byte": 193892,
+        "sha256": "607088d769aa0a22574f63741e47717a86af50d3de2ccee3f0665eedc67941a4"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "GET defaults and request handoff",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      }
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "url": "/v1/peripheral/param",
+    "params": {
+      "type": "adsorption_mat"
+    },
+    "data": {
+      "action": "get"
+    }
+  },
+  "model_cases": [
+    {
+      "present": false,
+      "reply": {
+        "state": "off"
+      },
+      "projection": false
+    },
+    {
+      "present": true,
+      "reply": {
+        "state": "on"
+      },
+      "projection": true
+    }
+  ],
+  "refused_requests": [
+    {
+      "method": "PUT"
+    },
+    {
+      "method": "POST"
+    },
+    {
+      "data": {}
+    },
+    {
+      "data": {
+        "action": "set"
+      }
+    },
+    {
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "params": {
+        "type": "adsorption_mat",
+        "extra": 1
+      }
+    },
+    {
+      "params": {
+        "type": "adsorption_mat",
+        "action": "get"
+      },
+      "data": {}
+    },
+    {
+      "params": {
+        "type": "adsorption_mat_v2"
+      }
+    }
+  ],
+  "refused_operator_values": [
+    {
+      "present": 0
+    },
+    {
+      "present": 1
+    },
+    {
+      "present": null
+    },
+    {
+      "present": "on"
+    },
+    {
+      "present": []
+    },
+    {
+      "present": {}
+    },
+    {},
+    {
+      "present": true,
+      "extra": 1
+    }
+  ],
+  "actual_reply_checked": false,
+  "actual_reply": {
+    "state": "off"
+  },
+  "projection": false,
+  "provenance": {
+    "request_and_projection": "source-derived",
+    "presence_default_and_operator": "modelled: absent/off default; boolean presence only, no power, actuation, calibration or physical claim",
+    "source_missing_state": "false, but simulator intentionally emits an exact state field"
+  },
+  "scope": "Original getter/default/merge/projection; transport stubbed. Whole activation and actual Studio acceptance remain unproved."
+}

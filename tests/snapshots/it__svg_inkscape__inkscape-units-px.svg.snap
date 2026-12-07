@@ -1,0 +1,8 @@
+---
+source: tests/svg_inkscape.rs
+expression: summary(file)
+---
+group "-"
+  group "Artwork"
+    path "triangle" [120.23, 136.77, 26.46, 26.46]
+    path "-" [153.31, 136.77, 26.46, 26.46]

@@ -1,0 +1,26 @@
+{
+  "experiment": "One original non-elliptic asymmetric cubic: source-derived uniform versus equal-length spaced emission.",
+  "fixture_files": [
+    {
+      "case": "order",
+      "files": [
+        {
+          "bytes": 303,
+          "filename": "vector.svg",
+          "sha256": "3048367105c2cb79566c9fdb04b9c5309725df2a0dd045e09de5449227293f82"
+        },
+        {
+          "bytes": 3010,
+          "filename": "manifest.json",
+          "sha256": "0d568ae3fb1a4bcdde94ccef6a37b580575a7d654594de5a870020bf0bd15450"
+        },
+        {
+          "bytes": 549535,
+          "filename": "expected.json",
+          "sha256": "7dfb34a3605145c4ad2d05369573b524a273b342971620d109149fcd3c1872fe"
+        }
+      ]
+    }
+  ],
+  "status": "prepared; no native invocation"
+}

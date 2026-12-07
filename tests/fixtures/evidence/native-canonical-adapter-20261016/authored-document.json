@@ -1,0 +1,125 @@
+{
+  "version": 18,
+  "width_mm": 300.0,
+  "height_mm": 300.0,
+  "shapes": [
+    {
+      "kind": "curve_path",
+      "id": 1,
+      "geometry": {
+        "start": {
+          "x": 59.407124999997905,
+          "y": 49.81775
+        },
+        "segments": [
+          {
+            "kind": "line",
+            "to": {
+              "x": 79.41112499999872,
+              "y": 49.818949999999994
+            }
+          },
+          {
+            "kind": "cubic",
+            "control1": {
+              "x": 96.07937529999617,
+              "y": 149.81945009
+            },
+            "control2": {
+              "x": 159.43937529999675,
+              "y": 49.88825009
+            },
+            "to": {
+              "x": 176.09537529999943,
+              "y": 149.82425009
+            }
+          }
+        ]
+      },
+      "transform": {
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "translate_x": 32.24874985000133,
+        "translate_y": 50.178999955
+      }
+    }
+  ],
+  "processing_settings": [
+    {
+      "shape_id": 1,
+      "active_operation": "cut",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "custom"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "custom"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "custom"
+        }
+      }
+    }
+  ],
+  "material_contexts": [
+    {
+      "scope": {
+        "canvas": "primary",
+        "target": "project_primary",
+        "mode": "laser_plane"
+      },
+      "software_target": "m1_ultra20_w_planar",
+      "material": null,
+      "effective_thickness_mm": 0.0,
+      "recommendations": {
+        "fan_gear": null,
+        "purifier_gear": null,
+        "purifier_v3": null,
+        "backpack": null,
+        "ap2_mini": null
+      },
+      "precaution_codes": null,
+      "defaults": null
+    }
+  ],
+  "groups": [],
+  "processing_ordering": "document_order",
+  "planning_assignments": [],
+  "output_scopes": []
+}

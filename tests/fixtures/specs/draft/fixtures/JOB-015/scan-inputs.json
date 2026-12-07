@@ -1,0 +1,43 @@
+{
+  "provenance": {
+    "kind": "controlled_authored_processed_input",
+    "raw_manifest_sha256": "d23e825e02605ea3e3f28402f44d8d51aa0d35a2b75ef9471d30a8c195f6bc84"
+  },
+  "params": {
+    "transform": [
+      {
+        "originalKey": "P1",
+        "targetKey": "X",
+        "factor": 1,
+        "offset": 29
+      },
+      {
+        "originalKey": "P2",
+        "targetKey": "Y",
+        "factor": 1,
+        "offset": 0
+      }
+    ]
+  },
+  "elements": [
+    {
+      "type": "bitmap",
+      "bitmapMode": "grayscale",
+      "bitmapScanMode": "zMode",
+      "width": 6,
+      "height": 5,
+      "x": 147.178,
+      "y": 147.883,
+      "dpi": [
+        152.4,
+        152.4
+      ],
+      "cWidth": 1,
+      "cHeight": 0.8333333333333334,
+      "overDist": 10,
+      "power": 37,
+      "speed": 4800,
+      "repeat": 1
+    }
+  ]
+}

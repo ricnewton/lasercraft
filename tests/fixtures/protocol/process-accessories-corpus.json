@@ -1,0 +1,2745 @@
+{
+  "schema": "lasercraft.simulator.process-accessories.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "extensions_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "shared_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+    "pins": [
+      {
+        "name": "shared processing mode enum",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 124689,
+        "end_byte": 126487,
+        "sha256": "e6de89700e13e3f71c6225aa05d6ccf9e868807d9e18b89470a4ad5d6ce1db24"
+      },
+      {
+        "name": "local processing mode enum",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 62025,
+        "end_byte": 62321,
+        "sha256": "e5c7ab1595c2d29dbcefb69c7a50a2481659e784a4d553dfdf992850da9b2b5c"
+      },
+      {
+        "name": "support requirements by mode",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 129074,
+        "end_byte": 129446,
+        "sha256": "68bf246d57afadac3afdfbccff0ae95762b0eb2969a0d1005f9459e08af5dc83"
+      },
+      {
+        "name": "laser mode classifier",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 103798,
+        "end_byte": 103866,
+        "sha256": "c81b109878f6d7b9095adc5d1d814b5ce39770c6e614cf4a13c0466e85674643"
+      },
+      {
+        "name": "connectInfo getter tuples and projections",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 194604,
+        "end_byte": 195808,
+        "sha256": "c08385591d8fafa753a0a8de5d95ebff485a5ef83cb7e144f874cf53da7d069b"
+      },
+      {
+        "name": "gap guard",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 143478,
+        "end_byte": 143583,
+        "sha256": "14a7faa2ebd651fa0c2786ed840ab6e687112f2a48c1153903fbf48a3e9c6889"
+      },
+      {
+        "name": "smoking fan guard",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 143708,
+        "end_byte": 143933,
+        "sha256": "cf459066251bc462273adce7fc2ed57d28a15f76e8644c0bf0deb3d08449a680"
+      },
+      {
+        "name": "support guard",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 148330,
+        "end_byte": 149259,
+        "sha256": "8dbc04e71b6ffd5dfd0b47692b152d0bcd137783cd52c6629a5f8b1ae9f13874"
+      },
+      {
+        "name": "connectInfo and board reactive propagation",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 584525,
+        "end_byte": 584987,
+        "sha256": "80c6febbf2c02c7957b550293de5d963ac93bad98ad06ea58c4f115bea163112"
+      },
+      {
+        "name": "ordinary upload guard order",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 151984,
+        "end_byte": 152703,
+        "sha256": "9278b594a447cf56e3300fe664fa1c27fd9f5136cbbeb1cd29e03518acfd73a4"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "failure tolerant aggregate",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 681668,
+        "end_byte": 682057,
+        "sha256": "61887bcf4e111f72acefde7bedb86ceadb1f547a3f818ff4d23d6903a6b397ef"
+      },
+      {
+        "name": "GET defaults and request handoff",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "response wrapper and transform",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      }
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": {
+        "action": "get"
+      }
+    }
+  ],
+  "model_defaults": {
+    "gap_closed": true,
+    "drawer_closed": true,
+    "heighten_present": false,
+    "heighten_door_closed": false,
+    "smoking_fan_present": true
+  },
+  "model_cases": [
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": true,
+          "smoking_fan": true
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": true,
+          "smoking_fan": true
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": true,
+          "smoking_fan": true
+        },
+        "messages": [
+          [
+            "device.m1lite.no_heighten_door"
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": true,
+          "smoking_fan": true
+        },
+        "messages": [
+          [
+            "device.m1lite.no_heighten_door"
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": true,
+          "smoking_fan": true
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": true,
+          "smoking_fan": true
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": false,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": false
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": false
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": false,
+          "drawerStatus": true,
+          "showSmokeTip": true
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": true
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": true,
+          "smoking_fan": false
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": true,
+          "smoking_fan": false
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": true,
+          "smoking_fan": false
+        },
+        "messages": [
+          [
+            "device.m1lite.no_heighten_door"
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": true,
+          "smoking_fan": false
+        },
+        "messages": [
+          [
+            "device.m1lite.no_heighten_door"
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": false,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "off"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": false,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": false
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": true,
+          "smoking_fan": false
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": true,
+          "smoking_fan": false
+        },
+        "messages": [
+          [
+            "device.m1lite.border_heighten_tip",
+            "info",
+            {
+              "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+            }
+          ]
+        ],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": false,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "off",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": false,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": false,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": false,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "off"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": false,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": false,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": false,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "off"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": false,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": true,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    },
+    {
+      "values": {
+        "gap_closed": true,
+        "drawer_closed": true,
+        "heighten_present": true,
+        "heighten_door_closed": true,
+        "smoking_fan_present": true
+      },
+      "reply": {
+        "heighten": {
+          "state": "on",
+          "door": "on"
+        },
+        "gap": {
+          "state": "on"
+        },
+        "smoking_fan": {
+          "exist": true
+        },
+        "drawer": {
+          "state": "on"
+        }
+      },
+      "projection": {
+        "deviceInfo": {
+          "heightenStatus": true,
+          "heightenDoorStatus": true,
+          "gapCover": true,
+          "smokingFan": true,
+          "drawerStatus": true,
+          "showSmokeTip": false
+        },
+        "board": {
+          "drawer": true,
+          "heighten": true,
+          "door": true
+        },
+        "blocked": {
+          "gap": false,
+          "support": false,
+          "smoking_fan": false
+        },
+        "messages": [],
+        "guard_order": [
+          "connect",
+          "forceUpdate",
+          "gCodeFileOverSize",
+          "idle",
+          "flammability",
+          "needResetHoming",
+          "homing",
+          "usbKey",
+          "gap",
+          "isNeedHeightenOrDrawer",
+          "checkHeadProcess",
+          "drivingLockProcess",
+          "isNeedSmokingFan",
+          "calibSnCode"
+        ]
+      }
+    }
+  ],
+  "refused_requests": [
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten",
+        "extra": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten_unknown"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": {}
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": {
+        "action": "set"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": {
+        "action": true
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": []
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "heighten"
+      },
+      "data": null
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap",
+        "extra": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap_unknown"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": {}
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": {
+        "action": "set"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": {
+        "action": true
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": []
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "gap"
+      },
+      "data": null
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan",
+        "extra": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan_unknown"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": {}
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": {
+        "action": "set"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": {
+        "action": true
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": []
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "smoking_fan"
+      },
+      "data": null
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer",
+        "extra": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer_unknown"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": {}
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": {
+        "action": "set"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": {
+        "action": true
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": []
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "drawer"
+      },
+      "data": null
+    }
+  ],
+  "normal_projection": {
+    "deviceInfo": {
+      "heightenStatus": false,
+      "heightenDoorStatus": false,
+      "gapCover": true,
+      "smokingFan": true,
+      "drawerStatus": true,
+      "showSmokeTip": false
+    },
+    "board": {
+      "drawer": true,
+      "heighten": false,
+      "door": false
+    },
+    "blocked": {
+      "gap": false,
+      "support": false,
+      "smoking_fan": false
+    },
+    "messages": [],
+    "guard_order": [
+      "connect",
+      "forceUpdate",
+      "gCodeFileOverSize",
+      "idle",
+      "flammability",
+      "needResetHoming",
+      "homing",
+      "usbKey",
+      "gap",
+      "isNeedHeightenOrDrawer",
+      "checkHeadProcess",
+      "drivingLockProcess",
+      "isNeedSmokingFan",
+      "calibSnCode"
+    ]
+  },
+  "all_refused_projection": {
+    "deviceInfo": {
+      "showSmokeTip": true
+    },
+    "board": {
+      "drawer": false,
+      "heighten": false,
+      "door": false
+    },
+    "blocked": {
+      "gap": true,
+      "support": true,
+      "smoking_fan": true
+    },
+    "messages": [
+      [
+        "device.m1lite.border_heighten_tip",
+        "info",
+        {
+          "boardOrHeighten": "device.m1lite.processing_baseboard/device.m1lite.heighten"
+        }
+      ]
+    ],
+    "guard_order": [
+      "connect",
+      "forceUpdate",
+      "gCodeFileOverSize",
+      "idle",
+      "flammability",
+      "needResetHoming",
+      "homing",
+      "usbKey",
+      "gap",
+      "isNeedHeightenOrDrawer",
+      "checkHeadProcess",
+      "drivingLockProcess",
+      "isNeedSmokingFan",
+      "calibSnCode"
+    ]
+  },
+  "fan_source_truthiness": [
+    {
+      "exist": false,
+      "blocked": true
+    },
+    {
+      "exist": true,
+      "blocked": false
+    },
+    {
+      "exist": 0,
+      "blocked": true
+    },
+    {
+      "exist": 1,
+      "blocked": false
+    },
+    {
+      "exist": "off",
+      "blocked": false
+    },
+    {
+      "exist": "on",
+      "blocked": false
+    },
+    {
+      "exist": null,
+      "blocked": true
+    }
+  ],
+  "static_mat_support_blocked": true,
+  "actual_reply_checked": false,
+  "actual_reply_projections": [],
+  "provenance": {
+    "fields_and_guard_logic": "source-derived exact getter projections, board propagation, planar guard order and checks",
+    "model_policy": "five independent strict booleans, atomic operator tuple; default gap/drawer/fan true and heighten/door false; not physical installation",
+    "smoking_fan": "exist field source-derived; strict boolean domain is model policy; source truthiness alone also treats nonempty off string as true",
+    "relationships": "planar guard accepts drawer OR heighten AND door; all32 model boolean combinations are defined, no extra physical relationship inferred",
+    "auto_distance": "existing auto_guards remain separate"
+  },
+  "scope": "Original source methods executed with transport/logger/device-info/reactive setters, translation identity, error collector and decorator/guard-dispatch capture collaborators. Only selected four connectInfo entries and three ordinary planar guards execute; ext_purifier omitted because not in this guard order. No complete Process/UI or actuation proof."
+}

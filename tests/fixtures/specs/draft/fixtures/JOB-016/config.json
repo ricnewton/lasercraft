@@ -1,0 +1,32 @@
+{
+  "input_gray_row_major": [
+    77,
+    201,
+    219,
+    212
+  ],
+  "input_size": [
+    2,
+    2
+  ],
+  "ordinary_retained_mm": [
+    10,
+    10
+  ],
+  "power_percent": 1,
+  "speed_mm_s": 80,
+  "passes": 1,
+  "density_lines_cm": 60,
+  "bitmap_mode": "grayscale",
+  "native_config": {
+    "width": 60,
+    "height": 60,
+    "filter_type": "null",
+    "dither_type": "null",
+    "threshold": 127,
+    "scale": 1,
+    "angle": 0,
+    "radius": 0
+  },
+  "motion_generated": false
+}

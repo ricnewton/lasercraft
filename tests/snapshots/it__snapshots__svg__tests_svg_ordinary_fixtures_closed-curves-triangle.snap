@@ -1,0 +1,96 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+# Import result
+{"shape_ids":[1],"group_id":null}
+
+# Document
+{
+  "version": 28,
+  "width_mm": 300.0,
+  "height_mm": 300.0,
+  "shapes": [
+    {
+      "kind": "outline",
+      "id": 1,
+      "outline": {
+        "contours": [
+          {
+            "start": {"x":12.0,"y":13.0},
+            "segments": [
+              {
+                "kind": "cubic",
+                "control1": {"x":22.0,"y":3.0},
+                "control2": {"x":32.0,"y":3.0},
+                "to": {"x":42.0,"y":13.0}
+              },
+              {"kind":"line","to":{"x":12.0,"y":13.0}}
+            ],
+            "closed": true
+          },
+          {
+            "start": {"x":52.0,"y":53.0},
+            "segments": [
+              {"kind":"line","to":{"x":62.0,"y":53.0}},
+              {"kind":"line","to":{"x":57.0,"y":63.0}},
+              {"kind":"line","to":{"x":52.0,"y":53.0}}
+            ],
+            "closed": true
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":113.0,"translate_y":115.75}
+    }
+  ],
+  "processing_settings": [
+    {
+      "shape_id": 1,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    }
+  ],
+  "material_contexts": [],
+  "groups": [],
+  "processing_ordering": "document_order",
+  "planning_assignments": [],
+  "output_scopes": []
+}
+
+# Exported SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300" fill="none" stroke="#000" stroke-width="0.2">
+  <title>LaserCraft vector layout</title>
+    <path d="M125 128.75 C135 118.75 145 118.75 155 128.75 L125 128.75 Z M165 168.75 L175 168.75 L170 178.75 L165 168.75 Z" fill="#000" stroke="none" fill-rule="nonzero"/>
+</svg>

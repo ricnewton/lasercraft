@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="200mm" viewBox="10 20 100 100" transform="matrix(0 1 -1 0 140 10)" fill="none" stroke="#000000">
+  <defs><path id="probe" transform="translate(3 4)" d="M1 2L4 2L4 7Z"/></defs>
+  <g transform="translate(5 7)">
+    <use href="#probe" x="10" y="20" transform="matrix(2 0 0 3 7 11)"/>
+  </g>
+</svg>

@@ -1,0 +1,4192 @@
+{
+  "input_encoded_sha256": "cceacc9cce9a5b323df249d9b1b130500f68df51a11d4a50c4056466fd405349",
+  "input_rgba_sha256": "9996322e66e584dcd252bb1dfee9a5cf3b5dd634c5b8ba48031400ca27d72c10",
+  "source_size": [
+    13,
+    11
+  ],
+  "target_size": [
+    6,
+    5
+  ],
+  "pillow_version": "12.1.1",
+  "resize_helper_sha256": "eb442b8d955fe77e426b076a724ad99b95959818d3786c20632677b21cda31b2",
+  "equivalent_prediction_groups": [
+    [
+      "JOB016_half_pixel_vertical_fraction_drop4_False",
+      "JOB016_half_pixel_vertical_fraction_drop4_True"
+    ],
+    [
+      "exact_overlap_area_floor"
+    ],
+    [
+      "exact_overlap_area_half_up",
+      "exact_overlap_area_ties_even"
+    ],
+    [
+      "nearest_half_pixel",
+      "Pillow_NEAREST"
+    ],
+    [
+      "nearest_origin_floor"
+    ],
+    [
+      "Pillow_BOX"
+    ],
+    [
+      "Pillow_BILINEAR"
+    ],
+    [
+      "Pillow_HAMMING"
+    ],
+    [
+      "Pillow_BICUBIC"
+    ],
+    [
+      "Pillow_LANCZOS"
+    ]
+  ],
+  "results": [
+    {
+      "candidate": "JOB016_half_pixel_vertical_fraction_drop4_False",
+      "predicted_sha256": "42579f0a94daf83a5f9e1c8228433d6df711fc4407756f6a12f35434bcdf24bb",
+      "rows": [
+        [
+          119,
+          157,
+          24,
+          96,
+          141,
+          151
+        ],
+        [
+          156,
+          97,
+          153,
+          169,
+          68,
+          75
+        ],
+        [
+          168,
+          165,
+          34,
+          115,
+          150,
+          206
+        ],
+        [
+          71,
+          102,
+          162,
+          221,
+          125,
+          101
+        ],
+        [
+          144,
+          167,
+          128,
+          102,
+          152,
+          136
+        ]
+      ],
+      "different_pixels": 0,
+      "max_abs_error": 0,
+      "total_abs_error": 0,
+      "signed_residual_counts": {},
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 119,
+          "observed": 119,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 157,
+          "observed": 157,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 24,
+          "observed": 24,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 96,
+          "observed": 96,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 141,
+          "observed": 141,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 151,
+          "observed": 151,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 156,
+          "observed": 156,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 97,
+          "observed": 97,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 153,
+          "observed": 153,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 169,
+          "observed": 169,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 68,
+          "observed": 68,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 75,
+          "observed": 75,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 168,
+          "observed": 168,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 165,
+          "observed": 165,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 34,
+          "observed": 34,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 115,
+          "observed": 115,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 150,
+          "observed": 150,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 206,
+          "observed": 206,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 71,
+          "observed": 71,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 102,
+          "observed": 102,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 162,
+          "observed": 162,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 221,
+          "observed": 221,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 125,
+          "observed": 125,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 101,
+          "observed": 101,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 144,
+          "observed": 144,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 167,
+          "observed": 167,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 128,
+          "observed": 128,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 102,
+          "observed": 102,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 152,
+          "observed": 152,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 136,
+          "observed": 136,
+          "residual": 0
+        }
+      ]
+    },
+    {
+      "candidate": "JOB016_half_pixel_vertical_fraction_drop4_True",
+      "predicted_sha256": "42579f0a94daf83a5f9e1c8228433d6df711fc4407756f6a12f35434bcdf24bb",
+      "rows": [
+        [
+          119,
+          157,
+          24,
+          96,
+          141,
+          151
+        ],
+        [
+          156,
+          97,
+          153,
+          169,
+          68,
+          75
+        ],
+        [
+          168,
+          165,
+          34,
+          115,
+          150,
+          206
+        ],
+        [
+          71,
+          102,
+          162,
+          221,
+          125,
+          101
+        ],
+        [
+          144,
+          167,
+          128,
+          102,
+          152,
+          136
+        ]
+      ],
+      "different_pixels": 0,
+      "max_abs_error": 0,
+      "total_abs_error": 0,
+      "signed_residual_counts": {},
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 119,
+          "observed": 119,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 157,
+          "observed": 157,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 24,
+          "observed": 24,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 96,
+          "observed": 96,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 141,
+          "observed": 141,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 151,
+          "observed": 151,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 156,
+          "observed": 156,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 97,
+          "observed": 97,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 153,
+          "observed": 153,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 169,
+          "observed": 169,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 68,
+          "observed": 68,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 75,
+          "observed": 75,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 168,
+          "observed": 168,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 165,
+          "observed": 165,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 34,
+          "observed": 34,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 115,
+          "observed": 115,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 150,
+          "observed": 150,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 206,
+          "observed": 206,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 71,
+          "observed": 71,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 102,
+          "observed": 102,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 162,
+          "observed": 162,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 221,
+          "observed": 221,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 125,
+          "observed": 125,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 101,
+          "observed": 101,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 144,
+          "observed": 144,
+          "residual": 0
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 167,
+          "observed": 167,
+          "residual": 0
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 128,
+          "observed": 128,
+          "residual": 0
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 102,
+          "observed": 102,
+          "residual": 0
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 152,
+          "observed": 152,
+          "residual": 0
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 136,
+          "observed": 136,
+          "residual": 0
+        }
+      ]
+    },
+    {
+      "candidate": "Pillow_BOX",
+      "predicted_sha256": "af11979489d65f8085a010e8e6f91d874e87e4c698e3ad1c66e011cc0e268200",
+      "rows": [
+        [
+          111,
+          121,
+          67,
+          114,
+          124,
+          151
+        ],
+        [
+          125,
+          135,
+          145,
+          128,
+          74,
+          84
+        ],
+        [
+          131,
+          163,
+          109,
+          134,
+          123,
+          154
+        ],
+        [
+          96,
+          106,
+          180,
+          163,
+          173,
+          119
+        ],
+        [
+          132,
+          120,
+          130,
+          113,
+          123,
+          156
+        ]
+      ],
+      "different_pixels": 29,
+      "max_abs_error": 75,
+      "total_abs_error": 759,
+      "signed_residual_counts": {
+        "-75": 1,
+        "-48": 1,
+        "-43": 1,
+        "-38": 1,
+        "-25": 1,
+        "-20": 1,
+        "-19": 1,
+        "-18": 3,
+        "-11": 1,
+        "-9": 1,
+        "-6": 1,
+        "-4": 1,
+        "-2": 1,
+        "2": 1,
+        "8": 2,
+        "12": 1,
+        "17": 1,
+        "27": 1,
+        "29": 1,
+        "31": 1,
+        "36": 1,
+        "37": 1,
+        "41": 1,
+        "47": 1,
+        "52": 1,
+        "58": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 111,
+          "observed": 119,
+          "residual": 8
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 121,
+          "observed": 157,
+          "residual": 36
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 67,
+          "observed": 24,
+          "residual": -43
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 114,
+          "observed": 96,
+          "residual": -18
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 124,
+          "observed": 141,
+          "residual": 17
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 151,
+          "observed": 151,
+          "residual": 0
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 125,
+          "observed": 156,
+          "residual": 31
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 135,
+          "observed": 97,
+          "residual": -38
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 145,
+          "observed": 153,
+          "residual": 8
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 128,
+          "observed": 169,
+          "residual": 41
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 74,
+          "observed": 68,
+          "residual": -6
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 84,
+          "observed": 75,
+          "residual": -9
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 131,
+          "observed": 168,
+          "residual": 37
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 163,
+          "observed": 165,
+          "residual": 2
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 109,
+          "observed": 34,
+          "residual": -75
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 134,
+          "observed": 115,
+          "residual": -19
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 123,
+          "observed": 150,
+          "residual": 27
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 154,
+          "observed": 206,
+          "residual": 52
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 96,
+          "observed": 71,
+          "residual": -25
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 106,
+          "observed": 102,
+          "residual": -4
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 180,
+          "observed": 162,
+          "residual": -18
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 163,
+          "observed": 221,
+          "residual": 58
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 173,
+          "observed": 125,
+          "residual": -48
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 119,
+          "observed": 101,
+          "residual": -18
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 132,
+          "observed": 144,
+          "residual": 12
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 120,
+          "observed": 167,
+          "residual": 47
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 130,
+          "observed": 128,
+          "residual": -2
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 113,
+          "observed": 102,
+          "residual": -11
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 123,
+          "observed": 152,
+          "residual": 29
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 156,
+          "observed": 136,
+          "residual": -20
+        }
+      ]
+    },
+    {
+      "candidate": "Pillow_HAMMING",
+      "predicted_sha256": "739210a0b23514876ef2c60411a72e67c98d9d0b1973148c6c73aa0d45c251f4",
+      "rows": [
+        [
+          107,
+          133,
+          80,
+          118,
+          126,
+          140
+        ],
+        [
+          134,
+          133,
+          135,
+          125,
+          97,
+          90
+        ],
+        [
+          140,
+          154,
+          109,
+          141,
+          142,
+          161
+        ],
+        [
+          99,
+          126,
+          148,
+          150,
+          142,
+          119
+        ],
+        [
+          130,
+          132,
+          139,
+          121,
+          138,
+          143
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 75,
+      "total_abs_error": 769,
+      "signed_residual_counts": {
+        "-75": 1,
+        "-56": 1,
+        "-36": 1,
+        "-29": 1,
+        "-28": 1,
+        "-26": 1,
+        "-24": 1,
+        "-22": 1,
+        "-19": 1,
+        "-18": 1,
+        "-17": 1,
+        "-15": 1,
+        "-11": 1,
+        "-7": 1,
+        "8": 1,
+        "11": 2,
+        "12": 1,
+        "14": 3,
+        "15": 1,
+        "18": 1,
+        "22": 1,
+        "24": 1,
+        "28": 1,
+        "35": 1,
+        "44": 1,
+        "45": 1,
+        "71": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 107,
+          "observed": 119,
+          "residual": 12
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 133,
+          "observed": 157,
+          "residual": 24
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 80,
+          "observed": 24,
+          "residual": -56
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 118,
+          "observed": 96,
+          "residual": -22
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 126,
+          "observed": 141,
+          "residual": 15
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 140,
+          "observed": 151,
+          "residual": 11
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 134,
+          "observed": 156,
+          "residual": 22
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 133,
+          "observed": 97,
+          "residual": -36
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 135,
+          "observed": 153,
+          "residual": 18
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 125,
+          "observed": 169,
+          "residual": 44
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 97,
+          "observed": 68,
+          "residual": -29
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 90,
+          "observed": 75,
+          "residual": -15
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 140,
+          "observed": 168,
+          "residual": 28
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 154,
+          "observed": 165,
+          "residual": 11
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 109,
+          "observed": 34,
+          "residual": -75
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 141,
+          "observed": 115,
+          "residual": -26
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 142,
+          "observed": 150,
+          "residual": 8
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 161,
+          "observed": 206,
+          "residual": 45
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 99,
+          "observed": 71,
+          "residual": -28
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 126,
+          "observed": 102,
+          "residual": -24
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 148,
+          "observed": 162,
+          "residual": 14
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 150,
+          "observed": 221,
+          "residual": 71
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 142,
+          "observed": 125,
+          "residual": -17
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 119,
+          "observed": 101,
+          "residual": -18
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 130,
+          "observed": 144,
+          "residual": 14
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 132,
+          "observed": 167,
+          "residual": 35
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 139,
+          "observed": 128,
+          "residual": -11
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 121,
+          "observed": 102,
+          "residual": -19
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 138,
+          "observed": 152,
+          "residual": 14
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 143,
+          "observed": 136,
+          "residual": -7
+        }
+      ]
+    },
+    {
+      "candidate": "exact_overlap_area_half_up",
+      "predicted_sha256": "f04775ae0d50f2be80aef2d5e99c4853640bd22ef9a082176fbe25ad24225e05",
+      "rows": [
+        [
+          104,
+          127,
+          90,
+          123,
+          122,
+          141
+        ],
+        [
+          127,
+          138,
+          134,
+          121,
+          100,
+          90
+        ],
+        [
+          137,
+          152,
+          119,
+          145,
+          137,
+          156
+        ],
+        [
+          102,
+          131,
+          145,
+          139,
+          147,
+          123
+        ],
+        [
+          125,
+          122,
+          142,
+          125,
+          133,
+          150
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 85,
+      "total_abs_error": 910,
+      "signed_residual_counts": {
+        "-85": 1,
+        "-66": 1,
+        "-41": 1,
+        "-32": 1,
+        "-31": 1,
+        "-30": 1,
+        "-29": 1,
+        "-27": 1,
+        "-23": 1,
+        "-22": 2,
+        "-15": 1,
+        "-14": 2,
+        "10": 1,
+        "13": 2,
+        "15": 1,
+        "17": 1,
+        "19": 4,
+        "29": 1,
+        "30": 1,
+        "31": 1,
+        "45": 1,
+        "48": 1,
+        "50": 1,
+        "82": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 104,
+          "observed": 119,
+          "residual": 15
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 127,
+          "observed": 157,
+          "residual": 30
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 90,
+          "observed": 24,
+          "residual": -66
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 123,
+          "observed": 96,
+          "residual": -27
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 122,
+          "observed": 141,
+          "residual": 19
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 141,
+          "observed": 151,
+          "residual": 10
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 127,
+          "observed": 156,
+          "residual": 29
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 138,
+          "observed": 97,
+          "residual": -41
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 134,
+          "observed": 153,
+          "residual": 19
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 121,
+          "observed": 169,
+          "residual": 48
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 100,
+          "observed": 68,
+          "residual": -32
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 90,
+          "observed": 75,
+          "residual": -15
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 137,
+          "observed": 168,
+          "residual": 31
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 152,
+          "observed": 165,
+          "residual": 13
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 119,
+          "observed": 34,
+          "residual": -85
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 145,
+          "observed": 115,
+          "residual": -30
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 137,
+          "observed": 150,
+          "residual": 13
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 156,
+          "observed": 206,
+          "residual": 50
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 102,
+          "observed": 71,
+          "residual": -31
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 131,
+          "observed": 102,
+          "residual": -29
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 145,
+          "observed": 162,
+          "residual": 17
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 139,
+          "observed": 221,
+          "residual": 82
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 147,
+          "observed": 125,
+          "residual": -22
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 123,
+          "observed": 101,
+          "residual": -22
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 125,
+          "observed": 144,
+          "residual": 19
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 122,
+          "observed": 167,
+          "residual": 45
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 142,
+          "observed": 128,
+          "residual": -14
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 125,
+          "observed": 102,
+          "residual": -23
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 133,
+          "observed": 152,
+          "residual": 19
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 150,
+          "observed": 136,
+          "residual": -14
+        }
+      ]
+    },
+    {
+      "candidate": "exact_overlap_area_ties_even",
+      "predicted_sha256": "f04775ae0d50f2be80aef2d5e99c4853640bd22ef9a082176fbe25ad24225e05",
+      "rows": [
+        [
+          104,
+          127,
+          90,
+          123,
+          122,
+          141
+        ],
+        [
+          127,
+          138,
+          134,
+          121,
+          100,
+          90
+        ],
+        [
+          137,
+          152,
+          119,
+          145,
+          137,
+          156
+        ],
+        [
+          102,
+          131,
+          145,
+          139,
+          147,
+          123
+        ],
+        [
+          125,
+          122,
+          142,
+          125,
+          133,
+          150
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 85,
+      "total_abs_error": 910,
+      "signed_residual_counts": {
+        "-85": 1,
+        "-66": 1,
+        "-41": 1,
+        "-32": 1,
+        "-31": 1,
+        "-30": 1,
+        "-29": 1,
+        "-27": 1,
+        "-23": 1,
+        "-22": 2,
+        "-15": 1,
+        "-14": 2,
+        "10": 1,
+        "13": 2,
+        "15": 1,
+        "17": 1,
+        "19": 4,
+        "29": 1,
+        "30": 1,
+        "31": 1,
+        "45": 1,
+        "48": 1,
+        "50": 1,
+        "82": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 104,
+          "observed": 119,
+          "residual": 15
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 127,
+          "observed": 157,
+          "residual": 30
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 90,
+          "observed": 24,
+          "residual": -66
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 123,
+          "observed": 96,
+          "residual": -27
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 122,
+          "observed": 141,
+          "residual": 19
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 141,
+          "observed": 151,
+          "residual": 10
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 127,
+          "observed": 156,
+          "residual": 29
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 138,
+          "observed": 97,
+          "residual": -41
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 134,
+          "observed": 153,
+          "residual": 19
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 121,
+          "observed": 169,
+          "residual": 48
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 100,
+          "observed": 68,
+          "residual": -32
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 90,
+          "observed": 75,
+          "residual": -15
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 137,
+          "observed": 168,
+          "residual": 31
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 152,
+          "observed": 165,
+          "residual": 13
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 119,
+          "observed": 34,
+          "residual": -85
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 145,
+          "observed": 115,
+          "residual": -30
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 137,
+          "observed": 150,
+          "residual": 13
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 156,
+          "observed": 206,
+          "residual": 50
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 102,
+          "observed": 71,
+          "residual": -31
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 131,
+          "observed": 102,
+          "residual": -29
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 145,
+          "observed": 162,
+          "residual": 17
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 139,
+          "observed": 221,
+          "residual": 82
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 147,
+          "observed": 125,
+          "residual": -22
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 123,
+          "observed": 101,
+          "residual": -22
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 125,
+          "observed": 144,
+          "residual": 19
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 122,
+          "observed": 167,
+          "residual": 45
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 142,
+          "observed": 128,
+          "residual": -14
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 125,
+          "observed": 102,
+          "residual": -23
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 133,
+          "observed": 152,
+          "residual": 19
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 150,
+          "observed": 136,
+          "residual": -14
+        }
+      ]
+    },
+    {
+      "candidate": "exact_overlap_area_floor",
+      "predicted_sha256": "e4f0d2e57fcd9f1bdf3f4ce463ec587e8877e1431fea2ba7e72f19a14ab91e11",
+      "rows": [
+        [
+          104,
+          126,
+          90,
+          123,
+          122,
+          140
+        ],
+        [
+          126,
+          138,
+          134,
+          120,
+          100,
+          90
+        ],
+        [
+          136,
+          151,
+          118,
+          144,
+          136,
+          155
+        ],
+        [
+          101,
+          131,
+          144,
+          138,
+          146,
+          122
+        ],
+        [
+          125,
+          121,
+          142,
+          125,
+          133,
+          150
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 84,
+      "total_abs_error": 916,
+      "signed_residual_counts": {
+        "-84": 1,
+        "-66": 1,
+        "-41": 1,
+        "-32": 1,
+        "-30": 1,
+        "-29": 2,
+        "-27": 1,
+        "-23": 1,
+        "-21": 2,
+        "-15": 1,
+        "-14": 2,
+        "11": 1,
+        "14": 2,
+        "15": 1,
+        "18": 1,
+        "19": 4,
+        "30": 1,
+        "31": 1,
+        "32": 1,
+        "46": 1,
+        "49": 1,
+        "51": 1,
+        "83": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 104,
+          "observed": 119,
+          "residual": 15
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 126,
+          "observed": 157,
+          "residual": 31
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 90,
+          "observed": 24,
+          "residual": -66
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 123,
+          "observed": 96,
+          "residual": -27
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 122,
+          "observed": 141,
+          "residual": 19
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 140,
+          "observed": 151,
+          "residual": 11
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 126,
+          "observed": 156,
+          "residual": 30
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 138,
+          "observed": 97,
+          "residual": -41
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 134,
+          "observed": 153,
+          "residual": 19
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 120,
+          "observed": 169,
+          "residual": 49
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 100,
+          "observed": 68,
+          "residual": -32
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 90,
+          "observed": 75,
+          "residual": -15
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 136,
+          "observed": 168,
+          "residual": 32
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 151,
+          "observed": 165,
+          "residual": 14
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 118,
+          "observed": 34,
+          "residual": -84
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 144,
+          "observed": 115,
+          "residual": -29
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 136,
+          "observed": 150,
+          "residual": 14
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 155,
+          "observed": 206,
+          "residual": 51
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 101,
+          "observed": 71,
+          "residual": -30
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 131,
+          "observed": 102,
+          "residual": -29
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 144,
+          "observed": 162,
+          "residual": 18
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 138,
+          "observed": 221,
+          "residual": 83
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 146,
+          "observed": 125,
+          "residual": -21
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 122,
+          "observed": 101,
+          "residual": -21
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 125,
+          "observed": 144,
+          "residual": 19
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 121,
+          "observed": 167,
+          "residual": 46
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 142,
+          "observed": 128,
+          "residual": -14
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 125,
+          "observed": 102,
+          "residual": -23
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 133,
+          "observed": 152,
+          "residual": 19
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 150,
+          "observed": 136,
+          "residual": -14
+        }
+      ]
+    },
+    {
+      "candidate": "Pillow_BILINEAR",
+      "predicted_sha256": "7107e622dd692ead4a9dc630200af7282fefb3af9f2c06fdbe8a39175cbdea74",
+      "rows": [
+        [
+          101,
+          126,
+          97,
+          119,
+          120,
+          128
+        ],
+        [
+          131,
+          139,
+          128,
+          123,
+          108,
+          99
+        ],
+        [
+          132,
+          148,
+          124,
+          145,
+          143,
+          144
+        ],
+        [
+          115,
+          135,
+          140,
+          136,
+          138,
+          123
+        ],
+        [
+          121,
+          125,
+          139,
+          127,
+          137,
+          140
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 90,
+      "total_abs_error": 972,
+      "signed_residual_counts": {
+        "-90": 1,
+        "-73": 1,
+        "-44": 1,
+        "-42": 1,
+        "-40": 1,
+        "-33": 1,
+        "-30": 1,
+        "-25": 1,
+        "-24": 1,
+        "-23": 1,
+        "-22": 1,
+        "-13": 1,
+        "-11": 1,
+        "-4": 1,
+        "7": 1,
+        "15": 1,
+        "17": 1,
+        "18": 1,
+        "21": 1,
+        "22": 1,
+        "23": 2,
+        "25": 2,
+        "31": 1,
+        "36": 1,
+        "42": 1,
+        "46": 1,
+        "62": 1,
+        "85": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 101,
+          "observed": 119,
+          "residual": 18
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 126,
+          "observed": 157,
+          "residual": 31
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 97,
+          "observed": 24,
+          "residual": -73
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 119,
+          "observed": 96,
+          "residual": -23
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 120,
+          "observed": 141,
+          "residual": 21
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 128,
+          "observed": 151,
+          "residual": 23
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 131,
+          "observed": 156,
+          "residual": 25
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 139,
+          "observed": 97,
+          "residual": -42
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 128,
+          "observed": 153,
+          "residual": 25
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 123,
+          "observed": 169,
+          "residual": 46
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 108,
+          "observed": 68,
+          "residual": -40
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 99,
+          "observed": 75,
+          "residual": -24
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 132,
+          "observed": 168,
+          "residual": 36
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 148,
+          "observed": 165,
+          "residual": 17
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 124,
+          "observed": 34,
+          "residual": -90
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 145,
+          "observed": 115,
+          "residual": -30
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 143,
+          "observed": 150,
+          "residual": 7
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 144,
+          "observed": 206,
+          "residual": 62
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 115,
+          "observed": 71,
+          "residual": -44
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 135,
+          "observed": 102,
+          "residual": -33
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 140,
+          "observed": 162,
+          "residual": 22
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 136,
+          "observed": 221,
+          "residual": 85
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 138,
+          "observed": 125,
+          "residual": -13
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 123,
+          "observed": 101,
+          "residual": -22
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 121,
+          "observed": 144,
+          "residual": 23
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 125,
+          "observed": 167,
+          "residual": 42
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 139,
+          "observed": 128,
+          "residual": -11
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 127,
+          "observed": 102,
+          "residual": -25
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 137,
+          "observed": 152,
+          "residual": 15
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 140,
+          "observed": 136,
+          "residual": -4
+        }
+      ]
+    },
+    {
+      "candidate": "Pillow_BICUBIC",
+      "predicted_sha256": "9a0635bd65ded772c93b0c77265bb9a981b7b1330e08cfcb1d17ab9be993221a",
+      "rows": [
+        [
+          99,
+          123,
+          94,
+          124,
+          117,
+          130
+        ],
+        [
+          131,
+          141,
+          128,
+          122,
+          107,
+          95
+        ],
+        [
+          132,
+          151,
+          125,
+          152,
+          142,
+          145
+        ],
+        [
+          115,
+          137,
+          138,
+          132,
+          143,
+          121
+        ],
+        [
+          121,
+          121,
+          143,
+          128,
+          135,
+          143
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 91,
+      "total_abs_error": 1008,
+      "signed_residual_counts": {
+        "-91": 1,
+        "-70": 1,
+        "-44": 2,
+        "-39": 1,
+        "-37": 1,
+        "-35": 1,
+        "-28": 1,
+        "-26": 1,
+        "-20": 2,
+        "-18": 1,
+        "-15": 1,
+        "-7": 1,
+        "8": 1,
+        "14": 1,
+        "17": 1,
+        "20": 1,
+        "21": 1,
+        "23": 1,
+        "24": 2,
+        "25": 2,
+        "34": 1,
+        "36": 1,
+        "46": 1,
+        "47": 1,
+        "61": 1,
+        "89": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 99,
+          "observed": 119,
+          "residual": 20
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 123,
+          "observed": 157,
+          "residual": 34
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 94,
+          "observed": 24,
+          "residual": -70
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 124,
+          "observed": 96,
+          "residual": -28
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 117,
+          "observed": 141,
+          "residual": 24
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 130,
+          "observed": 151,
+          "residual": 21
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 131,
+          "observed": 156,
+          "residual": 25
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 141,
+          "observed": 97,
+          "residual": -44
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 128,
+          "observed": 153,
+          "residual": 25
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 122,
+          "observed": 169,
+          "residual": 47
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 107,
+          "observed": 68,
+          "residual": -39
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 95,
+          "observed": 75,
+          "residual": -20
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 132,
+          "observed": 168,
+          "residual": 36
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 151,
+          "observed": 165,
+          "residual": 14
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 125,
+          "observed": 34,
+          "residual": -91
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 152,
+          "observed": 115,
+          "residual": -37
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 142,
+          "observed": 150,
+          "residual": 8
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 145,
+          "observed": 206,
+          "residual": 61
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 115,
+          "observed": 71,
+          "residual": -44
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 137,
+          "observed": 102,
+          "residual": -35
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 138,
+          "observed": 162,
+          "residual": 24
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 132,
+          "observed": 221,
+          "residual": 89
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 143,
+          "observed": 125,
+          "residual": -18
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 121,
+          "observed": 101,
+          "residual": -20
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 121,
+          "observed": 144,
+          "residual": 23
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 121,
+          "observed": 167,
+          "residual": 46
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 143,
+          "observed": 128,
+          "residual": -15
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 128,
+          "observed": 102,
+          "residual": -26
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 135,
+          "observed": 152,
+          "residual": 17
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 143,
+          "observed": 136,
+          "residual": -7
+        }
+      ]
+    },
+    {
+      "candidate": "Pillow_LANCZOS",
+      "predicted_sha256": "a1acb77a4dea8e2b97f1a182260e6c7366e60a16126e5fff88ab75dc6a6d3911",
+      "rows": [
+        [
+          98,
+          120,
+          93,
+          126,
+          112,
+          128
+        ],
+        [
+          132,
+          143,
+          124,
+          121,
+          111,
+          95
+        ],
+        [
+          129,
+          152,
+          129,
+          158,
+          141,
+          144
+        ],
+        [
+          117,
+          140,
+          134,
+          127,
+          145,
+          119
+        ],
+        [
+          118,
+          118,
+          145,
+          130,
+          132,
+          143
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 95,
+      "total_abs_error": 1071,
+      "signed_residual_counts": {
+        "-95": 1,
+        "-69": 1,
+        "-46": 2,
+        "-43": 2,
+        "-38": 1,
+        "-30": 1,
+        "-28": 1,
+        "-20": 2,
+        "-18": 1,
+        "-17": 1,
+        "-7": 1,
+        "9": 1,
+        "13": 1,
+        "20": 1,
+        "21": 1,
+        "23": 1,
+        "24": 1,
+        "26": 1,
+        "28": 1,
+        "29": 2,
+        "37": 1,
+        "39": 1,
+        "48": 1,
+        "49": 1,
+        "62": 1,
+        "94": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 98,
+          "observed": 119,
+          "residual": 21
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 120,
+          "observed": 157,
+          "residual": 37
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 93,
+          "observed": 24,
+          "residual": -69
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 126,
+          "observed": 96,
+          "residual": -30
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 112,
+          "observed": 141,
+          "residual": 29
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 128,
+          "observed": 151,
+          "residual": 23
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 132,
+          "observed": 156,
+          "residual": 24
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 143,
+          "observed": 97,
+          "residual": -46
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 124,
+          "observed": 153,
+          "residual": 29
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 121,
+          "observed": 169,
+          "residual": 48
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 111,
+          "observed": 68,
+          "residual": -43
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 95,
+          "observed": 75,
+          "residual": -20
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 129,
+          "observed": 168,
+          "residual": 39
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 152,
+          "observed": 165,
+          "residual": 13
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 129,
+          "observed": 34,
+          "residual": -95
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 158,
+          "observed": 115,
+          "residual": -43
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 141,
+          "observed": 150,
+          "residual": 9
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 144,
+          "observed": 206,
+          "residual": 62
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 117,
+          "observed": 71,
+          "residual": -46
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 140,
+          "observed": 102,
+          "residual": -38
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 134,
+          "observed": 162,
+          "residual": 28
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 127,
+          "observed": 221,
+          "residual": 94
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 145,
+          "observed": 125,
+          "residual": -20
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 119,
+          "observed": 101,
+          "residual": -18
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 118,
+          "observed": 144,
+          "residual": 26
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 118,
+          "observed": 167,
+          "residual": 49
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 145,
+          "observed": 128,
+          "residual": -17
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 130,
+          "observed": 102,
+          "residual": -28
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 132,
+          "observed": 152,
+          "residual": 20
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 143,
+          "observed": 136,
+          "residual": -7
+        }
+      ]
+    },
+    {
+      "candidate": "nearest_half_pixel",
+      "predicted_sha256": "b39cecf165a3cd3571221e64f2b10b7e3fa2379cbb91b04adb7fc7af814dd002",
+      "rows": [
+        [
+          108,
+          182,
+          0,
+          74,
+          148,
+          222
+        ],
+        [
+          250,
+          68,
+          142,
+          216,
+          34,
+          108
+        ],
+        [
+          136,
+          210,
+          28,
+          102,
+          176,
+          250
+        ],
+        [
+          22,
+          96,
+          170,
+          244,
+          62,
+          136
+        ],
+        [
+          164,
+          238,
+          56,
+          130,
+          204,
+          22
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 114,
+      "total_abs_error": 1115,
+      "signed_residual_counts": {
+        "-94": 1,
+        "-71": 2,
+        "-52": 1,
+        "-47": 1,
+        "-45": 1,
+        "-44": 1,
+        "-35": 1,
+        "-33": 1,
+        "-28": 1,
+        "-26": 1,
+        "-25": 1,
+        "-23": 1,
+        "-20": 1,
+        "-8": 1,
+        "-7": 1,
+        "6": 2,
+        "11": 2,
+        "13": 1,
+        "22": 1,
+        "24": 1,
+        "29": 1,
+        "32": 1,
+        "34": 1,
+        "49": 1,
+        "63": 1,
+        "72": 1,
+        "114": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 108,
+          "observed": 119,
+          "residual": 11
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 182,
+          "observed": 157,
+          "residual": -25
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 0,
+          "observed": 24,
+          "residual": 24
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 74,
+          "observed": 96,
+          "residual": 22
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 148,
+          "observed": 141,
+          "residual": -7
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 222,
+          "observed": 151,
+          "residual": -71
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 250,
+          "observed": 156,
+          "residual": -94
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 68,
+          "observed": 97,
+          "residual": 29
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 142,
+          "observed": 153,
+          "residual": 11
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 216,
+          "observed": 169,
+          "residual": -47
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 34,
+          "observed": 68,
+          "residual": 34
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 108,
+          "observed": 75,
+          "residual": -33
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 136,
+          "observed": 168,
+          "residual": 32
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 210,
+          "observed": 165,
+          "residual": -45
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 28,
+          "observed": 34,
+          "residual": 6
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 102,
+          "observed": 115,
+          "residual": 13
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 176,
+          "observed": 150,
+          "residual": -26
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 250,
+          "observed": 206,
+          "residual": -44
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 22,
+          "observed": 71,
+          "residual": 49
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 96,
+          "observed": 102,
+          "residual": 6
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 170,
+          "observed": 162,
+          "residual": -8
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 244,
+          "observed": 221,
+          "residual": -23
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 62,
+          "observed": 125,
+          "residual": 63
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 136,
+          "observed": 101,
+          "residual": -35
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 164,
+          "observed": 144,
+          "residual": -20
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 238,
+          "observed": 167,
+          "residual": -71
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 56,
+          "observed": 128,
+          "residual": 72
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 130,
+          "observed": 102,
+          "residual": -28
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 204,
+          "observed": 152,
+          "residual": -52
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 22,
+          "observed": 136,
+          "residual": 114
+        }
+      ]
+    },
+    {
+      "candidate": "Pillow_NEAREST",
+      "predicted_sha256": "b39cecf165a3cd3571221e64f2b10b7e3fa2379cbb91b04adb7fc7af814dd002",
+      "rows": [
+        [
+          108,
+          182,
+          0,
+          74,
+          148,
+          222
+        ],
+        [
+          250,
+          68,
+          142,
+          216,
+          34,
+          108
+        ],
+        [
+          136,
+          210,
+          28,
+          102,
+          176,
+          250
+        ],
+        [
+          22,
+          96,
+          170,
+          244,
+          62,
+          136
+        ],
+        [
+          164,
+          238,
+          56,
+          130,
+          204,
+          22
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 114,
+      "total_abs_error": 1115,
+      "signed_residual_counts": {
+        "-94": 1,
+        "-71": 2,
+        "-52": 1,
+        "-47": 1,
+        "-45": 1,
+        "-44": 1,
+        "-35": 1,
+        "-33": 1,
+        "-28": 1,
+        "-26": 1,
+        "-25": 1,
+        "-23": 1,
+        "-20": 1,
+        "-8": 1,
+        "-7": 1,
+        "6": 2,
+        "11": 2,
+        "13": 1,
+        "22": 1,
+        "24": 1,
+        "29": 1,
+        "32": 1,
+        "34": 1,
+        "49": 1,
+        "63": 1,
+        "72": 1,
+        "114": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 108,
+          "observed": 119,
+          "residual": 11
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 182,
+          "observed": 157,
+          "residual": -25
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 0,
+          "observed": 24,
+          "residual": 24
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 74,
+          "observed": 96,
+          "residual": 22
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 148,
+          "observed": 141,
+          "residual": -7
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 222,
+          "observed": 151,
+          "residual": -71
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 250,
+          "observed": 156,
+          "residual": -94
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 68,
+          "observed": 97,
+          "residual": 29
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 142,
+          "observed": 153,
+          "residual": 11
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 216,
+          "observed": 169,
+          "residual": -47
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 34,
+          "observed": 68,
+          "residual": 34
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 108,
+          "observed": 75,
+          "residual": -33
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 136,
+          "observed": 168,
+          "residual": 32
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 210,
+          "observed": 165,
+          "residual": -45
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 28,
+          "observed": 34,
+          "residual": 6
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 102,
+          "observed": 115,
+          "residual": 13
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 176,
+          "observed": 150,
+          "residual": -26
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 250,
+          "observed": 206,
+          "residual": -44
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 22,
+          "observed": 71,
+          "residual": 49
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 96,
+          "observed": 102,
+          "residual": 6
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 170,
+          "observed": 162,
+          "residual": -8
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 244,
+          "observed": 221,
+          "residual": -23
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 62,
+          "observed": 125,
+          "residual": 63
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 136,
+          "observed": 101,
+          "residual": -35
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 164,
+          "observed": 144,
+          "residual": -20
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 238,
+          "observed": 167,
+          "residual": -71
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 56,
+          "observed": 128,
+          "residual": 72
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 130,
+          "observed": 102,
+          "residual": -28
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 204,
+          "observed": 152,
+          "residual": -52
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 22,
+          "observed": 136,
+          "residual": 114
+        }
+      ]
+    },
+    {
+      "candidate": "nearest_origin_floor",
+      "predicted_sha256": "0d7149a99735b4e2e811ac7618337b944d6374c720b8ff8004f8aa0349c941ef",
+      "rows": [
+        [
+          0,
+          74,
+          148,
+          222,
+          40,
+          114
+        ],
+        [
+          142,
+          216,
+          34,
+          108,
+          182,
+          0
+        ],
+        [
+          28,
+          102,
+          176,
+          250,
+          68,
+          142
+        ],
+        [
+          170,
+          244,
+          62,
+          136,
+          210,
+          28
+        ],
+        [
+          56,
+          130,
+          204,
+          22,
+          96,
+          170
+        ]
+      ],
+      "different_pixels": 30,
+      "max_abs_error": 142,
+      "total_abs_error": 2673,
+      "signed_residual_counts": {
+        "-142": 2,
+        "-135": 1,
+        "-126": 1,
+        "-124": 1,
+        "-119": 1,
+        "-114": 1,
+        "-99": 1,
+        "-85": 1,
+        "-76": 1,
+        "-34": 1,
+        "14": 1,
+        "37": 2,
+        "56": 1,
+        "61": 1,
+        "63": 1,
+        "64": 1,
+        "73": 1,
+        "75": 1,
+        "80": 1,
+        "82": 1,
+        "83": 1,
+        "85": 1,
+        "88": 1,
+        "100": 1,
+        "101": 1,
+        "119": 2,
+        "140": 1
+      },
+      "all_30_residuals": [
+        {
+          "x": 0,
+          "y": 0,
+          "border": true,
+          "predicted": 0,
+          "observed": 119,
+          "residual": 119
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "border": true,
+          "predicted": 74,
+          "observed": 157,
+          "residual": 83
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "border": true,
+          "predicted": 148,
+          "observed": 24,
+          "residual": -124
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "border": true,
+          "predicted": 222,
+          "observed": 96,
+          "residual": -126
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "border": true,
+          "predicted": 40,
+          "observed": 141,
+          "residual": 101
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "border": true,
+          "predicted": 114,
+          "observed": 151,
+          "residual": 37
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "border": true,
+          "predicted": 142,
+          "observed": 156,
+          "residual": 14
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "border": false,
+          "predicted": 216,
+          "observed": 97,
+          "residual": -119
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "border": false,
+          "predicted": 34,
+          "observed": 153,
+          "residual": 119
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "border": false,
+          "predicted": 108,
+          "observed": 169,
+          "residual": 61
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "border": false,
+          "predicted": 182,
+          "observed": 68,
+          "residual": -114
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "border": true,
+          "predicted": 0,
+          "observed": 75,
+          "residual": 75
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "border": true,
+          "predicted": 28,
+          "observed": 168,
+          "residual": 140
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "border": false,
+          "predicted": 102,
+          "observed": 165,
+          "residual": 63
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "border": false,
+          "predicted": 176,
+          "observed": 34,
+          "residual": -142
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "border": false,
+          "predicted": 250,
+          "observed": 115,
+          "residual": -135
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "border": false,
+          "predicted": 68,
+          "observed": 150,
+          "residual": 82
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "border": true,
+          "predicted": 142,
+          "observed": 206,
+          "residual": 64
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "border": true,
+          "predicted": 170,
+          "observed": 71,
+          "residual": -99
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "border": false,
+          "predicted": 244,
+          "observed": 102,
+          "residual": -142
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "border": false,
+          "predicted": 62,
+          "observed": 162,
+          "residual": 100
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "border": false,
+          "predicted": 136,
+          "observed": 221,
+          "residual": 85
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "border": false,
+          "predicted": 210,
+          "observed": 125,
+          "residual": -85
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "border": true,
+          "predicted": 28,
+          "observed": 101,
+          "residual": 73
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "border": true,
+          "predicted": 56,
+          "observed": 144,
+          "residual": 88
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "border": true,
+          "predicted": 130,
+          "observed": 167,
+          "residual": 37
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "border": true,
+          "predicted": 204,
+          "observed": 128,
+          "residual": -76
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "border": true,
+          "predicted": 22,
+          "observed": 102,
+          "residual": 80
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "border": true,
+          "predicted": 96,
+          "observed": 152,
+          "residual": 56
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "border": true,
+          "predicted": 170,
+          "observed": 136,
+          "residual": -34
+        }
+      ]
+    }
+  ],
+  "scope": "One opaque equal-RGB noninteger downscale. Pillow is a baseline, not library identification; no RGB downscale/alpha/general-ratio claim.",
+  "actual_encoded_sha256": "c8cefe397b994d52b422fd03f62175883e634d8d8a4a64f349f2fa6214bd8cb9",
+  "actual_pixel_sha256": "42579f0a94daf83a5f9e1c8228433d6df711fc4407756f6a12f35434bcdf24bb",
+  "actual_rows": [
+    [
+      119,
+      157,
+      24,
+      96,
+      141,
+      151
+    ],
+    [
+      156,
+      97,
+      153,
+      169,
+      68,
+      75
+    ],
+    [
+      168,
+      165,
+      34,
+      115,
+      150,
+      206
+    ],
+    [
+      71,
+      102,
+      162,
+      221,
+      125,
+      101
+    ],
+    [
+      144,
+      167,
+      128,
+      102,
+      152,
+      136
+    ]
+  ],
+  "exact_fits": [
+    "JOB016_half_pixel_vertical_fraction_drop4_False",
+    "JOB016_half_pixel_vertical_fraction_drop4_True"
+  ]
+}

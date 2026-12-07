@@ -1,0 +1,192 @@
+{
+  "schema": "lasercraft.simulator.startup-gates.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "pins": [
+      {
+        "name": "v3 connectInfo aggregate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 194604,
+        "end_byte": 195808,
+        "sha256": "c08385591d8fafa753a0a8de5d95ebff485a5ef83cb7e144f874cf53da7d069b"
+      },
+      {
+        "name": "adsorption mat getter and boolean projection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 193747,
+        "end_byte": 193892,
+        "sha256": "607088d769aa0a22574f63741e47717a86af50d3de2ccee3f0665eedc67941a4"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "list failure tolerance and sequential contrast",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 681668,
+        "end_byte": 682057,
+        "sha256": "61887bcf4e111f72acefde7bedb86ceadb1f547a3f818ff4d23d6903a6b397ef"
+      },
+      {
+        "name": "GET defaults and request handoff",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "streamRequest success guard and response transform",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      },
+      {
+        "name": "M1 activation awaited getter and catch boundary",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 508339,
+        "end_byte": 509625,
+        "sha256": "dcbb92f643af8975d2b1acc8f6f8ce0bd716073397e566aab92d477a0d07abdc"
+      }
+    ]
+  },
+  "cases": {
+    "connectInfo": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "heighten"
+          },
+          "data": {
+            "action": "get"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "gap"
+          },
+          "data": {
+            "action": "get"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "machine_lock"
+          },
+          "data": {
+            "action": "get"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "smoking_fan"
+          },
+          "data": {
+            "action": "get"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "ext_purifier"
+          },
+          "data": {
+            "action": "get"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "drawer"
+          },
+          "data": {
+            "action": "get"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/v1/laser-head/parameter",
+          "params": {},
+          "data": {
+            "action": "is_homeing"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/v1/device/configs",
+          "params": {},
+          "data": {
+            "alias": "config",
+            "type": "user",
+            "kv": [
+              "taskId"
+            ]
+          }
+        }
+      ],
+      "task_only_success": {
+        "taskId": "SIMULATOR-TASK"
+      },
+      "all_refused_result": {},
+      "sequential_refusal_rejects_before_second_request": true
+    },
+    "adsorption_mat": {
+      "request": {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "adsorption_mat"
+        },
+        "data": {
+          "action": "get"
+        }
+      },
+      "source_projection": {
+        "on": true,
+        "off": false,
+        "missing_state": false,
+        "boolean_true": false,
+        "null_throws": true
+      },
+      "refusal_activation_calls": [
+        "base",
+        "calibration",
+        "adsorption_mat",
+        "caught"
+      ],
+      "synthetic_off_activation_calls": [
+        "base",
+        "calibration",
+        "adsorption_mat",
+        "reset-interrupt",
+        "caught"
+      ]
+    }
+  },
+  "scope": "Unmodified source methods executed with transport and extension collaborators stubbed. Refusal input is renderer execCmd success:false, not a claimed end-to-end wire conversion. Off is synthetic source false-branch data, not observed accessory presence or physical semantics. Activation success after reset-interrupt is not exercised.",
+  "next_case": "Actual Studio trial: establish whether parts/control precedes renderer activation, record first refusal, and verify whether adsorption_mat failure is reached and blocks precondition completion."
+}

@@ -1,0 +1,127 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+# Import result
+{"shape_ids":[1,2],"group_id":1}
+
+# Document
+{
+  "version": 28,
+  "width_mm": 300.0,
+  "height_mm": 300.0,
+  "shapes": [
+    {"kind":"rectangle","id":1,"x":120.0,"y":143.75,"width":20.0,"height":10.0},
+    {
+      "kind": "outline",
+      "id": 2,
+      "outline": {
+        "contours": [
+          {
+            "start": {"x":45.0,"y":20.0},
+            "segments": [{"kind":"quadratic","control":{"x":50.0,"y":25.0},"to":{"x":55.0,"y":20.0}}],
+            "closed": false
+          },
+          {
+            "start": {"x":65.0,"y":20.0},
+            "segments": [{"kind":"line","to":{"x":75.0,"y":20.0}}],
+            "closed": false
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":105.0,"translate_y":133.75}
+    }
+  ],
+  "processing_settings": [
+    {
+      "shape_id": 1,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 2,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    }
+  ],
+  "material_contexts": [],
+  "groups": [
+    {"id":1,"members":[{"kind":"group","id":2}]},
+    {"id":2,"members":[{"kind":"shape","id":1},{"kind":"shape","id":2}]}
+  ],
+  "object_names": [{"target":{"kind":"group","id":2},"name":"Layer 1"}],
+  "processing_ordering": "document_order",
+  "planning_assignments": [],
+  "output_scopes": []
+}
+
+# Exported SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300" fill="none" stroke="#000" stroke-width="0.2">
+  <title>LaserCraft vector layout</title>
+    <rect x="120" y="143.75" width="20" height="10"/>
+    <path d="M150 153.75 Q155 158.75 160 153.75 M170 153.75 L180 153.75"/>
+</svg>

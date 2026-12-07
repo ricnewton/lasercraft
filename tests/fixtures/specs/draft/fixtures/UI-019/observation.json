@@ -1,0 +1,1091 @@
+{
+  "schema": "UI019-bitmap-observation-v1",
+  "scope": "ordinary import/geometry/profile/history/persistence only; no preprocessing or motion generation",
+  "original": {
+    "encoded_bytes": 129,
+    "encoded_sha256": "4780f91995e958c869b33963331a5e814c1e31f23542fb103eebbd9a3c8f0928",
+    "decoded_mode": "RGBA",
+    "pixels": [
+      16,
+      12
+    ],
+    "rgba_sha256": "ef3929bd4d191366b1313b495938c530749cb21a7257847f6686ddfd0821036c",
+    "alpha_min": 255,
+    "alpha_max": 255
+  },
+  "saved_resource": {
+    "encoded_bytes": 152,
+    "encoded_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+    "decoded_mode": "RGBA",
+    "pixels": [
+      16,
+      12
+    ],
+    "rgba_sha256": "ef3929bd4d191366b1313b495938c530749cb21a7257847f6686ddfd0821036c",
+    "alpha_min": 255,
+    "alpha_max": 255
+  },
+  "encoded_png_identical": false,
+  "decoded_rgba_identical": true,
+  "source_xs": {
+    "bytes": 11614,
+    "sha256": "5b861d357ccde01d8f7f515675790f8eebaa306359f234c97754bc79a8ffa39a"
+  },
+  "saved_geometry": {
+    "x": 147.177778,
+    "y": 147.883333,
+    "width": 10,
+    "height": 7.5,
+    "scale": {
+      "x": 0.625,
+      "y": 0.625
+    },
+    "transform": [
+      0.625,
+      0,
+      0,
+      0.625,
+      147.177778,
+      147.883333
+    ],
+    "offsetX": 147.177778,
+    "offsetY": 147.883333,
+    "dpi": {
+      "dpiX": 40.64,
+      "dpiY": 40.64
+    }
+  },
+  "snapshots": [
+    {
+      "tag": "imported",
+      "raw_bytes": 4197,
+      "raw_sha256": "7d8640c606b5e8127b69b5cfa999ce2a4bd58718b663b84d78da1b7337c96676",
+      "observed_utc": "2026-10-10T07:03:41.217Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 5.644444444444441,
+        "height": 4.233333333333331,
+        "scale": {
+          "x": 0.3527777777777776,
+          "y": 0.3527777777777776
+        },
+        "transform": [
+          0.3527777777777776,
+          0,
+          0,
+          0.3527777777777776,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 72.00000000000004,
+          "dpiY": 72.00000000000004
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": false,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 1,
+        "operationCount": 1,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "width10",
+      "raw_bytes": 4194,
+      "raw_sha256": "29f27d635a65cd89c5ba78f8e5f700166b5ad4548101726639aa4cff4e753094",
+      "observed_utc": "2026-10-10T07:04:09.401Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 5.644444444444441,
+        "height": 4.233333333333331,
+        "scale": {
+          "x": 0.3527777777777776,
+          "y": 0.3527777777777776
+        },
+        "transform": [
+          0.3527777777777776,
+          0,
+          0,
+          0.3527777777777776,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 72.00000000000004,
+          "dpiY": 72.00000000000004
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": false,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 1,
+        "operationCount": 1,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "resized",
+      "raw_bytes": 4192,
+      "raw_sha256": "58b62264577a29da5d3dbd740656dad9cbe6ab18e078dc8d1c276a8b069cf7bd",
+      "observed_utc": "2026-10-10T07:04:37.166Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 9.999999999999993,
+        "height": 7.499999999999995,
+        "scale": {
+          "x": 0.6249999999999996,
+          "y": 0.6249999999999996
+        },
+        "transform": [
+          0.6249999999999996,
+          0,
+          0,
+          0.6249999999999996,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 40.64000000000003,
+          "dpiY": 40.64000000000003
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": false,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 2,
+        "operationCount": 2,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "undo-width",
+      "raw_bytes": 4194,
+      "raw_sha256": "579e7169f3bd8e8b5e2b5638d4bfa55047ff0a7c558b2b400cebb2b20967d51a",
+      "observed_utc": "2026-10-10T07:04:52.276Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 5.644444444444441,
+        "height": 4.233333333333331,
+        "scale": {
+          "x": 0.3527777777777776,
+          "y": 0.3527777777777776
+        },
+        "transform": [
+          0.3527777777777776,
+          0,
+          0,
+          0.3527777777777776,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 72.00000000000004,
+          "dpiY": 72.00000000000004
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": false,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": true,
+        "stackPointer": 1,
+        "operationCount": 2,
+        "isStackPointerTop": false
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "redo-width",
+      "raw_bytes": 4192,
+      "raw_sha256": "1525232c2b1c07fd05851278e0c949b95c0b5e0987f8adeba4370a902aaacaef",
+      "observed_utc": "2026-10-10T07:04:54.361Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 9.999999999999993,
+        "height": 7.499999999999995,
+        "scale": {
+          "x": 0.6249999999999996,
+          "y": 0.6249999999999996
+        },
+        "transform": [
+          0.6249999999999996,
+          0,
+          0,
+          0.6249999999999996,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 40.64000000000003,
+          "dpiY": 40.64000000000003
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": false,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 2,
+        "operationCount": 2,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "pass2",
+      "raw_bytes": 4457,
+      "raw_sha256": "1c363074e1a7394038d1e55a989d94819f821b5895f0022bb6cc2e6f8e1306e2",
+      "observed_utc": "2026-10-10T07:05:09.126Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 9.999999999999993,
+        "height": 7.499999999999995,
+        "scale": {
+          "x": 0.6249999999999996,
+          "y": 0.6249999999999996
+        },
+        "transform": [
+          0.6249999999999996,
+          0,
+          0,
+          0.6249999999999996,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 40.64000000000003,
+          "dpiY": 40.64000000000003
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 2,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": true,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 3,
+        "operationCount": 3,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "undo-pass",
+      "raw_bytes": 4192,
+      "raw_sha256": "4d13ad2160bf5bb5428aa80fb2f31d4e99f06db8c6569ed8a2d395057127f6b1",
+      "observed_utc": "2026-10-10T07:05:25.890Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 9.999999999999993,
+        "height": 7.499999999999995,
+        "scale": {
+          "x": 0.6249999999999996,
+          "y": 0.6249999999999996
+        },
+        "transform": [
+          0.6249999999999996,
+          0,
+          0,
+          0.6249999999999996,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 40.64000000000003,
+          "dpiY": 40.64000000000003
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": false,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": true,
+        "stackPointer": 2,
+        "operationCount": 3,
+        "isStackPointerTop": false
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "redo-pass",
+      "raw_bytes": 4457,
+      "raw_sha256": "05da14392252e4de05b7468175d3dfa5b436d134c46715478d8b5dce0a739310",
+      "observed_utc": "2026-10-10T07:05:27.980Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 9.999999999999993,
+        "height": 7.499999999999995,
+        "scale": {
+          "x": 0.6249999999999996,
+          "y": 0.6249999999999996
+        },
+        "transform": [
+          0.6249999999999996,
+          0,
+          0,
+          0.6249999999999996,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 40.64000000000003,
+          "dpiY": 40.64000000000003
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 2,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": true,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 3,
+        "operationCount": 3,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "saved",
+      "raw_bytes": 4457,
+      "raw_sha256": "8bc8ae1b472d7a5b5ecc687ad4311bca5331fa0cf842aaa4b9da03fdd4262fb7",
+      "observed_utc": "2026-10-10T07:05:53.133Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.1777777777778,
+        "y": 147.88333333333333,
+        "width": 9.999999999999993,
+        "height": 7.499999999999995,
+        "scale": {
+          "x": 0.6249999999999996,
+          "y": 0.6249999999999996
+        },
+        "transform": [
+          0.6249999999999996,
+          0,
+          0,
+          0.6249999999999996,
+          147.1777777777778,
+          147.88333333333333
+        ],
+        "offsetX": 147.1777777777778,
+        "offsetY": 147.88333333333333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 40.64000000000003,
+          "dpiY": 40.64000000000003
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 2,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": true,
+      "selected_ids": [
+        "bitmap-1"
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 3,
+        "operationCount": 3,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    },
+    {
+      "tag": "reopened",
+      "raw_bytes": 4162,
+      "raw_sha256": "17615db0f6aa5e07fe5f811a510fcea765aa093979986c91d68728c5f5f2a0b2",
+      "observed_utc": "2026-10-10T07:06:29.680Z",
+      "id": "bitmap-1",
+      "geometry": {
+        "x": 147.17777800000005,
+        "y": 147.883333,
+        "width": 10,
+        "height": 7.5,
+        "scale": {
+          "x": 0.625,
+          "y": 0.625
+        },
+        "transform": [
+          0.625,
+          0,
+          0,
+          0.625,
+          147.17777800000005,
+          147.883333
+        ],
+        "offsetX": 147.17777800000005,
+        "offsetY": 147.883333,
+        "angle": 0,
+        "lockRatio": true,
+        "dpi": {
+          "dpiX": 40.64,
+          "dpiY": 40.63999999999999
+        }
+      },
+      "original_pixels": [
+        16,
+        12
+      ],
+      "resource_sha256": "db62107865239295266deeec8272556d0562ed1c6c5d36fc169b00ae702feaf1",
+      "artwork": {
+        "filterList": [],
+        "grayValue": [
+          0,
+          255
+        ],
+        "sharpness": 50,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "temperature": 0,
+        "tone": 0,
+        "colorInverted": false,
+        "colorInvertedFillTransparent": false,
+        "colorInvertedTransparentColor": "black",
+        "filterAttrsMap": {
+          "emboss": {
+            "strength": 5
+          },
+          "halftone": {
+            "radius": 4,
+            "angle": 45
+          },
+          "binary": {
+            "threshold": 128
+          },
+          "sketch": {
+            "strength": 2
+          },
+          "dot": {
+            "angle": 45,
+            "scale": 14
+          }
+        },
+        "mask": null,
+        "modifyData": {},
+        "isGray": false,
+        "originAutoAdjust": null,
+        "autoStrength": 0,
+        "format": "png",
+        "opacity": 1
+      },
+      "processing_type": "BITMAP_ENGRAVING",
+      "effective_profile": {
+        "power": 1,
+        "speed": 80,
+        "repeat": 2,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "bitmapMode": "grayscale",
+        "processHead": "LASER"
+      },
+      "custom_patch_present": true,
+      "selected_ids": [],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      },
+      "dirty_candidates_present": false
+    }
+  ],
+  "failed_attempts": {
+    "width10": "control-focus attempt; geometry/profile/history unchanged; not a successful resize"
+  }
+}

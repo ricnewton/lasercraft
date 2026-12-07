@@ -1,0 +1,65 @@
+# Offline application acceptance requirements
+
+Durable acceptance contract extracted from the development plan. Prototype completion does not establish Studio parity.
+
+## First application slice: offline rectangle/path workflow
+
+Use one Cargo package with small modules for document commands/controllers, persistence/export, desktop UI, CLI and MCP adapters. GUI, CLI and MCP are first-class entry points in this milestone, not future wrappers. Each invokes the same typed controller methods; adapters only translate inputs/results and presentation. Start with egui/eframe as the provisional shell based on the existing architecture proposal; pin the actual version during implementation. Record Linux launch, scaling and keyboard limitations before expanding it. The larger egui/Iced comparison in DEVELOPMENT.md is a later decision gate if the first shell fails the workflow, not a prerequisite for a working prototype.
+
+The first drawing contains only open or closed polylines made of straight segments and axis-aligned rectangles. A two-point polyline represents a line. Coordinates are finite millimetres in a local document space, origin at the top left, x right and y down. A user-set positive page width/height describes a drawing sheet, not a verified device bed. These are provisional independent engine invariants, not yet a vendor-compatibility claim; the reviewed reference workflow determines user-facing labels and behavior.
+
+Provide:
+
+- New/open/save/save-as and SVG export with visible success or failure; unsaved edits receive a discard decision before destructive replacement or exit.
+- A canvas with pan/zoom, selection and numeric position/size editing; add/delete a path or rectangle. Rectangles have positive dimensions; paths have at least two finite points and no consecutive duplicate points. No Bézier curves are required.
+- A first-class CLI with machine-readable JSON results and nonzero exit codes for failures; an actual stdio MCP server with discoverable tools, bounded input schemas and structured results/errors. LLMs can inspect the document and simulator state, create/edit geometry, save/open/export and perform supported history actions through this surface. Pin and verify the MCP implementation/version; a JSON-lines command loop without MCP initialization, discovery and tool calls does not satisfy this requirement.
+- One command/history path for document changes. Each accepted inspector edit or completed gesture is one undoable transaction; undo/redo never includes file I/O or physical effects. The UI may initially rely on numeric editing instead of transform handles.
+- A versioned native JSON document containing dimensions and supported objects with stable IDs. Use an explicitly bounded file size and object count; reject nonfinite geometry, duplicate IDs, unknown schema versions and unsupported object kinds with no change to the open document. Document these limits in the implementation packet.
+- A safe save strategy that validates serialization and replaces the destination only after a successful complete write. Preserve the prior file when replacement fails; report failures to the user.
+- Deterministic SVG export with explicit `width`/`height` in `mm`, matching `viewBox`, and visible line/rectangle strokes. SVG is a drawing export, not a machine job.
+- A persistent offline/simulator label, preview of the exact document geometry, and explicit local simulated-device connection/status in the reference device area. The synthetic identity must be visibly distinct from an M1 Ultra. It can show disconnected/connected and a scripted unavailable state; it emits no network traffic and makes no claim about device protocol, timing or physical effects. There is no working real-device connection, verified machine bed claim, material recommendation, laser parameter, upload or hardware start action in this slice. If reference controls for deferred capabilities are shown for UI fidelity, they remain clearly unavailable and have no action handler.
+
+Defer SVG import, raster images, text, curves, rotations, layers, booleans, nesting, toolpath generation, process settings, device profiles, cloud services and plug-in systems. Add them by accepted user journey after this slice works. Do not build the proposed many-crate architecture or a generic execution framework in advance.
+
+M2 acceptance cases (expected values authored independently of the implementation):
+
+| ID | User action or input | Observable result |
+| --- | --- | --- |
+| OFF-01 | New 100 × 80 mm page; add rectangle x=10, y=15, w=20, h=30 and line (5,5) to (35,25) | Canvas and inspector describe those objects consistently; selection and zoom do not alter coordinates |
+| OFF-02 | Move rectangle x from 10 to 12, undo, redo; delete line, undo | x is 12 → 10 → 12; restored line retains its ID and endpoints; save/open does not enter undo history |
+| OFF-03 | Save, close, reopen | Geometry, page dimensions and IDs match exactly; file path and dirty state are truthful |
+| OFF-04 | Export the OFF-01 drawing | SVG declares 100 mm × 80 mm and viewBox 0 0 100 80; an independent SVG viewer shows both objects at the expected positions |
+| OFF-05 | Open truncated, oversized or unsupported-version documents; attempt invalid dimensions | Existing drawing is unchanged and a useful error is shown; no panic or hidden coercion |
+| OFF-06 | Save to an unwritable target or simulate replacement failure | Error is visible; existing saved file remains readable and unchanged |
+| OFF-07 | Launch on the recorded Linux desktop; perform OFF-01 through OFF-04 with mouse and keyboard | One native application completes the journey; record backend and scale tested, plus any untested Wayland/X11/accessibility combinations |
+| OFF-08 | Preview a closed three-point path; connect/disconnect the simulated device and inject unavailable status | Preview uses unchanged document geometry; identity is visibly synthetic; status changes are truthful; no network/device access occurs |
+| OFF-09 | Perform equivalent create/edit/inspect/save/export operations via controller, CLI and MCP | Normalized document/result values agree; invalid inputs yield the same error category; each adapter invokes the shared controller |
+| OFF-10 | Initialize an MCP client, list tools, invoke nominal and invalid tools, then terminate | A real MCP transcript proves discovery/calls and structured failures; stdout remains protocol-only; no unsupported hardware tools are exposed |
+| OFF-11 | Run unit/integration suites plus formatting and Clippy gates | All pass; CLI subprocess and MCP session integration tests exercise the deployed entry points, not just internal mocks |
+| OFF-12 | Compare every delivered editor state with its approved pinned Studio screenshot and replay the corresponding workflow | View/control matrix has evidence for geometry/layout, terminology, states and interactions; meaningful differences are resolved or explicitly exclude that view from parity claims; no vendor assets were copied |
+
+Unit and integration tests are required for the full implemented surface. Cover commands and invalid-state invariants, history, persistence/export, controller error mapping, simulator state, CLI processes and the MCP lifecycle. Tests should verify observable contracts and consequential failures, not mirror helper internals. Core checks run headlessly. A build is not evidence that the native window or SVG viewer was exercised.
+
+Required quality gates: `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, and `cargo test --all-targets --all-features` for the pinned package/toolchain. Keep responsibilities small and errors explicit; no adapter-specific geometry or validation. Record commands, environment, result counts and any blocked checks; never claim a blocked native launch or MCP transcript passed.
+
+## Shared controller and automation contract
+
+The implementation worker owns the concrete Rust API and publishes it before adapter work is parallelized. Keep the interface typed and compact: document query, typed edit command, history operation, open/save/export, preview query and synthetic-device operation. Return stable object IDs, revision/dirty state and explicit structured error categories. Mutating operations validate before committing; failures preserve the document. Keep file effects distinct from undoable document edits. Document session lifetime and history behavior: a one-shot CLI invocation need not imply persistent undo, while GUI/MCP sessions share the same in-memory controller semantics.
+
+CLI and MCP must support useful inspection without screenshots, including supported capabilities, geometry and units, simulator identity/status, limitations and error detail. Accept explicit paths rather than relying on hidden GUI selection. Do not send unsolicited prose to MCP stdout. Use stdio initially; no listening network service is needed. CLI help and MCP schemas describe units, required inputs and side effects.
+
+Automation authority is the same as GUI authority. Offline save/export are ordinary explicit file actions. Simulated-device actions are clearly synthetic. Future real-device observation, persistent configuration/upload and physical action belong to separate typed capabilities; do not expose a generic request, transport, shell or raw-byte tool. A connect/status command cannot imply motion or restore a prior execution authorization. The eventual physical-operation gate is enforced in the shared controller immediately before submission, using the exact session/action fingerprint and explicit attended authorization, so CLI/MCP cannot bypass a disabled GUI action. No physical tool is present in M2 or M3.
+
+## Next automation increment: control the running application
+
+The current prototype shares controller code across GUI, CLI and MCP, but each executable owns a separate in-memory controller session. CLI/MCP calls therefore do not edit the open GUI document. Document this distinction explicitly; the independent-process prototype and approximate layout do not pass full application-control or Studio UI parity acceptance. Preserve the current bounded prototype scope while planning this next increment.
+
+Implement live attachment as a local session boundary around the same controller, not a second set of editing operations. The GUI process initially owns one serialized application session (document, history, revision, saved state and simulator). A local Unix-domain socket in a user-private runtime directory accepts typed commands from a CLI client or stdio MCP bridge. Use explicit session discovery/selection and show session identity/document identity in replies and the GUI. Preserve standalone headless sessions as an explicit mode; a failed GUI attachment must not silently create a separate document. No TCP listener is needed.
+
+Bound the queue and messages, verify same-user peer access and restrictive socket permissions, and keep command execution and GUI repaint coordination off blocking socket reads. Only the existing typed action allowlist crosses the socket; never expose raw host commands or device bytes. GUI actions use the same serialized session owner as remote actions. Queries expose document, units, capabilities, session/document identity, revision, dirty state, history availability and simulator status without requiring screenshots. Return structured errors and the resulting revision.
+
+Mutating requests carry the expected document identity and revision; conflicting changes fail with a stale-revision result and current state metadata. Replacing a document creates a new document identity. This prevents a stale LLM command from editing a newly opened document or an unrelated shape that reused an ID. Undo/redo belongs to the shared document history; report what changed regardless of whether the originating action came from GUI or automation. Selection/viewport can remain client-local until explicitly specified, while document edits must become visible in the GUI immediately.
+
+Open/new/discard use the same unsaved-change semantics across adapters. An automation caller can explicitly acknowledge discarding the named document at the expected revision; a generic connection is not discard approval. Connection loss never replays mutations, closes the GUI, resumes a simulation or resurrects physical authorization. Future physical operations keep their controller-enforced attended action gate; live UI attachment adds no hardware authority.
+
+Accept this later increment only after tests show: MCP/CLI edits appear in the visible GUI and vice versa; both clients observe matching document/revision; one of two competing mutations gets a stale-revision error; shared undo/redo remains consistent; a dirty-document replacement requires the same explicit decision; disconnect/reconnect does not replay edits; stale session/socket discovery reports an error without headless fallback. Record an independent full user journey controlling the running app, in addition to IPC and controller tests.

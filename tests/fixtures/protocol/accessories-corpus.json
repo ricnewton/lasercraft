@@ -1,0 +1,204 @@
+{
+  "schema": "lasercraft.simulator.accessories-corpus.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "pins": [
+      {
+        "name": "startup config descriptor and projection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 187281,
+        "end_byte": 187843,
+        "sha256": "ca515aa7984eb1f4aee4e9dcc6858f43e02f3f41fb0684f7d88b1971e5e467e6"
+      },
+      {
+        "name": "legacy air state descriptor and projection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 187846,
+        "end_byte": 187954,
+        "sha256": "6385ca2267b02d499bd7f57b2d3112149516a966b5e460f079a6f0b0defe8e9d"
+      },
+      {
+        "name": "generic selected config getter",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 188807,
+        "end_byte": 188862,
+        "sha256": "65f0a680a07d6df3fa917279ab05a605090d4a3c15f2ac78ab6d167d399484ae"
+      },
+      {
+        "name": "taskId getter and projection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 188664,
+        "end_byte": 188804,
+        "sha256": "4e977f2ece028322c8ae2b829da23983c0f393fd9bd359071d23577980e430d5"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "request GET/empty defaults and transform handoff",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "V2 local storage suffix",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 110469,
+        "end_byte": 110491,
+        "sha256": "5c17eb296088568d3dae1ef3f61789e2d727c2f15c5d4974f9578b23e0054acf"
+      },
+      {
+        "name": "V2 local storage reader",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 589326,
+        "end_byte": 589761,
+        "sha256": "31790d682befc71e00d6895f38a7f0c95728a4a57b18af4460670dabbeef32cb"
+      },
+      {
+        "name": "V2 local storage writer",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 588107,
+        "end_byte": 588231,
+        "sha256": "78118bdf382bddef4701107033e77b432b5a118b91cad00fa9d4cdb6392690a4"
+      },
+      {
+        "name": "V2 local storage key",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 561248,
+        "end_byte": 561319,
+        "sha256": "51d13669d4deb2394a7a75a0fcd50493f68ba6f17486630b32dffb4de41a1c40"
+      }
+    ],
+    "observations": {
+      "OBS-018-AIR-ASSIST-SETTINGS.md": "4e461ff21af99029fcdc1febe0e4739e0642a5877b3d742cf885e354c213e191",
+      "PROTO-010-AIR-ASSIST-SETTINGS-STATIC.md": "d238a8271b063438ac928f34c9e0e5a6310e15665d99d6de06d462f39e40cb28"
+    }
+  },
+  "scope": "Original descriptor/default/merge and response transforms; transport stubbed. V2 local storage isolated in-memory. No full startup, device, pump or cloud claim.",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/v1/device/configs",
+      "params": {},
+      "data": {
+        "alias": "config",
+        "type": "user",
+        "kv": [
+          "airassistCut",
+          "airassistGrave"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "airassist"
+      },
+      "data": {}
+    },
+    {
+      "method": "GET",
+      "url": "/v1/device/configs",
+      "params": {},
+      "data": {
+        "alias": "config",
+        "type": "user",
+        "kv": [
+          "taskId"
+        ]
+      }
+    }
+  ],
+  "initial_reply_fixture": {
+    "levels": {
+      "airassistCut": 4,
+      "airassistGrave": 1
+    },
+    "state": {
+      "state": "on"
+    },
+    "task": {
+      "taskId": ""
+    }
+  },
+  "actual_reply_checked": false,
+  "projections": {
+    "levels": {
+      "airassistCut": 4,
+      "airassistGrave": 1,
+      "fillLight": 0,
+      "airAssistCut": 4,
+      "airAssistGrave": 1,
+      "extPurifierTimeout": 0
+    },
+    "state": {
+      "hasAirassist": true
+    },
+    "task": ""
+  },
+  "checks": {
+    "missing_and_zero_both_map_to_ui_zero": true,
+    "wrong_string_passes_source_transform": true,
+    "state_missing_maps_to_false": true,
+    "v2_settings_are_client_local": true
+  },
+  "model_policy": {
+    "default": "Observed-derived fixture on/4/1, not a current physical observation",
+    "levels": "Exact integer 0..4 bounded model/preparation domain, not a proved firmware validator",
+    "off": "Synthetic false-branch fixture; only on observed",
+    "task": "Existing runtime task label; no unique task/recovery claim"
+  },
+  "refused_operator_values": [
+    {
+      "state": "invalid",
+      "cut": 4,
+      "score": 1
+    },
+    {
+      "state": "on",
+      "cut": -1,
+      "score": 1
+    },
+    {
+      "state": "on",
+      "cut": 5,
+      "score": 1
+    },
+    {
+      "state": "on",
+      "cut": true,
+      "score": 1
+    },
+    {
+      "state": "on",
+      "cut": 1.5,
+      "score": 1
+    },
+    {
+      "state": "on",
+      "cut": "4",
+      "score": 1
+    },
+    {
+      "state": "on",
+      "cut": 4,
+      "score": null
+    }
+  ]
+}

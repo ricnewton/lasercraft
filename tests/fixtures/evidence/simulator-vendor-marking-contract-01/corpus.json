@@ -1,0 +1,786 @@
+{
+  "schema": "lasercraft.vendor-marking-contract.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "extensions_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+    "members": [
+      {
+        "container": "zip",
+        "member": "M1Ultra/index.js",
+        "sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5"
+      },
+      {
+        "container": "zip",
+        "member": "ext-runtime/16a7d4c988a3/xcs-ext-base.js",
+        "sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4"
+      },
+      {
+        "container": "asar",
+        "member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+        "sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df"
+      },
+      {
+        "container": "asar",
+        "member": ".vite/renderer/packages/shared-cdn/core/atomm-sharedworker.esm.CM8d1Iq1.js",
+        "sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd"
+      },
+      {
+        "container": "asar",
+        "member": ".vite/renderer/editor/static/js/router.BKISUl48.js",
+        "sha256": "d6d4ee1d563159b4426122c6d32c7cf125c046a6e3d8a32723ccd95a4e05b95e"
+      }
+    ],
+    "pins": [
+      {
+        "name": "enter descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 194372,
+        "end_byte": 194486,
+        "sha256": "2f4e3159d5212ed549411fff1c2015bf991d99d6a3e5aa09a05fd13ca11bdbc4"
+      },
+      {
+        "name": "exit descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 194489,
+        "end_byte": 194601,
+        "sha256": "d6ed0dece20d3f378b936b746131a1d03ada5e1911e929f8b56f9935b4b3dd50"
+      },
+      {
+        "name": "separate absolute head query",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 190876,
+        "end_byte": 191000,
+        "sha256": "477ac4ca633fa4345fb537e1a5dfd99ef49f7880377ed63718613e4876afcd21"
+      },
+      {
+        "name": "alternate old transport not released",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 204481,
+        "end_byte": 204784,
+        "sha256": "142cfa90617d0c1b152a996eb52166b535a2f875988198fc14dfc26819700f80"
+      },
+      {
+        "name": "plain parameter helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "request executor",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "transport success refusal",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      },
+      {
+        "name": "head event names",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 110535,
+        "end_byte": 110607,
+        "sha256": "e1dd0242eaffad14e9f6ab994f69c6312cf7f8817038beabc23b29939f71c41e"
+      },
+      {
+        "name": "shape enum",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 64430,
+        "end_byte": 64524,
+        "sha256": "e693577fc3e4362cf4fad46f953d55d4a08cf8709e2b7b50585356400d4874ff"
+      },
+      {
+        "name": "modal stage enum",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 64525,
+        "end_byte": 64581,
+        "sha256": "658d5bf47180aa4e71faa5ef413c6259a06c52561c2cd059107fae4a5950781c"
+      },
+      {
+        "name": "module enum",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 60853,
+        "end_byte": 61292,
+        "sha256": "2a54713d00930632fa5fcee4b287b106c2073a0400c9ea5f5b43787d658269f7"
+      },
+      {
+        "name": "shape min max legality",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 449019,
+        "end_byte": 449767,
+        "sha256": "f61ee2823ca1cfde99c34cd2141ef8754cff232e8af7a025224581c0da64e294"
+      },
+      {
+        "name": "decimal rounding",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 44063,
+        "end_byte": 44276,
+        "sha256": "2a69d0e584677ed02ca7dedaa480b47187bc0224bff224ca8d0afb29a8ecd70a"
+      },
+      {
+        "name": "modal lifecycle capture and End",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 459457,
+        "end_byte": 461833,
+        "sha256": "044c0413c172900790a92068cbf8dac5d23fbd6591a136a469e42416ee5cc979"
+      },
+      {
+        "name": "parent close removes named listener and exits",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 467929,
+        "end_byte": 468084,
+        "sha256": "7ce7ae812158bad0acfc82fa4a7d7683ad764425545c38a5d7f8555b55a5c336"
+      },
+      {
+        "name": "parent confirm stores geometry then closes",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 467302,
+        "end_byte": 467588,
+        "sha256": "200c94d20411a0aee5fefa3f838dc2a6021480c011e3cac9d040e092f82c7d83"
+      },
+      {
+        "name": "modal parent binding",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 477283,
+        "end_byte": 477450,
+        "sha256": "cafc899005affcec7a69961a6a07d1415eb10bbab2cb4705474ccf7a14225229"
+      },
+      {
+        "name": "Done Cancel Start controls",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 462462,
+        "end_byte": 463721,
+        "sha256": "a0921ce7f4bb59190e8e2c9b7c764295d2be6c3f32a4eeae01d1e1f78d5ab97a"
+      },
+      {
+        "name": "End and Undo controls",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 454753,
+        "end_byte": 455133,
+        "sha256": "1d25b16854e6db15b86335aac18bb8b5661fd672dd26a456463b59fb486bf279"
+      },
+      {
+        "name": "point mode hints and selector",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 455850,
+        "end_byte": 459204,
+        "sha256": "ecbf4a8d05dfc6e8c851dd7b07e79a8ec9785101e51265970f5ad6bf732843d5"
+      },
+      {
+        "name": "ordinary marking callback",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 466458,
+        "end_byte": 466669,
+        "sha256": "cec5c7e98ea6825c7fcf949ba790498cb6fc88489b8ddc641bf031ed48d7d36a"
+      },
+      {
+        "name": "decorator installation",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 593272,
+        "end_byte": 593324,
+        "sha256": "a8092c8ba998ee2d035a501f2afe4e3e4dc3724cc6f48286b509de42022d8abe"
+      },
+      {
+        "name": "End count has only tour effect",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 566343,
+        "end_byte": 566443,
+        "sha256": "ba77e2be7fc7bf12b2a4682eb0297e28387955226c873bcc9242c5f64e705de1"
+      },
+      {
+        "name": "payload parser",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 584167,
+        "end_byte": 584462,
+        "sha256": "0b671225b90cb7b4055f56245e0a715656f4a1ac5978a989559cc2e2154793dd"
+      },
+      {
+        "name": "laser head dispatcher",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 517650,
+        "end_byte": 518122,
+        "sha256": "edae688346b5e38c00fc42f78e6dddb6f3ea1466987ec75e53cb11dd4af76be4"
+      },
+      {
+        "name": "long press is IP refresh",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 520598,
+        "end_byte": 520761,
+        "sha256": "bb0ec594a1587a33a19cecf971d324554660a6cb7610c23fafd523adf1e689b8"
+      },
+      {
+        "name": "module dispatch",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 520761,
+        "end_byte": 521469,
+        "sha256": "af78be4a506c6c924ab6e43d426d8eb8e4a3b119b3073616461d4d36854ae531"
+      },
+      {
+        "name": "socket response separation",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 612216,
+        "end_byte": 612773,
+        "sha256": "473d596715526817e3f55310fb0f884dab36415e3e69fd356a4bee5518e086c7"
+      },
+      {
+        "name": "renderer extension handoff",
+        "source_sha256": "d6d4ee1d563159b4426122c6d32c7cf125c046a6e3d8a32723ccd95a4e05b95e",
+        "start_byte": 1877020,
+        "end_byte": 1877224,
+        "sha256": "73f438f6b84a86765db1b58863b90b14309433510bd06ae5b39cc04ce699b2d7"
+      },
+      {
+        "name": "original decorator factory",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 1537811,
+        "end_byte": 1538141,
+        "sha256": "e30c9a8e56f2ee18b6742699cb1c4a6b984c913dcc490b500e9dbb098e33ef72"
+      },
+      {
+        "name": "sequential check engine and merge",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 1522290,
+        "end_byte": 1522834,
+        "sha256": "3686587b0ec183d7c9ed1e834eebba891bc578c99eed1a1d595df5b7a1cd53c7"
+      },
+      {
+        "name": "original callback check",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 1524169,
+        "end_byte": 1524486,
+        "sha256": "9bcc75bfd273f7b18fd3b17d13ca70988b0cfa614606535bd100bb26c8702614"
+      },
+      {
+        "name": "connect gate",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 1535002,
+        "end_byte": 1535287,
+        "sha256": "a03bf26d8cd7b11bf47dd6d1491915c1c173f8bbdc2563d40ac9fbe19c65f604"
+      },
+      {
+        "name": "M1 idle gate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 146112,
+        "end_byte": 146286,
+        "sha256": "757fa0bf5ccb1b62be8dc76a411c1998a1c402a5928ea6fe347e4dc0b6fc7b17"
+      },
+      {
+        "name": "M1 reset gate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 146388,
+        "end_byte": 146464,
+        "sha256": "4bb4f8c1072b214326a561ad4f8cc038ccb2d6b4762f0672a54d99867d83fb74"
+      },
+      {
+        "name": "reset getter failure closes gate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 563310,
+        "end_byte": 563683,
+        "sha256": "0968cd0eb0c635d913759e024759fd89da2d6064f946d32db8aa01c636bbf6a0"
+      },
+      {
+        "name": "marking guard order",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 154242,
+        "end_byte": 154350,
+        "sha256": "7b4bbb21a6f0863c95961c7fc4662d5f60c015a1e9335c2051d75e54fd50bd8f"
+      },
+      {
+        "name": "guide callback uses decorated method",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 581815,
+        "end_byte": 581832,
+        "sha256": "9a532bf335ad8b6b82548544da807b9fc8c21ef6b80ee340024a75880a4e4f05"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "open exact exit then enter",
+      "actual": [
+        {
+          "method": "PUT",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "calibrate_area"
+          },
+          "data": {
+            "action": "exit"
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/v1/peripheral/param",
+          "params": {
+            "type": "calibrate_area"
+          },
+          "data": {
+            "action": "enter"
+          }
+        }
+      ]
+    },
+    {
+      "name": "absolute position query is separate",
+      "actual": {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "position"
+        },
+        "data": {
+          "aix": "all",
+          "datatype": "absolute"
+        }
+      }
+    },
+    {
+      "name": "refused exit prevents listener registration",
+      "actual": {
+        "actions": [
+          "exit"
+        ],
+        "listeners": 0
+      }
+    },
+    {
+      "name": "refused enter prevents listener registration",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter"
+        ],
+        "listeners": 0
+      }
+    },
+    {
+      "name": "held initial exit has no enter or listeners",
+      "actual": {
+        "actions": [
+          "exit"
+        ],
+        "listeners": 0
+      }
+    },
+    {
+      "name": "guide ignores points before local Start",
+      "actual": []
+    },
+    {
+      "name": "local Start sends no additional request",
+      "actual": {
+        "stage": "point",
+        "points": [
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "actions": [
+          "exit",
+          "enter"
+        ]
+      }
+    },
+    {
+      "name": "RECT original transport to local End",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter"
+        ],
+        "region": {
+          "type": "RECT",
+          "points": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 6
+            }
+          ],
+          "selected": true,
+          "id": "1001",
+          "handled": false
+        },
+        "tour": [
+          [
+            "POST_CALIBRATE_AREA_POINT_COUNT",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "RECT Done parent exits after source confirm",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter",
+          "exit"
+        ],
+        "handled": true,
+        "visible": false,
+        "stored": 1
+      }
+    },
+    {
+      "name": "CIRCLE original transport to local End",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter"
+        ],
+        "region": {
+          "type": "CIRCLE",
+          "points": [
+            {
+              "x": 0,
+              "y": 10
+            },
+            {
+              "x": 10,
+              "y": 0
+            },
+            {
+              "x": 20,
+              "y": 10
+            }
+          ],
+          "selected": true,
+          "id": "1001",
+          "handled": false
+        },
+        "tour": [
+          [
+            "POST_CALIBRATE_AREA_POINT_COUNT",
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "name": "CIRCLE Done parent exits after source confirm",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter",
+          "exit"
+        ],
+        "handled": true,
+        "visible": false,
+        "stored": 1
+      }
+    },
+    {
+      "name": "POLYGON original transport to local End",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter"
+        ],
+        "region": {
+          "type": "POLYGON",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 10,
+              "y": 0
+            },
+            {
+              "x": 10,
+              "y": 10
+            },
+            {
+              "x": 0,
+              "y": 10
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "selected": true,
+          "id": "1001",
+          "handled": false
+        },
+        "tour": [
+          [
+            "POST_CALIBRATE_AREA_POINT_COUNT",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "name": "POLYGON Done parent exits after source confirm",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter",
+          "exit"
+        ],
+        "handled": true,
+        "visible": false,
+        "stored": 1
+      }
+    },
+    {
+      "name": "LINE original transport to local End",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter"
+        ],
+        "region": {
+          "type": "LINE",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 10,
+              "y": 10
+            }
+          ],
+          "selected": true,
+          "id": "1001",
+          "handled": false
+        },
+        "tour": [
+          [
+            "POST_CALIBRATE_AREA_POINT_COUNT",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "LINE Done parent exits after source confirm",
+      "actual": {
+        "actions": [
+          "exit",
+          "enter",
+          "exit"
+        ],
+        "handled": true,
+        "visible": false,
+        "stored": 1
+      }
+    },
+    {
+      "name": "adjacent rounded duplicate suppressed",
+      "actual": [
+        {
+          "x": 10,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "name": "ordinary head report does not capture",
+      "actual": [
+        {
+          "x": 10,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "name": "response is correlation only",
+      "actual": {
+        "responses": 1,
+        "points": [
+          {
+            "x": 10,
+            "y": 20
+          }
+        ]
+      }
+    },
+    {
+      "name": "button long press schedules IP refresh not point",
+      "actual": {
+        "delay": [
+          2000
+        ],
+        "points": [
+          {
+            "x": 10,
+            "y": 20
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown head and button type ignored",
+      "actual": [
+        {
+          "x": 10,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "name": "Undo local only",
+      "actual": []
+    },
+    {
+      "name": "Cancel exits and hidden late point ignored",
+      "actual": {
+        "actions": [
+          "exit"
+        ],
+        "points": [],
+        "visible": false
+      }
+    },
+    {
+      "name": "source close leaves anonymous point listener",
+      "actual": {
+        "pointListeners": 1,
+        "stateListeners": 0
+      }
+    },
+    {
+      "name": "reopened source accepts indistinguishable old coordinate",
+      "actual": {
+        "listeners": 2,
+        "points": [
+          {
+            "x": 40,
+            "y": 50
+          }
+        ]
+      }
+    },
+    {
+      "name": "actual IDLE callback auto closes and exits",
+      "actual": {
+        "visible": false,
+        "actions": [
+          "exit"
+        ]
+      }
+    },
+    {
+      "name": "too few End clears points without exit",
+      "actual": {
+        "points": [],
+        "warnings": [
+          "device.m1lite.not_enough_points"
+        ],
+        "tour": [
+          [
+            "POST_CALIBRATE_AREA_POINT_COUNT",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "axis collinear Circle source rejection",
+      "actual": {
+        "regions": [],
+        "warnings": [
+          "device.m1lite.same_line_points3"
+        ]
+      }
+    },
+    {
+      "name": "mark gate false P_IDLE reset false",
+      "actual": [
+        "connect"
+      ]
+    },
+    {
+      "name": "mark gate true Work reset false",
+      "actual": [
+        "status",
+        "idle"
+      ]
+    },
+    {
+      "name": "mark gate true P_IDLE reset true",
+      "actual": [
+        "status",
+        "reset",
+        "refuse"
+      ]
+    },
+    {
+      "name": "mark gate true P_IDLE reset false",
+      "actual": [
+        "status",
+        "reset",
+        "open"
+      ]
+    },
+    {
+      "name": "mark gate true P_SLEEP reset false",
+      "actual": [
+        "status",
+        "reset",
+        "open"
+      ]
+    },
+    {
+      "name": "mark gate true P_ERROR reset false",
+      "actual": [
+        "status",
+        "reset",
+        "open"
+      ]
+    },
+    {
+      "name": "reset request failure becomes refusal flag",
+      "actual": {
+        "value": true,
+        "update": {
+          "resetInterrupt": true
+        }
+      }
+    },
+    {
+      "name": "no shape body in begin exit descriptors",
+      "actual": [
+        {
+          "action": "enter"
+        },
+        {
+          "action": "exit"
+        }
+      ]
+    }
+  ],
+  "observed_idle_head": {
+    "sha256": "5baa8515cdf4012064059a78ea9e928e36daf85718f33cdf9ce48bd178427705",
+    "records": 4,
+    "type": "MODE_REPORT",
+    "marking_MODE_CHANGE_observed": false
+  },
+  "scope": {
+    "executed": "Original request merge/result, gate decorator/order/checks, modal lifecycle/capture/End/Done/Cancel, parent close/confirm, socket and renderer handoff, payload/module/head/button dispatch.",
+    "substitutions": "Inert connection, Vue refs, imported generic state/tour names, lodash clone and type helpers, logs, telemetry, event bus and storage/overlay collaborators; inter-service forwarding unwraps the socket processor wrapper to the JSON event (the same seam as the existing event probe); parent Zl geometry filter is identity in this probe. No bundle, actual UI, physical button, network or device.",
+    "modelled": "Injected marking outer NOTIFY envelope follows observed idle head envelope but substitutes source-consumed MODE_CHANGE; numeric positions and timestamps are fixtures.",
+    "unknown": "Marking firmware outer envelope/ack payload/status transition/timing; hardware button duration; physical coordinates/units/datum; persisted physical calibration."
+  }
+}

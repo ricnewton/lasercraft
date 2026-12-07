@@ -1,0 +1,70 @@
+{
+  "source_size": [
+    2,
+    2
+  ],
+  "target_size": [
+    60,
+    60
+  ],
+  "source_rgba_sha256": "63cb440f1b559fae8bea9b573e86d9bd5b9f47dd9617e3528c6d64cb092819a2",
+  "derived_pixel_sha256": "ad4990c9dd3257a8640233fe838e1cb61765ce274a0f744edd3db2b593bcc09e",
+  "results": [
+    {
+      "drop4": false,
+      "predicted_sha256": "b459ec67b2a8270c570923a7ca56cc8dadd834f40395690cf5091a1076c1649d",
+      "different_pixels": 7,
+      "mismatches": [
+        {
+          "x": 19,
+          "y": 14,
+          "prediction": 96,
+          "observed": 95
+        },
+        {
+          "x": 19,
+          "y": 15,
+          "prediction": 98,
+          "observed": 97
+        },
+        {
+          "x": 24,
+          "y": 20,
+          "prediction": 135,
+          "observed": 134
+        },
+        {
+          "x": 34,
+          "y": 33,
+          "prediction": 193,
+          "observed": 192
+        },
+        {
+          "x": 33,
+          "y": 40,
+          "prediction": 206,
+          "observed": 205
+        },
+        {
+          "x": 19,
+          "y": 42,
+          "prediction": 208,
+          "observed": 207
+        },
+        {
+          "x": 33,
+          "y": 49,
+          "prediction": 215,
+          "observed": 214
+        }
+      ]
+    },
+    {
+      "drop4": true,
+      "predicted_sha256": "ad4990c9dd3257a8640233fe838e1cb61765ce274a0f744edd3db2b593bcc09e",
+      "different_pixels": 0,
+      "mismatches": []
+    }
+  ],
+  "scope": "independently authored arithmetic hypothesis; opaque equal-RGB upscale only"
+}

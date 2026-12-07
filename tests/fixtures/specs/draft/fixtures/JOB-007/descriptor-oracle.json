@@ -1,0 +1,80 @@
+{
+  "sourceSha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+  "sourceBytes": 593584,
+  "method": {
+    "utf16Start": 577012,
+    "utf16End": 577748,
+    "byteStart": 577828,
+    "byteEnd": 578564,
+    "sha256": "5531b2e8ef772830f85b1c44c8c6eb36d9eb299a6a56f50ebb5f66b9657e7139"
+  },
+  "externalBindings": [
+    "Array",
+    "Em",
+    "JSON",
+    "console",
+    "oh",
+    "vf"
+  ],
+  "resolvedConstants": {
+    "laserHead": "LASER",
+    "laserType": "Laser",
+    "customType": "Brush_Custom",
+    "printArchive": "ink_print.zip"
+  },
+  "fixture": {
+    "againProcess": false,
+    "root": "JOB007-OFFLINE-STUB/",
+    "processTaskId": 0,
+    "processList": [
+      {
+        "processHead": "LASER",
+        "gcode": "1-laser_gcode.txt",
+        "isPrint": false
+      }
+    ],
+    "taskList": [
+      {
+        "ids": [
+          0
+        ]
+      }
+    ]
+  },
+  "expectedDescription": {
+    "task_total": 1,
+    "task_list": [
+      "t_0"
+    ],
+    "t_0": {
+      "cycle_num": 1,
+      "tool_type": "Laser",
+      "file_name": "1-laser_gcode.txt"
+    }
+  },
+  "mode": "run",
+  "isolatedExecution": true,
+  "actualFilesystemWrites": 0,
+  "zipWriterInvocations": 0,
+  "deviceNativeNetworkEntrypoints": 0,
+  "observed": {
+    "value": true,
+    "calls": [
+      {
+        "kind": "writeData",
+        "path": "JOB007-OFFLINE-STUB/describe.json",
+        "text": "{\"task_total\":1,\"task_list\":[\"t_0\"],\"t_0\":{\"cycle_num\":1,\"tool_type\":\"Laser\",\"file_name\":\"1-laser_gcode.txt\"}}"
+      },
+      {
+        "kind": "zipFilesToDir",
+        "files": [
+          "JOB007-OFFLINE-STUB/1-laser_gcode.txt",
+          "JOB007-OFFLINE-STUB/describe.json"
+        ],
+        "output": "JOB007-OFFLINE-STUB/taskList.zip"
+      }
+    ]
+  },
+  "probeSha256": "87c3890614afff231d2c1ec7af7f89cf05e554ff938e877b2fb8cf109728161e",
+  "scope": "Isolated pinned descriptor method with in-memory callbacks; no actual ZIP writer, selected-task getter or device acceptance tested."
+}

@@ -1,0 +1,11 @@
+[build]
+target-dir = "target"
+
+[env]
+RUST_FONTCONFIG_DLOPEN = "1"
+# GNU linker scripts resolve the installed Linux runtime sonames. This also
+# supports hosts without the unversioned development-package symlinks.
+LIBRARY_PATH = { value = ".cargo/native-libs", relative = true }
+
+[alias]
+xtask = "run --locked --package xtask --"

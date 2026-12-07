@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="70mm" height="90mm" viewBox="0 0 70 90" version="1.1"><title>03-lamination-rectangle</title><desc>CUT GEOMETRY ONLY. Units mm. Assign laser CUT in xTool software. No processing settings embedded. Disable kerf compensation for calibration.</desc><polygon points="5,5 65,5 65,85 5,85" fill="none" stroke="#ff0000" stroke-width="0.05" /></svg>

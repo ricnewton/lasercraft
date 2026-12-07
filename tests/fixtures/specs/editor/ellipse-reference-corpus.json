@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "scope": "bounded retained ellipse physical geometry, separate from machine Circle marking and SVG import identity",
+  "reference_observations_sha256": "2879746155f385077b219825bf9756d3d1105a85ad864216a7d403bcbadc8cd7",
+  "reference_manifest_sha256": "4fb90075e1f4f8d0f9c8f4224b49a4f27eadc33fbaa57651a3d2dedac3d70e5d",
+  "cases": [
+    {
+      "id": "ELL-R-positive",
+      "provenance": "observed Studio pointer journey",
+      "reference_case": "positive",
+      "bounds_mm": {
+        "x": 80.72534637326814,
+        "y": 81.7440912795436,
+        "width": 37.353979896767186,
+        "height": 16.97908177125781
+      },
+      "absolute_tolerance_mm": 1e-09,
+      "expected_primitive": "ellipse",
+      "independent_normalization": {
+        "center_mm": {
+          "x": 99.40233632165173,
+          "y": 90.23363216517251
+        },
+        "radii_mm": {
+          "x": 18.676989948383593,
+          "y": 8.489540885628905
+        },
+        "basis": "mathematical half-extents of observed physical bounding box; no Lasercraft model/controller/render code used"
+      },
+      "processing": {
+        "active_mode": "score",
+        "power_percent": 1,
+        "speed_mm_s": 20,
+        "passes": 1
+      },
+      "processing_provenance": "Actual 02-positive.png sidebar: Score selected, power1, speed20, pass1 alongside original Cut square"
+    },
+    {
+      "id": "ELL-R-reverse",
+      "provenance": "observed Studio pointer journey",
+      "reference_case": "reverse",
+      "bounds_mm": {
+        "x": 80.72534637326814,
+        "y": 108.9106221135561,
+        "width": 37.353979896767186,
+        "height": 13.583265417006233
+      },
+      "absolute_tolerance_mm": 1e-09,
+      "expected_primitive": "ellipse",
+      "independent_normalization": {
+        "center_mm": {
+          "x": 99.40233632165173,
+          "y": 115.70225482205922
+        },
+        "radii_mm": {
+          "x": 18.676989948383593,
+          "y": 6.7916327085031165
+        },
+        "basis": "mathematical half-extents of observed physical bounding box; no Lasercraft model/controller/render code used"
+      }
+    },
+    {
+      "id": "ELL-R-shift_end",
+      "provenance": "observed Studio pointer journey",
+      "reference_case": "shift_end",
+      "bounds_mm": {
+        "x": 114.68350991578376,
+        "y": 183.61858190709046,
+        "width": 16.979081771257796,
+        "height": 16.979081771257796
+      },
+      "absolute_tolerance_mm": 1e-09,
+      "expected_primitive": "ellipse",
+      "independent_normalization": {
+        "center_mm": {
+          "x": 123.17305080141266,
+          "y": 192.10812279271937
+        },
+        "radii_mm": {
+          "x": 8.489540885628898,
+          "y": 8.489540885628898
+        },
+        "basis": "mathematical half-extents of observed physical bounding box; no Lasercraft model/controller/render code used"
+      }
+    },
+    {
+      "id": "ELL-R-zero-horizontal",
+      "provenance": "observed Studio pointer journey",
+      "reference_case": "zero_axis/horizontal",
+      "bounds_mm": {
+        "x": 80.72534637326814,
+        "y": 47.785927737028004,
+        "width": 16.979081771257796,
+        "height": 0.01
+      },
+      "absolute_tolerance_mm": 1e-09,
+      "expected_primitive": "ellipse",
+      "independent_normalization": {
+        "center_mm": {
+          "x": 89.21488725889704,
+          "y": 47.79092773702801
+        },
+        "radii_mm": {
+          "x": 8.489540885628898,
+          "y": 0.005
+        },
+        "basis": "mathematical half-extents of observed physical bounding box; no Lasercraft model/controller/render code used"
+      }
+    },
+    {
+      "id": "ELL-R-zero-vertical",
+      "provenance": "observed Studio pointer journey",
+      "reference_case": "zero_axis/vertical",
+      "bounds_mm": {
+        "x": 107.89187720728063,
+        "y": 47.785927737028004,
+        "width": 0.01,
+        "height": 16.97908177125781
+      },
+      "absolute_tolerance_mm": 1e-09,
+      "expected_primitive": "ellipse",
+      "independent_normalization": {
+        "center_mm": {
+          "x": 107.89687720728062,
+          "y": 56.27546862265691
+        },
+        "radii_mm": {
+          "x": 0.005,
+          "y": 8.489540885628905
+        },
+        "basis": "mathematical half-extents of observed physical bounding box; no Lasercraft model/controller/render code used"
+      }
+    },
+    {
+      "id": "ELL-R-persistence",
+      "provenance": "Studio-saved XS archive, independently extracted display and bindings",
+      "reference_archive_sha256": "1023b8707b557995f59d0af988e0df354da06024bd0a06335d39fb14772c85de",
+      "bounds_mm": {
+        "x": 80.869329,
+        "y": 81.547081,
+        "width": 37.276342,
+        "height": 16.943792
+      },
+      "absolute_tolerance_mm": 1e-06,
+      "expected_primitive": "ellipse",
+      "processing": {
+        "active_mode": "score",
+        "power_percent": 1,
+        "speed_mm_s": 20,
+        "passes": 1
+      },
+      "independent_normalization": {
+        "center_mm": {
+          "x": 99.5075,
+          "y": 90.018977
+        },
+        "radii_mm": {
+          "x": 18.638171,
+          "y": 8.471896
+        },
+        "basis": "mathematical half-extents of observed physical bounding box; no Lasercraft model/controller/render code used"
+      }
+    }
+  ],
+  "native_admission_observations": [
+    {
+      "label": "10-threshold-4x4-at-high-zoom",
+      "dx": 4,
+      "dy": 4,
+      "zoom": "294%",
+      "circle": null
+    },
+    {
+      "label": "11-threshold-6x4-at-high-zoom",
+      "dx": 6,
+      "dy": 4,
+      "zoom": "294%",
+      "circle": {
+        "x": 63.746264602010314,
+        "y": 47.78592773702799,
+        "width": 2.0374898125509446,
+        "height": 1.3583265417006203,
+        "originWidth": 203.74898125509446,
+        "originHeight": 135.83265417006203,
+        "scale": {
+          "x": 0.01,
+          "y": 0.01
+        }
+      }
+    },
+    {
+      "label": "12-threshold-4x4-at-lower-zoom",
+      "dx": 4,
+      "dy": 4,
+      "zoom": "269%",
+      "circle": null
+    },
+    {
+      "label": "13-threshold-6x4-at-lower-zoom",
+      "dx": 6,
+      "dy": 4,
+      "zoom": "269%",
+      "circle": {
+        "x": 56.05943078839351,
+        "y": 38.6184333117719,
+        "width": 2.2265103161644504,
+        "height": 1.4843402107763097,
+        "originWidth": 222.65103161644504,
+        "originHeight": 148.43402107763097,
+        "scale": {
+          "x": 0.01,
+          "y": 0.01
+        }
+      }
+    }
+  ],
+  "source_derived_not_observed": [
+    "exact five-CSS-pixel boundary and Shift reverse/zero-dy formula"
+  ],
+  "unqualified": [
+    "pointer cancellation plugins",
+    "outside-canvas drag",
+    "rotation/shear/reflection",
+    "Circle processing output or optimizer parity",
+    "Studio XS admission in Lasercraft",
+    "physical fabrication"
+  ]
+}

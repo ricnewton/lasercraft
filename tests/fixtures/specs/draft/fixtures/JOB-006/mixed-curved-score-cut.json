@@ -1,0 +1,6560 @@
+{
+  "schemaVersion": 1,
+  "fixture": "JOB-006",
+  "scope": "One mixed open quadratic Score/cubic Cut offline native generation; geometry/motion evidence only",
+  "machineSequenceVerified": false,
+  "evidence": {
+    "preflight.json": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-preflight.json",
+      "bytes": 5184,
+      "sha256": "50e48bc3de64980596742de3e644cc53850f38159b7b06440a371937b01b3d39"
+    },
+    "parse-observed.json": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-parse-observed.json",
+      "bytes": 2928,
+      "sha256": "a3989d193ba45b5dc4559725b6b3f51ed744739de145cacb184dec9a81ce85b0"
+    },
+    "parse.json": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-parse.json",
+      "bytes": 3309,
+      "sha256": "ce71b24b2d675c81b299263549c6512f01323e5bc22535ee4ed63a1c49fd0336"
+    },
+    "prepare.json": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-prepare.json",
+      "bytes": 2925,
+      "sha256": "2b05c11009bc61a3b9555019e83f93a72d1753b71ac504f6190005d6d9c27eed"
+    },
+    "manifest.json": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-manifest.json",
+      "bytes": 5380,
+      "sha256": "2a3e88e4f8f76c7c10db6fff91558bd06b1c9184881e1c467d1e1c64c9921f42"
+    },
+    "vector-1.svg": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-vector-1.svg",
+      "bytes": 306,
+      "sha256": "46ba76b6f79a167f59e82537c722dc91b378672bd765a75231aef9399fc167f4"
+    },
+    "vector-2.svg": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-vector-2.svg",
+      "bytes": 314,
+      "sha256": "da71448efcfdd1bd2cecfd4caa5c8a5dcfb704e347f8b03a5b232fd19a046282"
+    },
+    "native-call-start.json": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-native-call-start.json",
+      "bytes": 219,
+      "sha256": "1d43dcf775177c098ea87452e357af508f0cad28cc6eb09a4bc35872f8c0c498"
+    },
+    "generate-result.json": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-generate-result.json",
+      "bytes": 908,
+      "sha256": "1eba10a2106764e1475f468424a1400238960ebee6ebfb82cf3f09e059901d9f"
+    },
+    "gcode.txt": {
+      "privateFile": "/tmp/LOCAL-CURVE-JOB006-gcode.txt",
+      "bytes": 10540,
+      "sha256": "e902b81df588860c5dabbacaa8bacdb3906b2472175a5d5074b77eb26bc51215"
+    }
+  },
+  "inputHash": "1551c4f71852b6c3a8e8f9b92eac8823acc6e06776d99adce3dfa7af5e900a8a",
+  "canonicalInputHash": "59e4a0dfba7467c9f1616ca229b3bb40ed3c719e04b64e8d0bbc296506382813",
+  "packages": {
+    "app.asar": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "exts.zip": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6"
+  },
+  "parserRecovery": {
+    "readOnly": true,
+    "parserReinvoked": false,
+    "failedParseScriptHash": "11a100b4fcfcf706960c69079e445742c35ee7a6cec5b7bac41c3697c9c81e63",
+    "failedPhase": "parse",
+    "failureReason": "source curve geometry changed: previous canvas-vs-source XY guard omitted three-decimal source normalization",
+    "observationFile": "LOCAL-CURVE-JOB006-parse-observed.json",
+    "observationHash": "a3989d193ba45b5dc4559725b6b3f51ed744739de145cacb184dec9a81ce85b0",
+    "originalObservedUtc": "2026-10-10T03:28:05.605Z",
+    "sourceParams": {
+      "processMode": "LASER_PLANE",
+      "start": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "w": 300,
+        "h": 300
+      },
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "rotate": false,
+      "accel": 2000,
+      "maxPower": 1000,
+      "overScan": false,
+      "version": "unknow",
+      "delta": 0.1,
+      "neg_sign": 0,
+      "swap_xy": 0,
+      "enableRelative": false,
+      "surfacePath": "surface.txt",
+      "cylJsonPath": "cyl_json.txt",
+      "imageComposite": "smart",
+      "imageCompositeCoefficient": 3,
+      "imagePlanning": "default",
+      "dreedyTsp": false,
+      "scanDirection": "topToBottom",
+      "overScanRequired": true,
+      "rollerMultiple": 0.6,
+      "focalLen": null,
+      "transform": [
+        {
+          "originalKey": "P1",
+          "targetKey": "X",
+          "factor": 1,
+          "offset": 0
+        },
+        {
+          "originalKey": "P2",
+          "targetKey": "Y",
+          "factor": 1,
+          "offset": 0
+        }
+      ],
+      "distance": null,
+      "isWalkBorder": false,
+      "useDebug": true,
+      "widthDpi": 0,
+      "processDirection": {
+        "direct": "leftToRight",
+        "angle": 0
+      }
+    }
+  },
+  "nativeInvocation": {
+    "task": {
+      "processHead": "LASER",
+      "funcName": "genGCodeSync",
+      "manifest": "1-laser_manifest.json",
+      "gcode": "1-laser_gcode.txt",
+      "isActive": true
+    },
+    "callCount": 1,
+    "result": {
+      "code": 0,
+      "gcodeSize": 10540,
+      "gcodeCount": 1,
+      "apiStillNull": true
+    },
+    "manifestAndSvgsUnchanged": true,
+    "markerSha256": "1d43dcf775177c098ea87452e357af508f0cad28cc6eb09a4bc35872f8c0c498"
+  },
+  "manifest": {
+    "params": {
+      "processMode": "LASER_PLANE",
+      "isWalkBorder": false,
+      "transform": [
+        {
+          "originalKey": "P1",
+          "targetKey": "X",
+          "factor": 1,
+          "offset": 29
+        },
+        {
+          "originalKey": "P2",
+          "targetKey": "Y",
+          "factor": 1,
+          "offset": 0
+        }
+      ],
+      "delta": 0.1,
+      "processDirection": {
+        "direct": "leftToRight",
+        "angle": 0
+      }
+    },
+    "elements": [
+      {
+        "type": "Vector",
+        "x": 130,
+        "y": 140.01,
+        "width": 40,
+        "height": 19.98046875,
+        "power": 20,
+        "speed": 1800,
+        "repeat": 1,
+        "processingType": "VECTOR_ENGRAVING",
+        "isFill": false,
+        "planningMode": "Default"
+      },
+      {
+        "type": "Vector",
+        "x": 200,
+        "y": 100,
+        "width": 40.00000000000006,
+        "height": 29.97070312499997,
+        "power": 30,
+        "speed": 960,
+        "repeat": 1,
+        "processingType": "VECTOR_CUTTING",
+        "isFill": false,
+        "planningMode": "InsideFirst"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "quadratic-score",
+      "source": {
+        "localDPath": "M 10 10 Q 30 50 50 10",
+        "worldPath": "M130.00000000000009 140.009766Q150.00000000000009 180.009766 170.00000000000009 140.009766",
+        "worldControls": [
+          [
+            130.00000000000009,
+            140.009766
+          ],
+          [
+            150.00000000000009,
+            180.009766
+          ],
+          [
+            170.00000000000009,
+            140.009766
+          ]
+        ],
+        "canvasBounds": {
+          "x": 130.00000000000006,
+          "y": 140.00976600000004,
+          "width": 40,
+          "height": 19.98046875
+        },
+        "sourceBounds": {
+          "x": 130,
+          "y": 140.01,
+          "width": 40,
+          "height": 19.98046875
+        },
+        "preparedViewBox": [
+          129.50000000000006,
+          139.50976600000004,
+          41.0,
+          20.98046875
+        ],
+        "preparedPath": "M130.00000000000009 140.009766Q150.00000000000009 180.009766 170.00000000000009 140.009766",
+        "commandPreserved": true,
+        "open": true
+      },
+      "settings": {
+        "uiPowerPercent": 2,
+        "uiSpeedMmPerSecond": 30,
+        "nativeExplicitS": 20,
+        "nativeExplicitF": 1800,
+        "repeat": 1
+      },
+      "motions": [
+        {
+          "fileLine": 27,
+          "command": "G0",
+          "x": 101.0,
+          "y": 140.01,
+          "sampleIndex": 0,
+          "fittedParameter": 0.0,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 28,
+          "command": "G1",
+          "x": 101.156,
+          "y": 140.321,
+          "S": 20.0,
+          "F": 1800.0,
+          "sampleIndex": 1,
+          "fittedParameter": 0.00390625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -4.5296875e-05
+          ]
+        },
+        {
+          "fileLine": 29,
+          "command": "G1",
+          "x": 101.312,
+          "y": 140.63,
+          "sampleIndex": 2,
+          "fittedParameter": 0.0078125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0001168125
+          ]
+        },
+        {
+          "fileLine": 30,
+          "command": "G1",
+          "x": 101.469,
+          "y": 140.936,
+          "sampleIndex": 3,
+          "fittedParameter": 0.01171875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000279671875
+          ]
+        },
+        {
+          "fileLine": 31,
+          "command": "G1",
+          "x": 101.625,
+          "y": 141.24,
+          "sampleIndex": 4,
+          "fittedParameter": 0.015625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 32,
+          "command": "G1",
+          "x": 101.781,
+          "y": 141.542,
+          "sampleIndex": 5,
+          "fittedParameter": 0.01953125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000251578125
+          ]
+        },
+        {
+          "fileLine": 33,
+          "command": "G1",
+          "x": 101.938,
+          "y": 141.841,
+          "sampleIndex": 6,
+          "fittedParameter": 0.0234375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0001793125
+          ]
+        },
+        {
+          "fileLine": 34,
+          "command": "G1",
+          "x": 102.094,
+          "y": 142.137,
+          "sampleIndex": 7,
+          "fittedParameter": 0.02734375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000451546875
+          ]
+        },
+        {
+          "fileLine": 35,
+          "command": "G1",
+          "x": 102.25,
+          "y": 142.432,
+          "sampleIndex": 8,
+          "fittedParameter": 0.03125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 36,
+          "command": "G1",
+          "x": 102.406,
+          "y": 142.723,
+          "sampleIndex": 9,
+          "fittedParameter": 0.03515625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000389046875
+          ]
+        },
+        {
+          "fileLine": 37,
+          "command": "G1",
+          "x": 102.562,
+          "y": 143.013,
+          "sampleIndex": 10,
+          "fittedParameter": 0.0390625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0003043125
+          ]
+        },
+        {
+          "fileLine": 38,
+          "command": "G1",
+          "x": 102.719,
+          "y": 143.3,
+          "sampleIndex": 11,
+          "fittedParameter": 0.04296875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000439078125
+          ]
+        },
+        {
+          "fileLine": 39,
+          "command": "G1",
+          "x": 102.875,
+          "y": 143.584,
+          "sampleIndex": 12,
+          "fittedParameter": 0.046875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 40,
+          "command": "G1",
+          "x": 103.031,
+          "y": 143.866,
+          "sampleIndex": 13,
+          "fittedParameter": 0.05078125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            3.2828125e-05
+          ]
+        },
+        {
+          "fileLine": 41,
+          "command": "G1",
+          "x": 103.188,
+          "y": 144.146,
+          "sampleIndex": 14,
+          "fittedParameter": 0.0546875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0004918125
+          ]
+        },
+        {
+          "fileLine": 42,
+          "command": "G1",
+          "x": 103.344,
+          "y": 144.423,
+          "sampleIndex": 15,
+          "fittedParameter": 0.05859375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000392203125
+          ]
+        },
+        {
+          "fileLine": 43,
+          "command": "G1",
+          "x": 103.5,
+          "y": 144.697,
+          "sampleIndex": 16,
+          "fittedParameter": 0.0625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 44,
+          "command": "G1",
+          "x": 103.656,
+          "y": 144.969,
+          "sampleIndex": 17,
+          "fittedParameter": 0.06640625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000482796875
+          ]
+        },
+        {
+          "fileLine": 45,
+          "command": "G1",
+          "x": 103.812,
+          "y": 145.239,
+          "sampleIndex": 18,
+          "fittedParameter": 0.0703125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0002581875
+          ]
+        },
+        {
+          "fileLine": 46,
+          "command": "G1",
+          "x": 103.969,
+          "y": 145.507,
+          "sampleIndex": 19,
+          "fittedParameter": 0.07421875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000407828125
+          ]
+        },
+        {
+          "fileLine": 47,
+          "command": "G1",
+          "x": 104.125,
+          "y": 145.771,
+          "sampleIndex": 20,
+          "fittedParameter": 0.078125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 48,
+          "command": "G1",
+          "x": 104.281,
+          "y": 146.034,
+          "sampleIndex": 21,
+          "fittedParameter": 0.08203125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            6.4078125e-05
+          ]
+        },
+        {
+          "fileLine": 49,
+          "command": "G1",
+          "x": 104.438,
+          "y": 146.294,
+          "sampleIndex": 22,
+          "fittedParameter": 0.0859375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            5.43125e-05
+          ]
+        },
+        {
+          "fileLine": 50,
+          "command": "G1",
+          "x": 104.594,
+          "y": 146.552,
+          "sampleIndex": 23,
+          "fittedParameter": 0.08984375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000485953125
+          ]
+        },
+        {
+          "fileLine": 51,
+          "command": "G1",
+          "x": 104.75,
+          "y": 146.807,
+          "sampleIndex": 24,
+          "fittedParameter": 0.09375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 52,
+          "command": "G1",
+          "x": 104.906,
+          "y": 147.059,
+          "sampleIndex": 25,
+          "fittedParameter": 0.09765625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000326546875
+          ]
+        },
+        {
+          "fileLine": 53,
+          "command": "G1",
+          "x": 105.062,
+          "y": 147.31,
+          "sampleIndex": 26,
+          "fittedParameter": 0.1015625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0004293125
+          ]
+        },
+        {
+          "fileLine": 54,
+          "command": "G1",
+          "x": 105.219,
+          "y": 147.557,
+          "sampleIndex": 27,
+          "fittedParameter": 0.10546875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000373421875
+          ]
+        },
+        {
+          "fileLine": 55,
+          "command": "G1",
+          "x": 105.375,
+          "y": 147.803,
+          "sampleIndex": 28,
+          "fittedParameter": 0.109375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 56,
+          "command": "G1",
+          "x": 105.531,
+          "y": 148.046,
+          "sampleIndex": 29,
+          "fittedParameter": 0.11328125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000345328125
+          ]
+        },
+        {
+          "fileLine": 57,
+          "command": "G1",
+          "x": 105.688,
+          "y": 148.286,
+          "sampleIndex": 30,
+          "fittedParameter": 0.1171875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0001331875
+          ]
+        },
+        {
+          "fileLine": 58,
+          "command": "G1",
+          "x": 105.844,
+          "y": 148.524,
+          "sampleIndex": 31,
+          "fittedParameter": 0.12109375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000170296875
+          ]
+        },
+        {
+          "fileLine": 59,
+          "command": "G1",
+          "x": 106.0,
+          "y": 148.76,
+          "sampleIndex": 32,
+          "fittedParameter": 0.125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 60,
+          "command": "G1",
+          "x": 106.156,
+          "y": 148.993,
+          "sampleIndex": 33,
+          "fittedParameter": 0.12890625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            7.9703125e-05
+          ]
+        },
+        {
+          "fileLine": 61,
+          "command": "G1",
+          "x": 106.312,
+          "y": 149.224,
+          "sampleIndex": 34,
+          "fittedParameter": 0.1328125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0003668125
+          ]
+        },
+        {
+          "fileLine": 62,
+          "command": "G1",
+          "x": 106.469,
+          "y": 149.452,
+          "sampleIndex": 35,
+          "fittedParameter": 0.13671875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            9.5328125e-05
+          ]
+        },
+        {
+          "fileLine": 63,
+          "command": "G1",
+          "x": 106.625,
+          "y": 149.678,
+          "sampleIndex": 36,
+          "fittedParameter": 0.140625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 64,
+          "command": "G1",
+          "x": 106.781,
+          "y": 149.901,
+          "sampleIndex": 37,
+          "fittedParameter": 0.14453125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000123421875
+          ]
+        },
+        {
+          "fileLine": 65,
+          "command": "G1",
+          "x": 106.938,
+          "y": 150.122,
+          "sampleIndex": 38,
+          "fittedParameter": 0.1484375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -7.06875e-05
+          ]
+        },
+        {
+          "fileLine": 66,
+          "command": "G1",
+          "x": 107.094,
+          "y": 150.341,
+          "sampleIndex": 39,
+          "fittedParameter": 0.15234375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000423453125
+          ]
+        },
+        {
+          "fileLine": 67,
+          "command": "G1",
+          "x": 107.25,
+          "y": 150.557,
+          "sampleIndex": 40,
+          "fittedParameter": 0.15625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 68,
+          "command": "G1",
+          "x": 107.406,
+          "y": 150.77,
+          "sampleIndex": 41,
+          "fittedParameter": 0.16015625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000264046875
+          ]
+        },
+        {
+          "fileLine": 69,
+          "command": "G1",
+          "x": 107.562,
+          "y": 150.981,
+          "sampleIndex": 42,
+          "fittedParameter": 0.1640625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0004456875
+          ]
+        },
+        {
+          "fileLine": 70,
+          "command": "G1",
+          "x": 107.719,
+          "y": 151.19,
+          "sampleIndex": 43,
+          "fittedParameter": 0.16796875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000185921875
+          ]
+        },
+        {
+          "fileLine": 71,
+          "command": "G1",
+          "x": 107.875,
+          "y": 151.396,
+          "sampleIndex": 44,
+          "fittedParameter": 0.171875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 72,
+          "command": "G1",
+          "x": 108.031,
+          "y": 151.6,
+          "sampleIndex": 45,
+          "fittedParameter": 0.17578125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000342171875
+          ]
+        },
+        {
+          "fileLine": 73,
+          "command": "G1",
+          "x": 108.188,
+          "y": 151.802,
+          "sampleIndex": 46,
+          "fittedParameter": 0.1796875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0002418125
+          ]
+        },
+        {
+          "fileLine": 74,
+          "command": "G1",
+          "x": 108.344,
+          "y": 152.001,
+          "sampleIndex": 47,
+          "fittedParameter": 0.18359375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000267203125
+          ]
+        },
+        {
+          "fileLine": 75,
+          "command": "G1",
+          "x": 108.5,
+          "y": 152.197,
+          "sampleIndex": 48,
+          "fittedParameter": 0.1875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 76,
+          "command": "G1",
+          "x": 108.656,
+          "y": 152.391,
+          "sampleIndex": 49,
+          "fittedParameter": 0.19140625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000357796875
+          ]
+        },
+        {
+          "fileLine": 77,
+          "command": "G1",
+          "x": 108.812,
+          "y": 152.583,
+          "sampleIndex": 50,
+          "fittedParameter": 0.1953125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -8.1875e-06
+          ]
+        },
+        {
+          "fileLine": 78,
+          "command": "G1",
+          "x": 108.969,
+          "y": 152.772,
+          "sampleIndex": 51,
+          "fittedParameter": 0.19921875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000217171875
+          ]
+        },
+        {
+          "fileLine": 79,
+          "command": "G1",
+          "x": 109.125,
+          "y": 152.959,
+          "sampleIndex": 52,
+          "fittedParameter": 0.203125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 80,
+          "command": "G1",
+          "x": 109.281,
+          "y": 153.143,
+          "sampleIndex": 53,
+          "fittedParameter": 0.20703125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000310921875
+          ]
+        },
+        {
+          "fileLine": 81,
+          "command": "G1",
+          "x": 109.438,
+          "y": 153.325,
+          "sampleIndex": 54,
+          "fittedParameter": 0.2109375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0001956875
+          ]
+        },
+        {
+          "fileLine": 82,
+          "command": "G1",
+          "x": 109.594,
+          "y": 153.505,
+          "sampleIndex": 55,
+          "fittedParameter": 0.21484375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000360953125
+          ]
+        },
+        {
+          "fileLine": 83,
+          "command": "G1",
+          "x": 109.75,
+          "y": 153.682,
+          "sampleIndex": 56,
+          "fittedParameter": 0.21875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 84,
+          "command": "G1",
+          "x": 109.906,
+          "y": 153.856,
+          "sampleIndex": 57,
+          "fittedParameter": 0.22265625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000201546875
+          ]
+        },
+        {
+          "fileLine": 85,
+          "command": "G1",
+          "x": 110.062,
+          "y": 154.028,
+          "sampleIndex": 58,
+          "fittedParameter": 0.2265625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0003206875
+          ]
+        },
+        {
+          "fileLine": 86,
+          "command": "G1",
+          "x": 110.219,
+          "y": 154.198,
+          "sampleIndex": 59,
+          "fittedParameter": 0.23046875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            1.578125e-06
+          ]
+        },
+        {
+          "fileLine": 87,
+          "command": "G1",
+          "x": 110.375,
+          "y": 154.365,
+          "sampleIndex": 60,
+          "fittedParameter": 0.234375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 88,
+          "command": "G1",
+          "x": 110.531,
+          "y": 154.53,
+          "sampleIndex": 61,
+          "fittedParameter": 0.23828125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -2.9671875e-05
+          ]
+        },
+        {
+          "fileLine": 89,
+          "command": "G1",
+          "x": 110.688,
+          "y": 154.692,
+          "sampleIndex": 62,
+          "fittedParameter": 0.2421875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0003831875
+          ]
+        },
+        {
+          "fileLine": 90,
+          "command": "G1",
+          "x": 110.844,
+          "y": 154.852,
+          "sampleIndex": 63,
+          "fittedParameter": 0.24609375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000295296875
+          ]
+        },
+        {
+          "fileLine": 91,
+          "command": "G1",
+          "x": 111.0,
+          "y": 155.01,
+          "sampleIndex": 64,
+          "fittedParameter": 0.25,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 92,
+          "command": "G1",
+          "x": 111.156,
+          "y": 155.165,
+          "sampleIndex": 65,
+          "fittedParameter": 0.25390625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000204703125
+          ]
+        },
+        {
+          "fileLine": 93,
+          "command": "G1",
+          "x": 111.312,
+          "y": 155.317,
+          "sampleIndex": 66,
+          "fittedParameter": 0.2578125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0003831875
+          ]
+        },
+        {
+          "fileLine": 94,
+          "command": "G1",
+          "x": 111.469,
+          "y": 155.468,
+          "sampleIndex": 67,
+          "fittedParameter": 0.26171875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000470328125
+          ]
+        },
+        {
+          "fileLine": 95,
+          "command": "G1",
+          "x": 111.625,
+          "y": 155.615,
+          "sampleIndex": 68,
+          "fittedParameter": 0.265625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 96,
+          "command": "G1",
+          "x": 111.781,
+          "y": 155.76,
+          "sampleIndex": 69,
+          "fittedParameter": 0.26953125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000498421875
+          ]
+        },
+        {
+          "fileLine": 97,
+          "command": "G1",
+          "x": 111.938,
+          "y": 155.903,
+          "sampleIndex": 70,
+          "fittedParameter": 0.2734375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0003206875
+          ]
+        },
+        {
+          "fileLine": 98,
+          "command": "G1",
+          "x": 112.094,
+          "y": 156.044,
+          "sampleIndex": 71,
+          "fittedParameter": 0.27734375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000298453125
+          ]
+        },
+        {
+          "fileLine": 99,
+          "command": "G1",
+          "x": 112.25,
+          "y": 156.182,
+          "sampleIndex": 72,
+          "fittedParameter": 0.28125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 100,
+          "command": "G1",
+          "x": 112.406,
+          "y": 156.317,
+          "sampleIndex": 73,
+          "fittedParameter": 0.28515625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000139046875
+          ]
+        },
+        {
+          "fileLine": 101,
+          "command": "G1",
+          "x": 112.562,
+          "y": 156.45,
+          "sampleIndex": 74,
+          "fittedParameter": 0.2890625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0001956875
+          ]
+        },
+        {
+          "fileLine": 102,
+          "command": "G1",
+          "x": 112.719,
+          "y": 156.581,
+          "sampleIndex": 75,
+          "fittedParameter": 0.29296875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000189078125
+          ]
+        },
+        {
+          "fileLine": 103,
+          "command": "G1",
+          "x": 112.875,
+          "y": 156.709,
+          "sampleIndex": 76,
+          "fittedParameter": 0.296875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 104,
+          "command": "G1",
+          "x": 113.031,
+          "y": 156.835,
+          "sampleIndex": 77,
+          "fittedParameter": 0.30078125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000282828125
+          ]
+        },
+        {
+          "fileLine": 105,
+          "command": "G1",
+          "x": 113.188,
+          "y": 156.958,
+          "sampleIndex": 78,
+          "fittedParameter": 0.3046875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -8.1875e-06
+          ]
+        },
+        {
+          "fileLine": 106,
+          "command": "G1",
+          "x": 113.344,
+          "y": 157.079,
+          "sampleIndex": 79,
+          "fittedParameter": 0.30859375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000142203125
+          ]
+        },
+        {
+          "fileLine": 107,
+          "command": "G1",
+          "x": 113.5,
+          "y": 157.197,
+          "sampleIndex": 80,
+          "fittedParameter": 0.3125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 108,
+          "command": "G1",
+          "x": 113.656,
+          "y": 157.313,
+          "sampleIndex": 81,
+          "fittedParameter": 0.31640625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000232796875
+          ]
+        },
+        {
+          "fileLine": 109,
+          "command": "G1",
+          "x": 113.812,
+          "y": 157.427,
+          "sampleIndex": 82,
+          "fittedParameter": 0.3203125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0002418125
+          ]
+        },
+        {
+          "fileLine": 110,
+          "command": "G1",
+          "x": 113.969,
+          "y": 157.538,
+          "sampleIndex": 83,
+          "fittedParameter": 0.32421875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000157828125
+          ]
+        },
+        {
+          "fileLine": 111,
+          "command": "G1",
+          "x": 114.125,
+          "y": 157.646,
+          "sampleIndex": 84,
+          "fittedParameter": 0.328125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 112,
+          "command": "G1",
+          "x": 114.281,
+          "y": 157.753,
+          "sampleIndex": 85,
+          "fittedParameter": 0.33203125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000314078125
+          ]
+        },
+        {
+          "fileLine": 113,
+          "command": "G1",
+          "x": 114.438,
+          "y": 157.856,
+          "sampleIndex": 86,
+          "fittedParameter": 0.3359375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0004456875
+          ]
+        },
+        {
+          "fileLine": 114,
+          "command": "G1",
+          "x": 114.594,
+          "y": 157.958,
+          "sampleIndex": 87,
+          "fittedParameter": 0.33984375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000235953125
+          ]
+        },
+        {
+          "fileLine": 115,
+          "command": "G1",
+          "x": 114.75,
+          "y": 158.057,
+          "sampleIndex": 88,
+          "fittedParameter": 0.34375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 116,
+          "command": "G1",
+          "x": 114.906,
+          "y": 158.153,
+          "sampleIndex": 89,
+          "fittedParameter": 0.34765625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -7.6546875e-05
+          ]
+        },
+        {
+          "fileLine": 117,
+          "command": "G1",
+          "x": 115.062,
+          "y": 158.247,
+          "sampleIndex": 90,
+          "fittedParameter": 0.3515625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -7.06875e-05
+          ]
+        },
+        {
+          "fileLine": 118,
+          "command": "G1",
+          "x": 115.219,
+          "y": 158.339,
+          "sampleIndex": 91,
+          "fittedParameter": 0.35546875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000376578125
+          ]
+        },
+        {
+          "fileLine": 119,
+          "command": "G1",
+          "x": 115.375,
+          "y": 158.428,
+          "sampleIndex": 92,
+          "fittedParameter": 0.359375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 120,
+          "command": "G1",
+          "x": 115.531,
+          "y": 158.514,
+          "sampleIndex": 93,
+          "fittedParameter": 0.36328125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000404671875
+          ]
+        },
+        {
+          "fileLine": 121,
+          "command": "G1",
+          "x": 115.688,
+          "y": 158.599,
+          "sampleIndex": 94,
+          "fittedParameter": 0.3671875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0003668125
+          ]
+        },
+        {
+          "fileLine": 122,
+          "command": "G1",
+          "x": 115.844,
+          "y": 158.68,
+          "sampleIndex": 95,
+          "fittedParameter": 0.37109375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000420296875
+          ]
+        },
+        {
+          "fileLine": 123,
+          "command": "G1",
+          "x": 116.0,
+          "y": 158.76,
+          "sampleIndex": 96,
+          "fittedParameter": 0.375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 124,
+          "command": "G1",
+          "x": 116.156,
+          "y": 158.837,
+          "sampleIndex": 97,
+          "fittedParameter": 0.37890625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000329703125
+          ]
+        },
+        {
+          "fileLine": 125,
+          "command": "G1",
+          "x": 116.312,
+          "y": 158.911,
+          "sampleIndex": 98,
+          "fittedParameter": 0.3828125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0001331875
+          ]
+        },
+        {
+          "fileLine": 126,
+          "command": "G1",
+          "x": 116.469,
+          "y": 158.983,
+          "sampleIndex": 99,
+          "fittedParameter": 0.38671875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000154671875
+          ]
+        },
+        {
+          "fileLine": 127,
+          "command": "G1",
+          "x": 116.625,
+          "y": 159.053,
+          "sampleIndex": 100,
+          "fittedParameter": 0.390625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 128,
+          "command": "G1",
+          "x": 116.781,
+          "y": 159.12,
+          "sampleIndex": 101,
+          "fittedParameter": 0.39453125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000126578125
+          ]
+        },
+        {
+          "fileLine": 129,
+          "command": "G1",
+          "x": 116.938,
+          "y": 159.185,
+          "sampleIndex": 102,
+          "fittedParameter": 0.3984375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0004293125
+          ]
+        },
+        {
+          "fileLine": 130,
+          "command": "G1",
+          "x": 117.094,
+          "y": 159.247,
+          "sampleIndex": 103,
+          "fittedParameter": 0.40234375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000173453125
+          ]
+        },
+        {
+          "fileLine": 131,
+          "command": "G1",
+          "x": 117.25,
+          "y": 159.307,
+          "sampleIndex": 104,
+          "fittedParameter": 0.40625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 132,
+          "command": "G1",
+          "x": 117.406,
+          "y": 159.364,
+          "sampleIndex": 105,
+          "fittedParameter": 0.41015625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -1.4046875e-05
+          ]
+        },
+        {
+          "fileLine": 133,
+          "command": "G1",
+          "x": 117.562,
+          "y": 159.419,
+          "sampleIndex": 106,
+          "fittedParameter": 0.4140625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            5.43125e-05
+          ]
+        },
+        {
+          "fileLine": 134,
+          "command": "G1",
+          "x": 117.719,
+          "y": 159.471,
+          "sampleIndex": 107,
+          "fittedParameter": 0.41796875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000435921875
+          ]
+        },
+        {
+          "fileLine": 135,
+          "command": "G1",
+          "x": 117.875,
+          "y": 159.521,
+          "sampleIndex": 108,
+          "fittedParameter": 0.421875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 136,
+          "command": "G1",
+          "x": 118.031,
+          "y": 159.569,
+          "sampleIndex": 109,
+          "fittedParameter": 0.42578125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -9.2171875e-05
+          ]
+        },
+        {
+          "fileLine": 137,
+          "command": "G1",
+          "x": 118.188,
+          "y": 159.614,
+          "sampleIndex": 110,
+          "fittedParameter": 0.4296875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0002581875
+          ]
+        },
+        {
+          "fileLine": 138,
+          "command": "G1",
+          "x": 118.344,
+          "y": 159.657,
+          "sampleIndex": 111,
+          "fittedParameter": 0.43359375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            1.7203125e-05
+          ]
+        },
+        {
+          "fileLine": 139,
+          "command": "G1",
+          "x": 118.5,
+          "y": 159.697,
+          "sampleIndex": 112,
+          "fittedParameter": 0.4375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 140,
+          "command": "G1",
+          "x": 118.656,
+          "y": 159.735,
+          "sampleIndex": 113,
+          "fittedParameter": 0.44140625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000107796875
+          ]
+        },
+        {
+          "fileLine": 141,
+          "command": "G1",
+          "x": 118.812,
+          "y": 159.771,
+          "sampleIndex": 114,
+          "fittedParameter": 0.4453125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0004918125
+          ]
+        },
+        {
+          "fileLine": 142,
+          "command": "G1",
+          "x": 118.969,
+          "y": 159.803,
+          "sampleIndex": 115,
+          "fittedParameter": 0.44921875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000467171875
+          ]
+        },
+        {
+          "fileLine": 143,
+          "command": "G1",
+          "x": 119.125,
+          "y": 159.834,
+          "sampleIndex": 116,
+          "fittedParameter": 0.453125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 144,
+          "command": "G1",
+          "x": 119.281,
+          "y": 159.862,
+          "sampleIndex": 117,
+          "fittedParameter": 0.45703125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -6.0921875e-05
+          ]
+        },
+        {
+          "fileLine": 145,
+          "command": "G1",
+          "x": 119.438,
+          "y": 159.888,
+          "sampleIndex": 118,
+          "fittedParameter": 0.4609375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0003043125
+          ]
+        },
+        {
+          "fileLine": 146,
+          "command": "G1",
+          "x": 119.594,
+          "y": 159.911,
+          "sampleIndex": 119,
+          "fittedParameter": 0.46484375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000110953125
+          ]
+        },
+        {
+          "fileLine": 147,
+          "command": "G1",
+          "x": 119.75,
+          "y": 159.932,
+          "sampleIndex": 120,
+          "fittedParameter": 0.46875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 148,
+          "command": "G1",
+          "x": 119.906,
+          "y": 159.95,
+          "sampleIndex": 121,
+          "fittedParameter": 0.47265625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            4.8453125e-05
+          ]
+        },
+        {
+          "fileLine": 149,
+          "command": "G1",
+          "x": 120.062,
+          "y": 159.966,
+          "sampleIndex": 122,
+          "fittedParameter": 0.4765625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0001793125
+          ]
+        },
+        {
+          "fileLine": 150,
+          "command": "G1",
+          "x": 120.219,
+          "y": 159.979,
+          "sampleIndex": 123,
+          "fittedParameter": 0.48046875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000248421875
+          ]
+        },
+        {
+          "fileLine": 151,
+          "command": "G1",
+          "x": 120.375,
+          "y": 159.99,
+          "sampleIndex": 124,
+          "fittedParameter": 0.484375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 152,
+          "command": "G1",
+          "x": 120.531,
+          "y": 159.999,
+          "sampleIndex": 125,
+          "fittedParameter": 0.48828125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000220328125
+          ]
+        },
+        {
+          "fileLine": 153,
+          "command": "G1",
+          "x": 120.688,
+          "y": 160.005,
+          "sampleIndex": 126,
+          "fittedParameter": 0.4921875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0001168125
+          ]
+        },
+        {
+          "fileLine": 154,
+          "command": "G1",
+          "x": 120.844,
+          "y": 160.009,
+          "sampleIndex": 127,
+          "fittedParameter": 0.49609375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000454703125
+          ]
+        },
+        {
+          "fileLine": 155,
+          "command": "G1",
+          "x": 121.0,
+          "y": 160.01,
+          "sampleIndex": 128,
+          "fittedParameter": 0.5,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 156,
+          "command": "G1",
+          "x": 121.156,
+          "y": 160.009,
+          "sampleIndex": 129,
+          "fittedParameter": 0.50390625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000454703125
+          ]
+        },
+        {
+          "fileLine": 157,
+          "command": "G1",
+          "x": 121.312,
+          "y": 160.005,
+          "sampleIndex": 130,
+          "fittedParameter": 0.5078125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0001168125
+          ]
+        },
+        {
+          "fileLine": 158,
+          "command": "G1",
+          "x": 121.469,
+          "y": 159.999,
+          "sampleIndex": 131,
+          "fittedParameter": 0.51171875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000220328125
+          ]
+        },
+        {
+          "fileLine": 159,
+          "command": "G1",
+          "x": 121.625,
+          "y": 159.99,
+          "sampleIndex": 132,
+          "fittedParameter": 0.515625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 160,
+          "command": "G1",
+          "x": 121.781,
+          "y": 159.979,
+          "sampleIndex": 133,
+          "fittedParameter": 0.51953125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000248421875
+          ]
+        },
+        {
+          "fileLine": 161,
+          "command": "G1",
+          "x": 121.938,
+          "y": 159.966,
+          "sampleIndex": 134,
+          "fittedParameter": 0.5234375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0001793125
+          ]
+        },
+        {
+          "fileLine": 162,
+          "command": "G1",
+          "x": 122.094,
+          "y": 159.95,
+          "sampleIndex": 135,
+          "fittedParameter": 0.52734375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            4.8453125e-05
+          ]
+        },
+        {
+          "fileLine": 163,
+          "command": "G1",
+          "x": 122.25,
+          "y": 159.932,
+          "sampleIndex": 136,
+          "fittedParameter": 0.53125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 164,
+          "command": "G1",
+          "x": 122.406,
+          "y": 159.911,
+          "sampleIndex": 137,
+          "fittedParameter": 0.53515625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000110953125
+          ]
+        },
+        {
+          "fileLine": 165,
+          "command": "G1",
+          "x": 122.562,
+          "y": 159.888,
+          "sampleIndex": 138,
+          "fittedParameter": 0.5390625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0003043125
+          ]
+        },
+        {
+          "fileLine": 166,
+          "command": "G1",
+          "x": 122.719,
+          "y": 159.862,
+          "sampleIndex": 139,
+          "fittedParameter": 0.54296875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -6.0921875e-05
+          ]
+        },
+        {
+          "fileLine": 167,
+          "command": "G1",
+          "x": 122.875,
+          "y": 159.834,
+          "sampleIndex": 140,
+          "fittedParameter": 0.546875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 168,
+          "command": "G1",
+          "x": 123.031,
+          "y": 159.803,
+          "sampleIndex": 141,
+          "fittedParameter": 0.55078125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000467171875
+          ]
+        },
+        {
+          "fileLine": 169,
+          "command": "G1",
+          "x": 123.188,
+          "y": 159.771,
+          "sampleIndex": 142,
+          "fittedParameter": 0.5546875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0004918125
+          ]
+        },
+        {
+          "fileLine": 170,
+          "command": "G1",
+          "x": 123.344,
+          "y": 159.735,
+          "sampleIndex": 143,
+          "fittedParameter": 0.55859375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000107796875
+          ]
+        },
+        {
+          "fileLine": 171,
+          "command": "G1",
+          "x": 123.5,
+          "y": 159.697,
+          "sampleIndex": 144,
+          "fittedParameter": 0.5625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 172,
+          "command": "G1",
+          "x": 123.656,
+          "y": 159.657,
+          "sampleIndex": 145,
+          "fittedParameter": 0.56640625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            1.7203125e-05
+          ]
+        },
+        {
+          "fileLine": 173,
+          "command": "G1",
+          "x": 123.812,
+          "y": 159.614,
+          "sampleIndex": 146,
+          "fittedParameter": 0.5703125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0002581875
+          ]
+        },
+        {
+          "fileLine": 174,
+          "command": "G1",
+          "x": 123.969,
+          "y": 159.569,
+          "sampleIndex": 147,
+          "fittedParameter": 0.57421875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -9.2171875e-05
+          ]
+        },
+        {
+          "fileLine": 175,
+          "command": "G1",
+          "x": 124.125,
+          "y": 159.521,
+          "sampleIndex": 148,
+          "fittedParameter": 0.578125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 176,
+          "command": "G1",
+          "x": 124.281,
+          "y": 159.471,
+          "sampleIndex": 149,
+          "fittedParameter": 0.58203125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000435921875
+          ]
+        },
+        {
+          "fileLine": 177,
+          "command": "G1",
+          "x": 124.438,
+          "y": 159.419,
+          "sampleIndex": 150,
+          "fittedParameter": 0.5859375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            5.43125e-05
+          ]
+        },
+        {
+          "fileLine": 178,
+          "command": "G1",
+          "x": 124.594,
+          "y": 159.364,
+          "sampleIndex": 151,
+          "fittedParameter": 0.58984375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -1.4046875e-05
+          ]
+        },
+        {
+          "fileLine": 179,
+          "command": "G1",
+          "x": 124.75,
+          "y": 159.307,
+          "sampleIndex": 152,
+          "fittedParameter": 0.59375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 180,
+          "command": "G1",
+          "x": 124.906,
+          "y": 159.247,
+          "sampleIndex": 153,
+          "fittedParameter": 0.59765625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000173453125
+          ]
+        },
+        {
+          "fileLine": 181,
+          "command": "G1",
+          "x": 125.062,
+          "y": 159.185,
+          "sampleIndex": 154,
+          "fittedParameter": 0.6015625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0004293125
+          ]
+        },
+        {
+          "fileLine": 182,
+          "command": "G1",
+          "x": 125.219,
+          "y": 159.12,
+          "sampleIndex": 155,
+          "fittedParameter": 0.60546875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000126578125
+          ]
+        },
+        {
+          "fileLine": 183,
+          "command": "G1",
+          "x": 125.375,
+          "y": 159.053,
+          "sampleIndex": 156,
+          "fittedParameter": 0.609375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 184,
+          "command": "G1",
+          "x": 125.531,
+          "y": 158.983,
+          "sampleIndex": 157,
+          "fittedParameter": 0.61328125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000154671875
+          ]
+        },
+        {
+          "fileLine": 185,
+          "command": "G1",
+          "x": 125.688,
+          "y": 158.911,
+          "sampleIndex": 158,
+          "fittedParameter": 0.6171875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0001331875
+          ]
+        },
+        {
+          "fileLine": 186,
+          "command": "G1",
+          "x": 125.844,
+          "y": 158.837,
+          "sampleIndex": 159,
+          "fittedParameter": 0.62109375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000329703125
+          ]
+        },
+        {
+          "fileLine": 187,
+          "command": "G1",
+          "x": 126.0,
+          "y": 158.76,
+          "sampleIndex": 160,
+          "fittedParameter": 0.625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 188,
+          "command": "G1",
+          "x": 126.156,
+          "y": 158.68,
+          "sampleIndex": 161,
+          "fittedParameter": 0.62890625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000420296875
+          ]
+        },
+        {
+          "fileLine": 189,
+          "command": "G1",
+          "x": 126.312,
+          "y": 158.599,
+          "sampleIndex": 162,
+          "fittedParameter": 0.6328125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0003668125
+          ]
+        },
+        {
+          "fileLine": 190,
+          "command": "G1",
+          "x": 126.469,
+          "y": 158.514,
+          "sampleIndex": 163,
+          "fittedParameter": 0.63671875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000404671875
+          ]
+        },
+        {
+          "fileLine": 191,
+          "command": "G1",
+          "x": 126.625,
+          "y": 158.428,
+          "sampleIndex": 164,
+          "fittedParameter": 0.640625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 192,
+          "command": "G1",
+          "x": 126.781,
+          "y": 158.339,
+          "sampleIndex": 165,
+          "fittedParameter": 0.64453125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000376578125
+          ]
+        },
+        {
+          "fileLine": 193,
+          "command": "G1",
+          "x": 126.938,
+          "y": 158.247,
+          "sampleIndex": 166,
+          "fittedParameter": 0.6484375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -7.06875e-05
+          ]
+        },
+        {
+          "fileLine": 194,
+          "command": "G1",
+          "x": 127.094,
+          "y": 158.153,
+          "sampleIndex": 167,
+          "fittedParameter": 0.65234375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -7.6546875e-05
+          ]
+        },
+        {
+          "fileLine": 195,
+          "command": "G1",
+          "x": 127.25,
+          "y": 158.057,
+          "sampleIndex": 168,
+          "fittedParameter": 0.65625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 196,
+          "command": "G1",
+          "x": 127.406,
+          "y": 157.958,
+          "sampleIndex": 169,
+          "fittedParameter": 0.66015625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000235953125
+          ]
+        },
+        {
+          "fileLine": 197,
+          "command": "G1",
+          "x": 127.562,
+          "y": 157.856,
+          "sampleIndex": 170,
+          "fittedParameter": 0.6640625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0004456875
+          ]
+        },
+        {
+          "fileLine": 198,
+          "command": "G1",
+          "x": 127.719,
+          "y": 157.753,
+          "sampleIndex": 171,
+          "fittedParameter": 0.66796875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000314078125
+          ]
+        },
+        {
+          "fileLine": 199,
+          "command": "G1",
+          "x": 127.875,
+          "y": 157.646,
+          "sampleIndex": 172,
+          "fittedParameter": 0.671875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 200,
+          "command": "G1",
+          "x": 128.031,
+          "y": 157.538,
+          "sampleIndex": 173,
+          "fittedParameter": 0.67578125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000157828125
+          ]
+        },
+        {
+          "fileLine": 201,
+          "command": "G1",
+          "x": 128.188,
+          "y": 157.427,
+          "sampleIndex": 174,
+          "fittedParameter": 0.6796875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0002418125
+          ]
+        },
+        {
+          "fileLine": 202,
+          "command": "G1",
+          "x": 128.344,
+          "y": 157.313,
+          "sampleIndex": 175,
+          "fittedParameter": 0.68359375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000232796875
+          ]
+        },
+        {
+          "fileLine": 203,
+          "command": "G1",
+          "x": 128.5,
+          "y": 157.197,
+          "sampleIndex": 176,
+          "fittedParameter": 0.6875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 204,
+          "command": "G1",
+          "x": 128.656,
+          "y": 157.079,
+          "sampleIndex": 177,
+          "fittedParameter": 0.69140625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000142203125
+          ]
+        },
+        {
+          "fileLine": 205,
+          "command": "G1",
+          "x": 128.812,
+          "y": 156.958,
+          "sampleIndex": 178,
+          "fittedParameter": 0.6953125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -8.1875e-06
+          ]
+        },
+        {
+          "fileLine": 206,
+          "command": "G1",
+          "x": 128.969,
+          "y": 156.835,
+          "sampleIndex": 179,
+          "fittedParameter": 0.69921875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000282828125
+          ]
+        },
+        {
+          "fileLine": 207,
+          "command": "G1",
+          "x": 129.125,
+          "y": 156.709,
+          "sampleIndex": 180,
+          "fittedParameter": 0.703125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 208,
+          "command": "G1",
+          "x": 129.281,
+          "y": 156.581,
+          "sampleIndex": 181,
+          "fittedParameter": 0.70703125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000189078125
+          ]
+        },
+        {
+          "fileLine": 209,
+          "command": "G1",
+          "x": 129.438,
+          "y": 156.45,
+          "sampleIndex": 182,
+          "fittedParameter": 0.7109375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0001956875
+          ]
+        },
+        {
+          "fileLine": 210,
+          "command": "G1",
+          "x": 129.594,
+          "y": 156.317,
+          "sampleIndex": 183,
+          "fittedParameter": 0.71484375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000139046875
+          ]
+        },
+        {
+          "fileLine": 211,
+          "command": "G1",
+          "x": 129.75,
+          "y": 156.182,
+          "sampleIndex": 184,
+          "fittedParameter": 0.71875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 212,
+          "command": "G1",
+          "x": 129.906,
+          "y": 156.044,
+          "sampleIndex": 185,
+          "fittedParameter": 0.72265625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000298453125
+          ]
+        },
+        {
+          "fileLine": 213,
+          "command": "G1",
+          "x": 130.062,
+          "y": 155.903,
+          "sampleIndex": 186,
+          "fittedParameter": 0.7265625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0003206875
+          ]
+        },
+        {
+          "fileLine": 214,
+          "command": "G1",
+          "x": 130.219,
+          "y": 155.76,
+          "sampleIndex": 187,
+          "fittedParameter": 0.73046875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000498421875
+          ]
+        },
+        {
+          "fileLine": 215,
+          "command": "G1",
+          "x": 130.375,
+          "y": 155.615,
+          "sampleIndex": 188,
+          "fittedParameter": 0.734375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 216,
+          "command": "G1",
+          "x": 130.531,
+          "y": 155.468,
+          "sampleIndex": 189,
+          "fittedParameter": 0.73828125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000470328125
+          ]
+        },
+        {
+          "fileLine": 217,
+          "command": "G1",
+          "x": 130.688,
+          "y": 155.317,
+          "sampleIndex": 190,
+          "fittedParameter": 0.7421875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0003831875
+          ]
+        },
+        {
+          "fileLine": 218,
+          "command": "G1",
+          "x": 130.844,
+          "y": 155.165,
+          "sampleIndex": 191,
+          "fittedParameter": 0.74609375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000204703125
+          ]
+        },
+        {
+          "fileLine": 219,
+          "command": "G1",
+          "x": 131.0,
+          "y": 155.01,
+          "sampleIndex": 192,
+          "fittedParameter": 0.75,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 220,
+          "command": "G1",
+          "x": 131.156,
+          "y": 154.852,
+          "sampleIndex": 193,
+          "fittedParameter": 0.75390625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000295296875
+          ]
+        },
+        {
+          "fileLine": 221,
+          "command": "G1",
+          "x": 131.312,
+          "y": 154.692,
+          "sampleIndex": 194,
+          "fittedParameter": 0.7578125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0003831875
+          ]
+        },
+        {
+          "fileLine": 222,
+          "command": "G1",
+          "x": 131.469,
+          "y": 154.53,
+          "sampleIndex": 195,
+          "fittedParameter": 0.76171875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -2.9671875e-05
+          ]
+        },
+        {
+          "fileLine": 223,
+          "command": "G1",
+          "x": 131.625,
+          "y": 154.365,
+          "sampleIndex": 196,
+          "fittedParameter": 0.765625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 224,
+          "command": "G1",
+          "x": 131.781,
+          "y": 154.198,
+          "sampleIndex": 197,
+          "fittedParameter": 0.76953125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            1.578125e-06
+          ]
+        },
+        {
+          "fileLine": 225,
+          "command": "G1",
+          "x": 131.938,
+          "y": 154.028,
+          "sampleIndex": 198,
+          "fittedParameter": 0.7734375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0003206875
+          ]
+        },
+        {
+          "fileLine": 226,
+          "command": "G1",
+          "x": 132.094,
+          "y": 153.856,
+          "sampleIndex": 199,
+          "fittedParameter": 0.77734375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000201546875
+          ]
+        },
+        {
+          "fileLine": 227,
+          "command": "G1",
+          "x": 132.25,
+          "y": 153.682,
+          "sampleIndex": 200,
+          "fittedParameter": 0.78125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 228,
+          "command": "G1",
+          "x": 132.406,
+          "y": 153.505,
+          "sampleIndex": 201,
+          "fittedParameter": 0.78515625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000360953125
+          ]
+        },
+        {
+          "fileLine": 229,
+          "command": "G1",
+          "x": 132.562,
+          "y": 153.325,
+          "sampleIndex": 202,
+          "fittedParameter": 0.7890625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0001956875
+          ]
+        },
+        {
+          "fileLine": 230,
+          "command": "G1",
+          "x": 132.719,
+          "y": 153.143,
+          "sampleIndex": 203,
+          "fittedParameter": 0.79296875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000310921875
+          ]
+        },
+        {
+          "fileLine": 231,
+          "command": "G1",
+          "x": 132.875,
+          "y": 152.959,
+          "sampleIndex": 204,
+          "fittedParameter": 0.796875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 232,
+          "command": "G1",
+          "x": 133.031,
+          "y": 152.772,
+          "sampleIndex": 205,
+          "fittedParameter": 0.80078125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000217171875
+          ]
+        },
+        {
+          "fileLine": 233,
+          "command": "G1",
+          "x": 133.188,
+          "y": 152.583,
+          "sampleIndex": 206,
+          "fittedParameter": 0.8046875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -8.1875e-06
+          ]
+        },
+        {
+          "fileLine": 234,
+          "command": "G1",
+          "x": 133.344,
+          "y": 152.391,
+          "sampleIndex": 207,
+          "fittedParameter": 0.80859375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000357796875
+          ]
+        },
+        {
+          "fileLine": 235,
+          "command": "G1",
+          "x": 133.5,
+          "y": 152.197,
+          "sampleIndex": 208,
+          "fittedParameter": 0.8125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 236,
+          "command": "G1",
+          "x": 133.656,
+          "y": 152.001,
+          "sampleIndex": 209,
+          "fittedParameter": 0.81640625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000267203125
+          ]
+        },
+        {
+          "fileLine": 237,
+          "command": "G1",
+          "x": 133.812,
+          "y": 151.802,
+          "sampleIndex": 210,
+          "fittedParameter": 0.8203125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0002418125
+          ]
+        },
+        {
+          "fileLine": 238,
+          "command": "G1",
+          "x": 133.969,
+          "y": 151.6,
+          "sampleIndex": 211,
+          "fittedParameter": 0.82421875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000342171875
+          ]
+        },
+        {
+          "fileLine": 239,
+          "command": "G1",
+          "x": 134.125,
+          "y": 151.396,
+          "sampleIndex": 212,
+          "fittedParameter": 0.828125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 240,
+          "command": "G1",
+          "x": 134.281,
+          "y": 151.19,
+          "sampleIndex": 213,
+          "fittedParameter": 0.83203125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000185921875
+          ]
+        },
+        {
+          "fileLine": 241,
+          "command": "G1",
+          "x": 134.438,
+          "y": 150.981,
+          "sampleIndex": 214,
+          "fittedParameter": 0.8359375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0004456875
+          ]
+        },
+        {
+          "fileLine": 242,
+          "command": "G1",
+          "x": 134.594,
+          "y": 150.77,
+          "sampleIndex": 215,
+          "fittedParameter": 0.83984375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000264046875
+          ]
+        },
+        {
+          "fileLine": 243,
+          "command": "G1",
+          "x": 134.75,
+          "y": 150.557,
+          "sampleIndex": 216,
+          "fittedParameter": 0.84375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 244,
+          "command": "G1",
+          "x": 134.906,
+          "y": 150.341,
+          "sampleIndex": 217,
+          "fittedParameter": 0.84765625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000423453125
+          ]
+        },
+        {
+          "fileLine": 245,
+          "command": "G1",
+          "x": 135.062,
+          "y": 150.122,
+          "sampleIndex": 218,
+          "fittedParameter": 0.8515625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -7.06875e-05
+          ]
+        },
+        {
+          "fileLine": 246,
+          "command": "G1",
+          "x": 135.219,
+          "y": 149.901,
+          "sampleIndex": 219,
+          "fittedParameter": 0.85546875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000123421875
+          ]
+        },
+        {
+          "fileLine": 247,
+          "command": "G1",
+          "x": 135.375,
+          "y": 149.678,
+          "sampleIndex": 220,
+          "fittedParameter": 0.859375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 248,
+          "command": "G1",
+          "x": 135.531,
+          "y": 149.452,
+          "sampleIndex": 221,
+          "fittedParameter": 0.86328125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            9.5328125e-05
+          ]
+        },
+        {
+          "fileLine": 249,
+          "command": "G1",
+          "x": 135.688,
+          "y": 149.224,
+          "sampleIndex": 222,
+          "fittedParameter": 0.8671875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0003668125
+          ]
+        },
+        {
+          "fileLine": 250,
+          "command": "G1",
+          "x": 135.844,
+          "y": 148.993,
+          "sampleIndex": 223,
+          "fittedParameter": 0.87109375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            7.9703125e-05
+          ]
+        },
+        {
+          "fileLine": 251,
+          "command": "G1",
+          "x": 136.0,
+          "y": 148.76,
+          "sampleIndex": 224,
+          "fittedParameter": 0.875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        },
+        {
+          "fileLine": 252,
+          "command": "G1",
+          "x": 136.156,
+          "y": 148.524,
+          "sampleIndex": 225,
+          "fittedParameter": 0.87890625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000170296875
+          ]
+        },
+        {
+          "fileLine": 253,
+          "command": "G1",
+          "x": 136.312,
+          "y": 148.286,
+          "sampleIndex": 226,
+          "fittedParameter": 0.8828125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            -0.0001331875
+          ]
+        },
+        {
+          "fileLine": 254,
+          "command": "G1",
+          "x": 136.469,
+          "y": 148.046,
+          "sampleIndex": 227,
+          "fittedParameter": 0.88671875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000345328125
+          ]
+        },
+        {
+          "fileLine": 255,
+          "command": "G1",
+          "x": 136.625,
+          "y": 147.803,
+          "sampleIndex": 228,
+          "fittedParameter": 0.890625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.00026525
+          ]
+        },
+        {
+          "fileLine": 256,
+          "command": "G1",
+          "x": 136.781,
+          "y": 147.557,
+          "sampleIndex": 229,
+          "fittedParameter": 0.89453125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000373421875
+          ]
+        },
+        {
+          "fileLine": 257,
+          "command": "G1",
+          "x": 136.938,
+          "y": 147.31,
+          "sampleIndex": 230,
+          "fittedParameter": 0.8984375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0004293125
+          ]
+        },
+        {
+          "fileLine": 258,
+          "command": "G1",
+          "x": 137.094,
+          "y": 147.059,
+          "sampleIndex": 231,
+          "fittedParameter": 0.90234375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000326546875
+          ]
+        },
+        {
+          "fileLine": 259,
+          "command": "G1",
+          "x": 137.25,
+          "y": 146.807,
+          "sampleIndex": 232,
+          "fittedParameter": 0.90625,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 260,
+          "command": "G1",
+          "x": 137.406,
+          "y": 146.552,
+          "sampleIndex": 233,
+          "fittedParameter": 0.91015625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000485953125
+          ]
+        },
+        {
+          "fileLine": 261,
+          "command": "G1",
+          "x": 137.562,
+          "y": 146.294,
+          "sampleIndex": 234,
+          "fittedParameter": 0.9140625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            5.43125e-05
+          ]
+        },
+        {
+          "fileLine": 262,
+          "command": "G1",
+          "x": 137.719,
+          "y": 146.034,
+          "sampleIndex": 235,
+          "fittedParameter": 0.91796875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            6.4078125e-05
+          ]
+        },
+        {
+          "fileLine": 263,
+          "command": "G1",
+          "x": 137.875,
+          "y": 145.771,
+          "sampleIndex": 236,
+          "fittedParameter": 0.921875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00048475
+          ]
+        },
+        {
+          "fileLine": 264,
+          "command": "G1",
+          "x": 138.031,
+          "y": 145.507,
+          "sampleIndex": 237,
+          "fittedParameter": 0.92578125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000407828125
+          ]
+        },
+        {
+          "fileLine": 265,
+          "command": "G1",
+          "x": 138.188,
+          "y": 145.239,
+          "sampleIndex": 238,
+          "fittedParameter": 0.9296875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            -0.0002581875
+          ]
+        },
+        {
+          "fileLine": 266,
+          "command": "G1",
+          "x": 138.344,
+          "y": 144.969,
+          "sampleIndex": 239,
+          "fittedParameter": 0.93359375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000482796875
+          ]
+        },
+        {
+          "fileLine": 267,
+          "command": "G1",
+          "x": 138.5,
+          "y": 144.697,
+          "sampleIndex": 240,
+          "fittedParameter": 0.9375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.000266
+          ]
+        },
+        {
+          "fileLine": 268,
+          "command": "G1",
+          "x": 138.656,
+          "y": 144.423,
+          "sampleIndex": 241,
+          "fittedParameter": 0.94140625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000392203125
+          ]
+        },
+        {
+          "fileLine": 269,
+          "command": "G1",
+          "x": 138.812,
+          "y": 144.146,
+          "sampleIndex": 242,
+          "fittedParameter": 0.9453125,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0004918125
+          ]
+        },
+        {
+          "fileLine": 270,
+          "command": "G1",
+          "x": 138.969,
+          "y": 143.866,
+          "sampleIndex": 243,
+          "fittedParameter": 0.94921875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            3.2828125e-05
+          ]
+        },
+        {
+          "fileLine": 271,
+          "command": "G1",
+          "x": 139.125,
+          "y": 143.584,
+          "sampleIndex": 244,
+          "fittedParameter": 0.953125,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            1.525e-05
+          ]
+        },
+        {
+          "fileLine": 272,
+          "command": "G1",
+          "x": 139.281,
+          "y": 143.3,
+          "sampleIndex": 245,
+          "fittedParameter": 0.95703125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            0.000439078125
+          ]
+        },
+        {
+          "fileLine": 273,
+          "command": "G1",
+          "x": 139.438,
+          "y": 143.013,
+          "sampleIndex": 246,
+          "fittedParameter": 0.9609375,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0003043125
+          ]
+        },
+        {
+          "fileLine": 274,
+          "command": "G1",
+          "x": 139.594,
+          "y": 142.723,
+          "sampleIndex": 247,
+          "fittedParameter": 0.96484375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -0.000389046875
+          ]
+        },
+        {
+          "fileLine": 275,
+          "command": "G1",
+          "x": 139.75,
+          "y": 142.432,
+          "sampleIndex": 248,
+          "fittedParameter": 0.96875,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000359
+          ]
+        },
+        {
+          "fileLine": 276,
+          "command": "G1",
+          "x": 139.906,
+          "y": 142.137,
+          "sampleIndex": 249,
+          "fittedParameter": 0.97265625,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000451546875
+          ]
+        },
+        {
+          "fileLine": 277,
+          "command": "G1",
+          "x": 140.062,
+          "y": 141.841,
+          "sampleIndex": 250,
+          "fittedParameter": 0.9765625,
+          "nativeMinusAnalyticSample": [
+            -0.00050000000009,
+            0.0001793125
+          ]
+        },
+        {
+          "fileLine": 278,
+          "command": "G1",
+          "x": 140.219,
+          "y": 141.542,
+          "sampleIndex": 251,
+          "fittedParameter": 0.98046875,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            0.000251578125
+          ]
+        },
+        {
+          "fileLine": 279,
+          "command": "G1",
+          "x": 140.375,
+          "y": 141.24,
+          "sampleIndex": 252,
+          "fittedParameter": 0.984375,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            -0.00023475
+          ]
+        },
+        {
+          "fileLine": 280,
+          "command": "G1",
+          "x": 140.531,
+          "y": 140.936,
+          "sampleIndex": 253,
+          "fittedParameter": 0.98828125,
+          "nativeMinusAnalyticSample": [
+            -0.00025000000009,
+            -0.000279671875
+          ]
+        },
+        {
+          "fileLine": 281,
+          "command": "G1",
+          "x": 140.688,
+          "y": 140.63,
+          "sampleIndex": 254,
+          "fittedParameter": 0.9921875,
+          "nativeMinusAnalyticSample": [
+            0.00049999999991,
+            0.0001168125
+          ]
+        },
+        {
+          "fileLine": 282,
+          "command": "G1",
+          "x": 140.844,
+          "y": 140.321,
+          "sampleIndex": 255,
+          "fittedParameter": 0.99609375,
+          "nativeMinusAnalyticSample": [
+            0.00024999999991,
+            -4.5296875e-05
+          ]
+        },
+        {
+          "fileLine": 283,
+          "command": "G1",
+          "x": 141.0,
+          "y": 140.01,
+          "sampleIndex": 256,
+          "fittedParameter": 1.0,
+          "nativeMinusAnalyticSample": [
+            -9e-14,
+            0.000234
+          ]
+        }
+      ],
+      "metrics": {
+        "rapidStarts": 1,
+        "cutSegments": 256,
+        "arcMotions": 0,
+        "direction": "forward increasing X from prepared start to prepared end",
+        "closureSegmentPresent": false,
+        "parameterFit": "fixture-specific ordered polynomial sample fit t=k/256, k=0..256; native scheduling algorithm unverified",
+        "maxAbsoluteVertexResidualX": 0.00050000000009,
+        "maxAbsoluteVertexResidualY": 0.000498421875,
+        "maxEuclideanVertexResidual": 0.0007013412402292125,
+        "nearestEvenThreeDecimalMismatch": [],
+        "analyticCurveLength": 59.1577143017839,
+        "idealUniformPolylineLength": 59.15753232995055,
+        "emittedPolylineLength": 59.157246623749515,
+        "emittedMinusAnalyticLength": -0.0004676780343828568,
+        "maximumIdealSameParameterChordError": 0.00030517578125,
+        "maximumIdealErrorParameter": 0.998046875,
+        "maximumEmittedSameParameterError": 0.000778300753105182,
+        "maximumEmittedErrorParameter": 0.16264742956742487,
+        "analyticSecondDerivativeChordUpperBound": 0.00030517578125,
+        "conservativeAnalyticToEmittedCorrespondenceUpperBound": 0.0010065170214792125,
+        "errorMethod": "Independent polynomial correspondence: curve minus chord over each fitted interval; stationary roots of squared Euclidean norm found by recursive derivative isolation/bisection. This same-parameter maximum bounds a Hausdorff correspondence; it is not a closest-point Hausdorff measurement."
+      }
+    },
+    {
+      "id": "cubic-cut",
+      "source": {
+        "localDPath": "M 10 60 C 10 20 50 20 50 60",
+        "worldPath": "M200 129.970703125C200 89.970703125 240 89.970703125 240 129.970703125",
+        "worldControls": [
+          [
+            200.0,
+            129.970703125
+          ],
+          [
+            200.0,
+            89.970703125
+          ],
+          [
+            240.0,
+            89.970703125
+          ],
+          [
+            240.0,
+            129.970703125
+          ]
+        ],
+        "canvasBounds": {
+          "x": 200,
+          "y": 100.00000000000003,
+          "width": 40.00000000000006,
+          "height": 29.97070312499997
+        },
+        "sourceBounds": {
+          "x": 200,
+          "y": 100,
+          "width": 40.00000000000006,
+          "height": 29.97070312499997
+        },
+        "preparedViewBox": [
+          199.5,
+          99.50000000000003,
+          41.00000000000006,
+          30.97070312499997
+        ],
+        "preparedPath": "M200 129.970703125C200 89.970703125 240 89.970703125 240 129.970703125",
+        "commandPreserved": true,
+        "open": true
+      },
+      "settings": {
+        "uiPowerPercent": 3,
+        "uiSpeedMmPerSecond": 16,
+        "nativeExplicitS": 30,
+        "nativeExplicitF": 960,
+        "repeat": 1
+      },
+      "motions": [
+        {
+          "fileLine": 306,
+          "command": "G0",
+          "x": 171.0,
+          "y": 129.971,
+          "sampleIndex": 0,
+          "fittedParameter": 0.0,
+          "nativeMinusAnalyticSample": [
+            0.0,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 307,
+          "command": "G1",
+          "x": 171.002,
+          "y": 129.504,
+          "S": 30.0,
+          "F": 960.0,
+          "sampleIndex": 1,
+          "fittedParameter": 0.00390625,
+          "nativeMinusAnalyticSample": [
+            0.00017371368408203124,
+            0.0002158203125
+          ]
+        },
+        {
+          "fileLine": 308,
+          "command": "G1",
+          "x": 171.007,
+          "y": 129.041,
+          "sampleIndex": 2,
+          "fittedParameter": 0.0078125,
+          "nativeMinusAnalyticSample": [
+            -0.00028607177734375,
+            0.00047265625
+          ]
+        },
+        {
+          "fileLine": 309,
+          "command": "G1",
+          "x": 171.016,
+          "y": 128.581,
+          "sampleIndex": 3,
+          "fittedParameter": 0.01171875,
+          "nativeMinusAnalyticSample": [
+            -0.00035074615478515624,
+            6.73828125e-05
+          ]
+        },
+        {
+          "fileLine": 310,
+          "command": "G1",
+          "x": 171.029,
+          "y": 128.125,
+          "sampleIndex": 4,
+          "fittedParameter": 0.015625,
+          "nativeMinusAnalyticSample": [
+            8.30078125e-06,
+            0.0
+          ]
+        },
+        {
+          "fileLine": 311,
+          "command": "G1",
+          "x": 171.045,
+          "y": 127.673,
+          "sampleIndex": 5,
+          "fittedParameter": 0.01953125,
+          "nativeMinusAnalyticSample": [
+            -0.00018032073974609376,
+            0.0002705078125
+          ]
+        },
+        {
+          "fileLine": 312,
+          "command": "G1",
+          "x": 171.065,
+          "y": 127.224,
+          "sampleIndex": 6,
+          "fittedParameter": 0.0234375,
+          "nativeMinusAnalyticSample": [
+            0.00011199951171875,
+            -0.00012109375
+          ]
+        },
+        {
+          "fileLine": 313,
+          "command": "G1",
+          "x": 171.088,
+          "y": 126.779,
+          "sampleIndex": 7,
+          "fittedParameter": 0.02734375,
+          "nativeMinusAnalyticSample": [
+            -8.612823486328125e-05,
+            -0.0001748046875
+          ]
+        },
+        {
+          "fileLine": 314,
+          "command": "G1",
+          "x": 171.115,
+          "y": 126.338,
+          "sampleIndex": 8,
+          "fittedParameter": 0.03125,
+          "nativeMinusAnalyticSample": [
+            0.00025390625,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 315,
+          "command": "G1",
+          "x": 171.145,
+          "y": 125.9,
+          "sampleIndex": 9,
+          "fittedParameter": 0.03515625,
+          "nativeMinusAnalyticSample": [
+            0.00016071319580078126,
+            -0.0002685546875
+          ]
+        },
+        {
+          "fileLine": 316,
+          "command": "G1",
+          "x": 171.178,
+          "y": 125.466,
+          "sampleIndex": 10,
+          "fittedParameter": 0.0390625,
+          "nativeMinusAnalyticSample": [
+            -0.00033709716796875,
+            -0.00030859375
+          ]
+        },
+        {
+          "fileLine": 317,
+          "command": "G1",
+          "x": 171.215,
+          "y": 125.036,
+          "sampleIndex": 11,
+          "fittedParameter": 0.04296875,
+          "nativeMinusAnalyticSample": [
+            -0.00021091461181640625,
+            -1.07421875e-05
+          ]
+        },
+        {
+          "fileLine": 318,
+          "command": "G1",
+          "x": 171.255,
+          "y": 124.609,
+          "sampleIndex": 12,
+          "fittedParameter": 0.046875,
+          "nativeMinusAnalyticSample": [
+            -0.00043212890625,
+            -0.000375
+          ]
+        },
+        {
+          "fileLine": 319,
+          "command": "G1",
+          "x": 171.299,
+          "y": 124.186,
+          "sampleIndex": 13,
+          "fittedParameter": 0.05078125,
+          "nativeMinusAnalyticSample": [
+            2.787017822265625e-05,
+            -0.0004013671875
+          ]
+        },
+        {
+          "fileLine": 320,
+          "command": "G1",
+          "x": 171.346,
+          "y": 123.767,
+          "sampleIndex": 14,
+          "fittedParameter": 0.0546875,
+          "nativeMinusAnalyticSample": [
+            0.00019769287109375,
+            -8.984375e-05
+          ]
+        },
+        {
+          "fileLine": 321,
+          "command": "G1",
+          "x": 171.396,
+          "y": 123.351,
+          "sampleIndex": 15,
+          "fittedParameter": 0.05859375,
+          "nativeMinusAnalyticSample": [
+            0.00010594940185546875,
+            -0.0004404296875
+          ]
+        },
+        {
+          "fileLine": 322,
+          "command": "G1",
+          "x": 171.449,
+          "y": 122.939,
+          "sampleIndex": 16,
+          "fittedParameter": 0.0625,
+          "nativeMinusAnalyticSample": [
+            -0.00021875,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 323,
+          "command": "G1",
+          "x": 171.506,
+          "y": 122.531,
+          "sampleIndex": 17,
+          "fittedParameter": 0.06640625,
+          "nativeMinusAnalyticSample": [
+            0.00025220489501953127,
+            -0.0001279296875
+          ]
+        },
+        {
+          "fileLine": 324,
+          "command": "G1",
+          "x": 171.565,
+          "y": 122.126,
+          "sampleIndex": 18,
+          "fittedParameter": 0.0703125,
+          "nativeMinusAnalyticSample": [
+            -0.00045257568359375,
+            -0.00046484375
+          ]
+        },
+        {
+          "fileLine": 325,
+          "command": "G1",
+          "x": 171.628,
+          "y": 121.725,
+          "sampleIndex": 19,
+          "fittedParameter": 0.07421875,
+          "nativeMinusAnalyticSample": [
+            -0.00030448150634765624,
+            -0.0004638671875
+          ]
+        },
+        {
+          "fileLine": 326,
+          "command": "G1",
+          "x": 171.694,
+          "y": 121.328,
+          "sampleIndex": 20,
+          "fittedParameter": 0.078125,
+          "nativeMinusAnalyticSample": [
+            -0.00027490234375,
+            -0.000125
+          ]
+        },
+        {
+          "fileLine": 327,
+          "command": "G1",
+          "x": 171.763,
+          "y": 120.934,
+          "sampleIndex": 21,
+          "fittedParameter": 0.08203125,
+          "nativeMinusAnalyticSample": [
+            -0.00033522796630859375,
+            -0.0004482421875
+          ]
+        },
+        {
+          "fileLine": 328,
+          "command": "G1",
+          "x": 171.835,
+          "y": 120.544,
+          "sampleIndex": 22,
+          "fittedParameter": 0.0859375,
+          "nativeMinusAnalyticSample": [
+            -0.00045684814453125,
+            -0.00043359375
+          ]
+        },
+        {
+          "fileLine": 329,
+          "command": "G1",
+          "x": 171.911,
+          "y": 120.158,
+          "sampleIndex": 23,
+          "fittedParameter": 0.08984375,
+          "nativeMinusAnalyticSample": [
+            0.00038884735107421874,
+            -8.10546875e-05
+          ]
+        },
+        {
+          "fileLine": 330,
+          "command": "G1",
+          "x": 171.989,
+          "y": 119.775,
+          "sampleIndex": 24,
+          "fittedParameter": 0.09375,
+          "nativeMinusAnalyticSample": [
+            0.00023046875,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 331,
+          "command": "G1",
+          "x": 172.07,
+          "y": 119.396,
+          "sampleIndex": 25,
+          "fittedParameter": 0.09765625,
+          "nativeMinusAnalyticSample": [
+            9.662628173828124e-05,
+            -0.0003623046875
+          ]
+        },
+        {
+          "fileLine": 332,
+          "command": "G1",
+          "x": 172.154,
+          "y": 119.021,
+          "sampleIndex": 26,
+          "fittedParameter": 0.1015625,
+          "nativeMinusAnalyticSample": [
+            1.593017578125e-05,
+            3.90625e-06
+          ]
+        },
+        {
+          "fileLine": 333,
+          "command": "G1",
+          "x": 172.241,
+          "y": 118.649,
+          "sampleIndex": 27,
+          "fittedParameter": 0.10546875,
+          "nativeMinusAnalyticSample": [
+            1.699066162109375e-05,
+            -0.0002919921875
+          ]
+        },
+        {
+          "fileLine": 334,
+          "command": "G1",
+          "x": 172.331,
+          "y": 118.281,
+          "sampleIndex": 28,
+          "fittedParameter": 0.109375,
+          "nativeMinusAnalyticSample": [
+            0.00012841796875,
+            -0.00025
+          ]
+        },
+        {
+          "fileLine": 335,
+          "command": "G1",
+          "x": 172.424,
+          "y": 117.917,
+          "sampleIndex": 29,
+          "fittedParameter": 0.11328125,
+          "nativeMinusAnalyticSample": [
+            0.00037882232666015624,
+            0.0001298828125
+          ]
+        },
+        {
+          "fileLine": 336,
+          "command": "G1",
+          "x": 172.519,
+          "y": 117.556,
+          "sampleIndex": 30,
+          "fittedParameter": 0.1171875,
+          "nativeMinusAnalyticSample": [
+            -0.00020318603515625,
+            -0.00015234375
+          ]
+        },
+        {
+          "fileLine": 337,
+          "command": "G1",
+          "x": 172.618,
+          "y": 117.199,
+          "sampleIndex": 31,
+          "fittedParameter": 0.12109375,
+          "nativeMinusAnalyticSample": [
+            0.00041100311279296877,
+            -9.66796875e-05
+          ]
+        },
+        {
+          "fileLine": 338,
+          "command": "G1",
+          "x": 172.719,
+          "y": 116.846,
+          "sampleIndex": 32,
+          "fittedParameter": 0.125,
+          "nativeMinusAnalyticSample": [
+            0.00025,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 339,
+          "command": "G1",
+          "x": 172.823,
+          "y": 116.496,
+          "sampleIndex": 33,
+          "fittedParameter": 0.12890625,
+          "nativeMinusAnalyticSample": [
+            0.00034241485595703125,
+            2.83203125e-05
+          ]
+        },
+        {
+          "fileLine": 340,
+          "command": "G1",
+          "x": 172.929,
+          "y": 116.15,
+          "sampleIndex": 34,
+          "fittedParameter": 0.1328125,
+          "nativeMinusAnalyticSample": [
+            -0.00028314208984375,
+            9.765625e-05
+          ]
+        },
+        {
+          "fileLine": 341,
+          "command": "G1",
+          "x": 173.039,
+          "y": 115.807,
+          "sampleIndex": 35,
+          "fittedParameter": 0.13671875,
+          "nativeMinusAnalyticSample": [
+            0.00040193939208984375,
+            -0.0004951171875
+          ]
+        },
+        {
+          "fileLine": 342,
+          "command": "G1",
+          "x": 173.151,
+          "y": 115.469,
+          "sampleIndex": 36,
+          "fittedParameter": 0.140625,
+          "nativeMinusAnalyticSample": [
+            0.00042626953125,
+            0.00025
+          ]
+        },
+        {
+          "fileLine": 343,
+          "command": "G1",
+          "x": 173.265,
+          "y": 115.134,
+          "sampleIndex": 37,
+          "fittedParameter": 0.14453125,
+          "nativeMinusAnalyticSample": [
+            -0.00018154144287109376,
+            0.0003330078125
+          ]
+        },
+        {
+          "fileLine": 344,
+          "command": "G1",
+          "x": 173.382,
+          "y": 114.802,
+          "sampleIndex": 38,
+          "fittedParameter": 0.1484375,
+          "nativeMinusAnalyticSample": [
+            -0.00039288330078125,
+            -0.00024609375
+          ]
+        },
+        {
+          "fileLine": 345,
+          "command": "G1",
+          "x": 173.502,
+          "y": 114.474,
+          "sampleIndex": 39,
+          "fittedParameter": 0.15234375,
+          "nativeMinusAnalyticSample": [
+            -0.00017914581298828126,
+            -0.0004873046875
+          ]
+        },
+        {
+          "fileLine": 346,
+          "command": "G1",
+          "x": 173.625,
+          "y": 114.15,
+          "sampleIndex": 40,
+          "fittedParameter": 0.15625,
+          "nativeMinusAnalyticSample": [
+            0.00048828125,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 347,
+          "command": "G1",
+          "x": 173.749,
+          "y": 113.83,
+          "sampleIndex": 41,
+          "fittedParameter": 0.16015625,
+          "nativeMinusAnalyticSample": [
+            -0.00036199188232421877,
+            4.39453125e-05
+          ]
+        },
+        {
+          "fileLine": 348,
+          "command": "G1",
+          "x": 173.877,
+          "y": 113.513,
+          "sampleIndex": 42,
+          "fittedParameter": 0.1640625,
+          "nativeMinusAnalyticSample": [
+            0.00029864501953125,
+            -0.00018359375
+          ]
+        },
+        {
+          "fileLine": 349,
+          "command": "G1",
+          "x": 174.007,
+          "y": 113.2,
+          "sampleIndex": 43,
+          "fittedParameter": 0.16796875,
+          "nativeMinusAnalyticSample": [
+            0.0004988021850585938,
+            -7.32421875e-05
+          ]
+        },
+        {
+          "fileLine": 350,
+          "command": "G1",
+          "x": 174.139,
+          "y": 112.891,
+          "sampleIndex": 44,
+          "fittedParameter": 0.171875,
+          "nativeMinusAnalyticSample": [
+            0.00026708984375,
+            0.000375
+          ]
+        },
+        {
+          "fileLine": 351,
+          "command": "G1",
+          "x": 174.273,
+          "y": 112.585,
+          "sampleIndex": 45,
+          "fittedParameter": 0.17578125,
+          "nativeMinusAnalyticSample": [
+            -0.00036788177490234376,
+            0.0001611328125
+          ]
+        },
+        {
+          "fileLine": 352,
+          "command": "G1",
+          "x": 174.41,
+          "y": 112.283,
+          "sampleIndex": 46,
+          "fittedParameter": 0.1796875,
+          "nativeMinusAnalyticSample": [
+            -0.00037750244140625,
+            0.00028515625
+          ]
+        },
+        {
+          "fileLine": 353,
+          "command": "G1",
+          "x": 174.55,
+          "y": 111.984,
+          "sampleIndex": 47,
+          "fittedParameter": 0.18359375,
+          "nativeMinusAnalyticSample": [
+            0.00026683807373046876,
+            -0.0002529296875
+          ]
+        },
+        {
+          "fileLine": 354,
+          "command": "G1",
+          "x": 174.691,
+          "y": 111.689,
+          "sampleIndex": 48,
+          "fittedParameter": 0.1875,
+          "nativeMinusAnalyticSample": [
+            -0.00040625,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 355,
+          "command": "G1",
+          "x": 174.835,
+          "y": 111.398,
+          "sampleIndex": 49,
+          "fittedParameter": 0.19140625,
+          "nativeMinusAnalyticSample": [
+            -0.00036815643310546877,
+            -0.0003154296875
+          ]
+        },
+        {
+          "fileLine": 356,
+          "command": "G1",
+          "x": 174.982,
+          "y": 111.111,
+          "sampleIndex": 50,
+          "fittedParameter": 0.1953125,
+          "nativeMinusAnalyticSample": [
+            0.00040972900390625,
+            0.00016015625
+          ]
+        },
+        {
+          "fileLine": 357,
+          "command": "G1",
+          "x": 175.13,
+          "y": 110.827,
+          "sampleIndex": 51,
+          "fittedParameter": 0.19921875,
+          "nativeMinusAnalyticSample": [
+            -4.398345947265625e-05,
+            -2.63671875e-05
+          ]
+        },
+        {
+          "fileLine": 358,
+          "command": "G1",
+          "x": 175.281,
+          "y": 110.547,
+          "sampleIndex": 52,
+          "fittedParameter": 0.203125,
+          "nativeMinusAnalyticSample": [
+            0.00029931640625,
+            0.000125
+          ]
+        },
+        {
+          "fileLine": 359,
+          "command": "G1",
+          "x": 175.434,
+          "y": 110.27,
+          "sampleIndex": 53,
+          "fittedParameter": 0.20703125,
+          "nativeMinusAnalyticSample": [
+            0.00046823883056640623,
+            -0.0003857421875
+          ]
+        },
+        {
+          "fileLine": 360,
+          "command": "G1",
+          "x": 175.589,
+          "y": 109.998,
+          "sampleIndex": 54,
+          "fittedParameter": 0.2109375,
+          "nativeMinusAnalyticSample": [
+            0.00049139404296875,
+            0.00044140625
+          ]
+        },
+        {
+          "fileLine": 361,
+          "command": "G1",
+          "x": 175.746,
+          "y": 109.728,
+          "sampleIndex": 55,
+          "fittedParameter": 0.21484375,
+          "nativeMinusAnalyticSample": [
+            0.0003973922729492188,
+            -0.0003935546875
+          ]
+        },
+        {
+          "fileLine": 362,
+          "command": "G1",
+          "x": 175.905,
+          "y": 109.463,
+          "sampleIndex": 56,
+          "fittedParameter": 0.21875,
+          "nativeMinusAnalyticSample": [
+            0.00021484375,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 363,
+          "command": "G1",
+          "x": 176.066,
+          "y": 109.201,
+          "sampleIndex": 57,
+          "fittedParameter": 0.22265625,
+          "nativeMinusAnalyticSample": [
+            -2.764129638671875e-05,
+            -4.98046875e-05
+          ]
+        },
+        {
+          "fileLine": 364,
+          "command": "G1",
+          "x": 176.229,
+          "y": 108.943,
+          "sampleIndex": 58,
+          "fittedParameter": 0.2265625,
+          "nativeMinusAnalyticSample": [
+            -0.00030145263671875,
+            0.00012890625
+          ]
+        },
+        {
+          "fileLine": 365,
+          "command": "G1",
+          "x": 176.395,
+          "y": 108.688,
+          "sampleIndex": 59,
+          "fittedParameter": 0.23046875,
+          "nativeMinusAnalyticSample": [
+            0.00042201995849609373,
+            -0.0003544921875
+          ]
+        },
+        {
+          "fileLine": 366,
+          "command": "G1",
+          "x": 176.562,
+          "y": 108.438,
+          "sampleIndex": 60,
+          "fittedParameter": 0.234375,
+          "nativeMinusAnalyticSample": [
+            0.00017138671875,
+            0.0005
+          ]
+        },
+        {
+          "fileLine": 367,
+          "command": "G1",
+          "x": 176.731,
+          "y": 108.19,
+          "sampleIndex": 61,
+          "fittedParameter": 0.23828125,
+          "nativeMinusAnalyticSample": [
+            -2.474212646484375e-05,
+            -0.0003076171875
+          ]
+        },
+        {
+          "fileLine": 368,
+          "command": "G1",
+          "x": 176.902,
+          "y": 107.947,
+          "sampleIndex": 62,
+          "fittedParameter": 0.2421875,
+          "nativeMinusAnalyticSample": [
+            -0.00013775634765625,
+            0.00022265625
+          ]
+        },
+        {
+          "fileLine": 369,
+          "command": "G1",
+          "x": 177.075,
+          "y": 107.707,
+          "sampleIndex": 63,
+          "fittedParameter": 0.24609375,
+          "nativeMinusAnalyticSample": [
+            -0.00013904571533203126,
+            9.08203125e-05
+          ]
+        },
+        {
+          "fileLine": 370,
+          "command": "G1",
+          "x": 177.25,
+          "y": 107.471,
+          "sampleIndex": 64,
+          "fittedParameter": 0.25,
+          "nativeMinusAnalyticSample": [
+            0.0,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 371,
+          "command": "G1",
+          "x": 177.427,
+          "y": 107.238,
+          "sampleIndex": 65,
+          "fittedParameter": 0.25390625,
+          "nativeMinusAnalyticSample": [
+            0.00030799102783203125,
+            -0.0001591796875
+          ]
+        },
+        {
+          "fileLine": 372,
+          "command": "G1",
+          "x": 177.605,
+          "y": 107.009,
+          "sampleIndex": 66,
+          "fittedParameter": 0.2578125,
+          "nativeMinusAnalyticSample": [
+            -0.00018646240234375,
+            -0.00027734375
+          ]
+        },
+        {
+          "fileLine": 373,
+          "command": "G1",
+          "x": 177.785,
+          "y": 106.784,
+          "sampleIndex": 67,
+          "fittedParameter": 0.26171875,
+          "nativeMinusAnalyticSample": [
+            -0.0004547500610351562,
+            -5.76171875e-05
+          ]
+        },
+        {
+          "fileLine": 374,
+          "command": "G1",
+          "x": 177.967,
+          "y": 106.562,
+          "sampleIndex": 68,
+          "fittedParameter": 0.265625,
+          "nativeMinusAnalyticSample": [
+            -0.00046826171875,
+            -0.0005
+          ]
+        },
+        {
+          "fileLine": 375,
+          "command": "G1",
+          "x": 178.151,
+          "y": 106.345,
+          "sampleIndex": 69,
+          "fittedParameter": 0.26953125,
+          "nativeMinusAnalyticSample": [
+            -0.00019838714599609375,
+            0.0003955078125
+          ]
+        },
+        {
+          "fileLine": 376,
+          "command": "G1",
+          "x": 178.337,
+          "y": 106.13,
+          "sampleIndex": 70,
+          "fittedParameter": 0.2734375,
+          "nativeMinusAnalyticSample": [
+            0.00038348388671875,
+            -0.00037109375
+          ]
+        },
+        {
+          "fileLine": 377,
+          "command": "G1",
+          "x": 178.524,
+          "y": 105.92,
+          "sampleIndex": 71,
+          "fittedParameter": 0.27734375,
+          "nativeMinusAnalyticSample": [
+            0.00030596160888671876,
+            0.0002001953125
+          ]
+        },
+        {
+          "fileLine": 378,
+          "command": "G1",
+          "x": 178.712,
+          "y": 105.713,
+          "sampleIndex": 72,
+          "fittedParameter": 0.28125,
+          "nativeMinusAnalyticSample": [
+            -0.00040234375,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 379,
+          "command": "G1",
+          "x": 178.903,
+          "y": 105.51,
+          "sampleIndex": 73,
+          "fittedParameter": 0.28515625,
+          "nativeMinusAnalyticSample": [
+            0.00028717803955078124,
+            0.0003564453125
+          ]
+        },
+        {
+          "fileLine": 380,
+          "command": "G1",
+          "x": 179.095,
+          "y": 105.31,
+          "sampleIndex": 74,
+          "fittedParameter": 0.2890625,
+          "nativeMinusAnalyticSample": [
+            0.00040313720703125,
+            -5.859375e-05
+          ]
+        },
+        {
+          "fileLine": 381,
+          "command": "G1",
+          "x": 179.288,
+          "y": 105.114,
+          "sampleIndex": 75,
+          "fittedParameter": 0.29296875,
+          "nativeMinusAnalyticSample": [
+            -2.585601806640625e-05,
+            -0.0001357421875
+          ]
+        },
+        {
+          "fileLine": 382,
+          "command": "G1",
+          "x": 179.483,
+          "y": 104.922,
+          "sampleIndex": 76,
+          "fittedParameter": 0.296875,
+          "nativeMinusAnalyticSample": [
+            2.880859375e-05,
+            0.000125
+          ]
+        },
+        {
+          "fileLine": 383,
+          "command": "G1",
+          "x": 179.679,
+          "y": 104.733,
+          "sampleIndex": 77,
+          "fittedParameter": 0.30078125,
+          "nativeMinusAnalyticSample": [
+            -0.00040425872802734376,
+            -0.0002763671875
+          ]
+        },
+        {
+          "fileLine": 384,
+          "command": "G1",
+          "x": 179.877,
+          "y": 104.548,
+          "sampleIndex": 78,
+          "fittedParameter": 0.3046875,
+          "nativeMinusAnalyticSample": [
+            -0.00029644775390625,
+            -0.00033984375
+          ]
+        },
+        {
+          "fileLine": 385,
+          "command": "G1",
+          "x": 180.077,
+          "y": 104.367,
+          "sampleIndex": 79,
+          "fittedParameter": 0.30859375,
+          "nativeMinusAnalyticSample": [
+            0.0003808517456054687,
+            -6.54296875e-05
+          ]
+        },
+        {
+          "fileLine": 386,
+          "command": "G1",
+          "x": 180.277,
+          "y": 104.189,
+          "sampleIndex": 80,
+          "fittedParameter": 0.3125,
+          "nativeMinusAnalyticSample": [
+            -0.00034375,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 387,
+          "command": "G1",
+          "x": 180.479,
+          "y": 104.016,
+          "sampleIndex": 81,
+          "fittedParameter": 0.31640625,
+          "nativeMinusAnalyticSample": [
+            -0.00044164276123046875,
+            0.0004970703125
+          ]
+        },
+        {
+          "fileLine": 388,
+          "command": "G1",
+          "x": 180.683,
+          "y": 103.845,
+          "sampleIndex": 82,
+          "fittedParameter": 0.3203125,
+          "nativeMinusAnalyticSample": [
+            0.00011578369140625,
+            -0.00021484375
+          ]
+        },
+        {
+          "fileLine": 389,
+          "command": "G1",
+          "x": 180.888,
+          "y": 103.679,
+          "sampleIndex": 83,
+          "fittedParameter": 0.32421875,
+          "nativeMinusAnalyticSample": [
+            0.00035713958740234375,
+            0.0004111328125
+          ]
+        },
+        {
+          "fileLine": 390,
+          "command": "G1",
+          "x": 181.094,
+          "y": 103.516,
+          "sampleIndex": 84,
+          "fittedParameter": 0.328125,
+          "nativeMinusAnalyticSample": [
+            0.00031103515625,
+            0.000375
+          ]
+        },
+        {
+          "fileLine": 391,
+          "command": "G1",
+          "x": 181.301,
+          "y": 103.356,
+          "sampleIndex": 85,
+          "fittedParameter": 0.33203125,
+          "nativeMinusAnalyticSample": [
+            6.08062744140625e-06,
+            -0.0003232421875
+          ]
+        },
+        {
+          "fileLine": 392,
+          "command": "G1",
+          "x": 181.51,
+          "y": 103.201,
+          "sampleIndex": 86,
+          "fittedParameter": 0.3359375,
+          "nativeMinusAnalyticSample": [
+            0.00047088623046875,
+            0.00031640625
+          ]
+        },
+        {
+          "fileLine": 393,
+          "command": "G1",
+          "x": 181.719,
+          "y": 103.049,
+          "sampleIndex": 87,
+          "fittedParameter": 0.33984375,
+          "nativeMinusAnalyticSample": [
+            -0.00026593780517578124,
+            0.0002939453125
+          ]
+        },
+        {
+          "fileLine": 394,
+          "command": "G1",
+          "x": 181.93,
+          "y": 102.9,
+          "sampleIndex": 88,
+          "fittedParameter": 0.34375,
+          "nativeMinusAnalyticSample": [
+            -0.00017578125,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 395,
+          "command": "G1",
+          "x": 182.142,
+          "y": 102.756,
+          "sampleIndex": 89,
+          "fittedParameter": 0.34765625,
+          "nativeMinusAnalyticSample": [
+            -0.00023003387451171875,
+            0.0002626953125
+          ]
+        },
+        {
+          "fileLine": 396,
+          "command": "G1",
+          "x": 182.355,
+          "y": 102.615,
+          "sampleIndex": 90,
+          "fittedParameter": 0.3515625,
+          "nativeMinusAnalyticSample": [
+            -0.00040008544921875,
+            0.00025390625
+          ]
+        },
+        {
+          "fileLine": 397,
+          "command": "G1",
+          "x": 182.57,
+          "y": 102.477,
+          "sampleIndex": 91,
+          "fittedParameter": 0.35546875,
+          "nativeMinusAnalyticSample": [
+            0.00034267425537109374,
+            -0.0004169921875
+          ]
+        },
+        {
+          "fileLine": 398,
+          "command": "G1",
+          "x": 182.785,
+          "y": 102.344,
+          "sampleIndex": 92,
+          "fittedParameter": 0.359375,
+          "nativeMinusAnalyticSample": [
+            2.685546875e-05,
+            0.00025
+          ]
+        },
+        {
+          "fileLine": 399,
+          "command": "G1",
+          "x": 183.001,
+          "y": 102.214,
+          "sampleIndex": 93,
+          "fittedParameter": 0.36328125,
+          "nativeMinusAnalyticSample": [
+            -0.00031893157958984373,
+            0.0002548828125
+          ]
+        },
+        {
+          "fileLine": 400,
+          "command": "G1",
+          "x": 183.219,
+          "y": 102.087,
+          "sampleIndex": 94,
+          "fittedParameter": 0.3671875,
+          "nativeMinusAnalyticSample": [
+            0.00033392333984375,
+            -0.00040234375
+          ]
+        },
+        {
+          "fileLine": 401,
+          "command": "G1",
+          "x": 183.437,
+          "y": 101.965,
+          "sampleIndex": 95,
+          "fittedParameter": 0.37109375,
+          "nativeMinusAnalyticSample": [
+            1.403045654296875e-05,
+            0.0002783203125
+          ]
+        },
+        {
+          "fileLine": 402,
+          "command": "G1",
+          "x": 183.656,
+          "y": 101.846,
+          "sampleIndex": 96,
+          "fittedParameter": 0.375,
+          "nativeMinusAnalyticSample": [
+            -0.00025,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 403,
+          "command": "G1",
+          "x": 183.876,
+          "y": 101.73,
+          "sampleIndex": 97,
+          "fittedParameter": 0.37890625,
+          "nativeMinusAnalyticSample": [
+            -0.00042955780029296873,
+            -0.0003466796875
+          ]
+        },
+        {
+          "fileLine": 404,
+          "command": "G1",
+          "x": 184.098,
+          "y": 101.619,
+          "sampleIndex": 98,
+          "fittedParameter": 0.3828125,
+          "nativeMinusAnalyticSample": [
+            0.00050396728515625,
+            0.00034765625
+          ]
+        },
+        {
+          "fileLine": 405,
+          "command": "G1",
+          "x": 184.319,
+          "y": 101.511,
+          "sampleIndex": 99,
+          "fittedParameter": 0.38671875,
+          "nativeMinusAnalyticSample": [
+            -0.0004208145141601562,
+            0.0003798828125
+          ]
+        },
+        {
+          "fileLine": 406,
+          "command": "G1",
+          "x": 184.542,
+          "y": 101.406,
+          "sampleIndex": 100,
+          "fittedParameter": 0.390625,
+          "nativeMinusAnalyticSample": [
+            -0.00017529296875,
+            -0.00025
+          ]
+        },
+        {
+          "fileLine": 407,
+          "command": "G1",
+          "x": 184.766,
+          "y": 101.306,
+          "sampleIndex": 101,
+          "fittedParameter": 0.39453125,
+          "nativeMinusAnalyticSample": [
+            0.00026914215087890626,
+            0.0004580078125
+          ]
+        },
+        {
+          "fileLine": 408,
+          "command": "G1",
+          "x": 184.99,
+          "y": 101.208,
+          "sampleIndex": 102,
+          "fittedParameter": 0.3984375,
+          "nativeMinusAnalyticSample": [
+            -5.889892578125e-05,
+            -0.00049609375
+          ]
+        },
+        {
+          "fileLine": 409,
+          "command": "G1",
+          "x": 185.215,
+          "y": 101.115,
+          "sampleIndex": 103,
+          "fittedParameter": 0.40234375,
+          "nativeMinusAnalyticSample": [
+            -0.00013080596923828125,
+            -0.0001123046875
+          ]
+        },
+        {
+          "fileLine": 410,
+          "command": "G1",
+          "x": 185.441,
+          "y": 101.025,
+          "sampleIndex": 104,
+          "fittedParameter": 0.40625,
+          "nativeMinusAnalyticSample": [
+            8.203125e-05,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 411,
+          "command": "G1",
+          "x": 185.667,
+          "y": 100.939,
+          "sampleIndex": 105,
+          "fittedParameter": 0.41015625,
+          "nativeMinusAnalyticSample": [
+            -0.00039177703857421874,
+            -0.0003310546875
+          ]
+        },
+        {
+          "fileLine": 412,
+          "command": "G1",
+          "x": 185.895,
+          "y": 100.857,
+          "sampleIndex": 106,
+          "fittedParameter": 0.4140625,
+          "nativeMinusAnalyticSample": [
+            0.00047637939453125,
+            6.640625e-05
+          ]
+        },
+        {
+          "fileLine": 413,
+          "command": "G1",
+          "x": 186.122,
+          "y": 100.778,
+          "sampleIndex": 107,
+          "fittedParameter": 0.41796875,
+          "nativeMinusAnalyticSample": [
+            -0.00028488922119140626,
+            -0.0001982421875
+          ]
+        },
+        {
+          "fileLine": 414,
+          "command": "G1",
+          "x": 186.351,
+          "y": 100.703,
+          "sampleIndex": 108,
+          "fittedParameter": 0.421875,
+          "nativeMinusAnalyticSample": [
+            0.00035302734375,
+            -0.000125
+          ]
+        },
+        {
+          "fileLine": 415,
+          "command": "G1",
+          "x": 186.58,
+          "y": 100.632,
+          "sampleIndex": 109,
+          "fittedParameter": 0.42578125,
+          "nativeMinusAnalyticSample": [
+            0.00041873931884765623,
+            0.0002861328125
+          ]
+        },
+        {
+          "fileLine": 416,
+          "command": "G1",
+          "x": 186.809,
+          "y": 100.564,
+          "sampleIndex": 110,
+          "fittedParameter": 0.4296875,
+          "nativeMinusAnalyticSample": [
+            -5.914306640625e-05,
+            3.515625e-05
+          ]
+        },
+        {
+          "fileLine": 417,
+          "command": "G1",
+          "x": 187.039,
+          "y": 100.5,
+          "sampleIndex": 111,
+          "fittedParameter": 0.43359375,
+          "nativeMinusAnalyticSample": [
+            -5.200958251953125e-05,
+            0.0001220703125
+          ]
+        },
+        {
+          "fileLine": 418,
+          "command": "G1",
+          "x": 187.27,
+          "y": 100.439,
+          "sampleIndex": 112,
+          "fittedParameter": 0.4375,
+          "nativeMinusAnalyticSample": [
+            0.00046875,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 419,
+          "command": "G1",
+          "x": 187.5,
+          "y": 100.383,
+          "sampleIndex": 113,
+          "fittedParameter": 0.44140625,
+          "nativeMinusAnalyticSample": [
+            -0.00046825408935546875,
+            0.0003095703125
+          ]
+        },
+        {
+          "fileLine": 420,
+          "command": "G1",
+          "x": 187.732,
+          "y": 100.33,
+          "sampleIndex": 114,
+          "fittedParameter": 0.4453125,
+          "nativeMinusAnalyticSample": [
+            0.00016558837890625,
+            0.00041015625
+          ]
+        },
+        {
+          "fileLine": 421,
+          "command": "G1",
+          "x": 187.964,
+          "y": 100.28,
+          "sampleIndex": 115,
+          "fittedParameter": 0.44921875,
+          "nativeMinusAnalyticSample": [
+            0.00039888763427734376,
+            -0.0001513671875
+          ]
+        },
+        {
+          "fileLine": 422,
+          "command": "G1",
+          "x": 188.196,
+          "y": 100.234,
+          "sampleIndex": 116,
+          "fittedParameter": 0.453125,
+          "nativeMinusAnalyticSample": [
+            0.00026025390625,
+            -0.000375
+          ]
+        },
+        {
+          "fileLine": 423,
+          "command": "G1",
+          "x": 188.428,
+          "y": 100.192,
+          "sampleIndex": 117,
+          "fittedParameter": 0.45703125,
+          "nativeMinusAnalyticSample": [
+            -0.00022170257568359376,
+            -0.0002607421875
+          ]
+        },
+        {
+          "fileLine": 424,
+          "command": "G1",
+          "x": 188.661,
+          "y": 100.154,
+          "sampleIndex": 118,
+          "fittedParameter": 0.4609375,
+          "nativeMinusAnalyticSample": [
+            -1.837158203125e-05,
+            0.00019140625
+          ]
+        },
+        {
+          "fileLine": 425,
+          "command": "G1",
+          "x": 188.894,
+          "y": 100.119,
+          "sampleIndex": 119,
+          "fittedParameter": 0.46484375,
+          "nativeMinusAnalyticSample": [
+            -0.00010114288330078125,
+            -1.85546875e-05
+          ]
+        },
+        {
+          "fileLine": 426,
+          "command": "G1",
+          "x": 189.127,
+          "y": 100.088,
+          "sampleIndex": 120,
+          "fittedParameter": 0.46875,
+          "nativeMinusAnalyticSample": [
+            -0.00044140625,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 427,
+          "command": "G1",
+          "x": 189.361,
+          "y": 100.06,
+          "sampleIndex": 121,
+          "fittedParameter": 0.47265625,
+          "nativeMinusAnalyticSample": [
+            -1.055145263671875e-05,
+            -0.0004248046875
+          ]
+        },
+        {
+          "fileLine": 428,
+          "command": "G1",
+          "x": 189.595,
+          "y": 100.037,
+          "sampleIndex": 122,
+          "fittedParameter": 0.4765625,
+          "nativeMinusAnalyticSample": [
+            0.00022003173828125,
+            0.00037890625
+          ]
+        },
+        {
+          "fileLine": 429,
+          "command": "G1",
+          "x": 189.829,
+          "y": 100.016,
+          "sampleIndex": 123,
+          "fittedParameter": 0.48046875,
+          "nativeMinusAnalyticSample": [
+            0.00027895355224609377,
+            -0.0004794921875
+          ]
+        },
+        {
+          "fileLine": 430,
+          "command": "G1",
+          "x": 190.063,
+          "y": 100.0,
+          "sampleIndex": 124,
+          "fittedParameter": 0.484375,
+          "nativeMinusAnalyticSample": [
+            0.00019482421875,
+            0.0
+          ]
+        },
+        {
+          "fileLine": 431,
+          "command": "G1",
+          "x": 190.297,
+          "y": 99.987,
+          "sampleIndex": 125,
+          "fittedParameter": 0.48828125,
+          "nativeMinusAnalyticSample": [
+            -3.74603271484375e-06,
+            -0.0001826171875
+          ]
+        },
+        {
+          "fileLine": 432,
+          "command": "G1",
+          "x": 190.531,
+          "y": 99.978,
+          "sampleIndex": 126,
+          "fittedParameter": 0.4921875,
+          "nativeMinusAnalyticSample": [
+            -0.00028814697265625,
+            -2.734375e-05
+          ]
+        },
+        {
+          "fileLine": 433,
+          "command": "G1",
+          "x": 190.766,
+          "y": 99.973,
+          "sampleIndex": 127,
+          "fittedParameter": 0.49609375,
+          "nativeMinusAnalyticSample": [
+            0.00037023162841796876,
+            0.0004658203125
+          ]
+        },
+        {
+          "fileLine": 434,
+          "command": "G1",
+          "x": 191.0,
+          "y": 99.971,
+          "sampleIndex": 128,
+          "fittedParameter": 0.5,
+          "nativeMinusAnalyticSample": [
+            0.0,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 435,
+          "command": "G1",
+          "x": 191.234,
+          "y": 99.973,
+          "sampleIndex": 129,
+          "fittedParameter": 0.50390625,
+          "nativeMinusAnalyticSample": [
+            -0.00037023162841796876,
+            0.0004658203125
+          ]
+        },
+        {
+          "fileLine": 436,
+          "command": "G1",
+          "x": 191.469,
+          "y": 99.978,
+          "sampleIndex": 130,
+          "fittedParameter": 0.5078125,
+          "nativeMinusAnalyticSample": [
+            0.00028814697265625,
+            -2.734375e-05
+          ]
+        },
+        {
+          "fileLine": 437,
+          "command": "G1",
+          "x": 191.703,
+          "y": 99.987,
+          "sampleIndex": 131,
+          "fittedParameter": 0.51171875,
+          "nativeMinusAnalyticSample": [
+            3.74603271484375e-06,
+            -0.0001826171875
+          ]
+        },
+        {
+          "fileLine": 438,
+          "command": "G1",
+          "x": 191.937,
+          "y": 100.0,
+          "sampleIndex": 132,
+          "fittedParameter": 0.515625,
+          "nativeMinusAnalyticSample": [
+            -0.00019482421875,
+            0.0
+          ]
+        },
+        {
+          "fileLine": 439,
+          "command": "G1",
+          "x": 192.171,
+          "y": 100.016,
+          "sampleIndex": 133,
+          "fittedParameter": 0.51953125,
+          "nativeMinusAnalyticSample": [
+            -0.00027895355224609377,
+            -0.0004794921875
+          ]
+        },
+        {
+          "fileLine": 440,
+          "command": "G1",
+          "x": 192.405,
+          "y": 100.037,
+          "sampleIndex": 134,
+          "fittedParameter": 0.5234375,
+          "nativeMinusAnalyticSample": [
+            -0.00022003173828125,
+            0.00037890625
+          ]
+        },
+        {
+          "fileLine": 441,
+          "command": "G1",
+          "x": 192.639,
+          "y": 100.06,
+          "sampleIndex": 135,
+          "fittedParameter": 0.52734375,
+          "nativeMinusAnalyticSample": [
+            1.055145263671875e-05,
+            -0.0004248046875
+          ]
+        },
+        {
+          "fileLine": 442,
+          "command": "G1",
+          "x": 192.873,
+          "y": 100.088,
+          "sampleIndex": 136,
+          "fittedParameter": 0.53125,
+          "nativeMinusAnalyticSample": [
+            0.00044140625,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 443,
+          "command": "G1",
+          "x": 193.106,
+          "y": 100.119,
+          "sampleIndex": 137,
+          "fittedParameter": 0.53515625,
+          "nativeMinusAnalyticSample": [
+            0.00010114288330078125,
+            -1.85546875e-05
+          ]
+        },
+        {
+          "fileLine": 444,
+          "command": "G1",
+          "x": 193.339,
+          "y": 100.154,
+          "sampleIndex": 138,
+          "fittedParameter": 0.5390625,
+          "nativeMinusAnalyticSample": [
+            1.837158203125e-05,
+            0.00019140625
+          ]
+        },
+        {
+          "fileLine": 445,
+          "command": "G1",
+          "x": 193.572,
+          "y": 100.192,
+          "sampleIndex": 139,
+          "fittedParameter": 0.54296875,
+          "nativeMinusAnalyticSample": [
+            0.00022170257568359376,
+            -0.0002607421875
+          ]
+        },
+        {
+          "fileLine": 446,
+          "command": "G1",
+          "x": 193.804,
+          "y": 100.234,
+          "sampleIndex": 140,
+          "fittedParameter": 0.546875,
+          "nativeMinusAnalyticSample": [
+            -0.00026025390625,
+            -0.000375
+          ]
+        },
+        {
+          "fileLine": 447,
+          "command": "G1",
+          "x": 194.036,
+          "y": 100.28,
+          "sampleIndex": 141,
+          "fittedParameter": 0.55078125,
+          "nativeMinusAnalyticSample": [
+            -0.00039888763427734376,
+            -0.0001513671875
+          ]
+        },
+        {
+          "fileLine": 448,
+          "command": "G1",
+          "x": 194.268,
+          "y": 100.33,
+          "sampleIndex": 142,
+          "fittedParameter": 0.5546875,
+          "nativeMinusAnalyticSample": [
+            -0.00016558837890625,
+            0.00041015625
+          ]
+        },
+        {
+          "fileLine": 449,
+          "command": "G1",
+          "x": 194.5,
+          "y": 100.383,
+          "sampleIndex": 143,
+          "fittedParameter": 0.55859375,
+          "nativeMinusAnalyticSample": [
+            0.00046825408935546875,
+            0.0003095703125
+          ]
+        },
+        {
+          "fileLine": 450,
+          "command": "G1",
+          "x": 194.73,
+          "y": 100.439,
+          "sampleIndex": 144,
+          "fittedParameter": 0.5625,
+          "nativeMinusAnalyticSample": [
+            -0.00046875,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 451,
+          "command": "G1",
+          "x": 194.961,
+          "y": 100.5,
+          "sampleIndex": 145,
+          "fittedParameter": 0.56640625,
+          "nativeMinusAnalyticSample": [
+            5.200958251953125e-05,
+            0.0001220703125
+          ]
+        },
+        {
+          "fileLine": 452,
+          "command": "G1",
+          "x": 195.191,
+          "y": 100.564,
+          "sampleIndex": 146,
+          "fittedParameter": 0.5703125,
+          "nativeMinusAnalyticSample": [
+            5.914306640625e-05,
+            3.515625e-05
+          ]
+        },
+        {
+          "fileLine": 453,
+          "command": "G1",
+          "x": 195.42,
+          "y": 100.632,
+          "sampleIndex": 147,
+          "fittedParameter": 0.57421875,
+          "nativeMinusAnalyticSample": [
+            -0.00041873931884765623,
+            0.0002861328125
+          ]
+        },
+        {
+          "fileLine": 454,
+          "command": "G1",
+          "x": 195.649,
+          "y": 100.703,
+          "sampleIndex": 148,
+          "fittedParameter": 0.578125,
+          "nativeMinusAnalyticSample": [
+            -0.00035302734375,
+            -0.000125
+          ]
+        },
+        {
+          "fileLine": 455,
+          "command": "G1",
+          "x": 195.878,
+          "y": 100.778,
+          "sampleIndex": 149,
+          "fittedParameter": 0.58203125,
+          "nativeMinusAnalyticSample": [
+            0.00028488922119140626,
+            -0.0001982421875
+          ]
+        },
+        {
+          "fileLine": 456,
+          "command": "G1",
+          "x": 196.105,
+          "y": 100.857,
+          "sampleIndex": 150,
+          "fittedParameter": 0.5859375,
+          "nativeMinusAnalyticSample": [
+            -0.00047637939453125,
+            6.640625e-05
+          ]
+        },
+        {
+          "fileLine": 457,
+          "command": "G1",
+          "x": 196.333,
+          "y": 100.939,
+          "sampleIndex": 151,
+          "fittedParameter": 0.58984375,
+          "nativeMinusAnalyticSample": [
+            0.00039177703857421874,
+            -0.0003310546875
+          ]
+        },
+        {
+          "fileLine": 458,
+          "command": "G1",
+          "x": 196.559,
+          "y": 101.025,
+          "sampleIndex": 152,
+          "fittedParameter": 0.59375,
+          "nativeMinusAnalyticSample": [
+            -8.203125e-05,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 459,
+          "command": "G1",
+          "x": 196.785,
+          "y": 101.115,
+          "sampleIndex": 153,
+          "fittedParameter": 0.59765625,
+          "nativeMinusAnalyticSample": [
+            0.00013080596923828125,
+            -0.0001123046875
+          ]
+        },
+        {
+          "fileLine": 460,
+          "command": "G1",
+          "x": 197.01,
+          "y": 101.208,
+          "sampleIndex": 154,
+          "fittedParameter": 0.6015625,
+          "nativeMinusAnalyticSample": [
+            5.889892578125e-05,
+            -0.00049609375
+          ]
+        },
+        {
+          "fileLine": 461,
+          "command": "G1",
+          "x": 197.234,
+          "y": 101.306,
+          "sampleIndex": 155,
+          "fittedParameter": 0.60546875,
+          "nativeMinusAnalyticSample": [
+            -0.00026914215087890626,
+            0.0004580078125
+          ]
+        },
+        {
+          "fileLine": 462,
+          "command": "G1",
+          "x": 197.458,
+          "y": 101.406,
+          "sampleIndex": 156,
+          "fittedParameter": 0.609375,
+          "nativeMinusAnalyticSample": [
+            0.00017529296875,
+            -0.00025
+          ]
+        },
+        {
+          "fileLine": 463,
+          "command": "G1",
+          "x": 197.681,
+          "y": 101.511,
+          "sampleIndex": 157,
+          "fittedParameter": 0.61328125,
+          "nativeMinusAnalyticSample": [
+            0.0004208145141601562,
+            0.0003798828125
+          ]
+        },
+        {
+          "fileLine": 464,
+          "command": "G1",
+          "x": 197.902,
+          "y": 101.619,
+          "sampleIndex": 158,
+          "fittedParameter": 0.6171875,
+          "nativeMinusAnalyticSample": [
+            -0.00050396728515625,
+            0.00034765625
+          ]
+        },
+        {
+          "fileLine": 465,
+          "command": "G1",
+          "x": 198.124,
+          "y": 101.73,
+          "sampleIndex": 159,
+          "fittedParameter": 0.62109375,
+          "nativeMinusAnalyticSample": [
+            0.00042955780029296873,
+            -0.0003466796875
+          ]
+        },
+        {
+          "fileLine": 466,
+          "command": "G1",
+          "x": 198.344,
+          "y": 101.846,
+          "sampleIndex": 160,
+          "fittedParameter": 0.625,
+          "nativeMinusAnalyticSample": [
+            0.00025,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 467,
+          "command": "G1",
+          "x": 198.563,
+          "y": 101.965,
+          "sampleIndex": 161,
+          "fittedParameter": 0.62890625,
+          "nativeMinusAnalyticSample": [
+            -1.403045654296875e-05,
+            0.0002783203125
+          ]
+        },
+        {
+          "fileLine": 468,
+          "command": "G1",
+          "x": 198.781,
+          "y": 102.087,
+          "sampleIndex": 162,
+          "fittedParameter": 0.6328125,
+          "nativeMinusAnalyticSample": [
+            -0.00033392333984375,
+            -0.00040234375
+          ]
+        },
+        {
+          "fileLine": 469,
+          "command": "G1",
+          "x": 198.999,
+          "y": 102.214,
+          "sampleIndex": 163,
+          "fittedParameter": 0.63671875,
+          "nativeMinusAnalyticSample": [
+            0.00031893157958984373,
+            0.0002548828125
+          ]
+        },
+        {
+          "fileLine": 470,
+          "command": "G1",
+          "x": 199.215,
+          "y": 102.344,
+          "sampleIndex": 164,
+          "fittedParameter": 0.640625,
+          "nativeMinusAnalyticSample": [
+            -2.685546875e-05,
+            0.00025
+          ]
+        },
+        {
+          "fileLine": 471,
+          "command": "G1",
+          "x": 199.43,
+          "y": 102.477,
+          "sampleIndex": 165,
+          "fittedParameter": 0.64453125,
+          "nativeMinusAnalyticSample": [
+            -0.00034267425537109374,
+            -0.0004169921875
+          ]
+        },
+        {
+          "fileLine": 472,
+          "command": "G1",
+          "x": 199.645,
+          "y": 102.615,
+          "sampleIndex": 166,
+          "fittedParameter": 0.6484375,
+          "nativeMinusAnalyticSample": [
+            0.00040008544921875,
+            0.00025390625
+          ]
+        },
+        {
+          "fileLine": 473,
+          "command": "G1",
+          "x": 199.858,
+          "y": 102.756,
+          "sampleIndex": 167,
+          "fittedParameter": 0.65234375,
+          "nativeMinusAnalyticSample": [
+            0.00023003387451171875,
+            0.0002626953125
+          ]
+        },
+        {
+          "fileLine": 474,
+          "command": "G1",
+          "x": 200.07,
+          "y": 102.9,
+          "sampleIndex": 168,
+          "fittedParameter": 0.65625,
+          "nativeMinusAnalyticSample": [
+            0.00017578125,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 475,
+          "command": "G1",
+          "x": 200.281,
+          "y": 103.049,
+          "sampleIndex": 169,
+          "fittedParameter": 0.66015625,
+          "nativeMinusAnalyticSample": [
+            0.00026593780517578124,
+            0.0002939453125
+          ]
+        },
+        {
+          "fileLine": 476,
+          "command": "G1",
+          "x": 200.49,
+          "y": 103.201,
+          "sampleIndex": 170,
+          "fittedParameter": 0.6640625,
+          "nativeMinusAnalyticSample": [
+            -0.00047088623046875,
+            0.00031640625
+          ]
+        },
+        {
+          "fileLine": 477,
+          "command": "G1",
+          "x": 200.699,
+          "y": 103.356,
+          "sampleIndex": 171,
+          "fittedParameter": 0.66796875,
+          "nativeMinusAnalyticSample": [
+            -6.08062744140625e-06,
+            -0.0003232421875
+          ]
+        },
+        {
+          "fileLine": 478,
+          "command": "G1",
+          "x": 200.906,
+          "y": 103.516,
+          "sampleIndex": 172,
+          "fittedParameter": 0.671875,
+          "nativeMinusAnalyticSample": [
+            -0.00031103515625,
+            0.000375
+          ]
+        },
+        {
+          "fileLine": 479,
+          "command": "G1",
+          "x": 201.112,
+          "y": 103.679,
+          "sampleIndex": 173,
+          "fittedParameter": 0.67578125,
+          "nativeMinusAnalyticSample": [
+            -0.00035713958740234375,
+            0.0004111328125
+          ]
+        },
+        {
+          "fileLine": 480,
+          "command": "G1",
+          "x": 201.317,
+          "y": 103.845,
+          "sampleIndex": 174,
+          "fittedParameter": 0.6796875,
+          "nativeMinusAnalyticSample": [
+            -0.00011578369140625,
+            -0.00021484375
+          ]
+        },
+        {
+          "fileLine": 481,
+          "command": "G1",
+          "x": 201.521,
+          "y": 104.016,
+          "sampleIndex": 175,
+          "fittedParameter": 0.68359375,
+          "nativeMinusAnalyticSample": [
+            0.00044164276123046875,
+            0.0004970703125
+          ]
+        },
+        {
+          "fileLine": 482,
+          "command": "G1",
+          "x": 201.723,
+          "y": 104.189,
+          "sampleIndex": 176,
+          "fittedParameter": 0.6875,
+          "nativeMinusAnalyticSample": [
+            0.00034375,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 483,
+          "command": "G1",
+          "x": 201.923,
+          "y": 104.367,
+          "sampleIndex": 177,
+          "fittedParameter": 0.69140625,
+          "nativeMinusAnalyticSample": [
+            -0.0003808517456054687,
+            -6.54296875e-05
+          ]
+        },
+        {
+          "fileLine": 484,
+          "command": "G1",
+          "x": 202.123,
+          "y": 104.548,
+          "sampleIndex": 178,
+          "fittedParameter": 0.6953125,
+          "nativeMinusAnalyticSample": [
+            0.00029644775390625,
+            -0.00033984375
+          ]
+        },
+        {
+          "fileLine": 485,
+          "command": "G1",
+          "x": 202.321,
+          "y": 104.733,
+          "sampleIndex": 179,
+          "fittedParameter": 0.69921875,
+          "nativeMinusAnalyticSample": [
+            0.00040425872802734376,
+            -0.0002763671875
+          ]
+        },
+        {
+          "fileLine": 486,
+          "command": "G1",
+          "x": 202.517,
+          "y": 104.922,
+          "sampleIndex": 180,
+          "fittedParameter": 0.703125,
+          "nativeMinusAnalyticSample": [
+            -2.880859375e-05,
+            0.000125
+          ]
+        },
+        {
+          "fileLine": 487,
+          "command": "G1",
+          "x": 202.712,
+          "y": 105.114,
+          "sampleIndex": 181,
+          "fittedParameter": 0.70703125,
+          "nativeMinusAnalyticSample": [
+            2.585601806640625e-05,
+            -0.0001357421875
+          ]
+        },
+        {
+          "fileLine": 488,
+          "command": "G1",
+          "x": 202.905,
+          "y": 105.31,
+          "sampleIndex": 182,
+          "fittedParameter": 0.7109375,
+          "nativeMinusAnalyticSample": [
+            -0.00040313720703125,
+            -5.859375e-05
+          ]
+        },
+        {
+          "fileLine": 489,
+          "command": "G1",
+          "x": 203.097,
+          "y": 105.51,
+          "sampleIndex": 183,
+          "fittedParameter": 0.71484375,
+          "nativeMinusAnalyticSample": [
+            -0.00028717803955078124,
+            0.0003564453125
+          ]
+        },
+        {
+          "fileLine": 490,
+          "command": "G1",
+          "x": 203.288,
+          "y": 105.713,
+          "sampleIndex": 184,
+          "fittedParameter": 0.71875,
+          "nativeMinusAnalyticSample": [
+            0.00040234375,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 491,
+          "command": "G1",
+          "x": 203.476,
+          "y": 105.92,
+          "sampleIndex": 185,
+          "fittedParameter": 0.72265625,
+          "nativeMinusAnalyticSample": [
+            -0.00030596160888671876,
+            0.0002001953125
+          ]
+        },
+        {
+          "fileLine": 492,
+          "command": "G1",
+          "x": 203.663,
+          "y": 106.13,
+          "sampleIndex": 186,
+          "fittedParameter": 0.7265625,
+          "nativeMinusAnalyticSample": [
+            -0.00038348388671875,
+            -0.00037109375
+          ]
+        },
+        {
+          "fileLine": 493,
+          "command": "G1",
+          "x": 203.849,
+          "y": 106.345,
+          "sampleIndex": 187,
+          "fittedParameter": 0.73046875,
+          "nativeMinusAnalyticSample": [
+            0.00019838714599609375,
+            0.0003955078125
+          ]
+        },
+        {
+          "fileLine": 494,
+          "command": "G1",
+          "x": 204.033,
+          "y": 106.562,
+          "sampleIndex": 188,
+          "fittedParameter": 0.734375,
+          "nativeMinusAnalyticSample": [
+            0.00046826171875,
+            -0.0005
+          ]
+        },
+        {
+          "fileLine": 495,
+          "command": "G1",
+          "x": 204.215,
+          "y": 106.784,
+          "sampleIndex": 189,
+          "fittedParameter": 0.73828125,
+          "nativeMinusAnalyticSample": [
+            0.0004547500610351562,
+            -5.76171875e-05
+          ]
+        },
+        {
+          "fileLine": 496,
+          "command": "G1",
+          "x": 204.395,
+          "y": 107.009,
+          "sampleIndex": 190,
+          "fittedParameter": 0.7421875,
+          "nativeMinusAnalyticSample": [
+            0.00018646240234375,
+            -0.00027734375
+          ]
+        },
+        {
+          "fileLine": 497,
+          "command": "G1",
+          "x": 204.573,
+          "y": 107.238,
+          "sampleIndex": 191,
+          "fittedParameter": 0.74609375,
+          "nativeMinusAnalyticSample": [
+            -0.00030799102783203125,
+            -0.0001591796875
+          ]
+        },
+        {
+          "fileLine": 498,
+          "command": "G1",
+          "x": 204.75,
+          "y": 107.471,
+          "sampleIndex": 192,
+          "fittedParameter": 0.75,
+          "nativeMinusAnalyticSample": [
+            0.0,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 499,
+          "command": "G1",
+          "x": 204.925,
+          "y": 107.707,
+          "sampleIndex": 193,
+          "fittedParameter": 0.75390625,
+          "nativeMinusAnalyticSample": [
+            0.00013904571533203126,
+            9.08203125e-05
+          ]
+        },
+        {
+          "fileLine": 500,
+          "command": "G1",
+          "x": 205.098,
+          "y": 107.947,
+          "sampleIndex": 194,
+          "fittedParameter": 0.7578125,
+          "nativeMinusAnalyticSample": [
+            0.00013775634765625,
+            0.00022265625
+          ]
+        },
+        {
+          "fileLine": 501,
+          "command": "G1",
+          "x": 205.269,
+          "y": 108.19,
+          "sampleIndex": 195,
+          "fittedParameter": 0.76171875,
+          "nativeMinusAnalyticSample": [
+            2.474212646484375e-05,
+            -0.0003076171875
+          ]
+        },
+        {
+          "fileLine": 502,
+          "command": "G1",
+          "x": 205.438,
+          "y": 108.438,
+          "sampleIndex": 196,
+          "fittedParameter": 0.765625,
+          "nativeMinusAnalyticSample": [
+            -0.00017138671875,
+            0.0005
+          ]
+        },
+        {
+          "fileLine": 503,
+          "command": "G1",
+          "x": 205.605,
+          "y": 108.688,
+          "sampleIndex": 197,
+          "fittedParameter": 0.76953125,
+          "nativeMinusAnalyticSample": [
+            -0.00042201995849609373,
+            -0.0003544921875
+          ]
+        },
+        {
+          "fileLine": 504,
+          "command": "G1",
+          "x": 205.771,
+          "y": 108.943,
+          "sampleIndex": 198,
+          "fittedParameter": 0.7734375,
+          "nativeMinusAnalyticSample": [
+            0.00030145263671875,
+            0.00012890625
+          ]
+        },
+        {
+          "fileLine": 505,
+          "command": "G1",
+          "x": 205.934,
+          "y": 109.201,
+          "sampleIndex": 199,
+          "fittedParameter": 0.77734375,
+          "nativeMinusAnalyticSample": [
+            2.764129638671875e-05,
+            -4.98046875e-05
+          ]
+        },
+        {
+          "fileLine": 506,
+          "command": "G1",
+          "x": 206.095,
+          "y": 109.463,
+          "sampleIndex": 200,
+          "fittedParameter": 0.78125,
+          "nativeMinusAnalyticSample": [
+            -0.00021484375,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 507,
+          "command": "G1",
+          "x": 206.254,
+          "y": 109.728,
+          "sampleIndex": 201,
+          "fittedParameter": 0.78515625,
+          "nativeMinusAnalyticSample": [
+            -0.0003973922729492188,
+            -0.0003935546875
+          ]
+        },
+        {
+          "fileLine": 508,
+          "command": "G1",
+          "x": 206.411,
+          "y": 109.998,
+          "sampleIndex": 202,
+          "fittedParameter": 0.7890625,
+          "nativeMinusAnalyticSample": [
+            -0.00049139404296875,
+            0.00044140625
+          ]
+        },
+        {
+          "fileLine": 509,
+          "command": "G1",
+          "x": 206.566,
+          "y": 110.27,
+          "sampleIndex": 203,
+          "fittedParameter": 0.79296875,
+          "nativeMinusAnalyticSample": [
+            -0.00046823883056640623,
+            -0.0003857421875
+          ]
+        },
+        {
+          "fileLine": 510,
+          "command": "G1",
+          "x": 206.719,
+          "y": 110.547,
+          "sampleIndex": 204,
+          "fittedParameter": 0.796875,
+          "nativeMinusAnalyticSample": [
+            -0.00029931640625,
+            0.000125
+          ]
+        },
+        {
+          "fileLine": 511,
+          "command": "G1",
+          "x": 206.87,
+          "y": 110.827,
+          "sampleIndex": 205,
+          "fittedParameter": 0.80078125,
+          "nativeMinusAnalyticSample": [
+            4.398345947265625e-05,
+            -2.63671875e-05
+          ]
+        },
+        {
+          "fileLine": 512,
+          "command": "G1",
+          "x": 207.018,
+          "y": 111.111,
+          "sampleIndex": 206,
+          "fittedParameter": 0.8046875,
+          "nativeMinusAnalyticSample": [
+            -0.00040972900390625,
+            0.00016015625
+          ]
+        },
+        {
+          "fileLine": 513,
+          "command": "G1",
+          "x": 207.165,
+          "y": 111.398,
+          "sampleIndex": 207,
+          "fittedParameter": 0.80859375,
+          "nativeMinusAnalyticSample": [
+            0.00036815643310546877,
+            -0.0003154296875
+          ]
+        },
+        {
+          "fileLine": 514,
+          "command": "G1",
+          "x": 207.309,
+          "y": 111.689,
+          "sampleIndex": 208,
+          "fittedParameter": 0.8125,
+          "nativeMinusAnalyticSample": [
+            0.00040625,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 515,
+          "command": "G1",
+          "x": 207.45,
+          "y": 111.984,
+          "sampleIndex": 209,
+          "fittedParameter": 0.81640625,
+          "nativeMinusAnalyticSample": [
+            -0.00026683807373046876,
+            -0.0002529296875
+          ]
+        },
+        {
+          "fileLine": 516,
+          "command": "G1",
+          "x": 207.59,
+          "y": 112.283,
+          "sampleIndex": 210,
+          "fittedParameter": 0.8203125,
+          "nativeMinusAnalyticSample": [
+            0.00037750244140625,
+            0.00028515625
+          ]
+        },
+        {
+          "fileLine": 517,
+          "command": "G1",
+          "x": 207.727,
+          "y": 112.585,
+          "sampleIndex": 211,
+          "fittedParameter": 0.82421875,
+          "nativeMinusAnalyticSample": [
+            0.00036788177490234376,
+            0.0001611328125
+          ]
+        },
+        {
+          "fileLine": 518,
+          "command": "G1",
+          "x": 207.861,
+          "y": 112.891,
+          "sampleIndex": 212,
+          "fittedParameter": 0.828125,
+          "nativeMinusAnalyticSample": [
+            -0.00026708984375,
+            0.000375
+          ]
+        },
+        {
+          "fileLine": 519,
+          "command": "G1",
+          "x": 207.993,
+          "y": 113.2,
+          "sampleIndex": 213,
+          "fittedParameter": 0.83203125,
+          "nativeMinusAnalyticSample": [
+            -0.0004988021850585938,
+            -7.32421875e-05
+          ]
+        },
+        {
+          "fileLine": 520,
+          "command": "G1",
+          "x": 208.123,
+          "y": 113.513,
+          "sampleIndex": 214,
+          "fittedParameter": 0.8359375,
+          "nativeMinusAnalyticSample": [
+            -0.00029864501953125,
+            -0.00018359375
+          ]
+        },
+        {
+          "fileLine": 521,
+          "command": "G1",
+          "x": 208.251,
+          "y": 113.83,
+          "sampleIndex": 215,
+          "fittedParameter": 0.83984375,
+          "nativeMinusAnalyticSample": [
+            0.00036199188232421877,
+            4.39453125e-05
+          ]
+        },
+        {
+          "fileLine": 522,
+          "command": "G1",
+          "x": 208.375,
+          "y": 114.15,
+          "sampleIndex": 216,
+          "fittedParameter": 0.84375,
+          "nativeMinusAnalyticSample": [
+            -0.00048828125,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 523,
+          "command": "G1",
+          "x": 208.498,
+          "y": 114.474,
+          "sampleIndex": 217,
+          "fittedParameter": 0.84765625,
+          "nativeMinusAnalyticSample": [
+            0.00017914581298828126,
+            -0.0004873046875
+          ]
+        },
+        {
+          "fileLine": 524,
+          "command": "G1",
+          "x": 208.618,
+          "y": 114.802,
+          "sampleIndex": 218,
+          "fittedParameter": 0.8515625,
+          "nativeMinusAnalyticSample": [
+            0.00039288330078125,
+            -0.00024609375
+          ]
+        },
+        {
+          "fileLine": 525,
+          "command": "G1",
+          "x": 208.735,
+          "y": 115.134,
+          "sampleIndex": 219,
+          "fittedParameter": 0.85546875,
+          "nativeMinusAnalyticSample": [
+            0.00018154144287109376,
+            0.0003330078125
+          ]
+        },
+        {
+          "fileLine": 526,
+          "command": "G1",
+          "x": 208.849,
+          "y": 115.469,
+          "sampleIndex": 220,
+          "fittedParameter": 0.859375,
+          "nativeMinusAnalyticSample": [
+            -0.00042626953125,
+            0.00025
+          ]
+        },
+        {
+          "fileLine": 527,
+          "command": "G1",
+          "x": 208.961,
+          "y": 115.807,
+          "sampleIndex": 221,
+          "fittedParameter": 0.86328125,
+          "nativeMinusAnalyticSample": [
+            -0.00040193939208984375,
+            -0.0004951171875
+          ]
+        },
+        {
+          "fileLine": 528,
+          "command": "G1",
+          "x": 209.071,
+          "y": 116.15,
+          "sampleIndex": 222,
+          "fittedParameter": 0.8671875,
+          "nativeMinusAnalyticSample": [
+            0.00028314208984375,
+            9.765625e-05
+          ]
+        },
+        {
+          "fileLine": 529,
+          "command": "G1",
+          "x": 209.177,
+          "y": 116.496,
+          "sampleIndex": 223,
+          "fittedParameter": 0.87109375,
+          "nativeMinusAnalyticSample": [
+            -0.00034241485595703125,
+            2.83203125e-05
+          ]
+        },
+        {
+          "fileLine": 530,
+          "command": "G1",
+          "x": 209.281,
+          "y": 116.846,
+          "sampleIndex": 224,
+          "fittedParameter": 0.875,
+          "nativeMinusAnalyticSample": [
+            -0.00025,
+            0.000296875
+          ]
+        },
+        {
+          "fileLine": 531,
+          "command": "G1",
+          "x": 209.382,
+          "y": 117.199,
+          "sampleIndex": 225,
+          "fittedParameter": 0.87890625,
+          "nativeMinusAnalyticSample": [
+            -0.00041100311279296877,
+            -9.66796875e-05
+          ]
+        },
+        {
+          "fileLine": 532,
+          "command": "G1",
+          "x": 209.481,
+          "y": 117.556,
+          "sampleIndex": 226,
+          "fittedParameter": 0.8828125,
+          "nativeMinusAnalyticSample": [
+            0.00020318603515625,
+            -0.00015234375
+          ]
+        },
+        {
+          "fileLine": 533,
+          "command": "G1",
+          "x": 209.576,
+          "y": 117.917,
+          "sampleIndex": 227,
+          "fittedParameter": 0.88671875,
+          "nativeMinusAnalyticSample": [
+            -0.00037882232666015624,
+            0.0001298828125
+          ]
+        },
+        {
+          "fileLine": 534,
+          "command": "G1",
+          "x": 209.669,
+          "y": 118.281,
+          "sampleIndex": 228,
+          "fittedParameter": 0.890625,
+          "nativeMinusAnalyticSample": [
+            -0.00012841796875,
+            -0.00025
+          ]
+        },
+        {
+          "fileLine": 535,
+          "command": "G1",
+          "x": 209.759,
+          "y": 118.649,
+          "sampleIndex": 229,
+          "fittedParameter": 0.89453125,
+          "nativeMinusAnalyticSample": [
+            -1.699066162109375e-05,
+            -0.0002919921875
+          ]
+        },
+        {
+          "fileLine": 536,
+          "command": "G1",
+          "x": 209.846,
+          "y": 119.021,
+          "sampleIndex": 230,
+          "fittedParameter": 0.8984375,
+          "nativeMinusAnalyticSample": [
+            -1.593017578125e-05,
+            3.90625e-06
+          ]
+        },
+        {
+          "fileLine": 537,
+          "command": "G1",
+          "x": 209.93,
+          "y": 119.396,
+          "sampleIndex": 231,
+          "fittedParameter": 0.90234375,
+          "nativeMinusAnalyticSample": [
+            -9.662628173828124e-05,
+            -0.0003623046875
+          ]
+        },
+        {
+          "fileLine": 538,
+          "command": "G1",
+          "x": 210.011,
+          "y": 119.775,
+          "sampleIndex": 232,
+          "fittedParameter": 0.90625,
+          "nativeMinusAnalyticSample": [
+            -0.00023046875,
+            -0.000390625
+          ]
+        },
+        {
+          "fileLine": 539,
+          "command": "G1",
+          "x": 210.089,
+          "y": 120.158,
+          "sampleIndex": 233,
+          "fittedParameter": 0.91015625,
+          "nativeMinusAnalyticSample": [
+            -0.00038884735107421874,
+            -8.10546875e-05
+          ]
+        },
+        {
+          "fileLine": 540,
+          "command": "G1",
+          "x": 210.165,
+          "y": 120.544,
+          "sampleIndex": 234,
+          "fittedParameter": 0.9140625,
+          "nativeMinusAnalyticSample": [
+            0.00045684814453125,
+            -0.00043359375
+          ]
+        },
+        {
+          "fileLine": 541,
+          "command": "G1",
+          "x": 210.237,
+          "y": 120.934,
+          "sampleIndex": 235,
+          "fittedParameter": 0.91796875,
+          "nativeMinusAnalyticSample": [
+            0.00033522796630859375,
+            -0.0004482421875
+          ]
+        },
+        {
+          "fileLine": 542,
+          "command": "G1",
+          "x": 210.306,
+          "y": 121.328,
+          "sampleIndex": 236,
+          "fittedParameter": 0.921875,
+          "nativeMinusAnalyticSample": [
+            0.00027490234375,
+            -0.000125
+          ]
+        },
+        {
+          "fileLine": 543,
+          "command": "G1",
+          "x": 210.372,
+          "y": 121.725,
+          "sampleIndex": 237,
+          "fittedParameter": 0.92578125,
+          "nativeMinusAnalyticSample": [
+            0.00030448150634765624,
+            -0.0004638671875
+          ]
+        },
+        {
+          "fileLine": 544,
+          "command": "G1",
+          "x": 210.435,
+          "y": 122.126,
+          "sampleIndex": 238,
+          "fittedParameter": 0.9296875,
+          "nativeMinusAnalyticSample": [
+            0.00045257568359375,
+            -0.00046484375
+          ]
+        },
+        {
+          "fileLine": 545,
+          "command": "G1",
+          "x": 210.494,
+          "y": 122.531,
+          "sampleIndex": 239,
+          "fittedParameter": 0.93359375,
+          "nativeMinusAnalyticSample": [
+            -0.00025220489501953127,
+            -0.0001279296875
+          ]
+        },
+        {
+          "fileLine": 546,
+          "command": "G1",
+          "x": 210.551,
+          "y": 122.939,
+          "sampleIndex": 240,
+          "fittedParameter": 0.9375,
+          "nativeMinusAnalyticSample": [
+            0.00021875,
+            -0.000453125
+          ]
+        },
+        {
+          "fileLine": 547,
+          "command": "G1",
+          "x": 210.604,
+          "y": 123.351,
+          "sampleIndex": 241,
+          "fittedParameter": 0.94140625,
+          "nativeMinusAnalyticSample": [
+            -0.00010594940185546875,
+            -0.0004404296875
+          ]
+        },
+        {
+          "fileLine": 548,
+          "command": "G1",
+          "x": 210.654,
+          "y": 123.767,
+          "sampleIndex": 242,
+          "fittedParameter": 0.9453125,
+          "nativeMinusAnalyticSample": [
+            -0.00019769287109375,
+            -8.984375e-05
+          ]
+        },
+        {
+          "fileLine": 549,
+          "command": "G1",
+          "x": 210.701,
+          "y": 124.186,
+          "sampleIndex": 243,
+          "fittedParameter": 0.94921875,
+          "nativeMinusAnalyticSample": [
+            -2.787017822265625e-05,
+            -0.0004013671875
+          ]
+        },
+        {
+          "fileLine": 550,
+          "command": "G1",
+          "x": 210.745,
+          "y": 124.609,
+          "sampleIndex": 244,
+          "fittedParameter": 0.953125,
+          "nativeMinusAnalyticSample": [
+            0.00043212890625,
+            -0.000375
+          ]
+        },
+        {
+          "fileLine": 551,
+          "command": "G1",
+          "x": 210.785,
+          "y": 125.036,
+          "sampleIndex": 245,
+          "fittedParameter": 0.95703125,
+          "nativeMinusAnalyticSample": [
+            0.00021091461181640625,
+            -1.07421875e-05
+          ]
+        },
+        {
+          "fileLine": 552,
+          "command": "G1",
+          "x": 210.822,
+          "y": 125.466,
+          "sampleIndex": 246,
+          "fittedParameter": 0.9609375,
+          "nativeMinusAnalyticSample": [
+            0.00033709716796875,
+            -0.00030859375
+          ]
+        },
+        {
+          "fileLine": 553,
+          "command": "G1",
+          "x": 210.855,
+          "y": 125.9,
+          "sampleIndex": 247,
+          "fittedParameter": 0.96484375,
+          "nativeMinusAnalyticSample": [
+            -0.00016071319580078126,
+            -0.0002685546875
+          ]
+        },
+        {
+          "fileLine": 554,
+          "command": "G1",
+          "x": 210.885,
+          "y": 126.338,
+          "sampleIndex": 248,
+          "fittedParameter": 0.96875,
+          "nativeMinusAnalyticSample": [
+            -0.00025390625,
+            0.000109375
+          ]
+        },
+        {
+          "fileLine": 555,
+          "command": "G1",
+          "x": 210.912,
+          "y": 126.779,
+          "sampleIndex": 249,
+          "fittedParameter": 0.97265625,
+          "nativeMinusAnalyticSample": [
+            8.612823486328125e-05,
+            -0.0001748046875
+          ]
+        },
+        {
+          "fileLine": 556,
+          "command": "G1",
+          "x": 210.935,
+          "y": 127.224,
+          "sampleIndex": 250,
+          "fittedParameter": 0.9765625,
+          "nativeMinusAnalyticSample": [
+            -0.00011199951171875,
+            -0.00012109375
+          ]
+        },
+        {
+          "fileLine": 557,
+          "command": "G1",
+          "x": 210.955,
+          "y": 127.673,
+          "sampleIndex": 251,
+          "fittedParameter": 0.98046875,
+          "nativeMinusAnalyticSample": [
+            0.00018032073974609376,
+            0.0002705078125
+          ]
+        },
+        {
+          "fileLine": 558,
+          "command": "G1",
+          "x": 210.971,
+          "y": 128.125,
+          "sampleIndex": 252,
+          "fittedParameter": 0.984375,
+          "nativeMinusAnalyticSample": [
+            -8.30078125e-06,
+            0.0
+          ]
+        },
+        {
+          "fileLine": 559,
+          "command": "G1",
+          "x": 210.984,
+          "y": 128.581,
+          "sampleIndex": 253,
+          "fittedParameter": 0.98828125,
+          "nativeMinusAnalyticSample": [
+            0.00035074615478515624,
+            6.73828125e-05
+          ]
+        },
+        {
+          "fileLine": 560,
+          "command": "G1",
+          "x": 210.993,
+          "y": 129.041,
+          "sampleIndex": 254,
+          "fittedParameter": 0.9921875,
+          "nativeMinusAnalyticSample": [
+            0.00028607177734375,
+            0.00047265625
+          ]
+        },
+        {
+          "fileLine": 561,
+          "command": "G1",
+          "x": 210.998,
+          "y": 129.504,
+          "sampleIndex": 255,
+          "fittedParameter": 0.99609375,
+          "nativeMinusAnalyticSample": [
+            -0.00017371368408203124,
+            0.0002158203125
+          ]
+        },
+        {
+          "fileLine": 562,
+          "command": "G1",
+          "x": 211.0,
+          "y": 129.971,
+          "sampleIndex": 256,
+          "fittedParameter": 1.0,
+          "nativeMinusAnalyticSample": [
+            0.0,
+            0.000296875
+          ]
+        }
+      ],
+      "metrics": {
+        "rapidStarts": 1,
+        "cutSegments": 256,
+        "arcMotions": 0,
+        "direction": "forward increasing X from prepared start to prepared end",
+        "closureSegmentPresent": false,
+        "parameterFit": "fixture-specific ordered polynomial sample fit t=k/256, k=0..256; native scheduling algorithm unverified",
+        "maxAbsoluteVertexResidualX": 0.00050396728515625,
+        "maxAbsoluteVertexResidualY": 0.0005,
+        "maxEuclideanVertexResidual": 0.0006850321432215455,
+        "nearestEvenThreeDecimalMismatch": [
+          {
+            "index": 98,
+            "axis": "X",
+            "emitted": [
+              184.098,
+              101.619
+            ],
+            "nearestEvenRoundedAnalytic": [
+              184.097,
+              101.619
+            ]
+          },
+          {
+            "index": 158,
+            "axis": "X",
+            "emitted": [
+              197.902,
+              101.619
+            ],
+            "nearestEvenRoundedAnalytic": [
+              197.903,
+              101.619
+            ]
+          }
+        ],
+        "analyticCurveLength": 80,
+        "idealUniformPolylineLength": 79.99952063053246,
+        "emittedPolylineLength": 80.00021232142882,
+        "emittedMinusAnalyticLength": 0.00021232142881899563,
+        "maximumIdealSameParameterChordError": 0.0006461124933216424,
+        "maximumIdealErrorParameter": 0.9980475107779416,
+        "maximumEmittedSameParameterError": 0.0009838549954030642,
+        "maximumEmittedErrorParameter": 0.6738845549813749,
+        "analyticSecondDerivativeChordUpperBound": 0.0006473755931273324,
+        "conservativeAnalyticToEmittedCorrespondenceUpperBound": 0.001332407736348878,
+        "errorMethod": "Independent polynomial correspondence: curve minus chord over each fitted interval; stationary roots of squared Euclidean norm found by recursive derivative isolation/bisection. This same-parameter maximum bounds a Hausdorff correspondence; it is not a closest-point Hausdorff measurement."
+      }
+    }
+  ],
+  "limits": [
+    "The k/256 schedule is a fit for these two inputs, not a universal native tessellation rule",
+    "Emitted XY are quantized and include native numerical residuals; control data must not be adjusted to fit them",
+    "The renderer layout sample schedule is separate from native motion subdivision",
+    "No device/machine execution; no physical laser-state semantics inferred for omitted S/F",
+    "No native repeat run, closed curve, loop, cusp, arc, or optimizer generalization"
+  ]
+}

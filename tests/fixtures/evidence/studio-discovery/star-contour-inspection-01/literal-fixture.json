@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "scope": "one ordinary default Star, local literal contour; no all-count/scale/XS/compiled/physical claim",
+  "raw_receipt": "star-count-inspect-9840d8c81f7dfdad6bede346.json",
+  "raw_receipt_sha256": "1d6c4f6d50b82ca98136cd7c3674b879a25b1dce65780b11e7edb817d4ce9692",
+  "shape_id": "b34624d2-658f-4b54-82a9-04ec11353e4c",
+  "shape_type": "STAR",
+  "count": 5,
+  "inner_scale": 0.382,
+  "nominal_input": {
+    "width": 37.27634194831015,
+    "height": 15.249412615217778
+  },
+  "document_transform": [
+    1,
+    0,
+    0,
+    1,
+    80.8693294776794,
+    91.7133562262787
+  ],
+  "raw_document_bbox": {
+    "x": 81.78154649504107,
+    "y": 91.7133562262787,
+    "width": 35.45190791358675,
+    "height": 13.793223287582336
+  },
+  "captured_pixi_world_matrix": {
+    "a": 2.9509333333333334,
+    "b": 0,
+    "c": 0,
+    "d": 2.9509333333333334,
+    "tx": 598,
+    "ty": 330.00000000000006
+  },
+  "captured_getBounds": {
+    "x": 600.6918916037665,
+    "y": 330.00000000000006,
+    "width": 104.61621679246696,
+    "height": 40.702882373436296
+  },
+  "contour_id": "61cd4969-4db2-48ba-9837-4a41e1a0280c",
+  "closed": true,
+  "nodes": [
+    {
+      "id": "c5e335bc-6ebd-4bfd-8b5e-c7819bd401f6",
+      "position": {
+        "x": 18.638170974155074,
+        "y": 0
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "b4c36d1e-98fd-4707-ab6d-0b3c89041522",
+      "position": {
+        "x": 22.823073428971018,
+        "y": 5.268332821259032
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "9e114393-7b78-452a-ad5f-69111865f0ab",
+      "position": {
+        "x": 36.36412493094845,
+        "y": 5.268542481439887
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "7eb4b125-8b3c-4b4f-9217-7351b191bbaf",
+      "position": {
+        "x": 25.40948538565014,
+        "y": 8.52476088920545
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "f826c25e-5207-4461-8d6e-73a240240d8f",
+      "position": {
+        "x": 29.59341300246906,
+        "y": 13.793223287582336
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "2606c295-ef44-4fef-ab28-970198e998c7",
+      "position": {
+        "x": 18.638170974155063,
+        "y": 10.537344117115484
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "7f0f914c-9ab1-411f-a84e-177d18a61ade",
+      "position": {
+        "x": 7.6829289458410805,
+        "y": 13.793223287582336
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "e53e079b-0800-4e3c-aba6-f8e781a35f27",
+      "position": {
+        "x": 11.86685656266,
+        "y": 8.524760889205446
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "c5170c82-035b-418b-b7c2-6527dcddb5b2",
+      "position": {
+        "x": 0.9122170173616944,
+        "y": 5.268542481439887
+      },
+      "control_mode": "straight"
+    },
+    {
+      "id": "33a22ae5-dd1f-4404-9c9f-27400670c29a",
+      "position": {
+        "x": 14.45326851933913,
+        "y": 5.26833282125903
+      },
+      "control_mode": "straight"
+    }
+  ],
+  "coordinate_limits": "local-to-document affine consistency and captured PIXI getBounds only; captured PIXI matrix/getBounds are not CSS screenshot coordinates"
+}

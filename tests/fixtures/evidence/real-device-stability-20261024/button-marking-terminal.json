@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "result": {
+    "marking": {
+      "draft": null,
+      "overlays": [],
+      "marking_revision": 6,
+      "overlay_revision": 0
+    },
+    "wire": {
+      "received_packets": [
+        {
+          "code": 0,
+          "data": null,
+          "message": "Success",
+          "transactionId": 60,
+          "type": "response"
+        },
+        {
+          "code": 0,
+          "data": null,
+          "message": "Success",
+          "transactionId": 61,
+          "type": "response"
+        },
+        {
+          "data": {
+            "info": {
+              "mode": "P_MEASURE",
+              "subMode": "",
+              "taskId": "72be5536-eb32-4999-8ea3-08b1cf83f66a",
+              "timeUse": 0
+            },
+            "level": "notice",
+            "module": "STATUS_CONTROLLER",
+            "type": "MODE_CHANGE"
+          },
+          "method": "REPORT",
+          "params": {},
+          "timestamp": 1792872845098,
+          "transactionId": 2086328578,
+          "type": "request",
+          "url": "/work/mode"
+        },
+        {
+          "data": {
+            "info": "2",
+            "level": "notice",
+            "module": "BUTTON",
+            "type": "SHOERT_PRESS"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792872893472,
+          "transactionId": 2086328579,
+          "type": "request",
+          "url": "/button/status"
+        },
+        {
+          "data": {
+            "info": {
+              "x": 16.78,
+              "y": 189.72
+            },
+            "level": "notice",
+            "module": "LASER_HEAD",
+            "type": "MODE_CHANGE"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792872893482,
+          "transactionId": 2086328580,
+          "type": "request",
+          "url": "/laser_head/value"
+        },
+        {
+          "code": 0,
+          "data": null,
+          "message": "Success",
+          "transactionId": 62,
+          "type": "response"
+        }
+      ],
+      "id": "1462a98d93d523a554e3026041cd5447",
+      "adapter": "m1_vendor",
+      "phase": "cancelled",
+      "generation": 1,
+      "owner_token": 1,
+      "connection_epoch": 2,
+      "pending_operation_id": null,
+      "boundary": null,
+      "error": null
+    }
+  },
+  "session": {
+    "protocol_version": 1,
+    "session_id": "cb7ace970abda53eb93a954bb6c6d374",
+    "document_id": "0319da0939f2d448c1a65d0d8a3141bd",
+    "revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "units": "mm",
+    "path": "examples/projects/hexagon-bubbles/outline.lcraft"
+  }
+}

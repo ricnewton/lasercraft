@@ -1,0 +1,6 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+# Import refused
+validation_error: The file has no shapes that can be imported

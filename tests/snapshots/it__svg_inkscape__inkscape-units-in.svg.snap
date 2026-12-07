@@ -1,0 +1,8 @@
+---
+source: tests/svg_inkscape.rs
+expression: summary(file)
+---
+group "-"
+  group "Layer 1"
+    rectangle "frame" [124.60, 137.30, 50.80, 25.40]
+    curve_path "-" [136.91, 143.65, 26.18, 12.70]

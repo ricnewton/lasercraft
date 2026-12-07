@@ -1,0 +1,51 @@
+{
+  "schema": "lasercraft.studio.process-square-reference.v1",
+  "reference": {
+    "studio": "1.9.11",
+    "extension": "M1 Ultra 1.9.36",
+    "state": "ordinary disconnected Process after Continue",
+    "artifact_sha256": "09c543f11e8594fdd0701fc664c9d9f75db27a47ae2afb71565f27767c0c243a",
+    "artifact_bytes": 641,
+    "captured_utc": "2026-10-11T16:34:41Z",
+    "fixture_sha256": "da57293d562b08f9ba88cc6b8d4ca7608e8e439b9f30f84a70391e2877430940"
+  },
+  "input": {
+    "visible_material": "Unknown Material",
+    "material_detail_defined": false,
+    "mode": "cut",
+    "power_percent": 1,
+    "speed_mm_s": 16,
+    "passes": 1,
+    "manual_distance_mm": 10,
+    "geometry": "10 mm square at X145 Y145"
+  },
+  "observed_output": {
+    "deduction_vector": [
+      11,
+      11,
+      11,
+      583,
+      11,
+      11
+    ],
+    "block_offset": {
+      "x": 29,
+      "y": 0
+    },
+    "estimated_time_display": "00:00:08",
+    "estimator_request": {
+      "plugin": "time_estimate",
+      "function": "GCodeTimeEstimateSync",
+      "setting": 7,
+      "timeout": 0
+    },
+    "estimated_time_raw_seconds": 7.603213,
+    "estimated_time_rounding": "ceil per task"
+  },
+  "limits": [
+    "Native estimator algorithm and changed-job accuracy not characterized by one observed result",
+    "Offset is characterized offline setup, not physical registration",
+    "Explicit unsupported material detail not admitted",
+    "No physical-device action or authority"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "experiment": "One original accepted-conic two-C path: complete uniform versus equal-length spaced predictions.",
+  "fixture_files": [
+    {
+      "case": "order",
+      "files": [
+        {
+          "bytes": 292,
+          "filename": "vector.svg",
+          "sha256": "19e7a58fff71b335dfbafd288ee2be1cbb033897f6a2fb2051bf7760979f9c19"
+        },
+        {
+          "bytes": 2975,
+          "filename": "manifest.json",
+          "sha256": "96724a945de7fdc84a8967df1dc4366707cdc3112c1ea8109815c5e233e73d7b"
+        },
+        {
+          "bytes": 20342,
+          "filename": "expected.json",
+          "sha256": "592d75240437fcd0baa733ac972f6ca6f85f163f443d082ea7137e5878862c07"
+        }
+      ]
+    }
+  ],
+  "status": "prepared; no native invocation"
+}

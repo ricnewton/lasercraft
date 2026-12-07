@@ -1,0 +1,37 @@
+{
+  "schema": "lasercraft.simulator.marking-fixtures.v1",
+  "class": "modelled",
+  "scope": "Normative independent offline model contract, not firmware-observed traffic",
+  "wire_schema": "lasercraft.simulator.marking.v1",
+  "url": "/simulator/marking/v1",
+  "cases": [
+    {
+      "id": "MW01",
+      "request": {"method":"PUT","url":"/simulator/marking/v1","params":{"action":"begin"},"data":{"schema":"lasercraft.simulator.marking.v1","marking_id":"fixture-mark-01","shape":"rectangle"}},
+      "expect": {"state":"collecting","schema":"lasercraft.simulator.marking.v1","marking_id":"fixture-mark-01"}
+    },
+    {
+      "id": "MW02",
+      "operator": {"action":"mark_point"},
+      "head_position_mm": {"X":52.5,"Y":33.25},
+      "expect_event": {"type":"event","url":"/simulator/marking/v1","data":{"schema":"lasercraft.simulator.marking.v1","event":"point","marking_id":"fixture-mark-01","sequence":1,"x_mm":52.5,"y_mm":33.25}},
+      "ordinary_position_read_emits_point": false
+    },
+    {
+      "id": "MW03",
+      "request": {"method":"PUT","url":"/simulator/marking/v1","params":{"action":"end"},"data":{"schema":"lasercraft.simulator.marking.v1","marking_id":"fixture-mark-01"}},
+      "expect": {"state":"review","schema":"lasercraft.simulator.marking.v1","marking_id":"fixture-mark-01"},
+      "points_before_correlated_end_reply": "reconciled_in_wire_order",
+      "points_after_correlated_end_reply": "cannot_mutate_review"
+    },
+    {"id":"MW04","mutation":"end uses a different marking_id","expect":"reject_without_ending_current_mark"},
+    {"id":"MW05","mutation":"point event sequence repeats or regresses","expect":"fail_draft_without_appending_point"},
+    {"id":"MW06","mutation":"point event uses a different marking_id or schema","expect":"fail_draft_without_appending_point"},
+    {"id":"MW07","mutation":"ordinary disconnected owner then reconnect reuses old marking_id","expect":"old_mark_revoked_and_operator_point_refused"},
+    {"id":"MW08","mutation":"no startup simulator capability or endpoint/pin differs","expect":"zero_marking_writes"},
+    {"id":"MW09","mutation":"document changes before first begin write","expect":"zero_marking_writes_and_stale_draft_revoked"},
+    {"id":"MW10","mutation":"current document changes while collecting","expect":"draft_cancelled_and_no_confirmed_overlay"}
+  ],
+  "response_envelope": {"type":"response","transactionId":"same_numeric_request_id","code":0,"message":"","data":"exact expect object"},
+  "limits": ["Bed millimetres and origin are modelled", "No physical marking admission", "No project persistence claim", "No arbitrary point-input action in GUI CLI or MCP"]
+}

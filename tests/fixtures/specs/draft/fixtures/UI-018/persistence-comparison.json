@@ -1,0 +1,686 @@
+{
+  "schema": "ui018_text_persistence_comparison_v1",
+  "project_sha256": "af6da68d14abdba4c80f96e959230f58ea4f30d6f6cbf54ba6fe23ab980bbaeb",
+  "project_bytes": 32966,
+  "zip_members": [
+    {
+      "name": "meta/persistence-meta.json",
+      "bytes": 64,
+      "sha256": "450dfac233b6a5a4487d268c4970d426063cabe55e1ecd5dd9d27eed7239e62b"
+    },
+    {
+      "name": "project.json",
+      "bytes": 1099,
+      "sha256": "8d15a616e749a662e074ca428466efb4b9c83b0b11c42942ddc1925b6fd52af0"
+    },
+    {
+      "name": "profiles.json",
+      "bytes": 1924,
+      "sha256": "e1df73ee796b5a5add29e00792df2072e2d8826dec8084a00b72904234fe1434"
+    },
+    {
+      "name": "canvases/2ed2cbbc-5a5e-4e40-91c5-8b7bcb481241.json",
+      "bytes": 589,
+      "sha256": "710649302ff982626ae7331d966b59599ad6f9ae21660b036a633951e6cf8a03"
+    },
+    {
+      "name": "canvases/2ed2cbbc-5a5e-4e40-91c5-8b7bcb481241/displays-0.json",
+      "bytes": 70654,
+      "sha256": "b6a16a43029c9df791d5ef5c0657609d9c30e766d41511239078f864616e9f53"
+    },
+    {
+      "name": "devices/device-ZH009-1.json",
+      "bytes": 2136,
+      "sha256": "2fd34731fc81295560215fcd89e6be5cd4fdb0ae6efd416416c6706c1ba861e3"
+    },
+    {
+      "name": "resources/project-cover.png.meta.json",
+      "bytes": 197,
+      "sha256": "8b5cc1225a06a4b73b879ae66275cf813f509bc1f0a18dceaca09f9d97ad1685"
+    },
+    {
+      "name": "resources/project-cover.png",
+      "bytes": 24008,
+      "sha256": "6ca60b9511a8450c5d09375d3195009097827dfed916d31177475bf7e687e73e"
+    },
+    {
+      "name": ".format",
+      "bytes": 2,
+      "sha256": "fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990"
+    }
+  ],
+  "display_member": "canvases/2ed2cbbc-5a5e-4e40-91c5-8b7bcb481241/displays-0.json",
+  "display_member_sha256": "b6a16a43029c9df791d5ef5c0657609d9c30e766d41511239078f864616e9f53",
+  "saved_capture_sha256": "edbbbb0681466d317854ff7657bd712e0c6c0cefad650ccb1116e60e6b3e1831",
+  "reopened_capture_sha256": "0f9f7949b52829abb79d45b8d41c069c29b08641911f3087889fb394f20e05bf",
+  "elements": [
+    {
+      "id": "3167f720-8ded-4fac-98d8-f47250fdf732",
+      "text": "AV O8 i",
+      "style": {
+        "fontSize": 36,
+        "fontFamily": "Lato",
+        "fontSubfamily": "Regular",
+        "fontSource": "build-in",
+        "letterSpacing": 0,
+        "leading": 0,
+        "align": "center",
+        "curveX": 10,
+        "curveY": 0,
+        "isUppercase": false,
+        "isWeld": false,
+        "direction": "auto",
+        "writingMode": "horizontal-tb",
+        "textOrientation": "mixed"
+      },
+      "saved_bounds": {
+        "x": 87.18895440086753,
+        "y": 74.41604102656788,
+        "width": 41.1862,
+        "height": 9.365
+      },
+      "reopened_bounds": {
+        "x": 87.18895400000001,
+        "y": 74.41604100000004,
+        "width": 41.1862,
+        "height": 9.365
+      },
+      "font_data_changes": [
+        {
+          "path": "/fontInfo/capHeight",
+          "saved_capture": 18.199099999999998,
+          "reopened_capture": 18.1991
+        },
+        {
+          "path": "/glyphData/8/bbox/minX",
+          "saved_capture": 1.2191999999999998,
+          "reopened_capture": 1.2192
+        },
+        {
+          "path": "/glyphData/8/leftBearing",
+          "saved_capture": 1.2191999999999998,
+          "reopened_capture": 1.2192
+        },
+        {
+          "path": "/glyphData/8/topBearing",
+          "saved_capture": 2.0446999999999997,
+          "reopened_capture": 2.0447
+        },
+        {
+          "path": "/glyphData/A/bbox/maxY",
+          "saved_capture": 18.199099999999998,
+          "reopened_capture": 18.1991
+        },
+        {
+          "path": "/glyphData/O/advanceWidth",
+          "saved_capture": 20.269199999999998,
+          "reopened_capture": 20.2692
+        },
+        {
+          "path": "/glyphData/O/bbox/minX",
+          "saved_capture": 1.1683999999999999,
+          "reopened_capture": 1.1684
+        },
+        {
+          "path": "/glyphData/O/leftBearing",
+          "saved_capture": 1.1683999999999999,
+          "reopened_capture": 1.1684
+        },
+        {
+          "path": "/glyphData/O/topBearing",
+          "saved_capture": 2.0446999999999997,
+          "reopened_capture": 2.0447
+        },
+        {
+          "path": "/glyphData/V/bbox/maxY",
+          "saved_capture": 18.199099999999998,
+          "reopened_capture": 18.1991
+        },
+        {
+          "path": "/glyphData/i/bbox/maxX",
+          "saved_capture": 4.876799999999999,
+          "reopened_capture": 4.8768
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":27,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/bbox/minX",
+          "saved_capture": 1.2191999999999998,
+          "reopened_capture": 1.2192
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":27,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/leftBearing",
+          "saved_capture": 1.2191999999999998,
+          "reopened_capture": 1.2192
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":27,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/topBearing",
+          "saved_capture": 2.0446999999999997,
+          "reopened_capture": 2.0447
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":36,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/bbox/maxY",
+          "saved_capture": 18.199099999999998,
+          "reopened_capture": 18.1991
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":50,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/advanceWidth",
+          "saved_capture": 20.269199999999998,
+          "reopened_capture": 20.2692
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":50,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/bbox/minX",
+          "saved_capture": 1.1683999999999999,
+          "reopened_capture": 1.1684
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":50,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/leftBearing",
+          "saved_capture": 1.1683999999999999,
+          "reopened_capture": 1.1684
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":50,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/topBearing",
+          "saved_capture": 2.0446999999999997,
+          "reopened_capture": 2.0447
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":57,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/bbox/maxY",
+          "saved_capture": 18.199099999999998,
+          "reopened_capture": 18.1991
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":76,\"fontFamily\":\"Lato\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"build-in\"}/bbox/maxX",
+          "saved_capture": 4.876799999999999,
+          "reopened_capture": 4.8768
+        },
+        {
+          "path": "/layout/lines/0/clusters/0/advanceWidth",
+          "saved_capture": 15.544799999999999,
+          "reopened_capture": 15.5448
+        },
+        {
+          "path": "/layout/lines/0/clusters/0/glyphs/0/advanceWidth",
+          "saved_capture": 15.544799999999999,
+          "reopened_capture": 15.5448
+        },
+        {
+          "path": "/layout/lines/0/clusters/3/advanceWidth",
+          "saved_capture": 20.269199999999998,
+          "reopened_capture": 20.2692
+        },
+        {
+          "path": "/layout/lines/0/clusters/3/glyphs/0/advanceWidth",
+          "saved_capture": 20.269199999999998,
+          "reopened_capture": 20.2692
+        }
+      ],
+      "font_data_change_count": 25,
+      "font_data_changes_equal_six_decimal_rounding": true,
+      "font_data_reopened_equals_persisted": true,
+      "child_path_hashes_unchanged": true,
+      "maximum_absolute_font_data_numeric_change": 3.552713678800501e-15
+    },
+    {
+      "id": "50515bb1-85eb-4355-8c37-626f0e45f435",
+      "text": "COPY O8",
+      "style": {
+        "fontSize": 36,
+        "fontFamily": "Consolas",
+        "fontSubfamily": "Regular",
+        "fontSource": "system",
+        "letterSpacing": 0,
+        "leading": 0,
+        "align": "center",
+        "curveX": 10,
+        "curveY": 0,
+        "isUppercase": false,
+        "isWeld": false,
+        "direction": "auto",
+        "writingMode": "horizontal-tb",
+        "textOrientation": "mixed"
+      },
+      "saved_bounds": {
+        "x": 84.28633604149262,
+        "y": 120,
+        "width": 47.5751171875,
+        "height": 8.325
+      },
+      "reopened_bounds": {
+        "x": 84.28633600000008,
+        "y": 120,
+        "width": 47.575117000000006,
+        "height": 8.325
+      },
+      "font_data_changes": [
+        {
+          "path": "/fontInfo/ascent",
+          "saved_capture": 18.86396484375,
+          "reopened_capture": 18.863965
+        },
+        {
+          "path": "/fontInfo/capHeight",
+          "saved_capture": 16.209863281249998,
+          "reopened_capture": 16.209863
+        },
+        {
+          "path": "/fontInfo/descent",
+          "saved_capture": -6.53603515625,
+          "reopened_capture": -6.536035
+        },
+        {
+          "path": "/fontInfo/lineGap",
+          "saved_capture": 4.3408203125,
+          "reopened_capture": 4.34082
+        },
+        {
+          "path": "/fontInfo/xHeight",
+          "saved_capture": 12.451953125,
+          "reopened_capture": 12.451953
+        },
+        {
+          "path": "/glyphData/ /advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphData/ /topBearing",
+          "saved_capture": 2.6541015624999997,
+          "reopened_capture": 2.654102
+        },
+        {
+          "path": "/glyphData/8/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphData/8/bbox/maxX",
+          "saved_capture": 12.501562499999999,
+          "reopened_capture": 12.501562
+        },
+        {
+          "path": "/glyphData/8/bbox/maxY",
+          "saved_capture": 16.43310546875,
+          "reopened_capture": 16.433105
+        },
+        {
+          "path": "/glyphData/8/bbox/minX",
+          "saved_capture": 1.47587890625,
+          "reopened_capture": 1.475879
+        },
+        {
+          "path": "/glyphData/8/bbox/minY",
+          "saved_capture": -0.2232421875,
+          "reopened_capture": -0.223242
+        },
+        {
+          "path": "/glyphData/8/leftBearing",
+          "saved_capture": 1.47587890625,
+          "reopened_capture": 1.475879
+        },
+        {
+          "path": "/glyphData/8/topBearing",
+          "saved_capture": 2.430859375,
+          "reopened_capture": 2.430859
+        },
+        {
+          "path": "/glyphData/C/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphData/C/bbox/maxX",
+          "saved_capture": 12.34033203125,
+          "reopened_capture": 12.340332
+        },
+        {
+          "path": "/glyphData/C/bbox/maxY",
+          "saved_capture": 16.40830078125,
+          "reopened_capture": 16.408301
+        },
+        {
+          "path": "/glyphData/C/bbox/minX",
+          "saved_capture": 1.1410156249999999,
+          "reopened_capture": 1.141016
+        },
+        {
+          "path": "/glyphData/C/bbox/minY",
+          "saved_capture": -0.1984375,
+          "reopened_capture": -0.198437
+        },
+        {
+          "path": "/glyphData/C/leftBearing",
+          "saved_capture": 1.1410156249999999,
+          "reopened_capture": 1.141016
+        },
+        {
+          "path": "/glyphData/C/topBearing",
+          "saved_capture": 2.4556640625,
+          "reopened_capture": 2.455664
+        },
+        {
+          "path": "/glyphData/O/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphData/O/bbox/maxX",
+          "saved_capture": 13.282910156249999,
+          "reopened_capture": 13.28291
+        },
+        {
+          "path": "/glyphData/O/bbox/maxY",
+          "saved_capture": 16.43310546875,
+          "reopened_capture": 16.433105
+        },
+        {
+          "path": "/glyphData/O/bbox/minX",
+          "saved_capture": 0.70693359375,
+          "reopened_capture": 0.706934
+        },
+        {
+          "path": "/glyphData/O/bbox/minY",
+          "saved_capture": -0.2232421875,
+          "reopened_capture": -0.223242
+        },
+        {
+          "path": "/glyphData/O/leftBearing",
+          "saved_capture": 0.70693359375,
+          "reopened_capture": 0.706934
+        },
+        {
+          "path": "/glyphData/O/topBearing",
+          "saved_capture": 2.430859375,
+          "reopened_capture": 2.430859
+        },
+        {
+          "path": "/glyphData/P/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphData/P/bbox/maxX",
+          "saved_capture": 12.600781249999999,
+          "reopened_capture": 12.600781
+        },
+        {
+          "path": "/glyphData/P/bbox/maxY",
+          "saved_capture": 16.209863281249998,
+          "reopened_capture": 16.209863
+        },
+        {
+          "path": "/glyphData/P/bbox/minX",
+          "saved_capture": 1.9595703125,
+          "reopened_capture": 1.95957
+        },
+        {
+          "path": "/glyphData/P/leftBearing",
+          "saved_capture": 1.9595703125,
+          "reopened_capture": 1.95957
+        },
+        {
+          "path": "/glyphData/P/topBearing",
+          "saved_capture": 2.6541015624999997,
+          "reopened_capture": 2.654102
+        },
+        {
+          "path": "/glyphData/Y/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphData/Y/bbox/maxX",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphData/Y/bbox/maxY",
+          "saved_capture": 16.209863281249998,
+          "reopened_capture": 16.209863
+        },
+        {
+          "path": "/glyphData/Y/topBearing",
+          "saved_capture": 2.6541015624999997,
+          "reopened_capture": 2.654102
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":18,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":18,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxX",
+          "saved_capture": 13.282910156249999,
+          "reopened_capture": 13.28291
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":18,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxY",
+          "saved_capture": 16.43310546875,
+          "reopened_capture": 16.433105
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":18,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/minX",
+          "saved_capture": 0.70693359375,
+          "reopened_capture": 0.706934
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":18,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/minY",
+          "saved_capture": -0.2232421875,
+          "reopened_capture": -0.223242
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":18,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/leftBearing",
+          "saved_capture": 0.70693359375,
+          "reopened_capture": 0.706934
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":18,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/topBearing",
+          "saved_capture": 2.430859375,
+          "reopened_capture": 2.430859
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":19,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":19,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxX",
+          "saved_capture": 12.600781249999999,
+          "reopened_capture": 12.600781
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":19,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxY",
+          "saved_capture": 16.209863281249998,
+          "reopened_capture": 16.209863
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":19,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/minX",
+          "saved_capture": 1.9595703125,
+          "reopened_capture": 1.95957
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":19,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/leftBearing",
+          "saved_capture": 1.9595703125,
+          "reopened_capture": 1.95957
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":19,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/topBearing",
+          "saved_capture": 2.6541015624999997,
+          "reopened_capture": 2.654102
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":28,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":28,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxX",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":28,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxY",
+          "saved_capture": 16.209863281249998,
+          "reopened_capture": 16.209863
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":28,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/topBearing",
+          "saved_capture": 2.6541015624999997,
+          "reopened_capture": 2.654102
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":3,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":3,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/topBearing",
+          "saved_capture": 2.6541015624999997,
+          "reopened_capture": 2.654102
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":6,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":6,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxX",
+          "saved_capture": 12.34033203125,
+          "reopened_capture": 12.340332
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":6,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxY",
+          "saved_capture": 16.40830078125,
+          "reopened_capture": 16.408301
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":6,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/minX",
+          "saved_capture": 1.1410156249999999,
+          "reopened_capture": 1.141016
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":6,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/minY",
+          "saved_capture": -0.1984375,
+          "reopened_capture": -0.198437
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":6,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/leftBearing",
+          "saved_capture": 1.1410156249999999,
+          "reopened_capture": 1.141016
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":6,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/topBearing",
+          "saved_capture": 2.4556640625,
+          "reopened_capture": 2.455664
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":623,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":623,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxX",
+          "saved_capture": 12.501562499999999,
+          "reopened_capture": 12.501562
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":623,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/maxY",
+          "saved_capture": 16.43310546875,
+          "reopened_capture": 16.433105
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":623,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/minX",
+          "saved_capture": 1.47587890625,
+          "reopened_capture": 1.475879
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":623,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/bbox/minY",
+          "saved_capture": -0.2232421875,
+          "reopened_capture": -0.223242
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":623,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/leftBearing",
+          "saved_capture": 1.47587890625,
+          "reopened_capture": 1.475879
+        },
+        {
+          "path": "/glyphDataByGid/{\"gid\":623,\"fontFamily\":\"Consolas\",\"fontSubfamily\":\"Regular\",\"fontSource\":\"system\"}/topBearing",
+          "saved_capture": 2.430859375,
+          "reopened_capture": 2.430859
+        },
+        {
+          "path": "/layout/lines/0/clusters/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/0/glyphs/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/1/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/1/glyphs/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/2/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/2/glyphs/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/3/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/3/glyphs/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/4/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/4/glyphs/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/5/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/5/glyphs/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/6/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        },
+        {
+          "path": "/layout/lines/0/clusters/6/glyphs/0/advanceWidth",
+          "saved_capture": 13.965039062499999,
+          "reopened_capture": 13.965039
+        }
+      ],
+      "font_data_change_count": 85,
+      "font_data_changes_equal_six_decimal_rounding": true,
+      "font_data_reopened_equals_persisted": true,
+      "child_path_hashes_unchanged": true,
+      "maximum_absolute_font_data_numeric_change": 4.999999999866223e-07
+    }
+  ]
+}

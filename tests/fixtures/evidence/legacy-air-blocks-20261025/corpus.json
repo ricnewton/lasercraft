@@ -1,0 +1,74 @@
+{
+  "provenance": "source-derived isolated ordinary head templates and legacy operation selector; not vendor execution or physical airflow",
+  "member": "M1Ultra/index.js",
+  "member_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+  "archive_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+  "legacy_field_map_offset": 122043,
+  "templates": {
+    "bitmapHead": {
+      "offset": 67587,
+      "length": 246,
+      "sha256": "ab150a18920560ca7017131b5e64bfddfa494206cfc02703d8e2b13b94d48df3"
+    },
+    "laserVectorHead": {
+      "offset": 67956,
+      "length": 288,
+      "sha256": "57e610fa277927ec81b09fde7bbd449fa33dce4ed7fbe13f66944ca10c1b9ec6"
+    }
+  },
+  "cases": [
+    {
+      "kind": "bitmapHead",
+      "level": null,
+      "head": "# M1 LITE BITMAP START\n# gc={}\n\n\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\n\nM4010 S1\nM204 V0\n\n\n"
+    },
+    {
+      "kind": "bitmapHead",
+      "level": 0,
+      "head": "# M1 LITE BITMAP START\n# gc={}\n\nM15 S0\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\nM15 S0\nM4010 S1\nM204 V0\n\n\n"
+    },
+    {
+      "kind": "bitmapHead",
+      "level": 1,
+      "head": "# M1 LITE BITMAP START\n# gc={}\n\nM15 S1\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\nM15 S1\nM4010 S1\nM204 V0\n\n\n"
+    },
+    {
+      "kind": "bitmapHead",
+      "level": 4,
+      "head": "# M1 LITE BITMAP START\n# gc={}\n\nM15 S4\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\nM15 S4\nM4010 S1\nM204 V0\n\n\n"
+    },
+    {
+      "kind": "laserVectorHead",
+      "level": null,
+      "head": "# M1 LITE LASER VECTOR START\n# gc={}\n\n\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\n\nM4010 S1\nM204 V0\n\n\n"
+    },
+    {
+      "kind": "laserVectorHead",
+      "level": 0,
+      "head": "# M1 LITE LASER VECTOR START\n# gc={}\n\nM15 S0\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\nM15 S0\nM4010 S1\nM204 V0\n\n\n"
+    },
+    {
+      "kind": "laserVectorHead",
+      "level": 1,
+      "head": "# M1 LITE LASER VECTOR START\n# gc={}\n\nM15 S1\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\nM15 S1\nM4010 S1\nM204 V0\n\n\n"
+    },
+    {
+      "kind": "laserVectorHead",
+      "level": 4,
+      "head": "# M1 LITE LASER VECTOR START\n# gc={}\n\nM15 S4\nM4010 S1\nM204 V0\n\n\n# blockConfig={\"powerFactor\":0.4,\"offset\":{\"x\":0,\"y\":0},\"useOffset\":true}\n",
+      "slot": "\nM15 S4\nM4010 S1\nM204 V0\n\n\n"
+    }
+  ],
+  "limits": [
+    "Legacy levels only; V2 slot intentionally empty.",
+    "Accessories outside air slot use an empty synthetic input, not an installed accessory claim.",
+    "Independent observer cases supply synthetic motion after source-derived heads."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "experiment": "One quarter-A+Z original: full f32 source-plus-one versus ceil, raw/dedup and missing-Z alternatives.",
+  "fixture_files": [
+    {
+      "case": "order",
+      "files": [
+        {
+          "bytes": 180,
+          "filename": "vector.svg",
+          "sha256": "68f099049d9bd8ea4ba5292e0e1fb3ccd27a736babad84b0f84b211c05c29606"
+        },
+        {
+          "bytes": 2883,
+          "filename": "manifest.json",
+          "sha256": "27f6415edd425a61a057e38cf73a9d43f4ba4d22c22ff887f7fcbf199ecca791"
+        },
+        {
+          "bytes": 282465,
+          "filename": "expected.json",
+          "sha256": "a0f07762960a3a21be03fe3a4f5206c5d957ee3e7310aa2be37f76dfa25d6966"
+        }
+      ]
+    }
+  ],
+  "status": "prepared; no native invocation"
+}

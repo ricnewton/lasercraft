@@ -1,0 +1,765 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+# Import result
+{"shape_ids":[1,2,3,4,5,6,7,8,9],"group_id":1}
+
+# Document
+{
+  "version": 28,
+  "width_mm": 300.0,
+  "height_mm": 300.0,
+  "shapes": [
+    {
+      "kind": "curve_path",
+      "id": 1,
+      "geometry": {
+        "start": {"x":33.0,"y":47.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":30.0,"y":47.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":30.0,"y":50.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":30.0,"y":47.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":27.0,"y":47.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":30.0,"y":47.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":30.0,"y":44.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":30.0,"y":47.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":33.0,"y":47.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "curve_path",
+      "id": 2,
+      "geometry": {
+        "start": {"x":43.0,"y":57.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":38.0,"y":57.0},
+            "axis_u": {"x":5.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":5.0},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":38.0,"y":62.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":38.0,"y":57.0},
+            "axis_u": {"x":5.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":5.0},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":33.0,"y":57.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":38.0,"y":57.0},
+            "axis_u": {"x":5.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":5.0},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":38.0,"y":52.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":38.0,"y":57.0},
+            "axis_u": {"x":5.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":5.0},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":43.0,"y":57.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "curve_path",
+      "id": 3,
+      "geometry": {
+        "start": {"x":51.0,"y":63.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":48.0,"y":63.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":48.0,"y":66.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":48.0,"y":63.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":45.0,"y":63.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":48.0,"y":63.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":48.0,"y":60.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":48.0,"y":63.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":51.0,"y":63.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "curve_path",
+      "id": 4,
+      "geometry": {
+        "start": {"x":62.0,"y":53.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":55.0,"y":53.0},
+            "axis_u": {"x":7.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":7.0},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":55.0,"y":60.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":55.0,"y":53.0},
+            "axis_u": {"x":7.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":7.0},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":48.0,"y":53.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":55.0,"y":53.0},
+            "axis_u": {"x":7.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":7.0},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":55.0,"y":46.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":55.0,"y":53.0},
+            "axis_u": {"x":7.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":7.0},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":62.0,"y":53.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "curve_path",
+      "id": 5,
+      "geometry": {
+        "start": {"x":71.0,"y":49.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":68.0,"y":49.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":68.0,"y":52.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":68.0,"y":49.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":65.0,"y":49.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":68.0,"y":49.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":68.0,"y":46.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":68.0,"y":49.0},
+            "axis_u": {"x":3.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.0},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":71.0,"y":49.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "curve_path",
+      "id": 6,
+      "geometry": {
+        "start": {"x":46.5,"y":41.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":43.0,"y":41.0},
+            "axis_u": {"x":3.5,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.5},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":43.0,"y":44.5}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":43.0,"y":41.0},
+            "axis_u": {"x":3.5,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.5},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":39.5,"y":41.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":43.0,"y":41.0},
+            "axis_u": {"x":3.5,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.5},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":43.0,"y":37.5}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":43.0,"y":41.0},
+            "axis_u": {"x":3.5,"y":0.0},
+            "axis_v": {"x":0.0,"y":3.5},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":46.5,"y":41.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "curve_path",
+      "id": 7,
+      "geometry": {
+        "start": {"x":41.0,"y":30.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":39.0,"y":30.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":39.0,"y":32.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":39.0,"y":30.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":37.0,"y":30.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":39.0,"y":30.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":39.0,"y":28.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":39.0,"y":30.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":41.0,"y":30.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "curve_path",
+      "id": 8,
+      "geometry": {
+        "start": {"x":60.0,"y":32.0},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":58.0,"y":32.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":58.0,"y":34.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":58.0,"y":32.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":56.0,"y":32.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":58.0,"y":32.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":58.0,"y":30.0}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":58.0,"y":32.0},
+            "axis_u": {"x":2.0,"y":0.0},
+            "axis_v": {"x":0.0,"y":2.0},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":60.0,"y":32.0}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":100.0,"translate_y":104.01923788646684}
+    },
+    {
+      "kind": "path",
+      "id": 9,
+      "points": [
+        {"x":165.0,"y":124.01923788646684},
+        {"x":180.0,"y":150.0},
+        {"x":165.0,"y":175.98076211353316},
+        {"x":135.0,"y":175.98076211353316},
+        {"x":120.0,"y":150.00000000000003},
+        {"x":135.0,"y":124.01923788646684},
+        {"x":165.0,"y":124.01923788646684}
+      ]
+    }
+  ],
+  "processing_settings": [
+    {
+      "shape_id": 1,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 2,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 3,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 4,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 5,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 6,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 7,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 8,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 9,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    }
+  ],
+  "material_contexts": [],
+  "groups": [
+    {
+      "id": 1,
+      "members": [
+        {"kind":"shape","id":1},
+        {"kind":"shape","id":2},
+        {"kind":"shape","id":3},
+        {"kind":"shape","id":4},
+        {"kind":"shape","id":5},
+        {"kind":"shape","id":6},
+        {"kind":"shape","id":7},
+        {"kind":"shape","id":8},
+        {"kind":"shape","id":9}
+      ]
+    }
+  ],
+  "processing_ordering": "document_order",
+  "planning_assignments": [],
+  "output_scopes": []
+}
+
+# Exported SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300" fill="none" stroke="#000" stroke-width="0.2">
+  <title>LaserCraft vector layout</title>
+    <path d="M133 151.01923788646684 A3 3 0 0 1 130 154.01923788646684 A3 3 0 0 1 127 151.01923788646684 A3 3 0 0 1 130 148.01923788646684 A3 3 0 0 1 133 151.01923788646684"/>
+    <path d="M143 161.01923788646684 A5 5 0 0 1 138 166.01923788646684 A5 5 0 0 1 133 161.01923788646684 A5 5 0 0 1 138 156.01923788646684 A5 5 0 0 1 143 161.01923788646684"/>
+    <path d="M151 167.01923788646684 A3 3 0 0 1 148 170.01923788646684 A3 3 0 0 1 145 167.01923788646684 A3 3 0 0 1 148 164.01923788646684 A3 3 0 0 1 151 167.01923788646684"/>
+    <path d="M162 157.01923788646684 A7 7 0 0 1 155 164.01923788646684 A7 7 0 0 1 148 157.01923788646684 A7 7 0 0 1 155 150.01923788646684 A7 7 0 0 1 162 157.01923788646684"/>
+    <path d="M171 153.01923788646684 A3 3 0 0 1 168 156.01923788646684 A3 3 0 0 1 165 153.01923788646684 A3 3 0 0 1 168 150.01923788646684 A3 3 0 0 1 171 153.01923788646684"/>
+    <path d="M146.5 145.01923788646684 A3.5 3.5 0 0 1 143 148.51923788646684 A3.5 3.5 0 0 1 139.5 145.01923788646684 A3.5 3.5 0 0 1 143 141.51923788646684 A3.5 3.5 0 0 1 146.5 145.01923788646684"/>
+    <path d="M141 134.01923788646684 A2 2 0 0 1 139 136.01923788646684 A2 2 0 0 1 137 134.01923788646684 A2 2 0 0 1 139 132.01923788646684 A2 2 0 0 1 141 134.01923788646684"/>
+    <path d="M160 136.01923788646684 A2 2 0 0 1 158 138.01923788646684 A2 2 0 0 1 156 136.01923788646684 A2 2 0 0 1 158 134.01923788646684 A2 2 0 0 1 160 136.01923788646684"/>
+    <path d="M165 124.01923788646684 L180 150 L165 175.98076211353316 L135 175.98076211353316 L120 150.00000000000003 L135 124.01923788646684 L165 124.01923788646684"/>
+</svg>

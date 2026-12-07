@@ -1,0 +1,42 @@
+{
+  "schema": "JOB014-independent-generation-inputs-v1",
+  "provenance": {
+    "source_manifest_sha256": "ff9d8471a5dd5a53024b9a24d6a192de01f1ca07fe95f73dd37a61eaee4d365f",
+    "scope": "Transcribed numeric/branch inputs only; no vendor setup, filenames or identifiers"
+  },
+  "params": {
+    "transform": [
+      {
+        "targetKey": "X",
+        "factor": 1,
+        "offset": 29
+      },
+      {
+        "targetKey": "Y",
+        "factor": 1,
+        "offset": 0
+      }
+    ]
+  },
+  "elements": [
+    {
+      "type": "bitmap",
+      "bitmapMode": "grayscale",
+      "bitmapScanMode": "zMode",
+      "width": 60,
+      "height": 45,
+      "x": 147.178,
+      "y": 147.883,
+      "dpi": [
+        152.4,
+        152.4
+      ],
+      "cWidth": 10.000002,
+      "cHeight": 7.500006,
+      "overDist": 10,
+      "power": 10,
+      "speed": 4800,
+      "repeat": 2
+    }
+  ]
+}

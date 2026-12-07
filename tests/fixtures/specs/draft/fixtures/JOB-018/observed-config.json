@@ -1,0 +1,76 @@
+{
+  "native_config": {
+    "dst_w": 60,
+    "dst_h": 60,
+    "thresh": 127,
+    "scale": 1,
+    "angle": 0,
+    "radius": 0,
+    "filter_type": "null",
+    "dither_type": "null"
+  },
+  "retained": {
+    "width": 9.999996000000001,
+    "height": 9.999996000000001,
+    "originWidth": 12,
+    "originHeight": 12,
+    "scale": {
+      "x": 0.8333330000000001,
+      "y": 0.8333330000000001
+    }
+  },
+  "exported": {
+    "width": 10.000002,
+    "height": 10.000002,
+    "oWidth": 12,
+    "oHeight": 12
+  },
+  "effective_settings": {
+    "power_percent": 1,
+    "speed_mm_s": 80,
+    "passes": 1,
+    "density_lines_cm": 60,
+    "bitmap_mode": "grayscale",
+    "scan_mode": "zMode",
+    "laser": "20W",
+    "manual_distance": null
+  },
+  "artifact_hashes": {
+    "JOB018-resize.xs": "8a93d0f7f1522f7b652087f5c5f296a760cd24be76e4e5e724086092d0dab419",
+    "JOB018-reopened.json": "9b1c25cadb12561a0934a308c37069a40323e398090ad9fdd60b400a1a1ab060",
+    "JOB018-capture.json": "2a0c24250e5665a5dfca0be383231e714a6e3ae57eb4e3ae6746297d4d34f78f",
+    "JOB018-gate.json": "a4585fb155f6b06a288ccc712d608b51adf3e82bf4ed633938b2cc64c29646e7",
+    "JOB018-origin.png": "4f424f7a2d4c7ee731054bb07e84df831026dac21096815cb9b47890811aa84b",
+    "JOB018-derived.png": "bab4fd0a26bcfebf5fd3bf7215bf50f78c7066c82c7ec43a540fd6e05e3d563a"
+  },
+  "cleanup_root_verified": {
+    "native_calls": 1,
+    "refused": 0,
+    "drain": "complete",
+    "wrapper": "restored",
+    "studio_processes": 0,
+    "debugger_processes": 0,
+    "NIC": "up"
+  },
+  "authored_input": {
+    "mode": "RGBA",
+    "size": [
+      12,
+      12
+    ],
+    "encoded_bytes": 145,
+    "encoded_sha256": "ee2dea505e25f677bbbb7a25bb03265c5d27c8e9b660c25507b914734923333e",
+    "decoded_sha256": "e7ef9ed670950c4bc81fcd22b53a8240bc3aeda3139c47fe6d3aa8d1e3a323a6"
+  },
+  "derived_output": {
+    "mode": "L",
+    "size": [
+      60,
+      60
+    ],
+    "encoded_bytes": 465,
+    "encoded_sha256": "bab4fd0a26bcfebf5fd3bf7215bf50f78c7066c82c7ec43a540fd6e05e3d563a",
+    "decoded_sha256": "930a2df1d919d30d2e8ab6b7c771a620293552e97a97a7c4c52db97a0a73f4cc"
+  },
+  "runtime_cv_script_sha256": "8e51dbc20ed9e92435d2c8d72c97d0774131f86f10ae3b3367ee8784de87bfcd"
+}

@@ -1,0 +1,2 @@
+/* Resolve the installed runtime; no binary library is vendored. */
+INPUT ( libxkbcommon.so.0 )

@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "title": "Studio 1.9.11 disconnected native Rectangle/Circle selected bottom-right resize",
+  "source_kind": "observed",
+  "scope": "One outward ratio-locked bottom-right drag per shape, no Shift held during movement; Shift optionally only on release",
+  "source_manifest": {
+    "path": "docs/verification/studio-discovery/bottom-right-resize-reference/manifest.json",
+    "sha256": "1a5c269502a64b1844f4da5a4c1a1498f46cc79e820da38a980ca22e7706332e",
+    "file_entries": 64,
+    "external_pins": 4
+  },
+  "app_asar_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+  "literal_absolute_tolerance_mm": 1e-08,
+  "model_comparison": {
+    "provenance": "modelled consistency only, not literal reference",
+    "factor_expression": "max(1 + delta_css_x / before_world_css_width, 1 + delta_css_y / before_world_css_height)",
+    "absolute_tolerance_mm": 1e-06,
+    "literal_tolerance_mm": 1e-08,
+    "does_not_explain_residual": true
+  },
+  "cases": [
+    {
+      "id": "BR-RECT-DEFAULT",
+      "provenance": "observed_disconnected_studio_pointer_journey",
+      "primitive": "rectangle",
+      "raw_receipt": {
+        "path": "fixture-resize-default-1791761097855.json",
+        "sha256": "7c29409cff997a466182cbd561669273fff0d4843160814b6ce3f6abdbfac1e1"
+      },
+      "screenshots": {
+        "before": {
+          "path": "fixture-resize-default-before.png",
+          "sha256": "4e9ba67c06ea548d1cf7bdd3682fa1420354ce91f9189d72abc78b44b324d7d6"
+        },
+        "held": {
+          "path": "fixture-resize-default-held.png",
+          "sha256": "f05c6acf062107dfab25f8d03619b596c8e058ee364e6b2546e352c3aa2169cd"
+        },
+        "released": {
+          "path": "fixture-resize-default-released.png",
+          "sha256": "96d79ef3963f2ce659ad2ef098e87db2f5325209f50b8edab8f833dd6d077dd1"
+        },
+        "undone": {
+          "path": "fixture-resize-default-undone.png",
+          "sha256": "170d9d05649f61d9878b58531c7744d2de24bc26d7034444dac55fa179ea6a9c"
+        }
+      },
+      "action": {
+        "kind": "actual held bottom-right handle drag",
+        "from": {
+          "x": 759.9999987429333,
+          "y": 350.00000016480004
+        },
+        "to": {
+          "x": 777.9999987429333,
+          "y": 361.00000016480004
+        },
+        "interpolatedMoves": 20,
+        "holdMs": 700,
+        "releaseWaitMs": 700,
+        "shiftOnlyAtRelease": false
+      },
+      "initial": {
+        "shape": {
+          "id": "6f1c3d7b-91ff-46f5-a3b1-67d6044294d4",
+          "type": "RECT",
+          "x": 80.86932899999998,
+          "y": 81.54708100000002,
+          "width": 37.276342,
+          "height": 16.943792,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904,
+          "y": 299.9999995589334,
+          "width": 110.00000015253329,
+          "height": 50.00000060586666
+        }
+      },
+      "literal_expected_after": {
+        "shape": {
+          "id": "6f1c3d7b-91ff-46f5-a3b1-67d6044294d4",
+          "type": "RECT",
+          "x": 80.86932900000029,
+          "y": 81.54708100000013,
+          "width": 45.47713701776514,
+          "height": 20.671426138984145,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904009,
+          "y": 299.9999995589337,
+          "width": 134.19999953029037,
+          "height": 61.00000044106628
+        }
+      },
+      "assertions": {
+        "one_shape_each_phase": true,
+        "same_id_and_type": true,
+        "same_score_settings": "observed Score 1%, 20 mm/s, one pass in before/released screenshots",
+        "held_full_json_equals_released_full_json": true,
+        "undo_full_json_equals_initial_full_json": true,
+        "stable_top_left_within_absolute_tolerance": true
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "expected_processing": {
+        "mode": "score",
+        "power_percent": 1,
+        "speed_mm_s": 20,
+        "passes": 1,
+        "unchanged_during_resize": true,
+        "provenance": "observed visually in pinned before/released sidebar screenshots; numeric values not exposed in raw shape toJSON"
+      }
+    },
+    {
+      "id": "BR-RECT-SHIFT-RELEASE",
+      "provenance": "observed_disconnected_studio_pointer_journey",
+      "primitive": "rectangle",
+      "raw_receipt": {
+        "path": "fixture-resize-shift-1791761154699.json",
+        "sha256": "fc3e180b8a31f22f5a3f9bbdb2468254852f90ae8e8df1ee0bdac2c9b5d54422"
+      },
+      "screenshots": {
+        "before": {
+          "path": "fixture-resize-shift-before.png",
+          "sha256": "170d9d05649f61d9878b58531c7744d2de24bc26d7034444dac55fa179ea6a9c"
+        },
+        "held": {
+          "path": "fixture-resize-shift-held.png",
+          "sha256": "bed90c15e892a877cda4a833fb911e3d1ddccdfc157fb7b85e33ea4f4900eaec"
+        },
+        "released": {
+          "path": "fixture-resize-shift-released.png",
+          "sha256": "96d79ef3963f2ce659ad2ef098e87db2f5325209f50b8edab8f833dd6d077dd1"
+        },
+        "undone": {
+          "path": "fixture-resize-shift-undone.png",
+          "sha256": "170d9d05649f61d9878b58531c7744d2de24bc26d7034444dac55fa179ea6a9c"
+        }
+      },
+      "action": {
+        "kind": "actual held bottom-right handle drag",
+        "from": {
+          "x": 759.9999987429333,
+          "y": 350.00000016480004
+        },
+        "to": {
+          "x": 777.9999987429333,
+          "y": 361.00000016480004
+        },
+        "interpolatedMoves": 20,
+        "holdMs": 700,
+        "releaseWaitMs": 700,
+        "shiftOnlyAtRelease": true
+      },
+      "initial": {
+        "shape": {
+          "id": "6f1c3d7b-91ff-46f5-a3b1-67d6044294d4",
+          "type": "RECT",
+          "x": 80.86932899999998,
+          "y": 81.54708100000002,
+          "width": 37.276342,
+          "height": 16.943792,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904,
+          "y": 299.9999995589334,
+          "width": 110.00000015253329,
+          "height": 50.00000060586666
+        }
+      },
+      "literal_expected_after": {
+        "shape": {
+          "id": "6f1c3d7b-91ff-46f5-a3b1-67d6044294d4",
+          "type": "RECT",
+          "x": 80.86932900000029,
+          "y": 81.54708100000013,
+          "width": 45.47713701776514,
+          "height": 20.671426138984145,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904009,
+          "y": 299.9999995589337,
+          "width": 134.19999953029037,
+          "height": 61.00000044106628
+        }
+      },
+      "assertions": {
+        "one_shape_each_phase": true,
+        "same_id_and_type": true,
+        "same_score_settings": "observed Score 1%, 20 mm/s, one pass in before/released screenshots",
+        "held_full_json_equals_released_full_json": true,
+        "undo_full_json_equals_initial_full_json": true,
+        "stable_top_left_within_absolute_tolerance": true
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "expected_processing": {
+        "mode": "score",
+        "power_percent": 1,
+        "speed_mm_s": 20,
+        "passes": 1,
+        "unchanged_during_resize": true,
+        "provenance": "observed visually in pinned before/released sidebar screenshots; numeric values not exposed in raw shape toJSON"
+      }
+    },
+    {
+      "id": "BR-CIRCLE-DEFAULT",
+      "provenance": "observed_disconnected_studio_pointer_journey",
+      "primitive": "ellipse",
+      "raw_receipt": {
+        "path": "fixture-resize-default-1791761504686.json",
+        "sha256": "0429ea0209cbdc45fa786bc29a57c7a02fdd734e856fc298fd06f8a6d01b9599"
+      },
+      "screenshots": {
+        "before": {
+          "path": "circle-fixture-resize-default-before.png",
+          "sha256": "3fdb8c0ba3c846743e4ee11c1e55b713e338b0fe7f143f3c090b37186f806f33"
+        },
+        "held": {
+          "path": "circle-fixture-resize-default-held.png",
+          "sha256": "3efeb1748db1d2c9642434b207d83e2d52830e21e5fefb430525b3964685da30"
+        },
+        "released": {
+          "path": "circle-fixture-resize-default-released.png",
+          "sha256": "347bb7b6947026bcfd58ec1b4eed202151dfe93ecccd9befa47aef96caa0e738"
+        },
+        "undone": {
+          "path": "circle-fixture-resize-default-undone.png",
+          "sha256": "1fe9991f14d1480d80dae4cdd35f339d65a427976cfb63221c25626421b06768"
+        }
+      },
+      "action": {
+        "kind": "actual held bottom-right handle drag",
+        "from": {
+          "x": 759.9999987429333,
+          "y": 350.00000016480004
+        },
+        "to": {
+          "x": 777.9999987429333,
+          "y": 361.00000016480004
+        },
+        "interpolatedMoves": 20,
+        "holdMs": 700,
+        "releaseWaitMs": 700,
+        "shiftOnlyAtRelease": false
+      },
+      "initial": {
+        "shape": {
+          "id": "e4b742f0-7856-4bf0-8421-448c4dae7a3f",
+          "type": "CIRCLE",
+          "x": 80.86932899999998,
+          "y": 81.54708100000002,
+          "width": 37.276342,
+          "height": 16.943792,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904,
+          "y": 299.9999995589334,
+          "width": 110.00000015253329,
+          "height": 50.00000060586666
+        }
+      },
+      "literal_expected_after": {
+        "shape": {
+          "id": "e4b742f0-7856-4bf0-8421-448c4dae7a3f",
+          "type": "CIRCLE",
+          "x": 80.86932899999998,
+          "y": 81.54708100000005,
+          "width": 45.477137017765294,
+          "height": 20.67142613898423,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904,
+          "y": 299.9999995589335,
+          "width": 134.19999953029082,
+          "height": 61.000000441066504
+        }
+      },
+      "assertions": {
+        "one_shape_each_phase": true,
+        "same_id_and_type": true,
+        "same_score_settings": "observed Score 1%, 20 mm/s, one pass in before/released screenshots",
+        "held_full_json_equals_released_full_json": true,
+        "undo_full_json_equals_initial_full_json": true,
+        "stable_top_left_within_absolute_tolerance": true
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "expected_processing": {
+        "mode": "score",
+        "power_percent": 1,
+        "speed_mm_s": 20,
+        "passes": 1,
+        "unchanged_during_resize": true,
+        "provenance": "observed visually in pinned before/released sidebar screenshots; numeric values not exposed in raw shape toJSON"
+      }
+    },
+    {
+      "id": "BR-CIRCLE-SHIFT-RELEASE",
+      "provenance": "observed_disconnected_studio_pointer_journey",
+      "primitive": "ellipse",
+      "raw_receipt": {
+        "path": "fixture-resize-shift-1791761523206.json",
+        "sha256": "35720c5626522edcb8c1600ddf22e7c84d80480e021db5ea9950727fa3a3fcac"
+      },
+      "screenshots": {
+        "before": {
+          "path": "circle-fixture-resize-shift-before.png",
+          "sha256": "1fe9991f14d1480d80dae4cdd35f339d65a427976cfb63221c25626421b06768"
+        },
+        "held": {
+          "path": "circle-fixture-resize-shift-held.png",
+          "sha256": "a79f1378ed68122219e39814b5f71d73c27ac1bb476010c3705a7c419f5cc390"
+        },
+        "released": {
+          "path": "circle-fixture-resize-shift-released.png",
+          "sha256": "347bb7b6947026bcfd58ec1b4eed202151dfe93ecccd9befa47aef96caa0e738"
+        },
+        "undone": {
+          "path": "circle-fixture-resize-shift-undone.png",
+          "sha256": "1fe9991f14d1480d80dae4cdd35f339d65a427976cfb63221c25626421b06768"
+        }
+      },
+      "action": {
+        "kind": "actual held bottom-right handle drag",
+        "from": {
+          "x": 759.9999987429333,
+          "y": 350.00000016480004
+        },
+        "to": {
+          "x": 777.9999987429333,
+          "y": 361.00000016480004
+        },
+        "interpolatedMoves": 20,
+        "holdMs": 700,
+        "releaseWaitMs": 700,
+        "shiftOnlyAtRelease": true
+      },
+      "initial": {
+        "shape": {
+          "id": "e4b742f0-7856-4bf0-8421-448c4dae7a3f",
+          "type": "CIRCLE",
+          "x": 80.86932899999998,
+          "y": 81.54708100000002,
+          "width": 37.276342,
+          "height": 16.943792,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904,
+          "y": 299.9999995589334,
+          "width": 110.00000015253329,
+          "height": 50.00000060586666
+        }
+      },
+      "literal_expected_after": {
+        "shape": {
+          "id": "e4b742f0-7856-4bf0-8421-448c4dae7a3f",
+          "type": "CIRCLE",
+          "x": 80.86932899999998,
+          "y": 81.54708100000005,
+          "width": 45.477137017765294,
+          "height": 20.67142613898423,
+          "lockRatio": true
+        },
+        "world_bounds_local_css": {
+          "x": 597.9999985904,
+          "y": 299.9999995589335,
+          "width": 134.19999953029082,
+          "height": 61.000000441066504
+        }
+      },
+      "assertions": {
+        "one_shape_each_phase": true,
+        "same_id_and_type": true,
+        "same_score_settings": "observed Score 1%, 20 mm/s, one pass in before/released screenshots",
+        "held_full_json_equals_released_full_json": true,
+        "undo_full_json_equals_initial_full_json": true,
+        "stable_top_left_within_absolute_tolerance": true
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "expected_processing": {
+        "mode": "score",
+        "power_percent": 1,
+        "speed_mm_s": 20,
+        "passes": 1,
+        "unchanged_during_resize": true,
+        "provenance": "observed visually in pinned before/released sidebar screenshots; numeric values not exposed in raw shape toJSON"
+      }
+    }
+  ],
+  "unsupported_extrapolations": [
+    "other seven resize handles",
+    "unlocked ratio",
+    "inward drag",
+    "Shift held during pointer movement",
+    "snapping",
+    "rotation",
+    "nonuniform transforms",
+    "off-canvas bounds"
+  ]
+}

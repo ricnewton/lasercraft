@@ -1,0 +1,14 @@
+---
+source: tests/svg_inkscape.rs
+expression: summary(file)
+---
+group "-"
+  group "Plate"
+    rectangle "plate" [102.00, 127.00, 96.00, 46.00]
+    group "Bolt hole"
+      curve_path "-" [106.00, 131.00, 8.00, 8.00]
+      outline "-" [108.00, 133.00, 4.00, 4.00]
+    group "Bolt hole"
+      curve_path "-" [186.00, 131.00, 8.00, 8.00]
+      outline "-" [188.00, 133.00, 4.00, 4.00]
+    rectangle "plate" [111.00, 136.00, 48.00, 23.00]

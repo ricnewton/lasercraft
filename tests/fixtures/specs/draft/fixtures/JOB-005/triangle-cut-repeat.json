@@ -1,0 +1,416 @@
+{
+  "schema": "JOB-005-closed-triangle-cut-motion-oracle-v1",
+  "scope": "one retained offline M1 Ultra LASER_PLANE closed PATH Cut triangle; no hardware",
+  "canvas": {
+    "type": "PATH",
+    "isClosePath": true,
+    "isFill": false,
+    "angleDegrees": 0,
+    "boundsMm": {
+      "x": 122.50000000000004,
+      "y": 159.99999999999994,
+      "width": 29.999999999999957,
+      "height": 25
+    },
+    "originalUi013VerticesMm": [
+      [
+        20,
+        55
+      ],
+      [
+        50,
+        55
+      ],
+      [
+        35,
+        80
+      ]
+    ],
+    "placementTranslationMm": [
+      102.5,
+      105
+    ]
+  },
+  "displayedSettings": {
+    "process": "VECTOR_CUTTING",
+    "powerPercent": 3,
+    "speedMmPerSecond": 16,
+    "passes": 2,
+    "binding": "custom-object-patch",
+    "baseline": {
+      "powerPercent": 1,
+      "speedMmPerSecond": 16,
+      "passes": 1
+    },
+    "neutralModifiers": {
+      "enableKerf": false,
+      "enableOverCut": false,
+      "enableBreakPoint": false,
+      "cuttingDrop": false
+    }
+  },
+  "parser": {
+    "sourceElement": {
+      "type": "Vector",
+      "x": 122.5,
+      "y": 160,
+      "width": 29.999999999999957,
+      "height": 25,
+      "power": 30,
+      "speed": 960,
+      "repeat": 2,
+      "processingType": "VECTOR_CUTTING",
+      "processHead": "LASER",
+      "isFill": false,
+      "planningMode": "InsideFirst"
+    },
+    "activeLaserTasks": 1,
+    "algorithm": "genGCodeSync"
+  },
+  "manifest": {
+    "element": {
+      "type": "Vector",
+      "x": 122.5,
+      "y": 160,
+      "width": 29.999999999999957,
+      "height": 25,
+      "power": 30,
+      "speed": 960,
+      "repeat": 2,
+      "processingType": "VECTOR_CUTTING",
+      "processHead": "LASER",
+      "isFill": false,
+      "planningMode": "InsideFirst"
+    },
+    "processMode": "LASER_PLANE",
+    "transform": [
+      {
+        "originalKey": "P1",
+        "targetKey": "X",
+        "factor": 1,
+        "offset": 29
+      },
+      {
+        "originalKey": "P2",
+        "targetKey": "Y",
+        "factor": 1,
+        "offset": 0
+      }
+    ]
+  },
+  "sourceSvg": {
+    "viewBoxMm": [
+      122.00000000000004,
+      159.49999999999994,
+      30.999999999999957,
+      26.0
+    ],
+    "rootWidthMm": 30.999999999999957,
+    "rootHeightMm": 26.0,
+    "pathVerticesMm": [
+      [
+        122.50000000000003,
+        159.99999999999994
+      ],
+      [
+        152.50000000000003,
+        159.99999999999994
+      ],
+      [
+        137.50000000000003,
+        184.99999999999994
+      ]
+    ],
+    "expandedPathCommands": [
+      "M",
+      "L",
+      "L",
+      "Z"
+    ],
+    "closed": true,
+    "fill": "none",
+    "strokeWidth": 0.2,
+    "evidence": {
+      "name": "vector-1.svg",
+      "bytes": 345,
+      "sha256": "f5e2372f0e3548a27fe0894b18fc93516a19735c29827667f642f3c241439d77"
+    }
+  },
+  "motion": {
+    "records": [
+      {
+        "line": 27,
+        "pass": 1,
+        "sourceVertexIndex": 0,
+        "opcode": "G0",
+        "x": 93.5,
+        "y": 160.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      },
+      {
+        "line": 28,
+        "pass": 1,
+        "sourceVertexIndex": 1,
+        "opcode": "G1",
+        "x": 123.5,
+        "y": 160.0,
+        "explicitS": 30.0,
+        "explicitF": 960.0,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      },
+      {
+        "line": 29,
+        "pass": 1,
+        "sourceVertexIndex": 2,
+        "opcode": "G1",
+        "x": 108.5,
+        "y": 185.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      },
+      {
+        "line": 30,
+        "pass": 1,
+        "sourceVertexIndex": 0,
+        "opcode": "G1",
+        "x": 93.5,
+        "y": 160.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      },
+      {
+        "line": 31,
+        "pass": 2,
+        "sourceVertexIndex": 0,
+        "opcode": "G0",
+        "x": 93.5,
+        "y": 160.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      },
+      {
+        "line": 32,
+        "pass": 2,
+        "sourceVertexIndex": 1,
+        "opcode": "G1",
+        "x": 123.5,
+        "y": 160.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      },
+      {
+        "line": 33,
+        "pass": 2,
+        "sourceVertexIndex": 2,
+        "opcode": "G1",
+        "x": 108.5,
+        "y": 185.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      },
+      {
+        "line": 34,
+        "pass": 2,
+        "sourceVertexIndex": 0,
+        "opcode": "G1",
+        "x": 93.5,
+        "y": 160.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -2.842170943040401e-14,
+          "dy": 5.684341886080802e-14
+        }
+      }
+    ],
+    "passes": [
+      {
+        "pass": 1,
+        "lineRangeInclusive": [
+          27,
+          30
+        ],
+        "sourceVertexIndices": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "firstMove": "G0",
+        "cutMoveCount": 3,
+        "svgPathLengthMm": 88.309518948453,
+        "nativeTextualCutLengthMm": 88.309518948453,
+        "firstCutExplicitS": 30,
+        "firstCutExplicitF": 960
+      },
+      {
+        "pass": 2,
+        "lineRangeInclusive": [
+          31,
+          34
+        ],
+        "sourceVertexIndices": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "firstMove": "G0",
+        "cutMoveCount": 3,
+        "svgPathLengthMm": 88.309518948453,
+        "nativeTextualCutLengthMm": 88.309518948453,
+        "firstCutExplicitS": null,
+        "firstCutExplicitF": null
+      }
+    ],
+    "otherExplicitXY": [
+      {
+        "line": 48,
+        "opcode": "G0",
+        "x": 0,
+        "y": 0,
+        "classification": "job-tail origin move"
+      }
+    ],
+    "totalGcodeLines": 52,
+    "setupBetweenPasses": false,
+    "setupLineRangesInclusive": [
+      [
+        1,
+        26
+      ],
+      [
+        35,
+        52
+      ]
+    ]
+  },
+  "precision": {
+    "emittedCoordinatesDecimalPlacesAtMost": 3,
+    "allEightSignedDeltasFromRound3SvgMinusTransformMmZero": true,
+    "rawResidualDefinition": "native textual XY minus (SVG path vertex XY after P1 X offset 29 and P2 Y offset 0), millimetres; floating residuals reflect SVG serialization precision"
+  },
+  "evidence": {
+    "JOB-005-triangle-input.json": {
+      "name": "JOB-005-triangle-input.json",
+      "bytes": 2967,
+      "sha256": "2531fde8c10239041652dda42aa6335adc2073687bbd9e3311dfb642228d2e80"
+    },
+    "preflight.json": {
+      "name": "preflight.json",
+      "bytes": 3359,
+      "sha256": "dec5f7cc1dda0802c75f363ad9b564b910c8a5b2f7793bd3d69c0542fd46277a"
+    },
+    "parse.json": {
+      "name": "parse.json",
+      "bytes": 1061,
+      "sha256": "3575fd6102e910be98637fa3208074746ce3dabd143566989a8d9c37ebe5742b"
+    },
+    "prepare.json": {
+      "name": "prepare.json",
+      "bytes": 1939,
+      "sha256": "b80f61baad747486fc9ff27328c74ee9cbd36d796cfb6c9d20b51bf295017493"
+    },
+    "manifest.json": {
+      "name": "manifest.json",
+      "bytes": 3839,
+      "sha256": "9037fa5246326be3bd11acb2d8202a5dce8ebb462cbd4a184b20a3611c75b25d"
+    },
+    "vector-1.svg": {
+      "name": "vector-1.svg",
+      "bytes": 345,
+      "sha256": "f5e2372f0e3548a27fe0894b18fc93516a19735c29827667f642f3c241439d77"
+    },
+    "native-call-start.json": {
+      "name": "native-call-start.json",
+      "bytes": 219,
+      "sha256": "b08c66c40e28f2d43d9e92139135e804e10aa15cd73191945fcc5aed11cedc12"
+    },
+    "generate-result.json": {
+      "name": "generate-result.json",
+      "bytes": 759,
+      "sha256": "6217bf290174a9cf3a710052d6f0ba68fb7e5fe85db761f06bad85c18385a31e"
+    },
+    "gcode.txt": {
+      "name": "gcode.txt",
+      "bytes": 665,
+      "sha256": "dcd82744cc4190dc2d045f5fd4fe0e1c3aa4bb67eec3b04c10fb2e2566a21d8c"
+    },
+    "probe-script": {
+      "name": "probe-script",
+      "bytes": 22433,
+      "sha256": "532956cba050232864fc66a72f6b8a9d8a89967a711d0149b3785f20c8cbb045"
+    }
+  },
+  "comparability": {
+    "preparedManifestAndSvgMatchedPostNative": true,
+    "deviceApiNullAfterNative": true,
+    "oneNativeCallMarker": true,
+    "generatedGcodeEntries": 1
+  },
+  "limits": [
+    "One synthetic closed triangle and one native offline call; no general optimizer or winding rule inferred.",
+    "Textual S/F and repeat are not physical laser-state claims.",
+    "No full-file serializer, device, framing, upload or execution behavior established."
+  ]
+}

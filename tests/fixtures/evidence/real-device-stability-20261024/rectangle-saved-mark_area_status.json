@@ -1,0 +1,202 @@
+{
+  "ok": true,
+  "result": {
+    "marking": {
+      "draft": null,
+      "overlays": [
+        {
+          "id": "area-5d09fd27b39abdad4f4772e320ed43f8-1",
+          "shape": "rectangle",
+          "points": [
+            {
+              "x_mm": 16.7,
+              "y_mm": 189.7
+            },
+            {
+              "x_mm": 126.1,
+              "y_mm": 289.1
+            }
+          ],
+          "selected": true,
+          "projection": {
+            "kind": "finite_path"
+          }
+        }
+      ],
+      "marking_revision": 12,
+      "overlay_revision": 1
+    },
+    "wire": {
+      "received_packets": [
+        {
+          "code": 0,
+          "data": null,
+          "message": "Success",
+          "transactionId": 326,
+          "type": "response"
+        },
+        {
+          "data": {
+            "info": {
+              "mode": "P_MEASURE",
+              "subMode": "",
+              "taskId": "72be5536-eb32-4999-8ea3-08b1cf83f66a",
+              "timeUse": 0
+            },
+            "level": "notice",
+            "module": "STATUS_CONTROLLER",
+            "type": "MODE_CHANGE"
+          },
+          "method": "REPORT",
+          "params": {},
+          "timestamp": 1792873220502,
+          "transactionId": 2086329394,
+          "type": "request",
+          "url": "/work/mode"
+        },
+        {
+          "code": 0,
+          "data": null,
+          "message": "Success",
+          "transactionId": 327,
+          "type": "response"
+        },
+        {
+          "data": {
+            "info": "2",
+            "level": "notice",
+            "module": "BUTTON",
+            "type": "SHOERT_PRESS"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792873246662,
+          "transactionId": 2086329395,
+          "type": "request",
+          "url": "/button/status"
+        },
+        {
+          "data": {
+            "info": {
+              "x": 16.72,
+              "y": 189.72
+            },
+            "level": "notice",
+            "module": "LASER_HEAD",
+            "type": "MODE_CHANGE"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792873246681,
+          "transactionId": 2086329396,
+          "type": "request",
+          "url": "/laser_head/value"
+        },
+        {
+          "data": {
+            "info": "",
+            "level": "notice",
+            "module": "GAP",
+            "type": "OPEN"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792873274344,
+          "transactionId": 2086329397,
+          "type": "request",
+          "url": "/gap/status"
+        },
+        {
+          "data": {
+            "info": "",
+            "level": "notice",
+            "module": "GAP",
+            "type": "CLOSE"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792873278758,
+          "transactionId": 2086329398,
+          "type": "request",
+          "url": "/gap/status"
+        },
+        {
+          "data": {
+            "info": "2",
+            "level": "notice",
+            "module": "BUTTON",
+            "type": "SHOERT_PRESS"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792873281879,
+          "transactionId": 2086329399,
+          "type": "request",
+          "url": "/button/status"
+        },
+        {
+          "data": {
+            "info": {
+              "x": 126.12,
+              "y": 289.12
+            },
+            "level": "notice",
+            "module": "LASER_HEAD",
+            "type": "MODE_CHANGE"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792873281898,
+          "transactionId": 2086329400,
+          "type": "request",
+          "url": "/laser_head/value"
+        },
+        {
+          "data": {
+            "info": "",
+            "level": "notice",
+            "module": "LASER_HEAD",
+            "type": "HEADRMOVING"
+          },
+          "method": "NOTIFY",
+          "params": {},
+          "timestamp": 1792873281899,
+          "transactionId": 2086329401,
+          "type": "request",
+          "url": "/laser_head/status"
+        },
+        {
+          "code": 0,
+          "data": null,
+          "message": "Success",
+          "transactionId": 328,
+          "type": "response"
+        }
+      ],
+      "id": "5d09fd27b39abdad4f4772e320ed43f8",
+      "adapter": "m1_vendor",
+      "phase": "completed",
+      "generation": 1,
+      "owner_token": 1,
+      "connection_epoch": 2,
+      "pending_operation_id": 2,
+      "boundary": {
+        "operation_id": 2,
+        "kind": "Done",
+        "last_sequence": 2
+      },
+      "error": null
+    }
+  },
+  "session": {
+    "protocol_version": 1,
+    "session_id": "71ebda9ddda588bbb74e05c616719052",
+    "document_id": "5e386d183b209ecee820e82784727604",
+    "revision": 2,
+    "dirty": false,
+    "can_undo": false,
+    "can_redo": false,
+    "units": "mm",
+    "path": "examples/projects/hexagon-bubbles/outline.lcraft"
+  }
+}

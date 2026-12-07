@@ -1,0 +1,406 @@
+{
+  "schema": "lasercraft.simulator.machine-lock.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "extensions_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "pins": [
+      {
+        "name": "connectInfo getters and aggregate",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 194604,
+        "end_byte": 195808,
+        "sha256": "c08385591d8fafa753a0a8de5d95ebff485a5ef83cb7e144f874cf53da7d069b"
+      },
+      {
+        "name": "USB-key guard",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 143585,
+        "end_byte": 143706,
+        "sha256": "e1077c9e2ff8d0a7f76789e3f7e7a2cdcd5e358df9fd0a8ed3d6b66b36676ae2"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "list failure tolerance",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 681668,
+        "end_byte": 682057,
+        "sha256": "61887bcf4e111f72acefde7bedb86ceadb1f547a3f818ff4d23d6903a6b397ef"
+      },
+      {
+        "name": "GET defaults and request handoff",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "success guard and response transform",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      }
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "url": "/v1/peripheral/param",
+    "params": {
+      "type": "machine_lock"
+    },
+    "data": {
+      "action": "get"
+    }
+  },
+  "model_cases": [
+    {
+      "locked": true,
+      "reply": {
+        "state": "on"
+      },
+      "deviceInfo": {
+        "usbKeyIsLock": true
+      },
+      "blocked": false
+    },
+    {
+      "locked": false,
+      "reply": {
+        "state": "off"
+      },
+      "deviceInfo": {
+        "usbKeyIsLock": false
+      },
+      "blocked": true
+    }
+  ],
+  "refused_requests": [
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {},
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": [],
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": null,
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": true
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": []
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": {}
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock_v2"
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock",
+        "extra": 1
+      },
+      "data": {
+        "action": "get"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {}
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": []
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": null
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": "set"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": true
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": []
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": {}
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": "get",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "machine_lock"
+      },
+      "data": {
+        "action": "get",
+        "state": "on"
+      }
+    }
+  ],
+  "refused_operator_values": [
+    {},
+    {
+      "locked": "on"
+    },
+    {
+      "locked": "off"
+    },
+    {
+      "locked": 0
+    },
+    {
+      "locked": 1
+    },
+    {
+      "locked": null
+    },
+    {
+      "locked": []
+    },
+    {
+      "locked": {}
+    },
+    {
+      "locked": true,
+      "extra": 1
+    }
+  ],
+  "source_cases": [
+    {
+      "reply": {
+        "state": "on"
+      },
+      "deviceInfo": {
+        "usbKeyIsLock": true
+      },
+      "blocked": false
+    },
+    {
+      "reply": {
+        "state": "off"
+      },
+      "deviceInfo": {
+        "usbKeyIsLock": false
+      },
+      "blocked": true
+    },
+    {
+      "reply": {},
+      "deviceInfo": {
+        "usbKeyIsLock": false
+      },
+      "blocked": true
+    },
+    {
+      "reply": {
+        "state": true
+      },
+      "deviceInfo": {
+        "usbKeyIsLock": false
+      },
+      "blocked": true
+    },
+    {
+      "reply": {
+        "state": "unknown"
+      },
+      "deviceInfo": {
+        "usbKeyIsLock": false
+      },
+      "blocked": true
+    },
+    {
+      "reply": null,
+      "deviceInfo": {
+        "usbKeyIsLock": false
+      },
+      "blocked": true
+    }
+  ],
+  "source_refusal": {
+    "deviceInfo": {},
+    "blocked": true
+  },
+  "actual_reply_checked": false,
+  "actual_reply": {
+    "state": "on"
+  },
+  "actual_reply_projection": {
+    "deviceInfo": {
+      "usbKeyIsLock": true
+    },
+    "blocked": false
+  },
+  "provenance": {
+    "request_and_projection": "source-derived from pinned original request, aggregate and guard bodies",
+    "default_and_operator": "modelled locked=true, state on; independent of automatic-Distance auto_guards.usb_key",
+    "physical_behavior": "unknown; no USB hardware, actuation or interlock equivalence asserted"
+  },
+  "scope": "Original request executor, stream wrapper, single-member connectInfo aggregate and usbKey predicate executed. execCmd transport, logger and callable-type helper are collaborators. Other aggregate entries, error handler, full upload and Studio UI not executed."
+}

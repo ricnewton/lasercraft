@@ -1,0 +1,128 @@
+{
+  "head": "# INDEPENDENT OFFLINE FIXTURE START\n",
+  "tail": "# INDEPENDENT OFFLINE FIXTURE END\n",
+  "params": {
+    "processMode": "LASER_PLANE",
+    "start": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "w": 300,
+      "h": 300
+    },
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "rotate": false,
+    "accel": 2000,
+    "maxPower": 1000,
+    "overScan": false,
+    "version": "unknow",
+    "delta": 0.1,
+    "neg_sign": 0,
+    "swap_xy": 0,
+    "enableRelative": false,
+    "surfacePath": "surface.txt",
+    "cylJsonPath": "cyl_json.txt",
+    "imageComposite": "smart",
+    "imageCompositeCoefficient": 3,
+    "imagePlanning": "default",
+    "dreedyTsp": false,
+    "scanDirection": "topToBottom",
+    "overScanRequired": true,
+    "rollerMultiple": 0.6,
+    "focalLen": null,
+    "transform": [
+      {
+        "originalKey": "P1",
+        "targetKey": "X",
+        "factor": 1,
+        "offset": 29
+      },
+      {
+        "originalKey": "P2",
+        "targetKey": "Y",
+        "factor": 1,
+        "offset": 0
+      }
+    ],
+    "distance": null,
+    "isWalkBorder": false,
+    "useDebug": true,
+    "widthDpi": 0,
+    "processDirection": {
+      "direct": "leftToRight",
+      "angle": 0
+    }
+  },
+  "material_h": 0,
+  "z_origin": 0,
+  "elements": [
+    {
+      "planningMode": "Default",
+      "type": "Vector",
+      "x": 50,
+      "y": 50,
+      "width": 20,
+      "height": 10,
+      "oWidth": 20,
+      "oHeight": 10,
+      "filename": "vector.svg",
+      "isFill": false,
+      "processingType": "VECTOR_ENGRAVING",
+      "processIgnore": false,
+      "power": 10,
+      "speed": 1200,
+      "repeat": 1,
+      "laser": "laser_20W",
+      "processHead": "LASER",
+      "materialType": "customize",
+      "isCompoundPath": false,
+      "id": "independent-quadratic-arch",
+      "gk": "false/VECTOR_ENGRAVING/false/1/20/1/laser_20W/LASER/customize",
+      "mergeIdKey": null,
+      "layer_id": 1,
+      "priority_id": 21,
+      "enableBreakPoint": false,
+      "powerMinMaxRange": [
+        0,
+        10
+      ],
+      "processDirection": {
+        "direct": "leftToRight",
+        "angle": 0
+      },
+      "z": 0,
+      "overDist": 10,
+      "head": "# INDEPENDENT CONTOUR START\n",
+      "tail": "# INDEPENDENT CONTOUR END\n",
+      "center": {
+        "x": 60,
+        "y": 55
+      },
+      "pathDirection": "none"
+    }
+  ],
+  "processingData": {
+    "material": 0,
+    "focalLen": null,
+    "isProcessByLayer": false,
+    "pathPlanning": "auto",
+    "fillPlanning": "separate",
+    "scanDirection": "topToBottom",
+    "enableOddEvenKerf": true,
+    "enableRemoveCommonEdge": false,
+    "lineSpacing": 0.025,
+    "thickness": null,
+    "focalLength": null,
+    "distance": null,
+    "perimeter": null,
+    "diameter": null,
+    "mode": "LASER_PLANE",
+    "isDangerousMaterial": false,
+    "isFlammability": false
+  }
+}

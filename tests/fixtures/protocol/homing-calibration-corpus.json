@@ -1,0 +1,997 @@
+{
+  "schema": "lasercraft.simulator.startup-homing-calibration.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "pins": [
+      {
+        "name": "coordinate parser",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 185945,
+        "end_byte": 186085,
+        "sha256": "234c1cb4f9a75fc2d569d2a80a28de210313a8fdee7903af0d18946c46b1286e"
+      },
+      {
+        "name": "isResetInterrupt",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 191278,
+        "end_byte": 191424,
+        "sha256": "20985c823a61e97f6ef2aa973f08e239a3e94779c1400201c028137d2c8051c1"
+      },
+      {
+        "name": "isHomingZ",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 191427,
+        "end_byte": 191544,
+        "sha256": "578a9464249844b621cdd1500512afcd0b881ac9145a6caba0fc26d2dd4b989a"
+      },
+      {
+        "name": "getOffset",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 193075,
+        "end_byte": 193206,
+        "sha256": "4b67fe8e7e8961df45fa54562de143b50d911135ecb9e024a64780d52f0a559f"
+      },
+      {
+        "name": "getSnCode",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 192779,
+        "end_byte": 192916,
+        "sha256": "b87d129e8b4fa4aa2a89a623cb0dcafeb8313a95b9e5a765a7720ccf0e094068"
+      },
+      {
+        "name": "calibration request definitions",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 111715,
+        "end_byte": 112345,
+        "sha256": "72f5a5d1495d59212d637db582c540f13deafaf4be472673ec9f5a2d362f79e8"
+      },
+      {
+        "name": "serial type constants",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 111554,
+        "end_byte": 111714,
+        "sha256": "4f3f2997499715a004f3c2348ce11278ac3590b69597ac0ff855a7176e122fdb"
+      },
+      {
+        "name": "head numeric enum",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 62322,
+        "end_byte": 63454,
+        "sha256": "f1628babd97b11cda6f3507f3b33b7da44c4a5b75c235f592e79341cef6d6351"
+      },
+      {
+        "name": "20W laser head consumer configuration",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 115819,
+        "end_byte": 116193,
+        "sha256": "90ebe7893cf932bbf774c1c020fa222d46a4eb632692036c8b811fdac31fbbaa"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "GET defaults and request handoff",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "response and refusal transform",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      },
+      {
+        "name": "reset refusal preserves interrupted guard",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 563310,
+        "end_byte": 563776,
+        "sha256": "83c172236c533f38d1ae7719fba901f40e6cbb60bf8246c929c616a844b56b87"
+      },
+      {
+        "name": "calibration getter refusal fallback",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 587820,
+        "end_byte": 588107,
+        "sha256": "96e6d96b305d769287156535b9ea64e0f5fa02d450fd0f6a62dd6491e4ea223f"
+      },
+      {
+        "name": "startup calibration four reads",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 588602,
+        "end_byte": 588977,
+        "sha256": "be552a5c52bcba8736cb7da4af35f3fe4334dc72c4e9db72827369c4df4667a0"
+      },
+      {
+        "name": "head serial read refusal invokes calibration prompt",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 574115,
+        "end_byte": 574872,
+        "sha256": "f47e51773179b7e34fc59bb2f8d9ec454566ce2697338a75ca9b2232bee4159e"
+      }
+    ]
+  },
+  "requests": {
+    "reset": {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "getResetInterrupt"
+      }
+    },
+    "homing": {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "is_homeing"
+      }
+    },
+    "serial": {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "",
+        "type": "drivingLaserSN"
+      }
+    },
+    "offsets": [
+      {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "crossred_Offset"
+        },
+        "data": {
+          "action": "get",
+          "offset": "1",
+          "type": "Zcontrol"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "crossred_Offset"
+        },
+        "data": {
+          "action": "get",
+          "offset": "2",
+          "type": "Zcontrol"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "crossred_Offset"
+        },
+        "data": {
+          "action": "get",
+          "offset": "3",
+          "type": "Zcontrol"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "crossred_Offset"
+        },
+        "data": {
+          "action": "get",
+          "offset": "4",
+          "type": "Zcontrol"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "crossred_Offset"
+        },
+        "data": {
+          "action": "get",
+          "offset": "1",
+          "type": "drivingLaser"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "/v1/peripheral/param",
+        "params": {
+          "type": "crossred_Offset"
+        },
+        "data": {
+          "action": "get",
+          "offset": "2",
+          "type": "drivingLaser"
+        }
+      }
+    ]
+  },
+  "refused_requests": [
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "getResetInterrupt"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "getResetInterrupt"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "extra": 1
+      },
+      "data": {
+        "action": "getResetInterrupt"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "getResetInterrupt",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "unknown"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "is_homeing"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "is_homeing"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {
+        "extra": 1
+      },
+      "data": {
+        "action": "is_homeing"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "is_homeing",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/laser-head/parameter",
+      "params": {},
+      "data": {
+        "action": "unknown"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "",
+        "type": "drivingLaserSN"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "",
+        "type": "drivingLaserSN"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset",
+        "extra": 1
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "",
+        "type": "drivingLaserSN"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "",
+        "type": "drivingLaserSN",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "unknown",
+        "sn": "",
+        "type": "drivingLaserSN"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset",
+        "extra": 1
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "Zcontrol",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "unknown",
+        "offset": "1",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset",
+        "extra": 1
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "Zcontrol",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "unknown",
+        "offset": "2",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "3",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "3",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset",
+        "extra": 1
+      },
+      "data": {
+        "action": "get",
+        "offset": "3",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "3",
+        "type": "Zcontrol",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "unknown",
+        "offset": "3",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "4",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "4",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset",
+        "extra": 1
+      },
+      "data": {
+        "action": "get",
+        "offset": "4",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "4",
+        "type": "Zcontrol",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "unknown",
+        "offset": "4",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset",
+        "extra": 1
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "drivingLaser",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "unknown",
+        "offset": "1",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset",
+        "extra": 1
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "2",
+        "type": "drivingLaser",
+        "extra": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "unknown",
+        "offset": "2",
+        "type": "drivingLaser"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": 1,
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": true,
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": [],
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "5",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": "unknown"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "get",
+        "offset": "1",
+        "type": []
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": true,
+        "offset": "1",
+        "type": "Zcontrol"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "not-empty",
+        "type": "drivingLaserSN"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": false,
+        "type": "drivingLaserSN"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "",
+        "type": "drivingCutSN"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/v1/peripheral/param",
+      "params": {
+        "type": "crossred_Offset"
+      },
+      "data": {
+        "action": "getSN",
+        "sn": "",
+        "type": null
+      }
+    }
+  ],
+  "model_policy": {
+    "point_axis_bounds": [
+      -1000,
+      1000
+    ],
+    "point_decimal_places": 6,
+    "serial_ascii": "A-Za-z0-9_-",
+    "serial_max_length": 64,
+    "empty_serial_allowed": true,
+    "startup_flags_independent_of_automatic_distance_guards": true
+  },
+  "model_defaults": {
+    "reset": {
+      "resetinterrupt": false
+    },
+    "homing": {
+      "state": 0
+    },
+    "serial": {
+      "sn": "SIMULATOR-LASER-20W"
+    },
+    "offsets": [
+      {
+        "value": "X0 Y0 Z0"
+      },
+      {
+        "value": "X0 Y0 Z0"
+      },
+      {
+        "value": "X0 Y0 Z0"
+      },
+      {
+        "value": "X0 Y0 Z0"
+      },
+      {
+        "value": "X1 Y2 Z5"
+      },
+      {
+        "value": "X3 Y4 Z15"
+      }
+    ]
+  },
+  "original_consumer_cases": [
+    {
+      "kind": "reset",
+      "reply": {
+        "resetinterrupt": false
+      },
+      "projection": false
+    },
+    {
+      "kind": "reset",
+      "reply": {
+        "resetinterrupt": true
+      },
+      "projection": true
+    },
+    {
+      "kind": "homing",
+      "reply": {
+        "state": 0
+      },
+      "projection": false
+    },
+    {
+      "kind": "homing",
+      "reply": {
+        "state": 1
+      },
+      "projection": true
+    },
+    {
+      "kind": "homing",
+      "reply": {
+        "state": "1"
+      },
+      "projection": false
+    },
+    {
+      "kind": "homing",
+      "reply": {
+        "state": true
+      },
+      "projection": false
+    },
+    {
+      "kind": "homing",
+      "reply": {
+        "state": 2
+      },
+      "projection": false
+    }
+  ],
+  "refusal_projection": {
+    "reset_interrupt": true,
+    "homing": true,
+    "laser_serial": "calibration prompt invoked",
+    "offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  "scope": {
+    "source_derived": "Exact GET tuples, response property names, parsing and failure fallback; original methods executed.",
+    "modelled": "Boolean reset flag, numeric 0/1 homing, synthetic laser serial, zero Zcontrol coordinates and retained drivingLaser fixtures. No firmware numeric reset type claim.",
+    "substitutions": "Transport execCmd, logger, updateDeviceInfo and dialog callback; unrelated head display metadata symbolic. No original method rewritten. Only 20W laser head branch executed.",
+    "unknown": "Homing command, physical calibration, stored nonlaser SN comparison, photo calibration and vendor writes remain unsupported."
+  },
+  "actual_reply_projection": null
+}

@@ -1,0 +1,10 @@
+{
+  "profile": "m1_ultra20_w_neutral_offline",
+  "material_category": "wood",
+  "translation": {
+    "x_offset_mm": 0.0,
+    "y_offset_mm": 0.0,
+    "provenance": "explicit_offline_translation"
+  },
+  "manual_distance_mm": 10.0
+}

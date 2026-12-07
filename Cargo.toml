@@ -1,0 +1,159 @@
+[package]
+name = "lasercraft"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+default-run = "lasercraft"
+# Integration tests are listed explicitly below.
+autotests = false
+description = "Native Studio-style editor with shared CLI, MCP and simulator control"
+
+[features]
+default = ["desktop"]
+desktop = [
+    "dep:gpui-kit",
+    "dep:gpui-pre-linux",
+    "dep:ashpd",
+    "dep:dirs",
+    "dep:raw-window-handle",
+    "dep:url",
+]
+# Private evidence collectors and the capture-arming entry points used by
+# qualification tools and tests. Never needed by the app, CLI or MCP.
+diagnostics = []
+
+[[bin]]
+name = "lasercraft"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+# One binary for in-process integration tests (tests/it.rs). The socket lane
+# below opens real sockets or starts the simulator, so each stays separate and
+# runs inside scripts/isolated.sh.
+[[test]]
+name = "it"
+path = "tests/it.rs"
+
+[[bench]]
+name = "engine"
+harness = false
+
+[[test]]
+name = "device_enrollment"
+path = "tests/device_enrollment.rs"
+
+[[test]]
+name = "trusted_devices"
+path = "tests/trusted_devices.rs"
+
+[dependencies]
+lasercraft-model = { path = "crates/model" }
+lasercraft-plan = { path = "crates/plan" }
+lasercraft-xtool = { path = "crates/xtool" }
+schemars = { workspace = true }
+parking_lot = { workspace = true }
+anyhow = "=1.0.104"
+aes = { workspace = true }
+cbc = { workspace = true }
+rand = { workspace = true }
+ureq = { workspace = true }
+rusqlite = { version = "=0.32.1", features = ["bundled"] }
+clap = { workspace = true }
+base64 = { workspace = true }
+gpui-kit = { workspace = true, optional = true }
+gpui-pre-linux = { workspace = true, optional = true }
+ashpd = { version = "=0.13.13", default-features = false, features = ["async-io", "file_chooser", "raw_handle", "wayland"], optional = true }
+dirs = { version = "=5.0.1", optional = true }
+raw-window-handle = { version = "=0.6.2", optional = true }
+url = { version = "=2.5.8", optional = true }
+kurbo = { workspace = true }
+image = { workspace = true }
+png = { workspace = true }
+lyon_tessellation = "=1.0.22"
+serde = { workspace = true }
+serde_json = { workspace = true }
+rustls = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+libc = { workspace = true }
+md5 = { workspace = true }
+tungstenite = { workspace = true }
+# Snapshot publication (watch channels) and the session work runtime.
+tokio = { version = "=1.53.2", default-features = false, features = ["sync", "rt-multi-thread"] }
+# The root cancellation token and the session work trackers (`TaskTracker`).
+tokio-util = { version = "=0.7.20", default-features = false, features = ["rt"] }
+zip = { workspace = true }
+
+[dev-dependencies]
+# Benchmarks only (`benches/`); no plotting or rayon.
+criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
+insta = { version = "=1.49.0", default-features = false }
+regex = { workspace = true }
+# QR tests decode the drawn code as a phone camera would.
+rqrr = "=0.11.0"
+# Property tests only: no fork/timeout runner, so no extra process machinery.
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+# Controller tests count font-provider lookups.
+lasercraft-model = { path = "crates/model", features = ["test-support"] }
+lasercraft-xtool = { path = "crates/xtool", features = ["test-support"] }
+# In-process UI tests: turns on GPUI's TestAppContext (reached through
+# gpui-kit) and brings in the in-memory simulator host.
+gpui-test-support = { package = "gpui-pre", version = "=0.3.8", features = ["test-support"] }
+lasercraft-verification = { path = "verification" }
+
+[patch.crates-io]
+gpui-pre-linux = { git = "https://github.com/ricnewton/gpui-pre-linux", rev = "5402dafa763fc6974556da050654e4e3cd24d487" }
+
+[workspace]
+members = [".", "crates/model", "crates/plan", "crates/xtool", "simulator", "verification", "xtask"]
+default-members = ["."]
+resolver = "3"
+
+[workspace.dependencies]
+kurbo = "=0.13.1"
+i_overlay = "=9.2.1"
+linesweeper = "=0.5.0"
+png = "=0.18.1"
+regex = "=1.13.1"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+aes = "=0.8.4"
+cbc = { version = "=0.1.2", features = ["alloc"] }
+rand = "=0.9.5"
+clap = { version = "=4.6.6", features = ["string"] }
+base64 = "=0.22.1"
+gpui-kit = { version = "=0.7.1", default-features = false }
+gpui-pre-linux = "=0.3.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+rustls = { version = "=0.23.45", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "=0.10.9"
+libc = "=0.2.190"
+md5 = { package = "md-5", version = "=0.10.6" }
+zip = { version = "=8.6.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+schemars = "=1.2.2"
+thiserror = "=2.0.21"
+parking_lot = "=0.12.5"
+ureq = { version = "=3.4.2", default-features = false, features = ["rustls"] }
+tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
+
+# Full debuginfo for ~600 crates across every test executable needs more than
+# 55 GB. Line tables keep backtraces useful at a fraction of the size.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+# Dependencies change rarely and are cached; optimising them makes font
+# discovery, parsing and geometry in tests several times faster.
+opt-level = 2
+
+# Geometry and job planning dominate test CPU time; unoptimised they made
+# single tests run for 10-40 s.
+[profile.dev.package.lasercraft-model]
+opt-level = 2
+[profile.dev.package.lasercraft-plan]
+opt-level = 2
+
+[profile.test]
+debug = "line-tables-only"

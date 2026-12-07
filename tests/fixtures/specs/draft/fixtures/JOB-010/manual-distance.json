@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "evidence": "Ordinary disconnected Studio Process after manual 10 mm input; no upload or device execution",
+  "baselineJob": "JOB-004",
+  "manualDistanceMm": 10,
+  "paramsFocalLen": 10,
+  "processingDataFocalLen": 10,
+  "elementZ": [
+    10,
+    10
+  ],
+  "modifiers": {
+    "defocus": false,
+    "cuttingDrop": false
+  },
+  "generalAndElementSetupStringsIdentical": true,
+  "items": [
+    {
+      "label": "score-open-L",
+      "mode": "VECTOR_ENGRAVING",
+      "powerS": 20,
+      "feedF": 1800,
+      "passes": 2,
+      "z": 10,
+      "addedPreamble": "G0X10.865Y39.865\nG0Z10.000\n",
+      "motionBody": "G0X10.865Y39.865\nG0Z10.000\nG0X10.865Y39.865\nG1X70.846Y39.865S20F1800\nG1X70.846Y79.853\nG0X10.865Y39.865\nG1X70.846Y39.865\nG1X70.846Y79.853\n",
+      "priorMotionBody": "G0X10.865Y39.865\nG1X70.846Y39.865S20F1800\nG1X70.846Y79.853\nG0X10.865Y39.865\nG1X70.846Y39.865\nG1X70.846Y79.853\n"
+    },
+    {
+      "label": "cut-rectangle",
+      "mode": "VECTOR_CUTTING",
+      "powerS": 30,
+      "feedF": 960,
+      "passes": 2,
+      "z": 10,
+      "addedPreamble": "G0X110.834Y120.179\nG0Z10.000\n",
+      "motionBody": "G0X110.834Y120.179\nG0Z10.000\nG0X110.834Y120.179\nG1X150.821Y120.179S30F960\nG1X150.821Y150\nG1X110.834Y150\nG1X110.834Y120.179\nG0X110.834Y120.179\nG1X150.821Y120.179\nG1X150.821Y150\nG1X110.834Y150\nG1X110.834Y120.179\n",
+      "priorMotionBody": "G0X110.834Y120.179\nG1X150.821Y120.179S30F960\nG1X150.821Y150\nG1X110.834Y150\nG1X110.834Y120.179\nG0X110.834Y120.179\nG1X150.821Y120.179\nG1X150.821Y150\nG1X110.834Y150\nG1X110.834Y120.179\n"
+    }
+  ],
+  "comparison": {
+    "addedBytes": 56,
+    "removalReconstructsBaselineExactly": true,
+    "preambleOncePerElementNotPerPass": true
+  },
+  "files": {
+    "manifest": {
+      "bytes": 5436,
+      "sha256": "356ea08a0280589000c0dfe1d25a8e9fa2a8f2de67d1460edd4ac3ae95ed5c4c"
+    },
+    "gcode": {
+      "bytes": 1310,
+      "sha256": "c80596a4860539d635387d22e4f32365dc02456bef91cb225cd696580f26b6e2"
+    },
+    "baselineManifest": {
+      "bytes": 5446,
+      "sha256": "3270d9164b7c11c9d122102460aa298514a0cb047472a93a62d2776dd4663cf6"
+    },
+    "baselineGcode": {
+      "bytes": 1254,
+      "sha256": "2cb2f6b72fda22020dae73e7bc922b1b0ea86ca5734ee3aab5504ce62833896a"
+    }
+  }
+}

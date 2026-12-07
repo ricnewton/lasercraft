@@ -1,0 +1,55 @@
+[package]
+name = "lasercraft-simulator"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+default-run = "lasercraft-simulator"
+# Integration tests are listed explicitly below.
+autotests = false
+description = "Independent M1 Ultra simulator with GPUI and headless operator control"
+
+[dev-dependencies]
+tokio = { version = "=1.53.2", features = ["test-util"] }
+# In-process operator window tests: turns on GPUI's TestAppContext.
+gpui-test-support = { package = "gpui-pre", version = "=0.3.8", features = ["test-support"] }
+
+[features]
+default = ["desktop"]
+desktop = ["dep:gpui-kit", "dep:gpui-pre-linux"]
+
+[dependencies]
+aes = { workspace = true }
+cbc = { workspace = true }
+rand = { workspace = true }
+clap = { workspace = true }
+base64 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+rustls = { workspace = true }
+sha2 = { workspace = true }
+md5 = { workspace = true }
+image = { version = "=0.25.10", default-features = false }
+tiny-skia = "=0.11.4"
+zip = { workspace = true }
+tokio = { version = "=1.53.2", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal"] }
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
+futures-util = { version = "=0.3.34", features = ["sink"] }
+socket2 = { version = "=0.6.5", features = ["all"] }
+url = "=2.5.8"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui-kit = { workspace = true, optional = true }
+gpui-pre-linux = { workspace = true, optional = true }
+nix = { version = "=0.31.3", features = ["net"] }
+
+[[test]]
+name = "it"
+path = "tests/it.rs"
+
+# The real-socket lane: binds the fixed device port on dummy links and starts
+# the simulator process; run it in its own process.
+[[test]]
+name = "multi_adapter"
+path = "tests/multi_adapter.rs"

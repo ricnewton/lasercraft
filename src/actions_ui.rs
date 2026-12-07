@@ -1,0 +1,687 @@
+//! The action registry in the editor: whether each action can run now (and
+//! why not), whether it is checked, and running it. Shortcuts, menus, the
+//! command palette and the cheat sheet all go through here.
+use super::*;
+use lasercraft::keymap::{Action, Category, Chord, KeyContext};
+use lasercraft::path_ops::BooleanOperation;
+
+/// The menu entry id that runs `action`, for actions the menus already
+/// carry. Running it through the menu keeps one code path per action.
+pub(super) fn menu_id(action: Action) -> Option<&'static str> {
+    use Action as A;
+    Some(match action {
+        A::NewProject => "new",
+        A::OpenProject => "open",
+        A::SaveProject => "save",
+        A::SaveProjectAs => "save-as",
+        A::Import => "import",
+        A::Templates => "templates",
+        A::ExportSvg => "export",
+        A::CloseProject => "close-tab",
+        A::Undo => "undo",
+        A::Redo => "redo",
+        A::Cut => "cut",
+        A::Copy => "copy",
+        A::Paste => "paste",
+        A::CopySettings => "copy-settings",
+        A::PasteSettings => "paste-settings",
+        A::SelectAll => "select-all",
+        A::SelectSameKind => "same-kind",
+        A::SelectSameOperation => "same-operation",
+        A::SelectSameSettings => "same-settings",
+        A::Duplicate => "duplicate",
+        A::Delete => "delete",
+        A::DeleteDuplicates => "delete-duplicates",
+        A::Group => "group",
+        A::Ungroup => "ungroup",
+        A::FlipHorizontal => "flip-horizontal",
+        A::FlipVertical => "flip-vertical",
+        A::CombineUnion => "combine-union",
+        A::CombineSubtract => "combine-subtract",
+        A::CombineIntersect => "combine-intersect",
+        A::CombineExclude => "combine-exclude",
+        A::CombineRemoveOverlap => "combine-remove-overlap",
+        A::GridArray => "grid-array",
+        A::CircularArray => "circular-array",
+        A::MakeClippingMask => "make-clipping-mask",
+        A::ReleaseClippingMask => "release-clipping-mask",
+        A::TraceImage => "trace-image",
+        A::CropImage => "crop-image",
+        A::ToggleLocked => "toggle-locked",
+        A::ToggleHidden => "toggle-hidden",
+        A::BringToFront => "front",
+        A::BringForward => "forward",
+        A::SendBackward => "backward",
+        A::SendToBack => "back",
+        A::AlignLeft => "align",
+        A::AlignHorizontalCenter => "align-horizontal-center",
+        A::AlignRight => "align-right",
+        A::AlignTop => "align-top",
+        A::AlignVerticalCenter => "align-vertical-center",
+        A::AlignBottom => "align-bottom",
+        A::AlignCenter => "align-center",
+        A::DistributeHorizontally => "distribute",
+        A::DistributeVertically => "distribute-vertical",
+        A::DistributeHorizontalCenters => "distribute-centers",
+        A::DistributeVerticalCenters => "distribute-vertical-centers",
+        A::CenterOnBed => "place-center",
+        A::FitToBed => "place-fit",
+        A::AlignToBed => "align-to-bed",
+        A::ConvertToPath => "convert-to-path",
+        A::SplitText => "split-text",
+        A::AttachTextToPath => "attach-text-to-path",
+        A::DetachTextFromPath => "detach-text-from-path",
+        A::SnapObjects => "snap-objects",
+        A::SnapGrid => "snap-grid",
+        A::DisplayUnits => "units",
+        A::SvgImportScale => "pixels",
+        A::Autosave => "autosave",
+        A::MaterialLibrary => "materials",
+        A::EditShortcuts => "shortcuts",
+        A::CommandPalette => "command-palette",
+        A::ShortcutCheatSheet => "cheat-sheet",
+        A::NextProject
+        | A::PreviousProject
+        | A::ZoomIn
+        | A::ZoomOut
+        | A::FitView
+        | A::EditMenu
+        | A::ShowMenuBar
+        | A::QuickOpen
+        | A::ObjectsPanel
+        | A::PropertiesPanel
+        | A::SwapPanels
+        | A::ResetLayout
+        | A::ConnectDevice
+        | A::HomeDevice
+        | A::MoveHead
+        | A::MarkArea
+        | A::MaterialTest
+        | A::Preview
+        | A::Framing
+        | A::Process
+        | A::TextTool
+        | A::RectangleTool
+        | A::CircleTool
+        | A::LineTool
+        | A::MeasureTool
+        | A::PenTool => return None,
+    })
+}
+
+/// The registry action a menu entry runs, for its shortcut label.
+pub(super) fn menu_action(entry: &str) -> Option<Action> {
+    Action::ALL
+        .iter()
+        .copied()
+        .find(|action| menu_id(*action) == Some(entry))
+}
+
+/// The menus whose entries carry registry actions, searched for their
+/// enabled state.
+const ACTION_MENUS: [EditorMenu; 9] = [
+    EditorMenu::File,
+    EditorMenu::Edit,
+    EditorMenu::Arrange,
+    EditorMenu::Align,
+    EditorMenu::Reflect,
+    EditorMenu::Combine,
+    EditorMenu::SelectSame,
+    EditorMenu::Settings,
+    EditorMenu::Tab,
+];
+
+/// Whether an action can run now, and whether it is switched on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct ActionStatus {
+    /// Why the action cannot run now, or `None` when it can.
+    pub disabled: Option<String>,
+    /// On or off, for actions that toggle a setting.
+    pub checked: Option<bool>,
+}
+
+impl Studio {
+    /// Whether `action` can run now (with the reason when not) and whether
+    /// it is on. Menus, the palette and attached sessions all read this.
+    pub(super) fn action_status(&self, action: Action) -> ActionStatus {
+        self.action_status_with(action, &self.menu_enabled())
+    }
+
+    /// Whether each menu entry that carries a registry action is enabled.
+    fn menu_enabled(&self) -> std::collections::HashMap<&'static str, bool> {
+        let mut enabled = std::collections::HashMap::new();
+        for menu in ACTION_MENUS {
+            for (_, id, on) in self.static_editor_menu_entries(menu) {
+                enabled.entry(id).or_insert(on);
+            }
+        }
+        enabled
+    }
+
+    fn action_status_with(
+        &self,
+        action: Action,
+        menus: &std::collections::HashMap<&'static str, bool>,
+    ) -> ActionStatus {
+        use Action as A;
+        let checked = match action {
+            A::SnapObjects => Some(self.snap_aids.snapping.objects),
+            A::SnapGrid => Some(self.snap_aids.snapping.grid),
+            A::Autosave => Some(self.autosave_enabled),
+            A::AlignToBed => Some(self.align_to_bed),
+            A::ObjectsPanel => Some(self.panels.is_open(Panel::Objects)),
+            A::PropertiesPanel => Some(self.panels.is_open(Panel::Properties)),
+            A::SwapPanels => Some(self.panels.swapped),
+            _ => None,
+        };
+        let disabled = self.action_disabled(action, menus);
+        ActionStatus { disabled, checked }
+    }
+
+    fn action_disabled(
+        &self,
+        action: Action,
+        menus: &std::collections::HashMap<&'static str, bool>,
+    ) -> Option<String> {
+        use Action as A;
+        if self.scene != Scene::Editor {
+            return Some("Return to the editor first".into());
+        }
+        let enabled = match action {
+            A::CommandPalette
+            | A::ShortcutCheatSheet
+            | A::EditShortcuts
+            | A::EditMenu
+            | A::QuickOpen
+            | A::ShowMenuBar => true,
+            A::ObjectsPanel | A::PropertiesPanel | A::SwapPanels => true,
+            A::ResetLayout => self.panels != Default::default(),
+            A::ConnectDevice => self.selection_blocker().is_none(),
+            A::HomeDevice | A::MoveHead | A::MarkArea | A::Preview | A::Framing | A::Process => {
+                self.editor_activity_blocker(false).is_none()
+            }
+            A::MaterialTest => self.composition_blocker().is_none(),
+            A::SnapObjects | A::SnapGrid => !self.preference_busy,
+            A::DisplayUnits => {
+                !self.preference_busy && self.editor_activity_blocker(false).is_none()
+            }
+            A::NextProject | A::PreviousProject => self.handle.project_tabs().len() > 1,
+            A::CloseProject => self.file_action_blocker(FileAction::Close).is_none(),
+            A::Templates => self.editor_activity_blocker(false).is_none(),
+            A::ZoomIn | A::ZoomOut | A::FitView => self.fit_view_blocker().is_none(),
+            A::TextTool
+            | A::RectangleTool
+            | A::CircleTool
+            | A::LineTool
+            | A::MeasureTool
+            | A::PenTool => self.editor_activity_blocker(false).is_none(),
+            _ => {
+                let id = menu_id(action)?;
+                menus.get(id).copied().unwrap_or(false)
+            }
+        };
+        if enabled {
+            return None;
+        }
+        let blocker = match action.category() {
+            Category::File => match action {
+                A::NewProject => self.file_action_blocker(FileAction::New),
+                A::OpenProject => self.file_action_blocker(FileAction::Open),
+                A::Import | A::Templates => self.file_action_blocker(FileAction::Import),
+                A::ExportSvg => self.file_action_blocker(FileAction::ExportSvg),
+                A::CloseProject => self.file_action_blocker(FileAction::Close),
+                A::NextProject | A::PreviousProject => Some("Only one project is open"),
+                _ => self.file_action_blocker(FileAction::Save),
+            },
+            Category::Device if action == A::ConnectDevice => self.selection_blocker(),
+            Category::Device if action == A::MaterialTest => self.composition_blocker(),
+            _ => self.editor_activity_blocker(false),
+        };
+        let needs_selection = matches!(
+            action.category(),
+            Category::Object | Category::Arrange | Category::Text
+        ) || matches!(
+            action,
+            A::Cut
+                | A::Copy
+                | A::CopySettings
+                | A::Duplicate
+                | A::Delete
+                | A::SelectSameKind
+                | A::SelectSameOperation
+                | A::SelectSameSettings
+        );
+        Some(blocker.map(str::to_owned).unwrap_or_else(|| match action {
+            A::Undo => "Nothing to undo".into(),
+            A::Redo => "Nothing to redo".into(),
+            A::PasteSettings => "Copy processing settings first".into(),
+            A::Paste => "Nothing to paste".into(),
+            _ if needs_selection && self.selection.observed.targets.is_empty() => {
+                "Select objects first".into()
+            }
+            _ => "Not available for the current selection".into(),
+        }))
+    }
+
+    /// Runs `action` from a key press, where its key context allows it.
+    /// False lets the key fall through to the other handlers.
+    pub(super) fn run_shortcut(
+        &mut self,
+        action: Action,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let owns_keyboard = !self.editor_input_focused(window, cx);
+        let canvas_focused = self
+            .drawing_focus
+            .as_ref()
+            .is_some_and(|focus| focus.is_focused(window));
+        let allowed = match action.context() {
+            KeyContext::Global => true,
+            KeyContext::Editor => owns_keyboard,
+            KeyContext::Canvas => canvas_focused,
+        };
+        // Global keys still give way to an open menu, except Undo/Redo-style
+        // keys the menu does not use.
+        if !allowed || (self.editor_menu.is_some() && !self.action_runs_over_menu(action)) {
+            return false;
+        }
+        self.perform_action(action, window, cx)
+    }
+
+    fn action_runs_over_menu(&self, action: Action) -> bool {
+        use Action as A;
+        matches!(
+            action,
+            A::NewProject
+                | A::OpenProject
+                | A::SaveProject
+                | A::SaveProjectAs
+                | A::CloseProject
+                | A::NextProject
+                | A::PreviousProject
+                | A::Undo
+                | A::Redo
+                | A::CommandPalette
+                | A::QuickOpen
+                | A::ShortcutCheatSheet
+                | A::EditShortcuts
+                | A::EditMenu
+                | A::ShowMenuBar
+        )
+    }
+
+    /// Runs `action` now, whatever has focus. False when it did nothing
+    /// because the editor refused it; the reason is in the status message.
+    pub(super) fn perform_action(
+        &mut self,
+        action: Action,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        use Action as A;
+        use CompositionAction as C;
+        self.note_recent_action(action);
+        match action {
+            A::NewProject => self.file_request(FileAction::New, cx),
+            A::OpenProject => self.file_request(FileAction::Open, cx),
+            A::SaveProject => self.file_request_with_mode(FileAction::Save, false, cx),
+            A::SaveProjectAs => self.file_request_with_mode(FileAction::Save, true, cx),
+            A::CloseProject => self.request_close_project(),
+            A::NextProject | A::PreviousProject => {
+                let tabs = self.handle.project_tabs();
+                if !tabs.is_empty() {
+                    let current = tabs.iter().position(|p| p.active).unwrap_or(0);
+                    let offset = if action == A::NextProject {
+                        1
+                    } else {
+                        tabs.len() - 1
+                    };
+                    self.change_project(tabs[(current + offset) % tabs.len()].document_id.clone());
+                }
+            }
+            A::Undo | A::Redo => {
+                if self.canvas_gesture.is_some()
+                    || self.canvas_marquee.is_some()
+                    || self.selection_drag.is_some()
+                {
+                    self.message = "Finish or cancel the canvas gesture before Undo or Redo".into();
+                } else if action == A::Redo {
+                    self.redo();
+                } else {
+                    self.undo();
+                }
+            }
+            A::TextTool => self.arm_text_creation(),
+            A::RectangleTool => self.change_draw_tool(Tool::Rectangle),
+            A::CircleTool => self.change_draw_tool(Tool::Circle),
+            A::MeasureTool => self.change_draw_tool(Tool::Measure),
+            A::PenTool => self.change_draw_tool(Tool::Vector),
+            A::LineTool => self.change_draw_tool(Tool::Line),
+            A::EditMenu => self.open_bar_menu(EditorMenu::BarEdit, window, cx),
+            A::ShowMenuBar => self.open_bar_menu(EditorMenu::BarFile, window, cx),
+            A::ConnectDevice => self.open_devices(window, cx),
+            A::MoveHead => self.toggle_jog_panel(),
+            A::HomeDevice => self.begin_head_action(HeadAction::Home, cx),
+            A::MarkArea => self.open_mark_area(cx),
+            A::MaterialTest => self.open_material_test(true, window, cx),
+            A::Preview => self.start_preview(cx),
+            A::Framing => self.open_framing(),
+            A::Process => self.start_process(cx),
+            A::CommandPalette => self.open_palette(false, window, cx),
+            A::QuickOpen => self.open_palette(true, window, cx),
+            A::ShortcutCheatSheet => self.cheat_sheet_open = !self.cheat_sheet_open,
+            A::EditShortcuts => {
+                self.cheat_sheet_open = false;
+                self.open_shortcuts(window, cx);
+            }
+            A::ZoomIn | A::ZoomOut | A::FitView => {
+                if let Some(reason) = self.fit_view_blocker() {
+                    self.message = reason.into();
+                    return false;
+                }
+                match action {
+                    A::ZoomIn => self.zoom = (self.zoom + 10).min(400),
+                    A::ZoomOut => self.zoom = self.zoom.saturating_sub(10).max(25),
+                    _ => return self.fit_view(),
+                }
+            }
+            A::CopySettings => {
+                self.processing_clipboard_command(processing_clipboard_ui::Command::Copy)
+            }
+            A::PasteSettings => {
+                self.processing_clipboard_command(processing_clipboard_ui::Command::Paste)
+            }
+            A::Copy | A::Cut | A::Paste => self.clipboard_command(
+                match action {
+                    A::Copy => clipboard_ui::Command::Copy,
+                    A::Cut => clipboard_ui::Command::Cut,
+                    _ => clipboard_ui::Command::Paste,
+                },
+                lasercraft::clipboard::PastePlacement::Ordinary,
+                window,
+                cx,
+            ),
+            A::FlipHorizontal => self.flip_selected(lasercraft::flip::FlipAxis::Horizontal),
+            A::FlipVertical => self.flip_selected(lasercraft::flip::FlipAxis::Vertical),
+            A::SelectAll => self.composition_action(C::SelectAll),
+            A::Duplicate => self.composition_action(C::Duplicate),
+            A::Delete => self.composition_action(C::Delete),
+            A::Group => self.composition_action(C::Group),
+            A::Ungroup => self.composition_action(C::Ungroup),
+            A::CombineUnion => self.combine_selected(BooleanOperation::Union),
+            A::CombineSubtract => self.combine_selected(BooleanOperation::Subtract),
+            A::CombineIntersect => self.combine_selected(BooleanOperation::Intersect),
+            A::CombineExclude => self.combine_selected(BooleanOperation::Exclude),
+            A::CombineRemoveOverlap => self.combine_selected(BooleanOperation::RemoveOverlap),
+            A::ToggleLocked => self.object_state_action("toggle-locked"),
+            A::ToggleHidden => self.object_state_action("toggle-hidden"),
+            A::SnapObjects => self.toggle_snapping(cx),
+            A::ObjectsPanel | A::PropertiesPanel => {
+                let panel = if action == A::ObjectsPanel {
+                    Panel::Objects
+                } else {
+                    Panel::Properties
+                };
+                if panel == Panel::Objects && self.panels.is_open(panel) {
+                    self.tree_close(window, cx);
+                }
+                self.set_panel_open(panel, !self.panels.is_open(panel), cx);
+            }
+            A::SwapPanels => {
+                let mut layout = self.panels.clone();
+                layout.swapped = !layout.swapped;
+                self.set_panel_layout(layout, cx);
+            }
+            A::ResetLayout => self.set_panel_layout(Default::default(), cx),
+            A::AlignLeft
+            | A::AlignHorizontalCenter
+            | A::AlignRight
+            | A::AlignTop
+            | A::AlignVerticalCenter
+            | A::AlignBottom
+            | A::AlignCenter
+            | A::DistributeHorizontally
+            | A::DistributeVertically => _ = self.align_action(menu_id(action).unwrap()),
+            _ => {
+                let Some(id) = menu_id(action) else {
+                    return false;
+                };
+                if let Some(reason) = self.action_status(action).disabled {
+                    self.message = reason;
+                    return false;
+                }
+                self.run_menu_command(id, window, cx);
+            }
+        }
+        true
+    }
+
+    /// What the window shows, with every action's status, for attached
+    /// CLI and MCP sessions (`ui_state`, `list_actions`).
+    pub(super) fn ui_state_json(&self, window: &Window, cx: &App) -> serde_json::Value {
+        let menus = self.menu_enabled();
+        let actions: Vec<_> = Action::ALL
+            .iter()
+            .map(|action| {
+                let status = self.action_status_with(*action, &menus);
+                json!({
+                    "id": action.name(),
+                    "label": action.label(),
+                    "category": action.category(),
+                    "context": action.context(),
+                    "enabled": status.disabled.is_none(),
+                    "disabled": status.disabled,
+                    "checked": status.checked,
+                    "keys": self.keymap.keys(*action),
+                    "person_only": action.person_only(),
+                })
+            })
+            .collect();
+        let focus = if self.palette.is_some() {
+            "palette"
+        } else if self.editor_menu.is_some() {
+            "menu"
+        } else if self.editor_input_focused(window, cx) {
+            "field"
+        } else if self
+            .drawing_focus
+            .as_ref()
+            .is_some_and(|focus| focus.is_focused(window))
+        {
+            "canvas"
+        } else {
+            "editor"
+        };
+        let open: Vec<&str> = [
+            (self.palette.is_some(), "command_palette"),
+            (self.cheat_sheet_open, "shortcut_cheat_sheet"),
+            (self.shortcuts_panel.is_some(), "keyboard_shortcuts"),
+            (self.editor_menu.is_some(), "menu"),
+            (self.panels.is_open(Panel::Objects), "objects"),
+            (self.jog_open, "move_head"),
+            (self.templates_open, "templates"),
+            (self.material_test.is_some(), "material_test"),
+            (self.generator.is_some(), "generator"),
+            (self.nesting.is_some(), "nesting"),
+            (self.recipe_form.is_some(), "recipe_form"),
+            (self.trace_dialog.is_some(), "trace_image"),
+            (self.crop_dialog.is_some(), "crop_image"),
+            (self.rename.is_some(), "rename_project"),
+            (self.device_connection.dialog.is_some(), "device"),
+            (self.sheets.dialog.is_some(), "sheet"),
+            (self.text_creation.active, "text_draft"),
+            (self.material.open, "material_library"),
+        ]
+        .into_iter()
+        .filter_map(|(open, name)| open.then_some(name))
+        .collect();
+        json!({
+            "scene": format!("{:?}", self.scene).to_lowercase(),
+            "tool": format!("{:?}", self.drawing.tool).to_lowercase(),
+            "zoom_percent": self.zoom,
+            "pan": [self.pan_x, self.pan_y],
+            "focus": focus,
+            "open": open,
+            "menu": self.editor_menu.map(|menu| format!("{menu:?}")),
+            "selected_objects": self.selection.observed.targets.len(),
+            "message": self.message,
+            "last_action": self.last_ui_action,
+            "actions": actions,
+        })
+    }
+
+    /// Publishes what the window shows when it changed, and runs actions
+    /// attached sessions queued. Called each frame; never waits for the
+    /// session lock, retrying shortly when it is busy.
+    pub(super) fn publish_ui_state(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.handle.has_ui_requests() {
+            cx.defer_in(window, |this, window, cx| this.run_ui_requests(window, cx));
+        }
+        let state = self.ui_state_json(window, cx);
+        if state == self.published_ui_state {
+            return;
+        }
+        if self.handle.publish_ui_state(state.clone()) {
+            self.published_ui_state = state;
+        } else {
+            cx.spawn(async move |view, cx| {
+                cx.background_executor()
+                    .timer(std::time::Duration::from_millis(50))
+                    .await;
+                _ = view.update(cx, |_, cx| cx.notify());
+            })
+            .detach();
+        }
+    }
+
+    /// Runs the actions attached sessions queued, oldest first.
+    pub(super) fn run_ui_requests(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for (request, action) in self.handle.take_ui_requests() {
+            let refused = self.action_status(action).disabled;
+            let ok = refused.is_none() && self.perform_action(action, window, cx);
+            self.last_ui_action = json!({
+                "request": request,
+                "action": action,
+                "ok": ok,
+                "message": refused.unwrap_or_else(|| self.message.to_string()),
+            });
+        }
+        cx.notify();
+    }
+
+    fn note_recent_action(&mut self, action: Action) {
+        if matches!(action, Action::CommandPalette | Action::QuickOpen) {
+            return;
+        }
+        self.recent_actions.retain(|recent| *recent != action);
+        self.recent_actions.insert(0, action);
+        self.recent_actions.truncate(8);
+    }
+
+    /// An action's current first chord, such as `Ctrl+D`.
+    pub(super) fn action_chord(&self, action: Action) -> String {
+        self.keymap
+            .keys(action)
+            .first()
+            .map(Chord::label)
+            .unwrap_or_default()
+    }
+
+    /// A menu entry's current shortcut, such as `Ctrl+D`.
+    pub(super) fn shortcut_label(&self, entry: &str) -> String {
+        menu_action(entry)
+            .or_else(|| Action::from_name(entry).filter(|_| entry.contains('.')))
+            .map(|action| self.action_chord(action))
+            .unwrap_or_default()
+    }
+
+    /// The cheat sheet: every action with a shortcut, grouped by category.
+    pub(super) fn cheat_sheet_overlay(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut columns = div().flex().flex_wrap().gap(px(18.)).max_w(px(980.));
+        for category in Category::ALL {
+            let rows: Vec<_> = Action::ALL
+                .iter()
+                .filter(|action| action.category() == *category)
+                .filter_map(|action| {
+                    let keys = self.keymap.keys(*action);
+                    (!keys.is_empty()).then(|| {
+                        (
+                            action.label(),
+                            keys.iter().map(Chord::label).collect::<Vec<_>>().join(", "),
+                        )
+                    })
+                })
+                .collect();
+            if rows.is_empty() {
+                continue;
+            }
+            let mut column = div().w(px(300.)).flex().flex_col().gap(px(2.)).child(
+                div()
+                    .text_size(px(11.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(palette().text_muted))
+                    .pb(px(2.))
+                    .child(category.label().to_uppercase()),
+            );
+            for (label, keys) in rows {
+                column = column.child(
+                    div()
+                        .flex()
+                        .justify_between()
+                        .gap(px(8.))
+                        .child(div().child(label))
+                        .child(
+                            div()
+                                .px(px(5.))
+                                .rounded(px(3.))
+                                .bg(rgb(palette().raised))
+                                .text_size(px(11.))
+                                .child(keys),
+                        ),
+                );
+            }
+            columns = columns.child(column);
+        }
+        div()
+            .absolute()
+            .inset_0()
+            .bg(rgba(0x11182755))
+            .flex()
+            .items_center()
+            .justify_center()
+            .occlude()
+            .id("cheat-sheet-backdrop")
+            .debug_selector(|| "cheat-sheet".into())
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.cheat_sheet_open = false;
+                cx.notify();
+            }))
+            .child(
+                div()
+                    .id("cheat-sheet-panel")
+                    .p(px(20.))
+                    .bg(rgb(palette().panel))
+                    .rounded(px(10.))
+                    .text_size(px(12.))
+                    .max_h(px(640.))
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .gap(px(12.))
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .child(
+                        div()
+                            .flex()
+                            .justify_between()
+                            .child(div().text_size(px(15.)).child("Keyboard shortcuts"))
+                            .child(div().text_color(rgb(palette().text_muted)).child(format!(
+                                "{} all commands · {} to change keys · Esc closes",
+                                self.action_chord(Action::CommandPalette),
+                                self.action_chord(Action::EditShortcuts),
+                            ))),
+                    )
+                    .child(columns),
+            )
+    }
+}

@@ -1,0 +1,897 @@
+{
+  "schema": "lasercraft.simulator.automatic-distance-fixtures.v1",
+  "classification": "modelled",
+  "scope": "Independent normative simulator wire cases; not vendor packets, physical units or full WR07 acceptance",
+  "source_receipt": {
+    "path": "docs/verification/workflow-reset/wr07/automatic-distance-source/probe.json",
+    "sha256": "2af2f9f4c00f1a421cc65ea39817a676914b46f8e0b2dd426a59c5c7772944f8"
+  },
+  "wire_schema": "lasercraft.simulator.automatic-distance.v1",
+  "route": "/simulator/automatic-distance/v1",
+  "representation": {
+    "framing": "Existing instruction binary envelope, independently decoded; these JSON objects define body semantics, not canonical whitespace/key order. UTF-8 body lengths remain byte-based.",
+    "strictness": "All displayed object key sets exact, including nested objects. Finite numbers only; booleans are not numeric. Nonempty attempt ID max128 UTF-8 bytes, numeric transaction ID positive integer within shared supported range. Fixture timestamp is illustrative; never a correlation key.",
+    "coordinates": "Model bed millimetres, x/y0..300 inclusive; physical datum unknown.",
+    "errors": "Probe error supports numeric integers0,4,6,7,8 only; unknown representation/value refused as local unqualified model input. Transport response code is separate from probe error."
+  },
+  "deadlines": {
+    "probe_ms": 15000,
+    "other_stage_ms": 8000,
+    "classification": "Probe timeout source-derived; other deadlines local policy; no automatic retries.",
+    "traffic": "Maximum1024 unrelated events per rolling60s; bounded payloads use existing instruction limits. Recognized events cannot acknowledge. Unknown event stream cannot extend absolute request deadline."
+  },
+  "success_exchanges": [
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/simulator/automatic-distance/v1",
+        "params": {
+          "action": "inspect"
+        },
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01"
+        },
+        "timestamp": 1800000000101,
+        "transactionId": 101
+      },
+      "response": {
+        "type": "response",
+        "url": "/simulator/automatic-distance/v1",
+        "transactionId": 101,
+        "code": 0,
+        "message": "",
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "action": "inspect",
+          "result": {
+            "guards": {
+              "idle": true,
+              "homed": true,
+              "usb_key": true,
+              "gap_allowed": true,
+              "support_allowed": true,
+              "head_compatible": true
+            },
+            "head": {
+              "driving": 3,
+              "power_w": 20,
+              "mode": "laser_plane"
+            },
+            "position_mm": {
+              "x": 100.0,
+              "y": 80.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/simulator/automatic-distance/v1",
+        "params": {
+          "action": "attitude"
+        },
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01"
+        },
+        "timestamp": 1800000000102,
+        "transactionId": 102
+      },
+      "response": {
+        "type": "response",
+        "url": "/simulator/automatic-distance/v1",
+        "transactionId": 102,
+        "code": 0,
+        "message": "",
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "action": "attitude",
+          "result": {
+            "attitude_state": 0
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/simulator/automatic-distance/v1",
+        "params": {
+          "action": "touch_move"
+        },
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "target_mm": {
+            "x": 83.5,
+            "y": 80.0
+          },
+          "wait_time_ms": 2000,
+          "feed_mm_min": 8400
+        },
+        "timestamp": 1800000000103,
+        "transactionId": 103
+      },
+      "response": {
+        "type": "response",
+        "url": "/simulator/automatic-distance/v1",
+        "transactionId": 103,
+        "code": 0,
+        "message": "",
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "action": "touch_move",
+          "result": {
+            "position_mm": {
+              "x": 83.5,
+              "y": 80.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/simulator/automatic-distance/v1",
+        "params": {
+          "action": "probe"
+        },
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01"
+        },
+        "timestamp": 1800000000104,
+        "transactionId": 104
+      },
+      "response": {
+        "type": "response",
+        "url": "/simulator/automatic-distance/v1",
+        "transactionId": 104,
+        "code": 0,
+        "message": "",
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "action": "probe",
+          "result": {
+            "value": 168.3,
+            "error": 0
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/simulator/automatic-distance/v1",
+        "params": {
+          "action": "return_absolute"
+        },
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "target_mm": {
+            "x": 100.0,
+            "y": 80.0
+          },
+          "wait_time_ms": 1000,
+          "feed_mm_min": 8400
+        },
+        "timestamp": 1800000000105,
+        "transactionId": 105
+      },
+      "response": {
+        "type": "response",
+        "url": "/simulator/automatic-distance/v1",
+        "transactionId": 105,
+        "code": 0,
+        "message": "",
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "action": "return_absolute",
+          "result": {
+            "position_mm": {
+              "x": 100.0,
+              "y": 80.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/simulator/automatic-distance/v1",
+        "params": {
+          "action": "status"
+        },
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01"
+        },
+        "timestamp": 1800000000106,
+        "transactionId": 106
+      },
+      "response": {
+        "type": "response",
+        "url": "/simulator/automatic-distance/v1",
+        "transactionId": 106,
+        "code": 0,
+        "message": "",
+        "data": {
+          "schema": "lasercraft.simulator.automatic-distance.v1",
+          "attempt_id": "fixture-auto-01",
+          "action": "status",
+          "result": {
+            "status": "idle"
+          }
+        }
+      }
+    }
+  ],
+  "success_commit": {
+    "distance_mm": 10.0,
+    "when": "After correlated return response and fresh source/preparation/owner check, before final status housekeeping.",
+    "provenance": "SimulatorAutomatic, bound to attempt and original document/preparation revision; no physical placement authority.",
+    "status_failure": "After commit, status timeout retires owner and invalidates automatic reuse; do not claim return failed or silently roll back a newer manual edit."
+  },
+  "recovery_request_data": {
+    "schema": "lasercraft.simulator.automatic-distance.v1",
+    "attempt_id": "fixture-auto-01",
+    "delta_mm": {
+      "x": 16.5,
+      "y": 0.0
+    },
+    "wait_time_ms": 300,
+    "feed_mm_min": 8400
+  },
+  "recovery_response_result": {
+    "position_mm": {
+      "x": 100.0,
+      "y": 80.0
+    }
+  },
+  "case_composition": "Each case starts fresh with prior accepted Distance12 and identical initial state. Apply mutation to success sequence; expected_requests is exact outgoing action order. recover_relative uses the provided data and ordinary correlated response wrapper with next unused transaction ID. status then uses next ID. A stage fault substitutes its response, never modifies earlier exchanges. Stop at terminal failure; no hidden restore/cancel/disconnect request (socket retirement is local).",
+  "refusal_response": "Same response wrapper, code409,message=model_refusal,data with exact schema/attempt_id/action and result:null. No movement/probe side effect promised on refusal; client conservatively retires after movement stage admission.",
+  "correlation_mutations": {
+    "transaction_id": 999,
+    "schema": "wrong.schema",
+    "action": "inspect",
+    "route": "/wrong",
+    "type_event": "event",
+    "attempt_id": "old-attempt",
+    "duplicate_old_response": "Replay the exact inspect response transaction101 while awaiting touch_move103."
+  },
+  "owner_policy": "retain only after clean known protocol outcome; retire closes retained owner for ambiguous/invalid outcomes, clears attempt authority, and refuses late results. Retry is a new user request with fresh ID/current guards, never an automatic resend. No vendor cancellation or unconditional restore is specified.",
+  "cases": [
+    {
+      "id": "AD01-success",
+      "mutation": {},
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "return_absolute",
+        "status"
+      ],
+      "publication": "commit_10",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD02-attitude1",
+      "mutation": {
+        "attitude_state": 1
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "status"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD03-attitude2",
+      "mutation": {
+        "attitude_state": 2
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "status"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD04-error4",
+      "mutation": {
+        "probe_error": 4
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "recover_relative",
+        "status"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": "Awaited recovery response is model ownership policy; source caller requests recovery without awaiting."
+    },
+    {
+      "id": "AD05-error7",
+      "mutation": {
+        "probe_error": 7
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "recover_relative",
+        "status"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": "Awaited recovery response is model ownership policy; source caller requests recovery without awaiting."
+    },
+    {
+      "id": "AD06-error6",
+      "mutation": {
+        "probe_error": 6
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "source-derived-with-model-wire",
+      "note": "Source has no inverse recovery; conservative retirement is local policy."
+    },
+    {
+      "id": "AD07-probe-timeout",
+      "mutation": {
+        "stage": "probe",
+        "fault": "no_reply_15000ms"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "local-policy",
+      "note": ""
+    },
+    {
+      "id": "AD08-nan-string",
+      "mutation": {
+        "probe_value": "NaN"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "local-policy",
+      "note": "String is invalid model JSON numeric field; source primitive NaN acceptance is separate."
+    },
+    {
+      "id": "AD09-infinity-null",
+      "mutation": {
+        "probe_value": null
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "local-policy",
+      "note": "Null is invalid; bare Infinity/NaN tokens also invalid JSON. No nonfinite value can enter production correction."
+    },
+    {
+      "id": "AD10-minus-one",
+      "mutation": {
+        "probe_value": 58.3
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "return_absolute",
+        "status"
+      ],
+      "publication": "commit_0",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD11-below-minus-one",
+      "mutation": {
+        "probe_value": 57.3
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "recover_relative",
+        "status"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD12-above33",
+      "mutation": {
+        "probe_value": 408.3
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "return_absolute",
+        "status"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Finite source result34 returns successfully; local field policy refuses publication, preserves old value; no clamp33."
+    },
+    {
+      "id": "AD13-error8",
+      "mutation": {
+        "probe_error": 8
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "return_absolute",
+        "status"
+      ],
+      "publication": "commit_10",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD14-return-refusal",
+      "mutation": {
+        "stage": "return_absolute",
+        "fault": "refusal"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "return_absolute"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "source-derived-with-model-wire",
+      "note": "No Distance commit, no automatic retry/recovery; conservative owner retirement."
+    },
+    {
+      "id": "AD15-recovery-timeout",
+      "mutation": {
+        "probe_error": 4,
+        "stage": "recover_relative",
+        "fault": "no_reply_8000ms"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "recover_relative"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "local-policy",
+      "note": ""
+    },
+    {
+      "id": "AD16-max33",
+      "mutation": {
+        "probe_value": 398.3
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "return_absolute",
+        "status"
+      ],
+      "publication": "commit_33",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD17-zero",
+      "mutation": {
+        "probe_value": 68.3
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe",
+        "return_absolute",
+        "status"
+      ],
+      "publication": "commit_0",
+      "owner": "retain",
+      "classification": "source-derived-with-model-wire",
+      "note": ""
+    },
+    {
+      "id": "AD-guard-idle",
+      "mutation": {
+        "guard": "idle",
+        "value": false
+      },
+      "expected_requests": [
+        "inspect"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Model guard rejection before any movement/probe; exact vendor predicate mapping unqualified."
+    },
+    {
+      "id": "AD-guard-homed",
+      "mutation": {
+        "guard": "homed",
+        "value": false
+      },
+      "expected_requests": [
+        "inspect"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Model guard rejection before any movement/probe; exact vendor predicate mapping unqualified."
+    },
+    {
+      "id": "AD-guard-usb_key",
+      "mutation": {
+        "guard": "usb_key",
+        "value": false
+      },
+      "expected_requests": [
+        "inspect"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Model guard rejection before any movement/probe; exact vendor predicate mapping unqualified."
+    },
+    {
+      "id": "AD-guard-gap_allowed",
+      "mutation": {
+        "guard": "gap_allowed",
+        "value": false
+      },
+      "expected_requests": [
+        "inspect"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Model guard rejection before any movement/probe; exact vendor predicate mapping unqualified."
+    },
+    {
+      "id": "AD-guard-support_allowed",
+      "mutation": {
+        "guard": "support_allowed",
+        "value": false
+      },
+      "expected_requests": [
+        "inspect"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Model guard rejection before any movement/probe; exact vendor predicate mapping unqualified."
+    },
+    {
+      "id": "AD-guard-head_compatible",
+      "mutation": {
+        "guard": "head_compatible",
+        "value": false
+      },
+      "expected_requests": [
+        "inspect"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Model guard rejection before any movement/probe; exact vendor predicate mapping unqualified."
+    },
+    {
+      "id": "AD-correlation-transaction_id",
+      "mutation": {
+        "stage": "touch_move",
+        "correlation": "transaction_id"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": "Mutate response using correlation_mutations; never send probe. Event cannot acknowledge and counts against bounded traffic/deadline."
+    },
+    {
+      "id": "AD-correlation-schema",
+      "mutation": {
+        "stage": "touch_move",
+        "correlation": "schema"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": "Mutate response using correlation_mutations; never send probe. Event cannot acknowledge and counts against bounded traffic/deadline."
+    },
+    {
+      "id": "AD-correlation-action",
+      "mutation": {
+        "stage": "touch_move",
+        "correlation": "action"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": "Mutate response using correlation_mutations; never send probe. Event cannot acknowledge and counts against bounded traffic/deadline."
+    },
+    {
+      "id": "AD-correlation-route",
+      "mutation": {
+        "stage": "touch_move",
+        "correlation": "route"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": "Mutate response using correlation_mutations; never send probe. Event cannot acknowledge and counts against bounded traffic/deadline."
+    },
+    {
+      "id": "AD-correlation-type_event",
+      "mutation": {
+        "stage": "touch_move",
+        "correlation": "type_event"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": "Mutate response using correlation_mutations; never send probe. Event cannot acknowledge and counts against bounded traffic/deadline."
+    },
+    {
+      "id": "AD-correlation-attempt_id",
+      "mutation": {
+        "stage": "touch_move",
+        "correlation": "attempt_id"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": "Mutate response using correlation_mutations; never send probe. Event cannot acknowledge and counts against bounded traffic/deadline."
+    },
+    {
+      "id": "AD-correlation-duplicate_old_response",
+      "mutation": {
+        "stage": "touch_move",
+        "correlation": "duplicate_old_response"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": "Mutate response using correlation_mutations; never send probe. Event cannot acknowledge and counts against bounded traffic/deadline."
+    },
+    {
+      "id": "AD-refusal-inspect",
+      "mutation": {
+        "stage": "inspect",
+        "fault": "refusal"
+      },
+      "expected_requests": [
+        "inspect"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "model-correlation",
+      "note": ""
+    },
+    {
+      "id": "AD-refusal-attitude",
+      "mutation": {
+        "stage": "attitude",
+        "fault": "refusal"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude"
+      ],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "model-correlation",
+      "note": ""
+    },
+    {
+      "id": "AD-refusal-touch_move",
+      "mutation": {
+        "stage": "touch_move",
+        "fault": "refusal"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": ""
+    },
+    {
+      "id": "AD-refusal-probe",
+      "mutation": {
+        "stage": "probe",
+        "fault": "refusal"
+      },
+      "expected_requests": [
+        "inspect",
+        "attitude",
+        "touch_move",
+        "probe"
+      ],
+      "publication": "unchanged",
+      "owner": "retire",
+      "classification": "model-correlation",
+      "note": ""
+    },
+    {
+      "id": "AD-admission-no_capability",
+      "mutation": {
+        "admission": "no_capability"
+      },
+      "expected_requests": [],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Zero writes; retain means do not disturb any preexisting owner/operation."
+    },
+    {
+      "id": "AD-admission-pin_mismatch",
+      "mutation": {
+        "admission": "pin_mismatch"
+      },
+      "expected_requests": [],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Zero writes; retain means do not disturb any preexisting owner/operation."
+    },
+    {
+      "id": "AD-admission-stale_document",
+      "mutation": {
+        "admission": "stale_document"
+      },
+      "expected_requests": [],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Zero writes; retain means do not disturb any preexisting owner/operation."
+    },
+    {
+      "id": "AD-admission-stale_preparation",
+      "mutation": {
+        "admission": "stale_preparation"
+      },
+      "expected_requests": [],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Zero writes; retain means do not disturb any preexisting owner/operation."
+    },
+    {
+      "id": "AD-admission-stale_epoch",
+      "mutation": {
+        "admission": "stale_epoch"
+      },
+      "expected_requests": [],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Zero writes; retain means do not disturb any preexisting owner/operation."
+    },
+    {
+      "id": "AD-admission-busy_owner",
+      "mutation": {
+        "admission": "busy_owner"
+      },
+      "expected_requests": [],
+      "publication": "unchanged",
+      "owner": "retain",
+      "classification": "local-policy",
+      "note": "Zero writes; retain means do not disturb any preexisting owner/operation."
+    }
+  ],
+  "limits": [
+    "Source primitive NaN/Infinity behavior is recorded separately; finite JSON negative fixtures are deliberate parser refusals.",
+    "Model success does not qualify physical measurement accuracy/datum, native suffix/unit presentation or complete entry guard mapping.",
+    "All marking shapes and remaining full application scope remain required."
+  ]
+}

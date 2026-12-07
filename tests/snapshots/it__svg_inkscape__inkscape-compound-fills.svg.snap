@@ -1,0 +1,10 @@
+---
+source: tests/svg_inkscape.rs
+expression: summary(file)
+---
+group "-"
+  group "Engrave"
+    outline "Letter O" [100.50, 132.50, 40.00, 40.00]
+    outline "washer" [150.50, 142.50, 30.00, 30.00]
+    curve_path "dot" [185.50, 127.50, 10.00, 10.00]
+    path "wedge" [185.50, 158.50, 14.00, 13.50]

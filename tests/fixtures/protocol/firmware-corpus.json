@@ -1,0 +1,1000 @@
+{
+  "schema": "lasercraft.simulator.firmware-contract.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "extensions_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_member": "M1Ultra/index.js",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "shared_member": "ext-runtime/16a7d4c988a3/xcs-ext-base.js",
+    "shared_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+    "pins": [
+      {
+        "name": "shared upgrade status enum",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 126488,
+        "end_byte": 127356,
+        "sha256": "cc1d99937e7dbdde5911b4d5a2302af28aa1dcc4f2fa891eabbcde46aff16681"
+      },
+      {
+        "name": "M1 imports shared Firmware",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 24923,
+        "end_byte": 24957,
+        "sha256": "387be0016b85793660df06164fddb17645d5428182cebe5efe9745f9c6a2dae1"
+      },
+      {
+        "name": "shared Firmware export binding",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 10292140,
+        "end_byte": 10292155,
+        "sha256": "a3b881d70538b01b2badf7ab20c2103abd1b3b0bc39ebddf7404d8389712d654"
+      },
+      {
+        "name": "M1 owns updater instance",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 559483,
+        "end_byte": 559509,
+        "sha256": "993261c53593fb849e0d26646d0992dd400d7711979171073166c702bf303afc"
+      },
+      {
+        "name": "M1 firmware content and V1 V2 bindings",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 504841,
+        "end_byte": 505105,
+        "sha256": "ae56edfe58d5b2345d8e8a6578701faa01676e944a8d78d857a2f38ac5574a6f"
+      },
+      {
+        "name": "M1 V2 descriptor factory binding",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 186089,
+        "end_byte": 196024,
+        "sha256": "5a06e598ae5ea86ca6a68aa37b24c865240bb810127ac16a109cb2eeff9d026e"
+      },
+      {
+        "name": "M1 download admission decorator",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 154605,
+        "end_byte": 154773,
+        "sha256": "0f073e00dd38f469ddff47f80e75ae38ca27cbf4eec66f864a93233d937d34aa"
+      },
+      {
+        "name": "M1 protocol versions",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 506186,
+        "end_byte": 506527,
+        "sha256": "43050dba697b50237dbeb0fa86c5a5b8f8c22e71e2bb2f29686b6bb155bc7583"
+      },
+      {
+        "name": "M1 updater overrides",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 510204,
+        "end_byte": 510495,
+        "sha256": "d262fecd979c0012a99bf7f364971821cc4390fe107782698178a3400bda3651"
+      },
+      {
+        "name": "M1 updater download decoration",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 510496,
+        "end_byte": 510552,
+        "sha256": "7bc27998afde9cb6f75e30f97aa1d965b1aa90c8b96edc1b283034e92bd6e1e3"
+      },
+      {
+        "name": "shared updater defaults",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4557337,
+        "end_byte": 4557670,
+        "sha256": "4e68e1f1915e5a101c1f4abbd380f9cf23a793140285cbdf8d52c361fa767e5a"
+      },
+      {
+        "name": "download checked packages and MD5",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4569627,
+        "end_byte": 4570227,
+        "sha256": "506b2ad110b282017cc315bfecc052c2d6d417c1755e2fe1e1c531b91e4998eb"
+      },
+      {
+        "name": "main accessory dispatch and final flag",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4570227,
+        "end_byte": 4571125,
+        "sha256": "b39f973fc9020535d475577ee5efa600ed1057dc893cf4fb9b41b57bb918b167"
+      },
+      {
+        "name": "main upload and notification error branches",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4571192,
+        "end_byte": 4572001,
+        "sha256": "28a6bbac915efc28b57b64685abc33478231f0dc6830a9b425548180fe6b5ab2"
+      },
+      {
+        "name": "upgrade status polling predicate",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4572001,
+        "end_byte": 4572566,
+        "sha256": "3a3896b560d14791a739e3669a151bd69cfc0323c6c35239b592254afc33d60a"
+      },
+      {
+        "name": "all firmware version projection",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4572566,
+        "end_byte": 4572841,
+        "sha256": "8f3d73706cb1ba322e7d4ba4caf1dd14123db2e152fc6747ed83531a9200c6d7"
+      },
+      {
+        "name": "final version retry result",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4568203,
+        "end_byte": 4569627,
+        "sha256": "ca1d41198f375ed6299ec8baf0f0903e171fca6694acf2ced6329cbb85c1410e"
+      },
+      {
+        "name": "no upload progress watchdog",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4573077,
+        "end_byte": 4573344,
+        "sha256": "4b238b91c6943f1cd6329774adf72988fce3fca2e6a742d948dc1a83252c6eed"
+      },
+      {
+        "name": "protocol reconnect and payload",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4573397,
+        "end_byte": 4575316,
+        "sha256": "6d2afc989842b47ee109d36767ab5bfceca75c896e6d9c86f4f4af6675145ce1"
+      },
+      {
+        "name": "numeric version comparison",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4538076,
+        "end_byte": 4538309,
+        "sha256": "aaf2ae8c0b6eae579b04ca0a1752b47e8b571de7252d384baaffb6a2d3e9e2e5"
+      },
+      {
+        "name": "first three plus final version components",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4538672,
+        "end_byte": 4538908,
+        "sha256": "d590d712cdb0584226eeff2eafa4710783c4ea48d0a38f74c385fc31ce9414a0"
+      },
+      {
+        "name": "requested content version map",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 4538909,
+        "end_byte": 4539400,
+        "sha256": "4e817dfddc79899db8f89673d7de4ba7c280590a5862cbccdd2195a264c0c69e"
+      },
+      {
+        "name": "updateFirmwareHandshake descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 192279,
+        "end_byte": 192470,
+        "sha256": "e7c908b7379e5ae2db617009a0a7c5b4b33261d6d2c6d42d11427f8ccf8ae75b"
+      },
+      {
+        "name": "updateFirmware descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 192473,
+        "end_byte": 192581,
+        "sha256": "0780f22becca4ed9482f23c2843339b08191907a5d820591d47a54a0e1301b3c"
+      },
+      {
+        "name": "notifyFirmwareUpgrade descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 192584,
+        "end_byte": 192776,
+        "sha256": "475a4cd02e40ca8033d2b88dc8620d6139c09378747764012d0cca42406bd474"
+      },
+      {
+        "name": "getDeviceStatus descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 189740,
+        "end_byte": 189848,
+        "sha256": "71b6868cce223a5d79666d8419bc43fd24a72c31e358ce7e8d0592acfc836d15"
+      },
+      {
+        "name": "fileUploadRequest descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 195811,
+        "end_byte": 195878,
+        "sha256": "729bde3d9b01a7bccf72f4eb9cdc3281d087b49b417890ddb14584499483ec40"
+      },
+      {
+        "name": "version descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 188158,
+        "end_byte": 188661,
+        "sha256": "6e68271dfdc0ecc6fabcfe9575053a1da23cfd40e76fbee7f617770c51278b8a"
+      },
+      {
+        "name": "machineInfo main content and children",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 1683127,
+        "end_byte": 1683401,
+        "sha256": "791ce22a68bd3105dc1280815f235bbd0cd0b34777725bce6aa31dede1b6f9a5"
+      },
+      {
+        "name": "M1 deviceInfo firmware projection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 186171,
+        "end_byte": 186708,
+        "sha256": "9ed3a447bbf293c5a8d5f888d361cfa39a72719df1e84600d362f811954d35ed"
+      },
+      {
+        "name": "plain argument helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "instruction or file dispatch",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "transport result projection",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      },
+      {
+        "name": "file transfer argument projection",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 629718,
+        "end_byte": 630810,
+        "sha256": "6eefa1a063cd369e9fc0ab12497c5ae4c93ab54443af4aaf69487e302c531561"
+      },
+      {
+        "name": "file upload negotiation and digest",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 624165,
+        "end_byte": 624848,
+        "sha256": "7260a628db65945f647a4f46af1f1ef7c6e323c8ae4fb2771229562e55e2bce2"
+      },
+      {
+        "name": "digest numeric enum",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 600339,
+        "end_byte": 600472,
+        "sha256": "18b5930ba34e9740383b2018a36df5196326b598e354e6134ba5b39df3f0bce3"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "original upgrade status token",
+      "actual": "P_UPGRADE"
+    },
+    {
+      "name": "digest MD5 numeric value",
+      "actual": 1
+    },
+    {
+      "name": "ready descriptor accepted transport projection",
+      "actual": {
+        "result": "ok"
+      }
+    },
+    {
+      "name": "upgrade descriptor accepted transport projection",
+      "actual": {
+        "success": true
+      }
+    },
+    {
+      "name": "exact instruction requests",
+      "actual": [
+        {
+          "method": "PUT",
+          "url": "/v1/device/upgrade-mode",
+          "params": {
+            "mode": "ready"
+          },
+          "data": {
+            "force_upgrade": "1",
+            "machine_type": "MLM"
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/v1/device/upgrade-mode",
+          "params": {
+            "mode": "upgrade"
+          },
+          "data": {
+            "force_upgrade": 1,
+            "action": "burn",
+            "atomm": 1
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/v1/device/upgrade-mode",
+          "params": {
+            "mode": "ready"
+          },
+          "data": {
+            "force_upgrade": "1",
+            "machine_type": "MLM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "descriptor timeouts",
+      "actual": [
+        60000,
+        120000
+      ]
+    },
+    {
+      "name": "failed ready transport rejects before transform",
+      "actual": true
+    },
+    {
+      "name": "firmware transfer is opaque file type2",
+      "actual": {
+        "filename": "package.img",
+        "filetype": 2,
+        "filesize": 29,
+        "channel": 3
+      }
+    },
+    {
+      "name": "firmware upload negotiation",
+      "actual": [
+        {
+          "data": {
+            "filetype": 2,
+            "filename": "package.img",
+            "filesize": 29,
+            "digesttype": 1,
+            "digestdata": "2d7c6f3e94121d024851fc548c06935c",
+            "channel": 3,
+            "packetsize": 1024
+          }
+        }
+      ]
+    },
+    {
+      "name": "negotiated packet minimum",
+      "actual": {
+        "packetSize": 512,
+        "digestdata": "2d7c6f3e94121d024851fc548c06935c"
+      }
+    },
+    {
+      "name": "file ingress descriptor",
+      "actual": {
+        "method": "PUT",
+        "url": "/v1/filetransfer/upload"
+      }
+    },
+    {
+      "name": "burn descriptor parameter not projected into upload request",
+      "actual": false
+    },
+    {
+      "name": "runtime upgrade projection",
+      "actual": "P_UPGRADE"
+    },
+    {
+      "name": "machineInfo main package version",
+      "actual": [
+        {
+          "contentId": "xTool-m1-ultra-firmware",
+          "contentVersion": "40.41.018.2020.01.ht4"
+        }
+      ]
+    },
+    {
+      "name": "machineInfo main fallback",
+      "actual": [
+        {
+          "contentId": "xTool-m1-ultra-firmware",
+          "contentVersion": "40.40.1"
+        }
+      ]
+    },
+    {
+      "name": "missing machineInfo version refuses",
+      "actual": true
+    },
+    {
+      "name": "M1 shared defaults and protocol applicability",
+      "actual": {
+        "multi": true,
+        "firstRead": 4000,
+        "statusTimeout": 300000,
+        "versionTimeout": 300000,
+        "failFast": false,
+        "skipLastDelay": false,
+        "reconnectApplicable": true
+      }
+    },
+    {
+      "name": "normal main caller",
+      "actual": {
+        "calls": [
+          "ready",
+          [
+            "watchdog",
+            120000
+          ],
+          "file",
+          [
+            "progress",
+            0.5
+          ],
+          "progress-reset",
+          "watchdog-cancel",
+          "notify",
+          "status-poll"
+        ],
+        "delays": [
+          4000
+        ],
+        "rejected": false,
+        "caughtUploadError": false
+      }
+    },
+    {
+      "name": "file-throw main caller",
+      "actual": {
+        "calls": [
+          "ready",
+          [
+            "watchdog",
+            120000
+          ],
+          "file",
+          [
+            "progress",
+            0.5
+          ],
+          "progress-reset",
+          "watchdog-cancel",
+          "notify",
+          "status-poll"
+        ],
+        "delays": [
+          4000
+        ],
+        "rejected": false,
+        "caughtUploadError": true
+      }
+    },
+    {
+      "name": "file-timeout main caller",
+      "actual": {
+        "calls": [
+          "ready",
+          [
+            "watchdog",
+            120000
+          ],
+          "file",
+          [
+            "progress",
+            0.5
+          ],
+          "progress-reset",
+          "watchdog-cancel",
+          "notify",
+          "status-poll"
+        ],
+        "delays": [
+          4000
+        ],
+        "rejected": false,
+        "caughtUploadError": true
+      }
+    },
+    {
+      "name": "notify-throw main caller",
+      "actual": {
+        "calls": [
+          "ready",
+          [
+            "watchdog",
+            120000
+          ],
+          "file",
+          [
+            "progress",
+            0.5
+          ],
+          "progress-reset",
+          "watchdog-cancel",
+          "notify",
+          "status-poll"
+        ],
+        "delays": [
+          4000
+        ],
+        "rejected": false,
+        "caughtUploadError": false
+      }
+    },
+    {
+      "name": "notify false stops status polling",
+      "actual": {
+        "calls": [
+          "ready",
+          [
+            "watchdog",
+            120000
+          ],
+          "file",
+          [
+            "progress",
+            0.5
+          ],
+          "progress-reset",
+          "watchdog-cancel",
+          "notify"
+        ],
+        "delays": [],
+        "rejected": false,
+        "caughtUploadError": false
+      }
+    },
+    {
+      "name": "ready refusal stops upload",
+      "actual": {
+        "calls": [
+          "ready"
+        ],
+        "delays": [],
+        "rejected": false,
+        "caughtUploadError": false
+      }
+    },
+    {
+      "name": "ready transport error propagates",
+      "actual": {
+        "calls": [
+          "ready"
+        ],
+        "delays": [],
+        "rejected": true,
+        "caughtUploadError": false
+      }
+    },
+    {
+      "name": "watchdog resets and cancels actual original timer calls",
+      "actual": [
+        [
+          "schedule",
+          1,
+          120000
+        ],
+        [
+          "cancel",
+          1
+        ],
+        [
+          "schedule",
+          2,
+          120000
+        ],
+        [
+          "cancel",
+          2
+        ],
+        [
+          "schedule",
+          3,
+          120000
+        ],
+        [
+          "cancel",
+          3
+        ]
+      ]
+    },
+    {
+      "name": "original watchdog expiration rejects",
+      "actual": true
+    },
+    {
+      "name": "upgrade until idle",
+      "actual": {
+        "results": [
+          {
+            "at": 3000,
+            "value": "P_UPGRADE",
+            "stop": false
+          },
+          {
+            "at": 6000,
+            "value": "P_IDLE",
+            "stop": true
+          }
+        ],
+        "options": {
+          "delay": 3000,
+          "maxTry": 200
+        },
+        "reconnects": 2
+      }
+    },
+    {
+      "name": "any nonupgrade string ends poll",
+      "actual": {
+        "results": [
+          {
+            "at": 0,
+            "value": "P_ERROR",
+            "stop": true
+          }
+        ],
+        "options": {
+          "delay": 3000,
+          "maxTry": 200
+        },
+        "reconnects": 1
+      }
+    },
+    {
+      "name": "status error and exact deadline continue",
+      "actual": {
+        "results": [
+          {
+            "at": 3000,
+            "value": "ERROR",
+            "stop": false
+          },
+          {
+            "at": 300000,
+            "value": "P_UPGRADE",
+            "stop": false
+          },
+          {
+            "at": 300001,
+            "value": "P_UPGRADE",
+            "stop": true
+          }
+        ],
+        "options": {
+          "delay": 3000,
+          "maxTry": 200
+        },
+        "reconnects": 3
+      }
+    },
+    {
+      "name": "lower requested version result",
+      "actual": {
+        "xTool-m1-ultra-firmware": false
+      }
+    },
+    {
+      "name": "equal requested version result",
+      "actual": {
+        "xTool-m1-ultra-firmware": true
+      }
+    },
+    {
+      "name": "higher requested version result",
+      "actual": {
+        "xTool-m1-ultra-firmware": true
+      }
+    },
+    {
+      "name": "empty requested version result",
+      "actual": {
+        "xTool-m1-ultra-firmware": false
+      }
+    },
+    {
+      "name": "missing content version",
+      "actual": {
+        "xTool-m1-ultra-firmware": false
+      }
+    },
+    {
+      "name": "version normalizer drops interior suffix components",
+      "actual": [
+        40,
+        41,
+        18,
+        4
+      ]
+    },
+    {
+      "name": "M1 version retry succeeds second",
+      "actual": {
+        "result": {
+          "xTool-m1-ultra-firmware": true
+        },
+        "tries": 2,
+        "delays": [
+          2000
+        ]
+      }
+    },
+    {
+      "name": "M1 version retry exhausted",
+      "actual": {
+        "result": {
+          "xTool-m1-ultra-firmware": false
+        },
+        "tries": 10,
+        "delays": [
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000
+        ]
+      }
+    },
+    {
+      "name": "M1 version retry empty target map",
+      "actual": {
+        "result": {},
+        "tries": 1,
+        "delays": []
+      }
+    },
+    {
+      "name": "M1 version check dispatches aggregate",
+      "actual": {
+        "xTool-m1-ultra-firmware": true
+      }
+    },
+    {
+      "name": "raw machineInfo through M1 version consumer lower",
+      "actual": {
+        "raw": {
+          "deviceName": "synthetic M1",
+          "deviceCode": "ZH009",
+          "sn": "SYNTHETIC",
+          "ip": {
+            "wlan0-ip": "127.0.0.1"
+          },
+          "firmware": {
+            "package_version": "40.40.99",
+            "version": {
+              "synthetic_module": "1.2.3"
+            },
+            "accessories": {
+              "airassist_app": ""
+            }
+          }
+        },
+        "accessoriesFirmware": [
+          {
+            "contentId": "xTool-m1-ultra-firmware",
+            "contentVersion": "40.40.99",
+            "children": [
+              {
+                "contentId": "synthetic_module",
+                "contentVersion": "1.2.3"
+              }
+            ]
+          }
+        ],
+        "result": {
+          "xTool-m1-ultra-firmware": false
+        }
+      }
+    },
+    {
+      "name": "raw machineInfo through M1 version consumer equal",
+      "actual": {
+        "raw": {
+          "deviceName": "synthetic M1",
+          "deviceCode": "ZH009",
+          "sn": "SYNTHETIC",
+          "ip": {
+            "wlan0-ip": "127.0.0.1"
+          },
+          "firmware": {
+            "package_version": "40.41.018.2020.01.ht4",
+            "version": {
+              "synthetic_module": "1.2.3"
+            },
+            "accessories": {
+              "airassist_app": ""
+            }
+          }
+        },
+        "accessoriesFirmware": [
+          {
+            "contentId": "xTool-m1-ultra-firmware",
+            "contentVersion": "40.41.018.2020.01.ht4",
+            "children": [
+              {
+                "contentId": "synthetic_module",
+                "contentVersion": "1.2.3"
+              }
+            ]
+          }
+        ],
+        "result": {
+          "xTool-m1-ultra-firmware": true
+        }
+      }
+    },
+    {
+      "name": "raw machineInfo through M1 version consumer higher",
+      "actual": {
+        "raw": {
+          "deviceName": "synthetic M1",
+          "deviceCode": "ZH009",
+          "sn": "SYNTHETIC",
+          "ip": {
+            "wlan0-ip": "127.0.0.1"
+          },
+          "firmware": {
+            "package_version": "41.0.0",
+            "version": {
+              "synthetic_module": "1.2.3"
+            },
+            "accessories": {
+              "airassist_app": ""
+            }
+          }
+        },
+        "accessoriesFirmware": [
+          {
+            "contentId": "xTool-m1-ultra-firmware",
+            "contentVersion": "41.0.0",
+            "children": [
+              {
+                "contentId": "synthetic_module",
+                "contentVersion": "1.2.3"
+              }
+            ]
+          }
+        ],
+        "result": {
+          "xTool-m1-ultra-firmware": true
+        }
+      }
+    },
+    {
+      "name": "raw machineInfo through M1 version consumer empty",
+      "actual": {
+        "raw": {
+          "deviceName": "synthetic M1",
+          "deviceCode": "ZH009",
+          "sn": "SYNTHETIC",
+          "ip": {
+            "wlan0-ip": "127.0.0.1"
+          },
+          "firmware": {
+            "package_version": "",
+            "version": {
+              "synthetic_module": "1.2.3"
+            },
+            "accessories": {
+              "airassist_app": ""
+            }
+          }
+        },
+        "accessoriesFirmware": [
+          {
+            "contentId": "xTool-m1-ultra-firmware",
+            "contentVersion": "",
+            "children": [
+              {
+                "contentId": "synthetic_module",
+                "contentVersion": "1.2.3"
+              }
+            ]
+          }
+        ],
+        "result": {
+          "xTool-m1-ultra-firmware": false
+        }
+      }
+    },
+    {
+      "name": "reconnect same protocol",
+      "actual": [
+        "test",
+        {
+          "targetId": "synthetic-target",
+          "connectMethod": "WIFI",
+          "deviceCode": "ZH009",
+          "protocolVersion": "V2",
+          "deviceSnCode": "SYNTHETIC"
+        }
+      ]
+    },
+    {
+      "name": "reconnect changed protocol",
+      "actual": [
+        "test",
+        {
+          "targetId": "changed-target",
+          "connectMethod": "WIFI",
+          "deviceCode": "ZH009",
+          "protocolVersion": "V1",
+          "deviceSnCode": "SYNTHETIC"
+        }
+      ]
+    },
+    {
+      "name": "connected protocol check performs no reconnect",
+      "actual": true
+    },
+    {
+      "name": "checked local package accepted after exact MD5",
+      "actual": {
+        "ids": [
+          "xTool-m1-ultra-firmware"
+        ],
+        "sizes": [
+          29
+        ],
+        "progresses": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "checked local package MD5 mismatch rejects",
+      "actual": true
+    },
+    {
+      "name": "M1 upload dispatch result",
+      "actual": true
+    },
+    {
+      "name": "main identity dispatch and accessory failure does not make aggregate false",
+      "actual": {
+        "calls": [
+          [
+            "xTool-m1-ultra-firmware",
+            0,
+            30
+          ],
+          [
+            "synthetic-accessory",
+            20,
+            30
+          ]
+        ],
+        "delays": [
+          10000,
+          10000
+        ],
+        "failed": [
+          "synthetic-accessory"
+        ],
+        "upgrading": false
+      }
+    },
+    {
+      "name": "aggregate finally clears upgrading after main rejection",
+      "actual": false
+    }
+  ],
+  "scope": {
+    "executed": "Original M1 updater overrides, descriptors, request merge/dispatch/result, file argument projection/negotiation, shared main upload/error branches, watchdog, status predicate, raw machineInfo/aggregate/version retries, reconnect, checked-download MD5 comparison and package dispatcher.",
+    "synthetic_collaborators": "Inert logger/UI and unused rD machineInfo parser; timers/Date/delay/poll driver; transport/channel/MD5; lodash-style object transform/find and string/empty predicates; downloadBlobWithFetch returns local synthetic Blob. No network, full Studio, package execution, simulator or production imports. API mocks exercise caller branches; actual descriptors are exercised separately.",
+    "not_executed": "Full firmware UI/cloud metadata selection, download admission decorator body, binary transport frames, accessory update implementation, hardware or reboot. Accessory enum placeholders in version descriptor are deliberately synthetic; main M1 content ID is original.",
+    "source_derived": "Client requests and projections, file type2/package.img, progress loaded-byte ratio, P_UPGRADE predicate, version comparison, reconnect payloads and error tolerance.",
+    "model_policy": "No model implemented. Future admission/ownership/staging/commit/reboot/cancellation policy requires separate review.",
+    "unknown": "Firmware image format/signature, device-side update validation/results, flash progress/events, reboot trigger/duration/rollback and durable recovery. Client acceptance is not physical firmware success."
+  }
+}

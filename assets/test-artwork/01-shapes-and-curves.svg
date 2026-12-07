@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180mm" height="140mm" viewBox="0 0 180 140">
+<title>shapes and curves</title>
+<g fill="none" stroke="#111111" stroke-width="0.4">
+<rect x="8" y="8" width="44" height="32" rx="4"/><circle cx="86" cy="24" r="17"/><ellipse cx="140" cy="24" rx="26" ry="15"/>
+<path d="M8 70 C22 38 42 102 58 70 S95 38 112 70 Q140 103 172 60"/>
+<path d="M10 116 A23 18 30 0 1 55 116 A23 18 30 1 0 100 116"/>
+<polyline points="115,116 124,92 135,118 146,91 161,116 172,98"/>
+<path d="M10 130 h162"/>
+</g>
+<g transform="translate(141 65) rotate(18)" fill="#444444"><path fill-rule="evenodd" d="M-18 14 L0 -18 L18 14 Z M-7 7 L0 -6 L7 7 Z"/></g>
+</svg>

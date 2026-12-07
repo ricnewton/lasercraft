@@ -1,0 +1,141 @@
+{
+  "schema": "lasercraft.simulator.device-info-settings-corpus.v1",
+  "provenance": "Requests and transforms source-derived; response values modelled, not physical observations. GET/empty maps confirmed by run08 transactions 5/6 and 38/39.",
+  "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+  "pins": [
+    {
+      "start_byte": 186711,
+      "end_byte": 187278,
+      "sha256": "457bac0da258c1f2a2fe64febeedc83ca8e09b47722cd482573871d3fa1cca84"
+    },
+    {
+      "start_byte": 187281,
+      "end_byte": 187843,
+      "sha256": "ca515aa7984eb1f4aee4e9dcc6858f43e02f3f41fb0684f7d88b1971e5e467e6"
+    }
+  ],
+  "cases": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "/v1/device/statistics",
+        "params": {},
+        "data": {}
+      },
+      "response": {
+        "hotPlugNumLaser10W": 0,
+        "hotPlugNumLaser20W": 0,
+        "hotPlugNumDrivingKnife": 0,
+        "hotPlugNumDrivedKnife": 0,
+        "hotPlugNumDrivedBrush": 0,
+        "hotPlugNumInkjetPrinter": 0,
+        "numOfflineWorking": 0,
+        "numOnlineWorking": 0,
+        "timeModeWorking": 0,
+        "timeSystemWork": 0
+      },
+      "projection": {
+        "hotPlugNumLaser10W": 0,
+        "hotPlugNumLaser20W": 0,
+        "hotPlugNumDrivingKnife": 0,
+        "hotPlugNumDrivedKnife": 0,
+        "hotPlugNumDrivedBrush": 0,
+        "hotPlugNumInkjetPrinter": 0,
+        "workTime": 0,
+        "workTimes": 0,
+        "standByTime": 0
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "/v1/device/configs",
+        "params": {},
+        "data": {
+          "alias": "config",
+          "type": "user",
+          "kv": [
+            "fillLightBrightness",
+            "purifierTimeout",
+            "workingMode",
+            "flameLevelHLSelect",
+            "airassistCut",
+            "airassistGrave",
+            "EXTPurifierTimeout",
+            "purifierSpeed",
+            "purifierBlockAlarm",
+            "beepEnable",
+            "taskId",
+            "adsorptionMatAutoControl",
+            "isAbnormalShakingMachine",
+            "flameLevel1ValueH",
+            "flameLevel1ValueL"
+          ]
+        }
+      },
+      "response": {
+        "fillLightBrightness": 128,
+        "purifierTimeout": 30,
+        "workingMode": "NORMAL",
+        "flameLevelHLSelect": 1,
+        "airassistCut": 4,
+        "airassistGrave": 1,
+        "EXTPurifierTimeout": 30,
+        "purifierSpeed": 200,
+        "purifierBlockAlarm": true,
+        "beepEnable": true,
+        "taskId": "",
+        "adsorptionMatAutoControl": false,
+        "isAbnormalShakingMachine": false,
+        "flameLevel1ValueH": 0.2,
+        "flameLevel1ValueL": 0.3
+      },
+      "projection": {
+        "fillLightBrightness": 128,
+        "purifierTimeout": 30,
+        "workingMode": "NORMAL",
+        "flameLevelHLSelect": 1,
+        "airassistCut": 4,
+        "airassistGrave": 1,
+        "EXTPurifierTimeout": 30,
+        "purifierSpeed": 200,
+        "purifierBlockAlarm": true,
+        "beepEnable": true,
+        "taskId": "",
+        "adsorptionMatAutoControl": false,
+        "isAbnormalShakingMachine": false,
+        "flameLevel1ValueH": 0.2,
+        "flameLevel1ValueL": 0.3,
+        "fillLight": 50,
+        "airAssistCut": 4,
+        "airAssistGrave": 1,
+        "extPurifierTimeout": 30
+      }
+    }
+  ],
+  "nonzero_statistics": {
+    "response": {
+      "hotPlugNumLaser10W": 0,
+      "hotPlugNumLaser20W": 0,
+      "hotPlugNumDrivingKnife": 0,
+      "hotPlugNumDrivedKnife": 0,
+      "hotPlugNumDrivedBrush": 0,
+      "hotPlugNumInkjetPrinter": 0,
+      "numOfflineWorking": 2,
+      "numOnlineWorking": 3,
+      "timeModeWorking": 5400,
+      "timeSystemWork": 10800
+    },
+    "projection": {
+      "hotPlugNumLaser10W": 0,
+      "hotPlugNumLaser20W": 0,
+      "hotPlugNumDrivingKnife": 0,
+      "hotPlugNumDrivedKnife": 0,
+      "hotPlugNumDrivedBrush": 0,
+      "hotPlugNumInkjetPrinter": 0,
+      "workTime": 1.5,
+      "workTimes": 5,
+      "standByTime": 3
+    }
+  }
+}

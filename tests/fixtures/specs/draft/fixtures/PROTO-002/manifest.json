@@ -1,0 +1,121 @@
+{
+  "spec": "PROTO-002 draft",
+  "provenance": "Wholly synthetic offline fixtures. SYN/ALT/TYN marker bytes and all bodies were invented for this test corpus, never copied from Studio or a capture. Packets are not known wire-valid and must never be replayed.",
+  "crc16ArcCheck": {
+    "inputAscii": "123456789",
+    "expectedHex": "BB3D",
+    "emptyInputExpectedHex": "0000"
+  },
+  "fixtures": [
+    {
+      "file": "crc-check-123456789.bin",
+      "bytes": 9,
+      "sha256": "15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225",
+      "purpose": "algorithm-only vector; not an envelope",
+      "expected": {
+        "envelopeStatus": null,
+        "bodyCrcStatus": null,
+        "headerCrcStatus": null
+      }
+    },
+    {
+      "file": "valid-empty-body.bin",
+      "bytes": 10,
+      "sha256": "eeb414eb5e3b84a34095ce664dcd188e9deac3d6a73c6ef3d8e8d461340e3f0b",
+      "purpose": "zero-length body; body CRC is zero",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "match",
+        "headerCrcStatus": "match"
+      }
+    },
+    {
+      "file": "valid-synthetic-json.bin",
+      "bytes": 30,
+      "sha256": "072e25662af25e1d08e4886120db57df2566033ab4d5d2280a672de293f000fe",
+      "purpose": "invented JSON body",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "match",
+        "headerCrcStatus": "match"
+      }
+    },
+    {
+      "file": "header-byte-flip.bin",
+      "bytes": 30,
+      "sha256": "1ebad2273794a978e413ce531bea5514aba6f4d07d8a0b3f1f18f3208210f575",
+      "purpose": "one opaque header byte changed without recomputing CRC",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "match",
+        "headerCrcStatus": "mismatch"
+      }
+    },
+    {
+      "file": "body-byte-flip.bin",
+      "bytes": 30,
+      "sha256": "ec6f53a9c8aa0bcf415d6bbed4d9759b046b3990b5dccd438239d6674eb7683d",
+      "purpose": "one JSON string byte changed without recomputing CRC",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "mismatch",
+        "headerCrcStatus": "match"
+      }
+    },
+    {
+      "file": "both-byte-flips.bin",
+      "bytes": 30,
+      "sha256": "3902ed90276d1ceb03863b37fe596641e3d06de70017a01101d51c785d282b50",
+      "purpose": "one header and one body byte changed",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "mismatch",
+        "headerCrcStatus": "mismatch"
+      }
+    },
+    {
+      "file": "valid-unicode-json.bin",
+      "bytes": 25,
+      "sha256": "d91f7b240829699317a508e043d702a2538482a1c87497e883fb55d1bdbfe5ed",
+      "purpose": "body length counts UTF-8 bytes",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "match",
+        "headerCrcStatus": "match"
+      }
+    },
+    {
+      "file": "valid-nonjson-body.bin",
+      "bytes": 12,
+      "sha256": "f2c901f5483d4ed42745f3fd262d2ad3c37772a7f15df78ce41121a6aef8185b",
+      "purpose": "binary body remains eligible for CRC inspection",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "match",
+        "headerCrcStatus": "match"
+      }
+    },
+    {
+      "file": "valid-alternate-opaque-header.bin",
+      "bytes": 12,
+      "sha256": "8cf3e9099d0bded0fc395d64b4a43d68f87003286c994f919b585c69f5509741",
+      "purpose": "different invented opaque bytes with recomputed header CRC",
+      "expected": {
+        "envelopeStatus": "match",
+        "bodyCrcStatus": "match",
+        "headerCrcStatus": "match"
+      }
+    },
+    {
+      "file": "length-mismatch.bin",
+      "bytes": 30,
+      "sha256": "3ea46ce21d8ce92a87483fc1ca5323fe862dd569e523a43da8f0c37a6a31d476",
+      "purpose": "PROTO-001 gating case",
+      "expected": {
+        "envelopeStatus": "length_mismatch_truncated",
+        "bodyCrcStatus": "not_attempted",
+        "headerCrcStatus": "not_attempted"
+      }
+    }
+  ]
+}

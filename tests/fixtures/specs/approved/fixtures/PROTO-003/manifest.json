@@ -1,0 +1,109 @@
+{
+  "spec": "PROTO-003 r3",
+  "provenance": "Wholly synthetic bodies and values. Publicly documented research constants/field names only; no captured request or response bytes. Not known wire-valid; never replay.",
+  "requestArguments": {
+    "timestamp_ms": 1700000000123,
+    "transaction_id": 7
+  },
+  "fixtures": [
+    {
+      "file": "identity-request.bin",
+      "bytes": 123,
+      "sha256": "0b7cde346022f80a3bf26cae3eff1a51a1ddf5054e625d6d0dc7e1371421f932",
+      "purpose": "Exact synthetic request encoding",
+      "expectedOutcome": "request_bytes"
+    },
+    {
+      "file": "response-success.bin",
+      "bytes": 202,
+      "sha256": "3757d07299eef70c392278d8619e61ee971742a176b929bcde4c68762ac632ed",
+      "purpose": "Matching response retains unknown members",
+      "expectedOutcome": "matched_response"
+    },
+    {
+      "file": "event-same-id.bin",
+      "bytes": 137,
+      "sha256": "e8fa48dd8ae41d5e5b3092dd8df43dfbe9bdecdaf28a188a33cbdb18f15f3aa8",
+      "purpose": "Same-ID event cannot complete the request",
+      "expectedOutcome": "not_response"
+    },
+    {
+      "file": "response-wrong-id.bin",
+      "bytes": 202,
+      "sha256": "885c13eacd68fc182329c47bbdf00443cc04019fd288a50658e427d3a793b429",
+      "purpose": "Wrong ID leaves exchange pending",
+      "expectedOutcome": "unmatched_response"
+    },
+    {
+      "file": "response-error.bin",
+      "bytes": 202,
+      "sha256": "ea0f5c7c02569d12ccc5c5b99ffd19e3b3a7d719edca2783521fb50ddd8881fa",
+      "purpose": "Invented error code completes with failure",
+      "expectedOutcome": "device_error"
+    },
+    {
+      "file": "response-invalid-schema.bin",
+      "bytes": 186,
+      "sha256": "5b19188bf66fcd149bfc099ab2438df7e1777aa1e1266ae67485de20c1b7c79a",
+      "purpose": "Historical filename: numeric message projects empty while the original reply is retained",
+      "expectedOutcome": "matched_response"
+    },
+    {
+      "file": "response-bad-crc.bin",
+      "bytes": 202,
+      "sha256": "f06e759da87f31e049f4c4352b0810e0f65c0e89ba89209875ae0db0f21c4add",
+      "purpose": "Body corruption without checksum repair",
+      "expectedOutcome": "checksum_mismatch"
+    },
+    {
+      "file": "response-other-profile.bin",
+      "bytes": 202,
+      "sha256": "1e1bf761e366392a9d46c55c3be5051f1c33607379a5f5e700cf120e53ca46da",
+      "purpose": "Different prefix with correct CRCs",
+      "expectedOutcome": "unexpected_profile"
+    },
+    {
+      "file": "response-array-body.bin",
+      "bytes": 12,
+      "sha256": "4469025d81ff3b5e03ac03f06337311d29fb90c6259973e5053412e923709820",
+      "purpose": "Valid notification array leaves the identity exchange pending",
+      "expectedOutcome": "not_response"
+    }
+  ],
+  "sequences": [
+    {
+      "inputs": [
+        "event-same-id.bin",
+        "response-wrong-id.bin",
+        "response-success.bin",
+        "response-success.bin"
+      ],
+      "outcomes": [
+        "not_response",
+        "unmatched_response",
+        "matched_response",
+        "already_complete"
+      ]
+    },
+    {
+      "inputs": [
+        "response-bad-crc.bin",
+        "response-success.bin"
+      ],
+      "outcomes": [
+        "checksum_mismatch",
+        "matched_response"
+      ]
+    },
+    {
+      "inputs": [
+        "response-error.bin",
+        "response-success.bin"
+      ],
+      "outcomes": [
+        "device_error",
+        "already_complete"
+      ]
+    }
+  ]
+}

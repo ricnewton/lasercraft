@@ -1,0 +1,70 @@
+{
+  "schema": "lasercraft.simulator.device-settings-writes.v1",
+  "provenance": "Source-derived request construction and UI ranges; acknowledgement and in-process durability modelled. No actual Studio edit capture or hardware persistence qualification.",
+  "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+  "pins": [
+    {
+      "start_byte": 188865,
+      "end_byte": 188925,
+      "sha256": "3c210b94de067cb00f0769e4acf6dad3c752c7d728eaf3cf0472818b22c2a834"
+    },
+    {
+      "start_byte": 213550,
+      "end_byte": 213818,
+      "sha256": "470bef95d38385382834249ac38796492c0237092b362c2d3a71ec3e4c81ab9a"
+    },
+    {
+      "start_byte": 215600,
+      "end_byte": 216960,
+      "sha256": "b7fac032cfdfe6cf9a7c801bd7ce987ee968863c3ec2899a015a1ba508dcc462"
+    }
+  ],
+  "cases": [
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/v1/device/configs",
+        "params": {},
+        "data": {
+          "alias": "config",
+          "type": "user",
+          "kv": {
+            "airassistCut": 2
+          }
+        }
+      },
+      "modelled_response": {}
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/v1/device/configs",
+        "params": {},
+        "data": {
+          "alias": "config",
+          "type": "user",
+          "kv": {
+            "airassistGrave": 3
+          }
+        }
+      },
+      "modelled_response": {}
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/v1/device/configs",
+        "params": {},
+        "data": {
+          "alias": "config",
+          "type": "user",
+          "kv": {
+            "purifierTimeout": 45,
+            "EXTPurifierTimeout": 45
+          }
+        }
+      },
+      "modelled_response": {}
+    }
+  ]
+}

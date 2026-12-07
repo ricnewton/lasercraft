@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "description": "Normalized nonsecret setup inputs and hashes of retained manifest setup strings. No vendor source or motion payload. Context is the explicitly reconstructed offline branch, not a live-device configuration measurement.",
+  "cases": [
+    {
+      "id": "JOB-004",
+      "evidence": {
+        "manifest_sha256": "3270d9164b7c11c9d122102460aa298514a0cb047472a93a62d2776dd4663cf6",
+        "gcode_sha256": "2cb2f6b72fda22020dae73e7bc922b1b0ea86ca5734ee3aab5504ce62833896a",
+        "gcode_utf8_bytes": 1254,
+        "full_assembly_separator_policy_verified": true
+      },
+      "context": {
+        "model": "ZH009",
+        "power_watts": 20,
+        "operation": "ordinary_planar_laser",
+        "walk_border": false,
+        "print_cover": false,
+        "legacy_air_assist": false,
+        "air_pump_v2": false,
+        "abnormal_shaking_head": false,
+        "calibration_offset_mm": {
+          "x": 29,
+          "y": 0
+        },
+        "material_category": "Plastic",
+        "accessories": {
+          "backpack_gear": 75,
+          "ap2_mini_mode": "automatic",
+          "ap2_mini_value": 500,
+          "duct_fan_gear": 3,
+          "large_purifier_gear": 2,
+          "later_purifier_gear": 50,
+          "deduction_machine_class": "MD2"
+        }
+      },
+      "enabled_canvas_modes": [
+        "VECTOR_ENGRAVING",
+        "VECTOR_CUTTING"
+      ],
+      "expected": {
+        "general_head": {
+          "utf8_bytes": 54,
+          "sha256": "a9321b9f786570321cdd7cd7bd6f0742fca98d69198a6ec39caa2d39a06070c1"
+        },
+        "general_tail": {
+          "utf8_bytes": 97,
+          "sha256": "59696c2b9084e6535c8f8a4f7e875e06e67f8ee1927aeda7cf51b35b679fafd2"
+        },
+        "deduction_vector": [
+          11,
+          11,
+          11,
+          583,
+          11,
+          11
+        ],
+        "elements": [
+          {
+            "mode": "VECTOR_ENGRAVING",
+            "normalized_power_s": 20,
+            "power_factor": 0.02,
+            "head": {
+              "utf8_bytes": 321,
+              "sha256": "eb9605b56156f61f3bb100d38d9c8d2cf3539602c2db8f0605a11f786383138c"
+            },
+            "tail": {
+              "utf8_bytes": 84,
+              "sha256": "39fb18f2571e035ef3ff482df14da3b091034cffdc4d3ae690ba06f444e113d9"
+            }
+          },
+          {
+            "mode": "VECTOR_CUTTING",
+            "normalized_power_s": 30,
+            "power_factor": 0.03,
+            "head": {
+              "utf8_bytes": 321,
+              "sha256": "1459cf398ad9e09451a738694e9f497cac4d28c0d28ccdee5c62193205f9e62b"
+            },
+            "tail": {
+              "utf8_bytes": 84,
+              "sha256": "39fb18f2571e035ef3ff482df14da3b091034cffdc4d3ae690ba06f444e113d9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "JOB-005",
+      "evidence": {
+        "manifest_sha256": "9037fa5246326be3bd11acb2d8202a5dce8ebb462cbd4a184b20a3611c75b25d",
+        "gcode_sha256": "dcd82744cc4190dc2d045f5fd4fe0e1c3aa4bb67eec3b04c10fb2e2566a21d8c",
+        "gcode_utf8_bytes": 665,
+        "full_assembly_separator_policy_verified": true
+      },
+      "context": {
+        "model": "ZH009",
+        "power_watts": 20,
+        "operation": "ordinary_planar_laser",
+        "walk_border": false,
+        "print_cover": false,
+        "legacy_air_assist": false,
+        "air_pump_v2": false,
+        "abnormal_shaking_head": false,
+        "calibration_offset_mm": {
+          "x": 29,
+          "y": 0
+        },
+        "material_category": "Plastic",
+        "accessories": {
+          "backpack_gear": 75,
+          "ap2_mini_mode": "automatic",
+          "ap2_mini_value": 500,
+          "duct_fan_gear": 3,
+          "large_purifier_gear": 2,
+          "later_purifier_gear": 50,
+          "deduction_machine_class": "MD2"
+        }
+      },
+      "enabled_canvas_modes": [
+        "VECTOR_CUTTING"
+      ],
+      "expected": {
+        "general_head": {
+          "utf8_bytes": 54,
+          "sha256": "a9321b9f786570321cdd7cd7bd6f0742fca98d69198a6ec39caa2d39a06070c1"
+        },
+        "general_tail": {
+          "utf8_bytes": 97,
+          "sha256": "59696c2b9084e6535c8f8a4f7e875e06e67f8ee1927aeda7cf51b35b679fafd2"
+        },
+        "deduction_vector": [
+          11,
+          11,
+          11,
+          583,
+          11,
+          11
+        ],
+        "elements": [
+          {
+            "mode": "VECTOR_CUTTING",
+            "normalized_power_s": 30,
+            "power_factor": 0.03,
+            "head": {
+              "utf8_bytes": 321,
+              "sha256": "1459cf398ad9e09451a738694e9f497cac4d28c0d28ccdee5c62193205f9e62b"
+            },
+            "tail": {
+              "utf8_bytes": 84,
+              "sha256": "39fb18f2571e035ef3ff482df14da3b091034cffdc4d3ae690ba06f444e113d9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "JOB-006",
+      "evidence": {
+        "manifest_sha256": "2a3e88e4f8f76c7c10db6fff91558bd06b1c9184881e1c467d1e1c64c9921f42",
+        "gcode_sha256": "e902b81df588860c5dabbacaa8bacdb3906b2472175a5d5074b77eb26bc51215",
+        "gcode_utf8_bytes": 10540,
+        "full_assembly_separator_policy_verified": true
+      },
+      "context": {
+        "model": "ZH009",
+        "power_watts": 20,
+        "operation": "ordinary_planar_laser",
+        "walk_border": false,
+        "print_cover": false,
+        "legacy_air_assist": false,
+        "air_pump_v2": false,
+        "abnormal_shaking_head": false,
+        "calibration_offset_mm": {
+          "x": 29,
+          "y": 0
+        },
+        "material_category": "Plastic",
+        "accessories": {
+          "backpack_gear": 75,
+          "ap2_mini_mode": "automatic",
+          "ap2_mini_value": 500,
+          "duct_fan_gear": 3,
+          "large_purifier_gear": 2,
+          "later_purifier_gear": 50,
+          "deduction_machine_class": "MD2"
+        }
+      },
+      "enabled_canvas_modes": [
+        "VECTOR_ENGRAVING",
+        "VECTOR_CUTTING"
+      ],
+      "expected": {
+        "general_head": {
+          "utf8_bytes": 54,
+          "sha256": "a9321b9f786570321cdd7cd7bd6f0742fca98d69198a6ec39caa2d39a06070c1"
+        },
+        "general_tail": {
+          "utf8_bytes": 97,
+          "sha256": "59696c2b9084e6535c8f8a4f7e875e06e67f8ee1927aeda7cf51b35b679fafd2"
+        },
+        "deduction_vector": [
+          11,
+          11,
+          11,
+          583,
+          11,
+          11
+        ],
+        "elements": [
+          {
+            "mode": "VECTOR_ENGRAVING",
+            "normalized_power_s": 20,
+            "power_factor": 0.02,
+            "head": {
+              "utf8_bytes": 321,
+              "sha256": "eb9605b56156f61f3bb100d38d9c8d2cf3539602c2db8f0605a11f786383138c"
+            },
+            "tail": {
+              "utf8_bytes": 84,
+              "sha256": "39fb18f2571e035ef3ff482df14da3b091034cffdc4d3ae690ba06f444e113d9"
+            }
+          },
+          {
+            "mode": "VECTOR_CUTTING",
+            "normalized_power_s": 30,
+            "power_factor": 0.03,
+            "head": {
+              "utf8_bytes": 321,
+              "sha256": "1459cf398ad9e09451a738694e9f497cac4d28c0d28ccdee5c62193205f9e62b"
+            },
+            "tail": {
+              "utf8_bytes": 84,
+              "sha256": "39fb18f2571e035ef3ff482df14da3b091034cffdc4d3ae690ba06f444e113d9"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

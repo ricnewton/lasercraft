@@ -1,0 +1,20 @@
+[package]
+name = "lasercraft-plan"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Processing, vector planning and planar job preparation"
+
+[dependencies]
+i_overlay = { workspace = true }
+lasercraft-model = { path = "../model" }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+zip = { workspace = true }
+
+[dev-dependencies]
+png = { workspace = true }

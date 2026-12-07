@@ -1,0 +1,60 @@
+# libFuzzer targets for the decoders that read untrusted bytes. Not part of
+# the workspace: it needs a nightly toolchain and cargo-fuzz.
+#   cargo +nightly fuzz run svg_import -- -max_total_time=60
+# fuzz/run.sh seeds the corpora from the repository fixtures and runs every
+# target for a fixed time (the nightly workflow uses it).
+[package]
+name = "lasercraft-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+# Its own workspace root, so the main workspace never builds it.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+lasercraft = { path = "..", default-features = false }
+serde_json = "1"
+
+[[bin]]
+name = "svg_import"
+path = "fuzz_targets/svg_import.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "project_load"
+path = "fuzz_targets/project_load.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "envelope_decode"
+path = "fuzz_targets/envelope_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "upload_protocol"
+path = "fuzz_targets/upload_protocol.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mcp_line"
+path = "fuzz_targets/mcp_line.rs"
+test = false
+doc = false
+bench = false
+
+[profile.release]
+debug = 1

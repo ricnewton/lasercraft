@@ -1,0 +1,59 @@
+name: coverage
+# Line coverage of the full isolated suite with cargo-llvm-cov, for
+# information only (no threshold). Instrumentation roughly doubles the build,
+# so this runs only on manual dispatch (Actions tab, "Run workflow") to stay
+# inside the private repository's Actions minutes. Add a weekly schedule
+# here if the budget allows.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  coverage:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: Free disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@v5
+      - run: ./scripts/bootstrap-ubuntu.sh
+      - name: Allow user namespaces and dummy links
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo modprobe dummy
+      - run: rustup component add llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: coverage
+      # Failing tests still produce a report; the summary says how many failed.
+      - env:
+          LASERCRAFT_REQUIRE_DUMMY_LINKS: "1"
+        run: |
+          scripts/isolated.sh cargo llvm-cov --workspace --locked --all-targets --all-features \
+            --no-fail-fast --no-report || echo "::warning::Some tests failed under coverage"
+          cargo llvm-cov report --lcov --output-path lcov.info
+          {
+            echo '## Line coverage'
+            echo '```'
+            cargo llvm-cov report --summary-only
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lcov
+          path: lcov.info
+      - if: always()
+        run: df -h /

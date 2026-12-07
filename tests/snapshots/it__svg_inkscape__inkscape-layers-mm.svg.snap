@@ -1,0 +1,12 @@
+---
+source: tests/svg_inkscape.rs
+expression: summary(file)
+---
+group "-"
+  group "Cut"
+    rectangle "-" [102.50, 122.50, 50.00, 30.00]
+    group "Holes"
+      curve_path "hole-left" [109.50, 129.50, 6.00, 6.00]
+      curve_path "Right hole" [134.50, 129.50, 6.00, 6.00]
+  group "Score"
+    path "-" [177.50, 137.50, 20.00, 40.00]

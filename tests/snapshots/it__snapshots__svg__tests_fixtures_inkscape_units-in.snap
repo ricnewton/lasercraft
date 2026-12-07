@@ -1,0 +1,164 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+# Import result
+{"shape_ids":[1,2],"group_id":1}
+
+# Document
+{
+  "version": 28,
+  "width_mm": 300.0,
+  "height_mm": 300.0,
+  "shapes": [
+    {
+      "kind": "rectangle",
+      "id": 1,
+      "x": 124.60000000000001,
+      "y": 137.3,
+      "width": 50.79999999999999,
+      "height": 25.399999999999995
+    },
+    {
+      "kind": "curve_path",
+      "id": 2,
+      "geometry": {
+        "start": {"x":38.099999999999994,"y":12.699999999999998},
+        "segments": [
+          {
+            "kind": "arc",
+            "center": {"x":25.399999999999995,"y":12.699999999999998},
+            "axis_u": {"x":12.699999999999998,"y":0.0},
+            "axis_v": {"x":3.1749999999999994,"y":6.349999999999999},
+            "start_angle": 0.0,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":28.574999999999996,"y":19.049999999999997}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":25.399999999999995,"y":12.699999999999998},
+            "axis_u": {"x":12.699999999999998,"y":0.0},
+            "axis_v": {"x":3.1749999999999994,"y":6.349999999999999},
+            "start_angle": 1.5707963267948966,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":12.699999999999998,"y":12.699999999999998}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":25.399999999999995,"y":12.699999999999998},
+            "axis_u": {"x":12.699999999999998,"y":0.0},
+            "axis_v": {"x":3.1749999999999994,"y":6.349999999999999},
+            "start_angle": 3.141592653589793,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":22.224999999999994,"y":6.349999999999999}
+          },
+          {
+            "kind": "arc",
+            "center": {"x":25.399999999999995,"y":12.699999999999998},
+            "axis_u": {"x":12.699999999999998,"y":0.0},
+            "axis_v": {"x":3.1749999999999994,"y":6.349999999999999},
+            "start_angle": 4.71238898038469,
+            "sweep_angle": 1.5707963267948966,
+            "to": {"x":38.099999999999994,"y":12.699999999999998}
+          }
+        ]
+      },
+      "transform": {"scale_x":1.0,"scale_y":1.0,"translate_x":124.60000000000001,"translate_y":137.3}
+    }
+  ],
+  "processing_settings": [
+    {
+      "shape_id": 1,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    },
+    {
+      "shape_id": 2,
+      "active_operation": "score",
+      "score": {
+        "settings": {"power_percent":1.0,"speed_mm_s":20.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {"kind":"software_default"}
+      },
+      "cut": {
+        "settings": {"power_percent":1.0,"speed_mm_s":16.0,"passes":1},
+        "origin": {"kind":"software_default"}
+      }
+    }
+  ],
+  "material_contexts": [],
+  "groups": [
+    {"id":1,"members":[{"kind":"group","id":2}]},
+    {"id":2,"members":[{"kind":"shape","id":1},{"kind":"shape","id":2}]}
+  ],
+  "object_names": [
+    {"target":{"kind":"group","id":2},"name":"Layer 1"},
+    {"target":{"kind":"shape","id":1},"name":"frame"}
+  ],
+  "processing_ordering": "document_order",
+  "planning_assignments": [],
+  "output_scopes": []
+}
+
+# Exported SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300" fill="none" stroke="#000" stroke-width="0.2">
+  <title>LaserCraft vector layout</title>
+    <rect x="124.60000000000001" y="137.3" width="50.79999999999999" height="25.399999999999995"/>
+    <path d="M162.7 150 A13.206143431129338 6.106627602567506 8.551364484526188 0 1 153.175 156.35000000000002 A13.206143431129338 6.106627602567506 8.551364484526188 0 1 137.3 150 A13.206143431129338 6.106627602567506 8.551364484526188 0 1 146.825 143.65 A13.206143431129338 6.106627602567506 8.551364484526188 0 1 162.7 150"/>
+</svg>

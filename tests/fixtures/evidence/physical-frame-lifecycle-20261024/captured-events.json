@@ -1,0 +1,163 @@
+{
+  "source": "lasercraft-work/evidence/lasercraft-placement-live-20261010-status/frame-evidence.json",
+  "source_sha256": "f1058a06e137e069b163f11fd48a80cfc71cfc5a491d075b0b6983d8e1ae2fac",
+  "capture_incomplete": false,
+  "capture_outcome": "StopAcknowledgedExecutionUnverified",
+  "events": [
+    {
+      "elapsed_ms": 304,
+      "envelope": {
+        "data": {
+          "info": "",
+          "level": "notice",
+          "module": "STATUS_CONTROLLER",
+          "type": "WORK_PREPARED"
+        },
+        "method": "NOTIFY",
+        "params": {},
+        "timestamp": 1791670504458,
+        "transactionId": 1116844061,
+        "type": "request",
+        "url": "/device/status"
+      }
+    },
+    {
+      "elapsed_ms": 306,
+      "envelope": {
+        "data": {
+          "info": {
+            "mode": "Work",
+            "subMode": "workReady",
+            "taskId": "72be5536-eb32-4999-8ea3-08b1cf83f66a",
+            "timeUse": 0
+          },
+          "level": "notice",
+          "module": "STATUS_CONTROLLER",
+          "type": "MODE_CHANGE"
+        },
+        "method": "REPORT",
+        "params": {},
+        "timestamp": 1791670504461,
+        "transactionId": 1116844062,
+        "type": "request",
+        "url": "/work/mode"
+      }
+    },
+    {
+      "elapsed_ms": 10331,
+      "envelope": {
+        "data": {
+          "info": "1",
+          "level": "notice",
+          "module": "BUTTON",
+          "type": "SHOERT_PRESS"
+        },
+        "method": "NOTIFY",
+        "params": {},
+        "timestamp": 1791670514486,
+        "transactionId": 1116844063,
+        "type": "request",
+        "url": "/button/status"
+      }
+    },
+    {
+      "elapsed_ms": 10335,
+      "envelope": {
+        "data": {
+          "info": "",
+          "level": "notice",
+          "module": "STATUS_CONTROLLER",
+          "type": "WORK_STARTED"
+        },
+        "method": "NOTIFY",
+        "params": {},
+        "timestamp": 1791670514492,
+        "transactionId": 1116844064,
+        "type": "request",
+        "url": "/device/status"
+      }
+    },
+    {
+      "elapsed_ms": 10336,
+      "envelope": {
+        "data": {
+          "info": {
+            "mode": "Work",
+            "subMode": "workReady",
+            "taskId": "72be5536-eb32-4999-8ea3-08b1cf83f66a",
+            "timeUse": 0
+          },
+          "level": "notice",
+          "module": "STATUS_CONTROLLER",
+          "type": "MODE_CHANGE"
+        },
+        "method": "REPORT",
+        "params": {},
+        "timestamp": 1791670514493,
+        "transactionId": 1116844065,
+        "type": "request",
+        "url": "/work/mode"
+      }
+    },
+    {
+      "elapsed_ms": 13924,
+      "envelope": {
+        "data": {
+          "info": {
+            "result": "success",
+            "taskId": "72be5536-eb32-4999-8ea3-08b1cf83f66a",
+            "timeUse": 3
+          },
+          "level": "notice",
+          "module": "WORK_RESULT",
+          "type": "WORK_FINISHED"
+        },
+        "method": "NOTIFY",
+        "params": {},
+        "timestamp": 1791670518076,
+        "transactionId": 1116844066,
+        "type": "request",
+        "url": "/work/result"
+      }
+    },
+    {
+      "elapsed_ms": 13934,
+      "envelope": {
+        "data": {
+          "info": "",
+          "level": "notice",
+          "module": "STATUS_CONTROLLER",
+          "type": "WORK_PREPARED"
+        },
+        "method": "NOTIFY",
+        "params": {},
+        "timestamp": 1791670518087,
+        "transactionId": 1116844068,
+        "type": "request",
+        "url": "/device/status"
+      }
+    },
+    {
+      "elapsed_ms": 13942,
+      "envelope": {
+        "data": {
+          "info": {
+            "mode": "Work",
+            "subMode": "workReady",
+            "taskId": "72be5536-eb32-4999-8ea3-08b1cf83f66a",
+            "timeUse": 3
+          },
+          "level": "notice",
+          "module": "STATUS_CONTROLLER",
+          "type": "MODE_CHANGE"
+        },
+        "method": "REPORT",
+        "params": {},
+        "timestamp": 1791670518096,
+        "transactionId": 1116844069,
+        "type": "request",
+        "url": "/work/mode"
+      }
+    }
+  ]
+}

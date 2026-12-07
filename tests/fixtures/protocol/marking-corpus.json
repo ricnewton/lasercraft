@@ -1,0 +1,138 @@
+{
+  "schema": "lasercraft.m1-ultra.marking-consumer-corpus.v1",
+  "reference": {
+    "application": "xTool Studio 1.9.11",
+    "extension": "M1 Ultra 1.9.36",
+    "m1_source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "xcs_base_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+    "probe": "docs/verification/workflow-reset/wr07/marking-corpus/source-probe.json"
+  },
+  "surface": {
+    "event": "synthetic normalized point delivered to the M1 modal consumer after handleReceiveMultiPoint",
+    "coordinate_units": "unknown",
+    "coordinate_datum": "unknown",
+    "firmware_envelope": "unknown",
+    "id_notation": "R1 is a corpus token; source creates Date.now().toString() IDs"
+  },
+  "default_initial": {
+    "visible": true,
+    "phase": "types",
+    "shape": "RECT",
+    "temporary": [],
+    "regions": [],
+    "receive_calls": [],
+    "confirm_count": 0,
+    "warnings": []
+  },
+  "source_derived_cases": [
+    {
+      "id": "MC01-type-picker-gate",
+      "source_ranges": ["modal_capture", "modal_init", "modal_actions"],
+      "steps": [
+        {"action": "receive", "point": {"x": 10.04, "y": 20.06}, "expect": {"phase": "types", "temporary": [], "receive_calls": []}},
+        {"action": "enter_point_mode", "expect": {"phase": "point", "temporary": []}},
+        {"action": "receive", "point": {"x": 10.04, "y": 20.06}, "expect": {"temporary": [{"x": 10.0, "y": 20.1}]}}
+      ]
+    },
+    {
+      "id": "MC02-invisible-gate",
+      "source_ranges": ["modal_capture"],
+      "initial": {"phase": "point", "visible": false},
+      "steps": [
+        {"action": "receive", "point": {"x": 3.33, "y": 4.44}, "expect": {"temporary": [], "receive_calls": []}}
+      ]
+    },
+    {
+      "id": "MC03-round-and-adjacent-duplicate",
+      "source_ranges": ["modal_capture"],
+      "initial": {"phase": "point"},
+      "steps": [
+        {"action": "receive", "point": {"x": 10.04, "y": 20.06}, "expect": {"temporary": [{"x": 10.0, "y": 20.1}]}},
+        {"action": "receive", "point": {"x": 10.02, "y": 20.09}, "expect": {"temporary": [{"x": 10.0, "y": 20.1}]}},
+        {"action": "receive", "point": {"x": 30.06, "y": 40.04}, "expect": {"temporary": [{"x": 10.0, "y": 20.1}, {"x": 30.1, "y": 40.0}]}}
+      ]
+    },
+    {
+      "id": "MC04-cap-replaces-last",
+      "source_ranges": ["shape_rules", "modal_capture"],
+      "initial": {"phase": "point"},
+      "steps": [
+        {"action": "receive", "point": {"x": 10.04, "y": 20.06}},
+        {"action": "receive", "point": {"x": 30.06, "y": 40.04}},
+        {"action": "receive", "point": {"x": 50.04, "y": 60.06}, "expect": {"temporary": [{"x": 10.0, "y": 20.1}, {"x": 50.0, "y": 60.1}]}},
+        {"action": "receive", "point": {"x": 50.02, "y": 60.08}, "expect": {"temporary": [{"x": 10.0, "y": 20.1}, {"x": 50.0, "y": 60.1}]}}
+      ]
+    },
+    {
+      "id": "MC05-undo-last-only",
+      "source_ranges": ["modal_actions"],
+      "initial": {"phase": "point"},
+      "steps": [
+        {"action": "receive", "point": {"x": 1.04, "y": 2.06}},
+        {"action": "receive", "point": {"x": 3.06, "y": 4.04}},
+        {"action": "undo", "expect": {"temporary": [{"x": 1.0, "y": 2.1}], "regions": []}},
+        {"action": "undo", "expect": {"temporary": [], "regions": []}}
+      ]
+    },
+    {
+      "id": "MC06-end-needs-two",
+      "source_ranges": ["shape_rules", "modal_actions"],
+      "initial": {"phase": "point"},
+      "steps": [
+        {"action": "end", "expect": {"temporary": [], "regions": [], "receive_calls": [null], "warnings": ["device.m1lite.not_enough_points"]}},
+        {"action": "receive", "point": {"x": 1.04, "y": 2.06}},
+        {"action": "end", "expect": {"temporary": [], "regions": [], "receive_calls": [null, null], "warnings": ["device.m1lite.not_enough_points", "device.m1lite.not_enough_points"]}}
+      ]
+    },
+    {
+      "id": "MC07-end-then-done",
+      "source_ranges": ["shape_rules", "modal_actions", "modal_done_gate"],
+      "initial": {"phase": "point"},
+      "steps": [
+        {"action": "receive", "point": {"x": 10.04, "y": 20.06}},
+        {"action": "receive", "point": {"x": 30.06, "y": 40.04}, "expect": {"done_enabled": false, "regions": []}},
+        {"action": "end", "expect": {"temporary": [], "regions": [{"id": "R1", "type": "RECT", "points": [{"x": 10.0, "y": 20.1}, {"x": 30.1, "y": 40.0}], "selected": true, "handled": false}], "done_enabled": true, "receive_calls": ["R1"]}},
+        {"action": "done", "expect": {"confirm_count": 1, "regions": [{"id": "R1", "type": "RECT", "points": [{"x": 10.0, "y": 20.1}, {"x": 30.1, "y": 40.0}], "selected": true, "handled": true}]}}
+      ]
+    },
+    {
+      "id": "MC08-shape-selection-clears-draft-and-regions",
+      "source_ranges": ["modal_actions"],
+      "initial": {"phase": "types", "temporary": [{"x": 1.0, "y": 2.0}], "regions": [{"id": "R1", "type": "RECT", "points": [{"x": 1.0, "y": 2.0}, {"x": 3.0, "y": 4.0}], "selected": true, "handled": false}]},
+      "steps": [
+        {"action": "select_rectangle", "expect": {"shape": "RECT", "phase": "types", "temporary": [], "regions": []}}
+      ]
+    },
+    {
+      "id": "MC09-positive-rounding-ties",
+      "source_ranges": ["modal_capture", "rounding_factory"],
+      "initial": {"phase": "point"},
+      "steps": [
+        {"action": "receive", "point": {"x": 0.05, "y": 0.15}, "expect": {"temporary": [{"x": 0.1, "y": 0.2}]}},
+        {"action": "receive", "point": {"x": 1.05, "y": 1.15}, "expect": {"temporary": [{"x": 0.1, "y": 0.2}, {"x": 1.1, "y": 1.2}]}},
+        {"action": "receive", "point": {"x": 2.55, "y": 1.005}, "expect": {"temporary": [{"x": 0.1, "y": 0.2}, {"x": 2.6, "y": 1.0}]}}
+      ]
+    },
+    {
+      "id": "MC10-decimal-shift-discriminator",
+      "source_ranges": ["modal_capture", "rounding_factory"],
+      "initial": {"phase": "point"},
+      "steps": [
+        {"action": "receive", "point": {"x": 3.3499999999999996, "y": 10.0}, "expect": {"temporary": [{"x": 3.3, "y": 10.0}]}},
+        {"action": "receive", "point": {"x": 12.0, "y": 20.0}, "expect": {"temporary": [{"x": 3.3, "y": 10.0}, {"x": 12.0, "y": 20.0}]}}
+      ]
+    }
+  ],
+  "local_guard_cases": {
+    "classification": "modelled Lasercraft input validation before the source-derived consumer; Studio behavior unobserved",
+    "illustrative_bounds": {"min_x": 0.0, "min_y": 0.0, "max_x": 100.0, "max_y": 100.0, "units": "synthetic"},
+    "cases": [
+      {"id": "LG01-missing-axis", "point": {"x": 1.0}, "expect_reject": "missing_y"},
+      {"id": "LG02-nonnumeric-axis", "point": {"x": "1", "y": 2.0}, "expect_reject": "nonnumeric_x"},
+      {"id": "LG03-nonfinite-nan", "point": {"x": "__NaN__", "y": 2.0}, "expect_reject": "nonfinite_x"},
+      {"id": "LG04-nonfinite-infinity", "point": {"x": 1.0, "y": "__Infinity__"}, "expect_reject": "nonfinite_y"},
+      {"id": "LG05-negative", "point": {"x": -0.1, "y": 2.0}, "expect_reject": "out_of_bounds"},
+      {"id": "LG06-over-illustrative-bed", "point": {"x": 100.1, "y": 2.0}, "expect_reject": "out_of_bounds"}
+    ]
+  }
+}

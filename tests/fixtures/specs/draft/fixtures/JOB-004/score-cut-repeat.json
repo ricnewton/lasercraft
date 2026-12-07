@@ -1,0 +1,780 @@
+{
+  "schema": "JOB-004-score-cut-repeat-motion-oracle-v1",
+  "scope": "one retained offline M1 Ultra LASER_PLANE Score-open-path plus Cut-rectangle synthetic pair; no hardware",
+  "objects": {
+    "L": {
+      "canvas": {
+        "type": "PATH",
+        "isClosePath": false,
+        "isFill": false,
+        "angleDegrees": 0,
+        "boundsMm": {
+          "x": 39.86535300000001,
+          "y": 39.86535300000002,
+          "width": 59.98102295318995,
+          "height": 39.987348635459945
+        },
+        "sourcePathVerticesMm": [
+          [
+            39.86535333453823,
+            39.86535333453823
+          ],
+          [
+            99.84637628772818,
+            39.86535333453823
+          ],
+          [
+            99.84637628772818,
+            79.85270196999818
+          ]
+        ]
+      },
+      "displayedSettings": {
+        "process": "VECTOR_ENGRAVING",
+        "powerPercent": 2,
+        "speedMmPerSecond": 30,
+        "passes": 2,
+        "binding": "custom-object-patch",
+        "baseline": {
+          "powerPercent": 1,
+          "speedMmPerSecond": 20,
+          "passes": 1
+        }
+      }
+    },
+    "C": {
+      "canvas": {
+        "type": "RECT",
+        "isClosePath": true,
+        "isFill": false,
+        "angleDegrees": 0,
+        "boundsMm": {
+          "x": 139.83372492318824,
+          "y": 120.17892644135188,
+          "width": 39.987348635459966,
+          "height": 29.821073558648152
+        },
+        "sourcePathVerticesMm": [
+          [
+            139.83372492318824,
+            120.17892644135188
+          ],
+          [
+            179.8210735586482,
+            120.17892644135188
+          ],
+          [
+            179.8210735586482,
+            150.0
+          ],
+          [
+            139.83372492318824,
+            150.0
+          ],
+          [
+            139.83372492318824,
+            120.17892644135188
+          ]
+        ]
+      },
+      "displayedSettings": {
+        "process": "VECTOR_CUTTING",
+        "powerPercent": 3,
+        "speedMmPerSecond": 16,
+        "passes": 2,
+        "binding": "custom-object-patch",
+        "baseline": {
+          "powerPercent": 1,
+          "speedMmPerSecond": 16,
+          "passes": 1
+        }
+      }
+    }
+  },
+  "orders": {
+    "canvas": [
+      "L",
+      "C"
+    ],
+    "parserSource": [
+      "L",
+      "C"
+    ],
+    "manifest": [
+      "L",
+      "C"
+    ],
+    "emittedVectorMotion": [
+      "L-pass-1",
+      "L-pass-2",
+      "C-pass-1",
+      "C-pass-2"
+    ]
+  },
+  "parser": {
+    "sourceElements": [
+      {
+        "object": "L",
+        "type": "Vector",
+        "x": 39.865,
+        "y": 39.865,
+        "width": 59.98102295318995,
+        "height": 39.987348635459945,
+        "power": 20,
+        "speed": 1800,
+        "repeat": 2,
+        "processingType": "VECTOR_ENGRAVING",
+        "processHead": "LASER",
+        "isFill": false,
+        "planningMode": "Default"
+      },
+      {
+        "object": "C",
+        "type": "Vector",
+        "x": 139.834,
+        "y": 120.179,
+        "width": 39.987348635459966,
+        "height": 29.821073558648152,
+        "power": 30,
+        "speed": 960,
+        "repeat": 2,
+        "processingType": "VECTOR_CUTTING",
+        "processHead": "LASER",
+        "isFill": false,
+        "planningMode": "InsideFirst"
+      }
+    ],
+    "activeLaserTasks": 1,
+    "algorithm": "genGCodeSync"
+  },
+  "manifest": {
+    "elements": [
+      {
+        "object": "L",
+        "type": "Vector",
+        "x": 39.865,
+        "y": 39.865,
+        "width": 59.98102295318995,
+        "height": 39.987348635459945,
+        "power": 20,
+        "speed": 1800,
+        "repeat": 2,
+        "processingType": "VECTOR_ENGRAVING",
+        "processHead": "LASER",
+        "isFill": false,
+        "planningMode": "Default"
+      },
+      {
+        "object": "C",
+        "type": "Vector",
+        "x": 139.834,
+        "y": 120.179,
+        "width": 39.987348635459966,
+        "height": 29.821073558648152,
+        "power": 30,
+        "speed": 960,
+        "repeat": 2,
+        "processingType": "VECTOR_CUTTING",
+        "processHead": "LASER",
+        "isFill": false,
+        "planningMode": "InsideFirst"
+      }
+    ],
+    "processMode": "LASER_PLANE",
+    "transform": [
+      {
+        "originalKey": "P1",
+        "targetKey": "X",
+        "factor": 1,
+        "offset": 29
+      },
+      {
+        "originalKey": "P2",
+        "targetKey": "Y",
+        "factor": 1,
+        "offset": 0
+      }
+    ],
+    "pathPlanning": "auto",
+    "fillPlanning": "separate",
+    "isProcessByLayer": false
+  },
+  "sourceSvg": [
+    {
+      "object": "L",
+      "viewBoxMm": [
+        39.36535300000001,
+        39.36535300000002,
+        60.98102295318995,
+        40.987348635459945
+      ],
+      "rootWidthMm": 60.98102295318995,
+      "rootHeightMm": 40.987348635459945,
+      "pathVerticesMm": [
+        [
+          39.86535300000003,
+          39.86535300000001
+        ],
+        [
+          99.84637595318998,
+          39.86535300000001
+        ],
+        [
+          99.84637595318998,
+          79.85270163545997
+        ]
+      ],
+      "expandedPathCommands": [
+        "M",
+        "L",
+        "L"
+      ],
+      "closed": false,
+      "fill": "none",
+      "strokeWidth": 0.2,
+      "evidence": {
+        "name": "vector-1.svg",
+        "bytes": 366,
+        "sha256": "d544613c16f22783b111593524a40f304a8a8bd641fda7eb0cbebaa1532b59a9"
+      }
+    },
+    {
+      "object": "C",
+      "viewBoxMm": [
+        139.33372492318824,
+        119.67892644135188,
+        40.987348635459966,
+        30.821073558648152
+      ],
+      "rootWidthMm": 40.987348635459966,
+      "rootHeightMm": 30.821073558648152,
+      "pathVerticesMm": [
+        [
+          139.83372492318824,
+          120.17892644135188
+        ],
+        [
+          179.8210735586482,
+          120.17892644135188
+        ],
+        [
+          179.8210735586482,
+          150.0
+        ],
+        [
+          139.83372492318824,
+          150.0
+        ],
+        [
+          139.83372492318824,
+          120.17892644135188
+        ]
+      ],
+      "expandedPathCommands": [
+        "M",
+        "L",
+        "L",
+        "L",
+        "L",
+        "Z"
+      ],
+      "closed": true,
+      "fill": "none",
+      "strokeWidth": 0.2,
+      "evidence": {
+        "name": "vector-2.svg",
+        "bytes": 421,
+        "sha256": "090cab717338325b9255271e179bcdc167af0550a08d3467598f7a37fd8b994b"
+      }
+    }
+  ],
+  "motion": {
+    "records": [
+      {
+        "line": 27,
+        "object": "L",
+        "pass": 1,
+        "sourceVertexIndex": 0,
+        "opcode": "G0",
+        "x": 10.865,
+        "y": 39.865,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -0.000353,
+          "dy": -0.000353
+        }
+      },
+      {
+        "line": 28,
+        "object": "L",
+        "pass": 1,
+        "sourceVertexIndex": 1,
+        "opcode": "G1",
+        "x": 70.846,
+        "y": 39.865,
+        "explicitS": 20.0,
+        "explicitF": 1800.0,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -0.00037595319,
+          "dy": -0.000353
+        }
+      },
+      {
+        "line": 29,
+        "object": "L",
+        "pass": 1,
+        "sourceVertexIndex": 2,
+        "opcode": "G1",
+        "x": 70.846,
+        "y": 79.853,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -0.00037595319,
+          "dy": 0.00029836454
+        }
+      },
+      {
+        "line": 30,
+        "object": "L",
+        "pass": 2,
+        "sourceVertexIndex": 0,
+        "opcode": "G0",
+        "x": 10.865,
+        "y": 39.865,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -0.000353,
+          "dy": -0.000353
+        }
+      },
+      {
+        "line": 31,
+        "object": "L",
+        "pass": 2,
+        "sourceVertexIndex": 1,
+        "opcode": "G1",
+        "x": 70.846,
+        "y": 39.865,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -0.00037595319,
+          "dy": -0.000353
+        }
+      },
+      {
+        "line": 32,
+        "object": "L",
+        "pass": 2,
+        "sourceVertexIndex": 2,
+        "opcode": "G1",
+        "x": 70.846,
+        "y": 79.853,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -0.00037595319,
+          "dy": 0.00029836454
+        }
+      },
+      {
+        "line": 55,
+        "object": "C",
+        "pass": 1,
+        "sourceVertexIndex": 0,
+        "opcode": "G0",
+        "x": 110.834,
+        "y": 120.179,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": 0.000275076812,
+          "dy": 7.3558648e-05
+        }
+      },
+      {
+        "line": 56,
+        "object": "C",
+        "pass": 1,
+        "sourceVertexIndex": 1,
+        "opcode": "G1",
+        "x": 150.821,
+        "y": 120.179,
+        "explicitS": 30.0,
+        "explicitF": 960.0,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -7.3558648e-05,
+          "dy": 7.3558648e-05
+        }
+      },
+      {
+        "line": 57,
+        "object": "C",
+        "pass": 1,
+        "sourceVertexIndex": 2,
+        "opcode": "G1",
+        "x": 150.821,
+        "y": 150.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -7.3558648e-05,
+          "dy": 0.0
+        }
+      },
+      {
+        "line": 58,
+        "object": "C",
+        "pass": 1,
+        "sourceVertexIndex": 3,
+        "opcode": "G1",
+        "x": 110.834,
+        "y": 150.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": 0.000275076812,
+          "dy": 0.0
+        }
+      },
+      {
+        "line": 59,
+        "object": "C",
+        "pass": 1,
+        "sourceVertexIndex": 4,
+        "opcode": "G1",
+        "x": 110.834,
+        "y": 120.179,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": 0.000275076812,
+          "dy": 7.3558648e-05
+        }
+      },
+      {
+        "line": 60,
+        "object": "C",
+        "pass": 2,
+        "sourceVertexIndex": 0,
+        "opcode": "G0",
+        "x": 110.834,
+        "y": 120.179,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": 0.000275076812,
+          "dy": 7.3558648e-05
+        }
+      },
+      {
+        "line": 61,
+        "object": "C",
+        "pass": 2,
+        "sourceVertexIndex": 1,
+        "opcode": "G1",
+        "x": 150.821,
+        "y": 120.179,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -7.3558648e-05,
+          "dy": 7.3558648e-05
+        }
+      },
+      {
+        "line": 62,
+        "object": "C",
+        "pass": 2,
+        "sourceVertexIndex": 2,
+        "opcode": "G1",
+        "x": 150.821,
+        "y": 150.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": -7.3558648e-05,
+          "dy": 0.0
+        }
+      },
+      {
+        "line": 63,
+        "object": "C",
+        "pass": 2,
+        "sourceVertexIndex": 3,
+        "opcode": "G1",
+        "x": 110.834,
+        "y": 150.0,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": 0.000275076812,
+          "dy": 0.0
+        }
+      },
+      {
+        "line": 64,
+        "object": "C",
+        "pass": 2,
+        "sourceVertexIndex": 4,
+        "opcode": "G1",
+        "x": 110.834,
+        "y": 120.179,
+        "explicitS": null,
+        "explicitF": null,
+        "signedDeltaFromRound3SvgMinusTransformMm": {
+          "dx": 0.0,
+          "dy": 0.0
+        },
+        "signedRawResidualFromSvgMinusTransformMm": {
+          "dx": 0.000275076812,
+          "dy": 7.3558648e-05
+        }
+      }
+    ],
+    "passes": [
+      {
+        "object": "L",
+        "pass": 1,
+        "lineRangeInclusive": [
+          27,
+          29
+        ],
+        "sourceVertexIndices": [
+          0,
+          1,
+          2
+        ],
+        "firstMove": "G0",
+        "cutMoveCount": 2,
+        "svgPathLengthMm": 99.96837158864992,
+        "nativeTextualCutLengthMm": 99.969,
+        "firstCutExplicitS": 20.0,
+        "firstCutExplicitF": 1800.0
+      },
+      {
+        "object": "L",
+        "pass": 2,
+        "lineRangeInclusive": [
+          30,
+          32
+        ],
+        "sourceVertexIndices": [
+          0,
+          1,
+          2
+        ],
+        "firstMove": "G0",
+        "cutMoveCount": 2,
+        "svgPathLengthMm": 99.96837158864992,
+        "nativeTextualCutLengthMm": 99.969,
+        "firstCutExplicitS": null,
+        "firstCutExplicitF": null
+      },
+      {
+        "object": "C",
+        "pass": 1,
+        "lineRangeInclusive": [
+          55,
+          59
+        ],
+        "sourceVertexIndices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "firstMove": "G0",
+        "cutMoveCount": 4,
+        "svgPathLengthMm": 139.61684438821615,
+        "nativeTextualCutLengthMm": 139.616,
+        "firstCutExplicitS": 30.0,
+        "firstCutExplicitF": 960.0
+      },
+      {
+        "object": "C",
+        "pass": 2,
+        "lineRangeInclusive": [
+          60,
+          64
+        ],
+        "sourceVertexIndices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "firstMove": "G0",
+        "cutMoveCount": 4,
+        "svgPathLengthMm": 139.61684438821615,
+        "nativeTextualCutLengthMm": 139.616,
+        "firstCutExplicitS": null,
+        "firstCutExplicitF": null
+      }
+    ],
+    "otherExplicitXY": [
+      {
+        "line": 78,
+        "opcode": "G0",
+        "x": 0,
+        "y": 0,
+        "classification": "job-tail origin move"
+      }
+    ],
+    "totalGcodeLines": 82,
+    "setupBetweenPasses": false,
+    "setupLineRangesInclusive": [
+      [
+        1,
+        26
+      ],
+      [
+        33,
+        54
+      ],
+      [
+        65,
+        82
+      ]
+    ]
+  },
+  "precision": {
+    "emittedCoordinatesDecimalPlacesAtMost": 3,
+    "allSixteenSignedDeltasFromRound3SvgMinusTransformMmZero": true,
+    "rawResidualDefinition": "native textual XY minus (SVG path vertex XY after P1 X offset 29 and P2 Y offset 0), millimetres; signs retained, values displayed to 12 decimal places"
+  },
+  "evidence": {
+    "JOB-004-repeat-input.json": {
+      "name": "JOB-004-repeat-input.json",
+      "bytes": 5161,
+      "sha256": "5c352afcf44017e3d409a3f0ce064481bd7b588c9313eada84bd9f9830b50e87"
+    },
+    "preflight.json": {
+      "name": "preflight.json",
+      "bytes": 5300,
+      "sha256": "71daf96fd6dbaa884551ec878e98d8b84143922fd8c7e138c85967483e180bee"
+    },
+    "parse.json": {
+      "name": "parse.json",
+      "bytes": 1543,
+      "sha256": "f9345a358c5de15a2f7871e4893bab0bede8cc0d48e47393c023fe707327e181"
+    },
+    "prepare.json": {
+      "name": "prepare.json",
+      "bytes": 2995,
+      "sha256": "b56dd59f6e2897476aaa3683d033ecc0beb83f05ef118e7aec7c77f1cf69b888"
+    },
+    "manifest.json": {
+      "name": "manifest.json",
+      "bytes": 5446,
+      "sha256": "3270d9164b7c11c9d122102460aa298514a0cb047472a93a62d2776dd4663cf6"
+    },
+    "vector-1.svg": {
+      "name": "vector-1.svg",
+      "bytes": 366,
+      "sha256": "d544613c16f22783b111593524a40f304a8a8bd641fda7eb0cbebaa1532b59a9"
+    },
+    "vector-2.svg": {
+      "name": "vector-2.svg",
+      "bytes": 421,
+      "sha256": "090cab717338325b9255271e179bcdc167af0550a08d3467598f7a37fd8b994b"
+    },
+    "generate-result.json": {
+      "name": "generate-result.json",
+      "bytes": 906,
+      "sha256": "bffd71c229447afeb94e2ca7e3c78f62f249445051d9c2792eaf427705e7ec37"
+    },
+    "native-call-start.json": {
+      "name": "native-call-start.json",
+      "bytes": 219,
+      "sha256": "1001cba83ad992ab69216cb6cbcd9695d31d585652cebd799276b9caa8a5714b"
+    },
+    "gcode.txt": {
+      "name": "gcode.txt",
+      "bytes": 1254,
+      "sha256": "2cb2f6b72fda22020dae73e7bc922b1b0ea86ca5734ee3aab5504ce62833896a"
+    },
+    "probe-script": {
+      "name": "repeat_score_cut_oracle.mjs",
+      "bytes": 22930,
+      "sha256": "f2c34ff6c9d1153ef4c73eea0819b87f3c4df911203c82f7f5e70f461b600a79"
+    }
+  },
+  "comparability": {
+    "preparedManifestAndSvgMatchedPostNative": true,
+    "deviceApiNullAfterNative": true,
+    "oneNativeCallMarker": true,
+    "generatedGcodeEntries": 1
+  },
+  "limits": [
+    "One mixed synthetic pair and one native offline call; no general optimizer, mode, or pass-order rule inferred.",
+    "Textual S/F and repeat are not physical laser-state claims.",
+    "The first pass of each object contains the only vector-motion S/F words for that object; setup words outside motion are separate.",
+    "No device, framing, upload, or execution behavior established."
+  ]
+}

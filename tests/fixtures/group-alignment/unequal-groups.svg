@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300">
+  <g id="group-A">
+    <g id="inner-A"><rect x="20" y="40" width="20" height="13" fill="none" stroke="black" stroke-width="0"/></g>
+    <rect x="55" y="60" width="30" height="23" fill="none" stroke="black" stroke-width="0"/>
+  </g>
+  <g id="group-B">
+    <rect x="100" y="100" width="15" height="20" fill="none" stroke="black" stroke-width="0"/>
+    <rect x="130" y="135" width="30" height="25" fill="none" stroke="black" stroke-width="0"/>
+  </g>
+  <rect x="200" y="180" width="25" height="15" fill="none" stroke="black" stroke-width="0"/>
+</svg>

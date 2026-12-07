@@ -1,0 +1,40 @@
+[package]
+name = "lasercraft-model"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Document model, geometry, text, import and project files"
+
+[features]
+# Test-only observation hooks for tests in dependent crates.
+test-support = []
+
+[dependencies]
+base64 = { workspace = true }
+barcoders = { version = "=2.0.0", default-features = false, features = ["std"] }
+dxf = "=0.6.2"
+harfrust = "=0.12.0"
+http = "=1.5.0"
+i_overlay = { workspace = true }
+image = { workspace = true }
+kurbo = { workspace = true }
+linesweeper = { workspace = true }
+lopdf = { version = "=0.48.0", default-features = false }
+png = { workspace = true }
+qrcode = { version = "=0.15.0", default-features = false, features = ["std"] }
+quick-xml = "=0.41.0"
+read-fonts = "=0.41.0"
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+skrifa = "=0.44.0"
+svgtypes = "=0.16.1"
+thiserror = { workspace = true }
+unicode-bidi = "=0.3.18"
+unicode-script = "=0.5.8"
+unicode-linebreak = "=0.1.5"
+unicode-segmentation = "=1.13.3"
+vtracer = "=1.0.0"
+zip = { workspace = true }

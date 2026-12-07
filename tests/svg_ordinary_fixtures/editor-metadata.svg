@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg:svg xmlns:svg="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" width="100mm" height="100mm" viewBox="0 0 100 100" fill="none" stroke="black" id="drawing" version="1.1" xml:lang="en" inkscape:version="1.4">
+  <svg:title>Cut &amp; score</svg:title>
+  <svg:desc>Simple cut geometry &#x41;</svg:desc>
+  <svg:metadata><rdf:RDF><rdf:Description><dc:title>Cut design</dc:title></rdf:Description></rdf:RDF></svg:metadata>
+  <sodipodi:namedview id="namedview1" sodipodi:docname="drawing.svg"/>
+  <svg:defs id="defs1"/>
+  <svg:g transform="translate(5 0)" inkscape:groupmode="layer" inkscape:label="Layer 1">
+    <svg:rect x="10" y="10" width="20" height="10"/>
+    <svg:path d="M40 20 Q45 25 50 20 M60 20 L70 20"/>
+  </svg:g>
+</svg:svg>

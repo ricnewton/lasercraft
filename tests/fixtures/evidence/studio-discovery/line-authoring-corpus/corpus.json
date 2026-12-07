@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "status": "frozen qualified authoring reference; application implementation and acceptance still pending",
+  "studio_version": "1.9.11",
+  "app_archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+  "source_member_sha256": "19de30c93fee0e71757c424bf90b314e8b339ee208e92231a034260b4f98ef6f",
+  "evidence_pins": {
+    "forward": {
+      "path": "docs/verification/studio-discovery/line-reference-forward-01/forward-1791771598981.json",
+      "sha256": "2ad2119daf7ea03425e135f62b87fe88a1fb0563554edbbd17036054e35ee56d",
+      "original_capture_path": "app/target/studio-line-reference/forward-01/forward-1791771598981.json"
+    },
+    "reverse": {
+      "path": "docs/verification/studio-discovery/line-reference-creation-01/reverse-02/reverse-1791772254060.json",
+      "sha256": "bf281a7dc33b9af0f0fe4668cf93a71797ac65baf47bbc62b57181f998625088",
+      "original_capture_path": "app/target/studio-line-reference/reverse-02/reverse-1791772254060.json"
+    },
+    "shift_release": {
+      "path": "docs/verification/studio-discovery/line-reference-creation-01/shift-release-01/shift-release-1791772289906.json",
+      "sha256": "72ea404c2f5071d402a4a02e591bd70c5e6fa738da35aa6495dc12d7dbdf1bd9",
+      "original_capture_path": "app/target/studio-line-reference/shift-release-01/shift-release-1791772289906.json"
+    },
+    "shift_tie": {
+      "path": "docs/verification/studio-discovery/line-reference-creation-01/shift-tie-01/shift-tie-1791772317675.json",
+      "sha256": "5865c7fe9cbb177b505a84fff2a60e1e72cb21d0ea22a1442d26d0502099dede",
+      "original_capture_path": "app/target/studio-line-reference/shift-tie-01/shift-tie-1791772317675.json"
+    },
+    "shift_unrelease": {
+      "path": "docs/verification/studio-discovery/line-reference-modifiers-01/shift-unrelease-01/shift-unrelease-1791772656203.json",
+      "sha256": "40bd8bf04b5e9abf00c7c6072ac97d0f847fe1bc0b8cce117bbb5b069bbda54e",
+      "original_capture_path": "app/target/studio-line-reference/shift-unrelease-01/shift-unrelease-1791772656203.json"
+    },
+    "tiny_zero": {
+      "path": "docs/verification/studio-discovery/line-reference-modifiers-01/tiny-zero-02/tiny-zero-1791772733087.json",
+      "sha256": "b6ed51273c719131ee5edd32acce55e3973e81800f9e4b5884cbddf2277ae10b",
+      "original_capture_path": "app/target/studio-line-reference/tiny-zero-02/tiny-zero-1791772733087.json"
+    },
+    "escape": {
+      "path": "docs/verification/studio-discovery/line-reference-modifiers-01/escape-02/escape-1791772762541.json",
+      "sha256": "892ddd39551891a55554459233b18979ffaec694331df0ae5429027d8d2f52b5",
+      "original_capture_path": "app/target/studio-line-reference/escape-02/escape-1791772762541.json"
+    },
+    "switch": {
+      "path": "docs/verification/studio-discovery/line-reference-modifiers-01/switch-02/switch-1791772799673.json",
+      "sha256": "df8efe093fc4d47048248af7a1e68bfa9e5b97a266e4f18197845cb5111e753f",
+      "original_capture_path": "app/target/studio-line-reference/switch-02/switch-1791772799673.json"
+    },
+    "hotkey": {
+      "path": "docs/verification/studio-discovery/line-reference-modifiers-01/hotkey-01/hotkey-1791772823965.json",
+      "sha256": "bd92fadd1d72692e9c2de5e2328f3bea2c326364721a83d5759dcb818d9561c8",
+      "original_capture_path": "app/target/studio-line-reference/hotkey-01/hotkey-1791772823965.json"
+    },
+    "save_draw": {
+      "path": "docs/verification/studio-discovery/line-reference-native-save-01/persistence-draw-02/persistence-draw-1791773224637.json",
+      "sha256": "ea4c31f8a328d8efef784f6aa705530e05c6f746d0d2c9fa5caf47324d2aa584",
+      "original_capture_path": "app/target/studio-line-reference/persistence-draw-02/persistence-draw-1791773224637.json"
+    },
+    "eligibility": {
+      "path": "docs/verification/studio-discovery/line-reference-native-save-01/persistence-eligibility-03/persistence-eligibility-1791773334943.json",
+      "sha256": "868c587dfd3e96691bbe68555005aa1b073d78136be8aa00ef0f2d762b1aa48d",
+      "original_capture_path": "app/target/studio-line-reference/persistence-eligibility-03/persistence-eligibility-1791773334943.json"
+    },
+    "saved_xs": {
+      "path": "docs/verification/studio-discovery/line-reference-native-save-01/native-save-submit-01/line-fixture.xs",
+      "sha256": "eb1cb82c9509c4ce4407e72c521363539e21139ff5ed3af81f76587a83f661c1",
+      "original_capture_path": "app/target/studio-line-reference/native-save-submit-01/line-fixture.xs"
+    },
+    "reopened": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/persistence-inspect-01/persistence-inspect-1791775325458.json",
+      "sha256": "73d3c7ee25034ab355408dfc606e91518c0248c2af13dbc4594de4b8aea941cb",
+      "original_capture_path": "app/target/studio-line-reference/persistence-inspect-01/persistence-inspect-1791775325458.json"
+    },
+    "roundtrip_check": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/persistence-inspect-01/roundtrip-root-check.json",
+      "sha256": "56c148a803813a0e7448d494146597e0b9af1586e1930b92b2f5afb798c71411",
+      "original_capture_path": "app/target/studio-line-reference/persistence-inspect-01/roundtrip-root-check.json"
+    },
+    "exact_bit_failure": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/persistence-inspect-01/exact-bit-comparison.json",
+      "sha256": "eddb08beb72e012f3ecc6f758cce1bfbc4efe73786bd694bf6ff6989c8e56f8c",
+      "original_capture_path": "app/target/studio-line-reference/persistence-inspect-01/exact-bit-comparison.json"
+    },
+    "studio_source_note": {
+      "path": "docs/verification/studio-discovery/line-authoring-corpus/source-behavior-note.md",
+      "sha256": "261a05afe78f3b86402d3f734eceef53f1bc1efe0365c945dab83656a19b0db8",
+      "original_capture_path": "docs/working-documents/workflow-reset/line-source-behavior-note.md"
+    },
+    "close": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/persistence-close-fixture-01/persistence-close-fixture-1791775128216.json",
+      "sha256": "b4da100374d394e7b06dfc77c534b63b7151927846b33669d1d160ffab62dd34",
+      "original_capture_path": "app/target/studio-line-reference/persistence-close-fixture-01/persistence-close-fixture-1791775128216.json"
+    },
+    "home_open": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/persistence-home-open-01/persistence-home-open-1791775148799.json",
+      "sha256": "be96a9a534e04b0808b9a64f73166f3758e842ea6126e0748e763e3cdbdf0f44",
+      "original_capture_path": "app/target/studio-line-reference/persistence-home-open-01/persistence-home-open-1791775148799.json"
+    },
+    "native_open_inspect": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/native-open-inspect-01/receipt.json",
+      "sha256": "2c26595e2ad5e877b1f9e98c5eaadeb8a50bf4b2a979271554e18de527173a31",
+      "original_capture_path": "app/target/studio-line-reference/native-open-inspect-01/receipt.json"
+    },
+    "native_open_type": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/native-open-type-01/receipt.json",
+      "sha256": "0f2488fcfd637534e5a4561b8651d97b66225eb1765c1a4c186ffe07a570a47a",
+      "original_capture_path": "app/target/studio-line-reference/native-open-type-01/receipt.json"
+    },
+    "native_open_submit": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/native-open-submit-01/receipt.json",
+      "sha256": "da390bd616075570d37866d28aaf7b96f4732519bf232be0faca6492cf4870d8",
+      "original_capture_path": "app/target/studio-line-reference/native-open-submit-01/receipt.json"
+    },
+    "shell_inspect": {
+      "path": "docs/verification/studio-discovery/line-reference-roundtrip-01/persistence-shell-inspect-03/host-receipt.json",
+      "sha256": "ada557ae3ec5a2e0601bcc1f78938466b76dbf21f7af3e6d677a3d0c82a33102",
+      "original_capture_path": "app/target/studio-line-reference/persistence-shell-inspect-03/host-receipt.json"
+    }
+  },
+  "cases": [
+    {
+      "id": "LINE-C01",
+      "provenance": "observed",
+      "input": "At 1920x982 DPR1/294%, grouped-menu Line; drag CSS (650,300)\u2192(760,350), release no Shift.",
+      "expected": {
+        "type": "LINE",
+        "id": "b7e0c76e-cc9c-4c49-a854-a0ff1d0241f5",
+        "open": true,
+        "start_world": [
+          80.72534637326814,
+          81.74409127954361
+        ],
+        "signed_end_point": [
+          37.353979896767186,
+          16.97908177125781
+        ],
+        "bounds_xywh": [
+          80.72534637326814,
+          81.74409127954361,
+          37.353979896767186,
+          16.97908177125781
+        ],
+        "line_count_after": 1,
+        "visible_selected_line_values": [
+          "1",
+          "20",
+          "1"
+        ]
+      },
+      "evidence": [
+        "forward"
+      ],
+      "limit": "One specific viewport and gesture; do not require this generated UUID in a new implementation."
+    },
+    {
+      "id": "LINE-C02",
+      "provenance": "observed",
+      "input": "Same baseline; drag CSS (760,420)\u2192(650,380), release no Shift.",
+      "expected": {
+        "type": "LINE",
+        "open": true,
+        "start_world": [
+          118.07932627003532,
+          122.49388753056235
+        ],
+        "signed_end_point": [
+          -37.353979896767186,
+          -13.583265417006231
+        ],
+        "bbox_min_xy": [
+          80.72534637326814,
+          108.91062211355612
+        ],
+        "bounds_wh": [
+          37.353979896767186,
+          13.583265417006231
+        ]
+      },
+      "evidence": [
+        "reverse"
+      ],
+      "limit": "Raw x/y are bbox minimum here, not directed start."
+    },
+    {
+      "id": "LINE-C03",
+      "provenance": "observed",
+      "input": "After LINE-C01, click Undo once, Redo once, then Undo to restore square.",
+      "expected": {
+        "after_undo_line_count": 0,
+        "after_redo_line_count": 1,
+        "redo_line_id": "b7e0c76e-cc9c-4c49-a854-a0ff1d0241f5",
+        "drawn_group_tag": "46142985-090e-400e-adf5-93c556900a12",
+        "redo_group_tag": "f42619b0-526a-47a8-b0f9-1a6ef3fc5332",
+        "after_final_undo_line_count": 0
+      },
+      "evidence": [
+        "forward"
+      ],
+      "limit": "groupTag regenerates; no full raw-object equality across Redo."
+    },
+    {
+      "id": "LINE-C04",
+      "provenance": "observed",
+      "input": "At 294%, drag CSS (750,600)\u2192(800,620); Shift only on release.",
+      "expected": {
+        "signed_end_point": [
+          16.979081771257796,
+          0
+        ],
+        "raw_json_height": 0.001,
+        "display_bounds_height_css": 0,
+        "line_count_after": 1
+      },
+      "evidence": [
+        "shift_release"
+      ],
+      "limit": "The earlier field named held was sampled after release; no pre-release comparison from that receipt."
+    },
+    {
+      "id": "LINE-C05",
+      "provenance": "observed",
+      "input": "At 294%, equal-delta drag CSS (900,560)\u2192(950,610); Shift on release.",
+      "expected": {
+        "signed_end_point": [
+          0,
+          16.979081771257796
+        ],
+        "raw_json_width": 0.001,
+        "display_bounds_width_css": 0,
+        "line_count_after": 1
+      },
+      "evidence": [
+        "shift_tie"
+      ],
+      "limit": "Tie chooses vertical for this literal case; source establishes the branch rule."
+    },
+    {
+      "id": "LINE-C06",
+      "provenance": "observed",
+      "input": "At 294%, final move held with Shift then release CSS (800,620) without Shift after start (750,600).",
+      "expected": {
+        "signed_end_point": [
+          16.979081771257796,
+          6.79163270850313
+        ],
+        "line_count_after": 1
+      },
+      "evidence": [
+        "shift_unrelease"
+      ],
+      "limit": "Shows release-without-Shift diagonal result; does not prove all modifier event delivery."
+    },
+    {
+      "id": "LINE-C07",
+      "provenance": "observed",
+      "input": "At 294%, CSS (600,200)\u2192(604,204), then separately \u2192(605,204), \u2192(606,204).",
+      "expected": {
+        "4x4_line_count": 0,
+        "5x4_line_count": 1,
+        "6x4_line_count": 1,
+        "5x4_signed_end_point": [
+          1.6979081771257825,
+          1.3583265417006203
+        ],
+        "5x4_display_bounds_css": [
+          5,
+          4
+        ]
+      },
+      "evidence": [
+        "tiny_zero"
+      ],
+      "limit": "Literal 294% UI threshold evidence; not a universal CSS rule at other zoom/DPI."
+    },
+    {
+      "id": "LINE-C08",
+      "provenance": "observed",
+      "input": "At 294%, drag 50 CSS horizontally, 50 CSS vertically, then zero length on separate restored states.",
+      "expected": {
+        "horizontal_signed_end_point": [
+          16.979081771257796,
+          0
+        ],
+        "horizontal_json_height": 0.001,
+        "horizontal_display_height_css": 0,
+        "vertical_signed_end_point": [
+          0,
+          16.97908177125781
+        ],
+        "vertical_json_width": 0.001,
+        "vertical_display_width_css": 0,
+        "zero_length_line_count": 0
+      },
+      "evidence": [
+        "tiny_zero"
+      ],
+      "limit": "The .001 field is a bounds substitute, not an endpoint or 0.01 mm geometry clamp."
+    },
+    {
+      "id": "LINE-C09",
+      "provenance": "observed",
+      "input": "While drag CSS (900,300)\u2192(970,340) is held, press Escape, then release at changed CSS (995,355).",
+      "expected": {
+        "line_after_key_count": 1,
+        "line_after_late_up_count": 1,
+        "line_id": "58a93346-498d-4919-93c1-649b6a5e3936",
+        "signed_end_point_after_key_and_late_up": [
+          23.770714479760898,
+          13.58326541700626
+        ]
+      },
+      "evidence": [
+        "escape"
+      ],
+      "limit": "The pending object was finalized at last move; this does not qualify Escape while text/numeric input owns focus."
+    },
+    {
+      "id": "LINE-C10",
+      "provenance": "observed",
+      "input": "While drag CSS (1050,300)\u2192(1120,340) is held, press focused editor r, then release at changed CSS (1145,355).",
+      "expected": {
+        "line_after_key_count": 1,
+        "line_after_late_up_count": 1,
+        "line_id": "e366e8a6-ff76-495c-ba7f-5f3c79bb3fae",
+        "signed_end_point_after_key_and_late_up": [
+          23.770714479760898,
+          13.58326541700626
+        ]
+      },
+      "evidence": [
+        "switch"
+      ],
+      "limit": "One Line\u2192Rectangle shortcut transition; not all tool changes."
+    },
+    {
+      "id": "LINE-C11",
+      "provenance": "observed",
+      "input": "With editor focused and no text field focused, press l then drag CSS (650,300)\u2192(760,350).",
+      "expected": {
+        "line_count_after": 1,
+        "type": "LINE",
+        "signed_end_point": [
+          37.353979896767186,
+          16.97908177125781
+        ]
+      },
+      "evidence": [
+        "hotkey"
+      ],
+      "limit": "Idle L while a text/numeric field owns focus was not observed."
+    },
+    {
+      "id": "LINE-C12",
+      "provenance": "observed",
+      "input": "On selected Line in separate disconnected lab editor, click Cut\u2192Score\u2192Engrave\u2192Score ordinary segmented controls.",
+      "expected": {
+        "selected_sequence": [
+          "Cut",
+          "Score",
+          "Engrave",
+          "Score"
+        ],
+        "visible_power_speed_pass_sequence": [
+          [
+            "1",
+            "16",
+            "1"
+          ],
+          [
+            "1",
+            "20",
+            "1"
+          ],
+          [
+            "1",
+            "80",
+            "1"
+          ],
+          [
+            "1",
+            "20",
+            "1"
+          ]
+        ],
+        "additional_engrave_density_visible": "60",
+        "line_id_unchanged": true,
+        "geometry_unchanged": true
+      },
+      "evidence": [
+        "eligibility"
+      ],
+      "limit": "UI option availability and values only; no Process/compiler/device result."
+    },
+    {
+      "id": "LINE-C13",
+      "provenance": "observed",
+      "input": "Save separate reverse Line fixture through verified native Save As after final Score restoration.",
+      "expected": {
+        "xs_sha256": "eb1cb82c9509c4ce4407e72c521363539e21139ff5ed3af81f76587a83f661c1",
+        "archive_line_id": "7fab7a28-eff1-4fe0-b8cc-99d7aa750042",
+        "archive_type": "LINE",
+        "archive_signed_end_point": [
+          -37.276342,
+          -13.555033
+        ],
+        "archive_start_world": [
+          118.145671,
+          122.212181
+        ],
+        "archive_bbox_min_xy": [
+          80.869329,
+          108.657148
+        ],
+        "archive_active_mode": "LASER_PLANE",
+        "archive_active_profile_type": "VECTOR_ENGRAVING",
+        "archive_active_profile_power_speed_pass": [
+          1,
+          20,
+          1
+        ],
+        "archive_bound_display_ids": [
+          "7fab7a28-eff1-4fe0-b8cc-99d7aa750042"
+        ]
+      },
+      "evidence": [
+        "save_draw",
+        "eligibility",
+        "saved_xs"
+      ],
+      "limit": "Six-decimal saved geometry from this archive; Save invoked by root ordinary native action, not chooser helper."
+    },
+    {
+      "id": "LINE-C14",
+      "provenance": "observed",
+      "input": "After actual close, Home Open, native filename entry and submit, inspect reopened project passively.",
+      "expected": {
+        "reopened_target_id": "3D15510BA0796E1CBDE3F59D66115DCF",
+        "line_count": 1,
+        "line_id": "7fab7a28-eff1-4fe0-b8cc-99d7aa750042",
+        "type": "LINE",
+        "signed_end_point": [
+          -37.276342,
+          -13.555033
+        ],
+        "geometry_matches_saved_six_decimals": true,
+        "max_observed_float_error": 2.842170943040401e-14,
+        "saved_group_tag": "bbdf0f01-86a6-4ad4-baa9-da26de90fb1e",
+        "reopened_group_tag": "308cbf7f-8513-49e6-bbb9-ac9949541115",
+        "visible_overview": [
+          "Lasering on flat surface",
+          "Unknown Material",
+          "Score",
+          "User-defined parameters",
+          "Laser module-20W",
+          "1%",
+          "20mm/s",
+          "1"
+        ]
+      },
+      "evidence": [
+        "saved_xs",
+        "close",
+        "home_open",
+        "native_open_inspect",
+        "native_open_type",
+        "native_open_submit",
+        "reopened",
+        "roundtrip_check",
+        "exact_bit_failure"
+      ],
+      "limit": "Reopened Line is visually unselected; no keyboard-focus claim. Exact raw object equality failed due FP reconstruction and groupTag regeneration."
+    },
+    {
+      "id": "LINE-C15",
+      "provenance": "source-derived",
+      "input": "Line class end/release and graphic Done path in pinned Studio 1.9.11 extracted source.",
+      "expected": {
+        "local_svg_tag": "line",
+        "local_svg_start": [
+          0,
+          0
+        ],
+        "local_svg_end": "signed endPoint",
+        "release_shift_axis_rule": "horizontal iff abs(dx)>abs(dy), otherwise vertical including tie",
+        "discard_rule": "destroy iff graphics bounds width<5 AND height<5",
+        "other_zoom_or_dpi": "evaluate graphic bounds in source coordinate system; no inferred universal CSS threshold"
+      },
+      "evidence": [
+        "studio_source_note"
+      ],
+      "limit": "Source behavior, not observed compiled job, physical device, or all-DPI runtime validation."
+    }
+  ],
+  "unknowns": [
+    "Studio Line default Score across all editor states, rather than this observed fixture",
+    "compiled score/cut/engrave job output and physical behavior",
+    "universal five-unit graphics-bound mapping at other zoom/DPI",
+    "idle L shortcut while text or numeric field focused",
+    "selection focus and transient editor state after reopen",
+    "full raw object bit equality after reopening (explicitly contradicted by evidence)",
+    "exact line groupTag lifecycle beyond observed Redo/reopen"
+  ],
+  "coordinator_relocation": {
+    "original_candidate_sha256": "e43c40279e4e1f5d6eecf79b19d26cc320f7baed57ed173db1e3e4c2f114a0c5",
+    "change": "Only proof links relocated to byte-identical durable artifacts; no case expectations changed.",
+    "final_restoration": "docs/verification/studio-discovery/line-reference-roundtrip-01/root-baseline-check.json"
+  },
+  "implementation_contract": "docs/design/line-authoring-contract.md"
+}

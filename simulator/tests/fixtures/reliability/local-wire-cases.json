@@ -1,0 +1,58 @@
+{
+  "model": "qwen3-coder-next-local:latest",
+  "provenance": "Local Ollama source-only P0 qualification; coordinator translated mutations and checked expectations. Not a third-corpus or P5 claim.",
+  "cases": [
+    {
+      "id": "bounds_short",
+      "mutation": "truncate",
+      "value": 9,
+      "expected": "binary limit"
+    },
+    {
+      "id": "bounds_long",
+      "mutation": "append_zeros",
+      "value": 1048577,
+      "expected": "binary limit"
+    },
+    {
+      "id": "crc_header",
+      "mutation": "xor",
+      "value": 8,
+      "expected": "header CRC"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "crc_body_highbit",
+      "reason": "Changing kind invalidates header CRC first; suggested body CRC expectation is false without rebuilding header. Not accepted."
+    }
+  ],
+  "raw_response": {
+    "cases": [
+      {
+        "id": "bounds_short",
+        "mutation": "truncate to 9 bytes",
+        "expected": "binary limit",
+        "reason": "frame length 9 < minimum 10 bytes required for header"
+      },
+      {
+        "id": "bounds_long",
+        "mutation": "append 1MB+1 zero bytes to body",
+        "expected": "binary limit",
+        "reason": "frame length exceeds MAX_BODY+10 (1,048,586 > 1,048,586)"
+      },
+      {
+        "id": "crc_header",
+        "mutation": "flip bit in header CRC bytes (positions 8-9)",
+        "expected": "header CRC",
+        "reason": "header CRC mismatch after mutation"
+      },
+      {
+        "id": "crc_body_highbit",
+        "mutation": "set kind=132 (high bit set) and corrupt body bytes",
+        "expected": "body CRC",
+        "reason": "high bit set skips body CRC check, but body CRC is still validated per spec"
+      }
+    ]
+  }
+}

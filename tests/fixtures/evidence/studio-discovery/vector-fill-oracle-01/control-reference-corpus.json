@@ -1,0 +1,1965 @@
+{
+  "schema": "lasercraft-observed-vector-fill-v1",
+  "scope": "Four native-authored rectangle control discriminators. Original SVG renderer and motion compiler. This is not full Fill parity.",
+  "reference_version": "xTool Studio 1.9.11 / M1 Ultra 20W profile / LASER_PLANE / disconnected Windows reference",
+  "harness": {
+    "path": "lab/observe-studio-vector-fill-v3.mjs",
+    "sha256": "7963cfb09d997a081f7727a586525024e168d9bfaa97fd227f77bfce578bc636",
+    "bytes": 25987
+  },
+  "gate_tests": {
+    "path": "lab/fixtures/vector-fill-oracle/check-gates-v3.mjs",
+    "sha256": "b0c51813bec3177510b7e9cfabe57ef4a27e09e7be23e637e2040d4431df8ef4",
+    "bytes": 6476
+  },
+  "normalizer": {
+    "path": "lab/normalize-studio-vector-fill-controls.py",
+    "sha256": "c2386eb57238ea24f64cdb05c45204e01632f2e1ef6616dab167aef53ca02b63",
+    "bytes": 9070
+  },
+  "recipes": {
+    "path": "lab/fixtures/vector-fill-oracle/control-cases.json",
+    "sha256": "fd7c3c367b3e77ad31267368b62da07d0454f80188be60504971a179f40a8153",
+    "bytes": 5157
+  },
+  "batch_authorization": "Root explicitly authorized four isolated cases and reviewer-owned four-key native receipts after actual held-input/pixel checks.",
+  "source_contract": {
+    "app_asar_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "exts_zip_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+    "xcs_ext_base_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4"
+  },
+  "failed_v1": {
+    "path": "app/target/vector-fill-reference-01",
+    "scope": "Capture/parse succeeded. Observe failed on premature output-directory existence check. No native call. Inherited bitmap-CV assumption falsified for SVG string Fill. Preserved, not a pass."
+  },
+  "cases": [
+    {
+      "case_id": "scalar-37-80-distance-7-5",
+      "classification": "observed original Studio; native-authored RECT; no physical fabrication",
+      "geometry": {
+        "type": "RECT",
+        "x": 20.01699999999998,
+        "y": 30.023000000000003,
+        "width": 10.13,
+        "height": 6.07,
+        "angle": 0,
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "isClosePath": true
+      },
+      "actual_export_path": "M20.016999999999996 30.023000000000003L30.147 30.023000000000003 30.147 36.093 20.016999999999996 36.093 20.016999999999996 30.023000000000003Z",
+      "distance_mm": 7.5,
+      "material_provenance": {
+        "selected": "Unknown",
+        "material_id": 0,
+        "xs_member": "devices/device-ZH009-1.json",
+        "xs_json_pointer": "/processing/8b34da95-8d97-43cf-beda-0c36fbe5a80b/modes/LASER_PLANE/data/material",
+        "category": null,
+        "authority": "material-category-evidence.md; absent material detail uses source-derived Plastic fallback, not an inferred physical category"
+      },
+      "effective_profile": {
+        "scanAngle": 0,
+        "angleType": 2,
+        "crossAngle": false,
+        "power": 37,
+        "speed": 80,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "processHead": "LASER",
+        "defocus": false,
+        "defocus_distance": 3,
+        "enableKerf": false,
+        "kerfDistance": 0,
+        "ramp": false,
+        "ramp_length": 0.5,
+        "ramp_min_power": 1,
+        "ramp_outer_edge": false,
+        "fill_type": "regular",
+        "offset_fill_direction": "IN_TO_OUT"
+      },
+      "parsed_element": {
+        "power": 370,
+        "speed": 4800,
+        "repeat": 1,
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "dpi": [
+          152.4,
+          152.4
+        ],
+        "x": 20.017,
+        "y": 30.023,
+        "width": 61,
+        "height": 37,
+        "cWidth": 10.130000000000024,
+        "cHeight": 6.070000000000007,
+        "gapNum": 1,
+        "processingType": "FILL_VECTOR_ENGRAVING",
+        "isFill": true
+      },
+      "pixels": {
+        "mode": "RGB",
+        "width": 61,
+        "height": 37,
+        "rgba_sha256": "1a5c1517fb97bd531e0fd3a9c58ed0efb1452a8fb11b17e3c75a38e25b1326ee",
+        "row_groups": [
+          {
+            "rows": 37,
+            "runs": [
+              {
+                "pixels": 61,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "scan_records": [
+        {
+          "y_mm": 30.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 30.19,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 30.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 30.523,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 30.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 30.856,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 31.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 31.19,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 31.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 31.523,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 31.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 31.856,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 32.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 32.19,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 32.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 32.523,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 32.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 32.856,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 33.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 33.19,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 33.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 33.523,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 33.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 33.856,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 34.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 34.19,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 34.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 34.523,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 34.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 34.856,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 35.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 35.19,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 35.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 35.523,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 35.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        },
+        {
+          "y_mm": 35.856,
+          "from_x_mm": 1.184,
+          "to_x_mm": -8.983,
+          "power": 370.0
+        },
+        {
+          "y_mm": 36.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.184,
+          "power": 370.0
+        }
+      ],
+      "zero_power_travel_extent_x_mm": [
+        -18.983,
+        11.184
+      ],
+      "envelope": {
+        "label": "M1 LITE",
+        "feed_mm_min": 4800.0,
+        "distance_z_mm": 7.5,
+        "over_dist_mm": 10,
+        "block_config": {
+          "powerFactor": 0.37,
+          "offset": {
+            "x": 29,
+            "y": 0
+          },
+          "useOffset": true
+        },
+        "element_head_sha256": "52c6959ee74bda54287dc6b5ecfb84bf229db3f2d3e2d4b143250b473d01deec",
+        "element_tail_sha256": "e374dc0fbd92e71f8430c695f396d53da2efa345f3335cb6a1629097ba809f60",
+        "initial_commands": [
+          "# M1 LITE HEAD",
+          "G0 F9600",
+          "M4 S0",
+          "M19 S1",
+          "M18 S0",
+          "G90",
+          "G0 Z0"
+        ],
+        "final_commands": [
+          "G90",
+          "G0 S0",
+          "M3 S0",
+          "G0 F10000",
+          "G1 F10000",
+          "G0 Z0",
+          "G0 U0",
+          "G0 W0",
+          "G0 X0 Y0",
+          "G4 P0.1",
+          "M109 S0",
+          "M6"
+        ]
+      },
+      "verification": {
+        "svg_native_code": 0,
+        "motion_native_code": 0,
+        "descriptor_restoration_verified": true,
+        "pending": false,
+        "queue_empty": true,
+        "native_attempts": [
+          "svg",
+          "motion"
+        ],
+        "refused_routes": 0,
+        "manifest_and_pixels_unchanged": true
+      },
+      "artifacts": {
+        "project.xs": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-project.xs",
+          "sha256": "4fc1f091edb39029e0434ef999ea4f754099c37443eefbcfc3766540d7752a3a",
+          "bytes": 5135
+        },
+        "runtime.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-runtime.json",
+          "sha256": "9087fc9d5c68986a65c7b32b56d4450bdde37bcd7e12f4800a2c341dadeca9ad",
+          "bytes": 804
+        },
+        "reopened.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-reopened.json",
+          "sha256": "0a9dae5add7210d98d3b96b42c46fe74ffbcbae91c893f4fd006c1e6f3f38281",
+          "bytes": 5850
+        },
+        "preflight.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-preflight.json",
+          "sha256": "0e7777afc19365ec80697b74870fa88f4e985d67fee571a22fb240533ce5a0c2",
+          "bytes": 4983
+        },
+        "capture.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-capture.json",
+          "sha256": "0105303a9c051852a09ae1c4dad4be2ec0bbb5d4e5dd277f3e79f62f766a2170",
+          "bytes": 2755
+        },
+        "parsed.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-parsed.json",
+          "sha256": "50d15a3713cf4b1bad35be802c8cee186cc08fed908d713aaa52be72dfa96963",
+          "bytes": 5371
+        },
+        "actual-fill.svg": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-actual-fill.svg",
+          "sha256": "15465c2babbc8bb89b2db70a28965bb21680c1518716ad4beef02a3b597d9ddb",
+          "bytes": 377
+        },
+        "svg-body.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-svg-body.json",
+          "sha256": "420b2ce0530001f47c50b4cb02f67add3d302d2f554e08909f49e5f1ea6b1a49",
+          "bytes": 453
+        },
+        "svg-gate.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-svg-gate.json",
+          "sha256": "fe29e210efc55f6300ec40e869ca017d80eaeda034c96174556c56db34c64e6a",
+          "bytes": 6382
+        },
+        "svg-review.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-svg-review.json",
+          "sha256": "851d1ac3814cbd449526895e5bde3181541d95d0d5140e7538f012b75d57c0c4",
+          "bytes": 219
+        },
+        "final.png": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-final.png",
+          "sha256": "78160fee5d8d8ea6e1137c5e98ae4cfb0e84437ed1e74f18b58924604033d775",
+          "bytes": 133
+        },
+        "manifest.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-manifest.json",
+          "sha256": "4122a57b60ff34bf1196709edd339d20c50ec259eb4346373af5af282fca1d89",
+          "bytes": 3782
+        },
+        "complete.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-complete.json",
+          "sha256": "488a809c78925c15d73e4bfe7729ac652c7514d3fd4de5cb071199d7d01097e4",
+          "bytes": 6497
+        },
+        "motion-gate.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-motion-gate.json",
+          "sha256": "bbc48ba60fb4b0d3e9927ee230747e6aa45226661c183a4b088e172763ca89d4",
+          "bytes": 7785
+        },
+        "motion-review.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-motion-review.json",
+          "sha256": "d75a88e54df452b1810a267bdca9b6ed134a4ad5d06ea5e4200b096bbb793e8b",
+          "bytes": 219
+        },
+        "gcode.txt": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-gcode.txt",
+          "sha256": "1a452e487bb8ed22fd0fa33be969cab7a29ec805711a2f768b831e8fb8642128",
+          "bytes": 2253
+        },
+        "motion-complete.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-motion-complete.json",
+          "sha256": "7d0f48bbbba96b70bfe6b127660fc0282498bf1d90ee47d430dc532110bf99ae",
+          "bytes": 1091
+        },
+        "motion-final-raw.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-motion-final-raw.json",
+          "sha256": "02fdfa2664d0db3bc117884deb96950ef83b380c7d75d15214ae0cd7538b7341",
+          "bytes": 7144
+        },
+        "cleanup.json": {
+          "path": "app/target/vector-fill-control-reference-01/VF3-scalar-37-80-distance-7-5-cleanup.json",
+          "sha256": "d50a0926b878d0d28f52dc1ada4e681bf0afb79897f88fc5ee272188a4f829fb",
+          "bytes": 7171
+        }
+      }
+    },
+    {
+      "case_id": "speed-320-margin",
+      "classification": "observed original Studio; native-authored RECT; no physical fabrication",
+      "geometry": {
+        "type": "RECT",
+        "x": 80.01700000000001,
+        "y": 60.023,
+        "width": 10.13,
+        "height": 6.07,
+        "angle": 0,
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "isClosePath": true
+      },
+      "actual_export_path": "M80.01700000000002 60.023L90.14700000000002 60.023 90.14700000000002 66.093 80.01700000000002 66.093 80.01700000000002 60.023Z",
+      "distance_mm": 10,
+      "material_provenance": {
+        "selected": "Unknown",
+        "material_id": 0,
+        "xs_member": "devices/device-ZH009-1.json",
+        "xs_json_pointer": "/processing/8b34da95-8d97-43cf-beda-0c36fbe5a80b/modes/LASER_PLANE/data/material",
+        "category": null,
+        "authority": "material-category-evidence.md; absent material detail uses source-derived Plastic fallback, not an inferred physical category"
+      },
+      "effective_profile": {
+        "scanAngle": 0,
+        "angleType": 2,
+        "crossAngle": false,
+        "power": 40,
+        "speed": 320,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "processHead": "LASER",
+        "defocus": false,
+        "defocus_distance": 3,
+        "enableKerf": false,
+        "kerfDistance": 0,
+        "ramp": false,
+        "ramp_length": 0.5,
+        "ramp_min_power": 1,
+        "ramp_outer_edge": false,
+        "fill_type": "regular",
+        "offset_fill_direction": "IN_TO_OUT"
+      },
+      "parsed_element": {
+        "power": 400,
+        "speed": 19200,
+        "repeat": 1,
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "dpi": [
+          152.4,
+          152.4
+        ],
+        "x": 80.017,
+        "y": 60.023,
+        "width": 61,
+        "height": 37,
+        "cWidth": 10.130000000000024,
+        "cHeight": 6.069999999999986,
+        "gapNum": 1,
+        "processingType": "FILL_VECTOR_ENGRAVING",
+        "isFill": true
+      },
+      "pixels": {
+        "mode": "RGB",
+        "width": 61,
+        "height": 37,
+        "rgba_sha256": "1a5c1517fb97bd531e0fd3a9c58ed0efb1452a8fb11b17e3c75a38e25b1326ee",
+        "row_groups": [
+          {
+            "rows": 37,
+            "runs": [
+              {
+                "pixels": 61,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "scan_records": [
+        {
+          "y_mm": 60.023,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 60.19,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 60.356,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 60.523,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 60.69,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 60.856,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 61.023,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 61.19,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 61.356,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 61.523,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 61.69,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 61.856,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 62.023,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 62.19,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 62.356,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 62.523,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 62.69,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 62.856,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 63.023,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 63.19,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 63.356,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 63.523,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 63.69,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 63.856,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 64.023,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 64.19,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 64.356,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 64.523,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 64.69,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 64.856,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 65.023,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 65.19,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 65.356,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 65.523,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 65.69,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        },
+        {
+          "y_mm": 65.856,
+          "from_x_mm": 61.184,
+          "to_x_mm": 51.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 66.023,
+          "from_x_mm": 51.017,
+          "to_x_mm": 61.184,
+          "power": 400.0
+        }
+      ],
+      "zero_power_travel_extent_x_mm": [
+        25.417,
+        86.784
+      ],
+      "envelope": {
+        "label": "M1 LITE",
+        "feed_mm_min": 19200.0,
+        "distance_z_mm": 10,
+        "over_dist_mm": 25.6,
+        "block_config": {
+          "powerFactor": 0.4,
+          "offset": {
+            "x": 29,
+            "y": 0
+          },
+          "useOffset": true
+        },
+        "element_head_sha256": "0b5d0ecd07fe35fa38706cd664630dcea45094393856736625e6f376edc75611",
+        "element_tail_sha256": "e374dc0fbd92e71f8430c695f396d53da2efa345f3335cb6a1629097ba809f60",
+        "initial_commands": [
+          "# M1 LITE HEAD",
+          "G0 F9600",
+          "M4 S0",
+          "M19 S1",
+          "M18 S0",
+          "G90",
+          "G0 Z0"
+        ],
+        "final_commands": [
+          "G90",
+          "G0 S0",
+          "M3 S0",
+          "G0 F10000",
+          "G1 F10000",
+          "G0 Z0",
+          "G0 U0",
+          "G0 W0",
+          "G0 X0 Y0",
+          "G4 P0.1",
+          "M109 S0",
+          "M6"
+        ]
+      },
+      "verification": {
+        "svg_native_code": 0,
+        "motion_native_code": 0,
+        "descriptor_restoration_verified": true,
+        "pending": false,
+        "queue_empty": true,
+        "native_attempts": [
+          "svg",
+          "motion"
+        ],
+        "refused_routes": 0,
+        "manifest_and_pixels_unchanged": true
+      },
+      "artifacts": {
+        "project.xs": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-project.xs",
+          "sha256": "52606b1115138463c9e2ec271ec0a1a9acdbd8c31a65cf106495d0e024bb9343",
+          "bytes": 5133
+        },
+        "runtime.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-runtime.json",
+          "sha256": "e8c01302c28a8969373948c56adaf4f0b38e2c7cd9d5d3de8e1d9d82c5309a7e",
+          "bytes": 777
+        },
+        "reopened.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-reopened.json",
+          "sha256": "30fded99ab067d6964af018b6840d954f122997be57c5ee2e3b8c135e3a0bac5",
+          "bytes": 5796
+        },
+        "preflight.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-preflight.json",
+          "sha256": "f87d436b2efc3a40bdd6e7568847d4f9b0b2e72000b58d89a0ad6cb1f8893a36",
+          "bytes": 4947
+        },
+        "capture.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-capture.json",
+          "sha256": "432c1acdc894703f4a583f7fbd3c200345cc0a2c2e451794c3792d4943f038e2",
+          "bytes": 2701
+        },
+        "parsed.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-parsed.json",
+          "sha256": "57ddbbb94b3ea646ccaed43f2b1a5a21d977de2f9cebe5696a1bb31a33f1ae9d",
+          "bytes": 5308
+        },
+        "actual-fill.svg": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-actual-fill.svg",
+          "sha256": "c2d791bb0fd293bb132b884b21af2f9f5c91c824168d75b66eedea35c1a09db3",
+          "bytes": 348
+        },
+        "svg-body.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-svg-body.json",
+          "sha256": "74983f360cdde9f879ce77b901744b64dc1b5c2917b8a082475dae7898338c32",
+          "bytes": 424
+        },
+        "svg-gate.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-svg-gate.json",
+          "sha256": "ad9b61706a7efc8301dc8c8abb734645204a16e3dbac7e343cb529af15b3279f",
+          "bytes": 6337
+        },
+        "svg-review.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-svg-review.json",
+          "sha256": "88fca42c8ce1705384a55f45db16d8a57a0034ff2a0a94e4cc9754acd1a19243",
+          "bytes": 219
+        },
+        "final.png": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-final.png",
+          "sha256": "78160fee5d8d8ea6e1137c5e98ae4cfb0e84437ed1e74f18b58924604033d775",
+          "bytes": 133
+        },
+        "manifest.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-manifest.json",
+          "sha256": "85a1b4ebcf1e110b9df6d8e40a65a80080b9879fce070b70b2666f5926b23327",
+          "bytes": 3765
+        },
+        "complete.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-complete.json",
+          "sha256": "8e09a4647fa85fa4e30e2455663b4bc7122bf1c4a261708083a655da6124c94c",
+          "bytes": 6452
+        },
+        "motion-gate.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-motion-gate.json",
+          "sha256": "6553811fd5f28f4c368b756030bbd0cf3a0f4ef94874d25b68439879d2677687",
+          "bytes": 7677
+        },
+        "motion-review.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-motion-review.json",
+          "sha256": "46e4d2669a5066cac5dbe49362a078646a9cf06e88edc8bba1a090a180e81f47",
+          "bytes": 219
+        },
+        "gcode.txt": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-gcode.txt",
+          "sha256": "4d7689b80edc0ca83115004397c306ab84e1aa0f70789eb53c9a8d4d1b90c5a2",
+          "bytes": 2272
+        },
+        "motion-complete.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-motion-complete.json",
+          "sha256": "5e6f0f9301057a36ef040f201198fb69c7c5cacf39117f3b344f08f9614b0e24",
+          "bytes": 1073
+        },
+        "motion-final-raw.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-motion-final-raw.json",
+          "sha256": "40b5899cf24afae5ea430d3bb4405ae349ee4af7d747bb4a5e770c4b35a8e12e",
+          "bytes": 7045
+        },
+        "cleanup.json": {
+          "path": "app/target/vector-fill-control-reference-02/VF3-speed-320-margin-cleanup.json",
+          "sha256": "0ddf7ed6f2b15be1421272c231ca75715d8031d997642c68f8fc9f4222cfdbe2",
+          "bytes": 7072
+        }
+      }
+    },
+    {
+      "case_id": "size-threshold-60",
+      "classification": "observed original Studio; native-authored RECT; no physical fabrication",
+      "geometry": {
+        "type": "RECT",
+        "x": 20.01699999999998,
+        "y": 30.023000000000003,
+        "width": 10.01,
+        "height": 6.02,
+        "angle": 0,
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "isClosePath": true
+      },
+      "actual_export_path": "M20.016999999999996 30.023000000000003L30.026999999999994 30.023000000000003 30.026999999999994 36.043000000000006 20.016999999999996 36.043000000000006 20.016999999999996 30.023000000000003Z",
+      "distance_mm": 10,
+      "material_provenance": {
+        "selected": "Unknown",
+        "material_id": 0,
+        "xs_member": "devices/device-ZH009-1.json",
+        "xs_json_pointer": "/processing/8b34da95-8d97-43cf-beda-0c36fbe5a80b/modes/LASER_PLANE/data/material",
+        "category": null,
+        "authority": "material-category-evidence.md; absent material detail uses source-derived Plastic fallback, not an inferred physical category"
+      },
+      "effective_profile": {
+        "scanAngle": 0,
+        "angleType": 2,
+        "crossAngle": false,
+        "power": 40,
+        "speed": 200,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "processHead": "LASER",
+        "defocus": false,
+        "defocus_distance": 3,
+        "enableKerf": false,
+        "kerfDistance": 0,
+        "ramp": false,
+        "ramp_length": 0.5,
+        "ramp_min_power": 1,
+        "ramp_outer_edge": false,
+        "fill_type": "regular",
+        "offset_fill_direction": "IN_TO_OUT"
+      },
+      "parsed_element": {
+        "power": 400,
+        "speed": 12000,
+        "repeat": 1,
+        "density": 60,
+        "bitmapScanMode": "zMode",
+        "dpi": [
+          152.4,
+          152.4
+        ],
+        "x": 20.017,
+        "y": 30.023,
+        "width": 60,
+        "height": 37,
+        "cWidth": 10.01000000000002,
+        "cHeight": 6.020000000000003,
+        "gapNum": 1,
+        "processingType": "FILL_VECTOR_ENGRAVING",
+        "isFill": true
+      },
+      "pixels": {
+        "mode": "RGB",
+        "width": 60,
+        "height": 37,
+        "rgba_sha256": "40b8bd197502a5114dc26bc263e47c17f289fdea32aa96577561d1b36977fe40",
+        "row_groups": [
+          {
+            "rows": 37,
+            "runs": [
+              {
+                "pixels": 60,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "scan_records": [
+        {
+          "y_mm": 30.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.19,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.523,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.856,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.19,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.523,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.856,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.19,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.523,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.856,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.19,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.523,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.856,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.19,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.523,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.856,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.19,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.523,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.856,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 36.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        }
+      ],
+      "zero_power_travel_extent_x_mm": [
+        -18.983,
+        11.017
+      ],
+      "envelope": {
+        "label": "M1 LITE",
+        "feed_mm_min": 12000.0,
+        "distance_z_mm": 10,
+        "over_dist_mm": 10,
+        "block_config": {
+          "powerFactor": 0.4,
+          "offset": {
+            "x": 29,
+            "y": 0
+          },
+          "useOffset": true
+        },
+        "element_head_sha256": "0b5d0ecd07fe35fa38706cd664630dcea45094393856736625e6f376edc75611",
+        "element_tail_sha256": "e374dc0fbd92e71f8430c695f396d53da2efa345f3335cb6a1629097ba809f60",
+        "initial_commands": [
+          "# M1 LITE HEAD",
+          "G0 F9600",
+          "M4 S0",
+          "M19 S1",
+          "M18 S0",
+          "G90",
+          "G0 Z0"
+        ],
+        "final_commands": [
+          "G90",
+          "G0 S0",
+          "M3 S0",
+          "G0 F10000",
+          "G1 F10000",
+          "G0 Z0",
+          "G0 U0",
+          "G0 W0",
+          "G0 X0 Y0",
+          "G4 P0.1",
+          "M109 S0",
+          "M6"
+        ]
+      },
+      "verification": {
+        "svg_native_code": 0,
+        "motion_native_code": 0,
+        "descriptor_restoration_verified": true,
+        "pending": false,
+        "queue_empty": true,
+        "native_attempts": [
+          "svg",
+          "motion"
+        ],
+        "refused_routes": 0,
+        "manifest_and_pixels_unchanged": true
+      },
+      "artifacts": {
+        "project.xs": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-project.xs",
+          "sha256": "d70c80647786537d15debfec61126a8d5ca0fa991cc89c80e8ddd165609a14ef",
+          "bytes": 5124
+        },
+        "runtime.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-runtime.json",
+          "sha256": "2020645192cca2e2b9f489da1f02ef47638514b0bf7516342d2883d204d30fb9",
+          "bytes": 780
+        },
+        "reopened.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-reopened.json",
+          "sha256": "dafdc2c29f3ff3551d71ac01e285efd001aa2bad9a63fd94da32a6d4a14c45dc",
+          "bytes": 5834
+        },
+        "preflight.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-preflight.json",
+          "sha256": "b9a614270a2956383d296dd98e1bca434ac6afa0affe00f555c701ee888bdecf",
+          "bytes": 4983
+        },
+        "capture.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-capture.json",
+          "sha256": "6e01631bb289bb0415c3a9fc828b7335c548ae5dabacf3f60fa42dcdc520fd06",
+          "bytes": 2801
+        },
+        "parsed.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-parsed.json",
+          "sha256": "8d8028f180b00649b59529906493163193cb85368967533afd7235f6d84dcaae",
+          "bytes": 5450
+        },
+        "actual-fill.svg": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-actual-fill.svg",
+          "sha256": "79049bf7ebed88b3617aeb2854c3dee1773fd3c10346acd41a49875ef2c71336",
+          "bytes": 424
+        },
+        "svg-body.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-svg-body.json",
+          "sha256": "a84fb23c1196c6e8190ea50e9ad690781265b9470f2abf43cd4a60610751b52f",
+          "bytes": 500
+        },
+        "svg-gate.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-svg-gate.json",
+          "sha256": "1ec3427f86bbd11eea904c32fc660b6a0550904b14fc0a1f5ab0a1449f1babd0",
+          "bytes": 6476
+        },
+        "svg-review.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-svg-review.json",
+          "sha256": "324de6a5e09b72f493d6ea305d3b17819bf22cfb7e9e95f9d61a59c6fcddd401",
+          "bytes": 219
+        },
+        "final.png": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-final.png",
+          "sha256": "ab1f79cd54b08a8be6536fbcfb013b653be87bb36e4e61e7cc60694cf2dd2d47",
+          "bytes": 130
+        },
+        "manifest.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-manifest.json",
+          "sha256": "96f30acd14ad5835ab894fb01cf4796a65f87b8e417f67d162156632523a1f7b",
+          "bytes": 3828
+        },
+        "complete.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-complete.json",
+          "sha256": "31ad6658168542a7a7a566bee7b03a8d8aeb87455fb894c4c2bb60950c061464",
+          "bytes": 6591
+        },
+        "motion-gate.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-motion-gate.json",
+          "sha256": "c59401b1c122b984ffca64f06250b74285d7fcda1d63ba5002976da17cadab18",
+          "bytes": 7823
+        },
+        "motion-review.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-motion-review.json",
+          "sha256": "166dfd151cf94d2adc87f4adfa2fe21703e44d461541a7f829eec322dcfedef9",
+          "bytes": 219
+        },
+        "gcode.txt": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-gcode.txt",
+          "sha256": "0d57c359ce9d00051a72381d2fa2a6b79a0c404b2a8c388b9f00e86de75e9d40",
+          "bytes": 2254
+        },
+        "motion-complete.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-motion-complete.json",
+          "sha256": "ef6efc333f645f8b5af230d50305ca8b986d6b81d0534d73e9f3180d88d88ee6",
+          "bytes": 1075
+        },
+        "motion-final-raw.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-motion-final-raw.json",
+          "sha256": "addd4303660a1cb42ec417d0087d299436ce475a975a0a845b39a94194e1345e",
+          "bytes": 7190
+        },
+        "cleanup.json": {
+          "path": "app/target/vector-fill-control-reference-03/VF3-size-threshold-60-cleanup.json",
+          "sha256": "8de434631b49f9f2deec839e3fa0099c05cb42d84a83717fae6e9b108395ad3a",
+          "bytes": 7217
+        }
+      }
+    },
+    {
+      "case_id": "size-threshold-75",
+      "classification": "observed original Studio; native-authored RECT; no physical fabrication",
+      "geometry": {
+        "type": "RECT",
+        "x": 20.01699999999998,
+        "y": 30.023000000000003,
+        "width": 10.01,
+        "height": 6.02,
+        "angle": 0,
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "isClosePath": true
+      },
+      "actual_export_path": "M20.016999999999996 30.023000000000003L30.026999999999994 30.023000000000003 30.026999999999994 36.043000000000006 20.016999999999996 36.043000000000006 20.016999999999996 30.023000000000003Z",
+      "distance_mm": 10,
+      "material_provenance": {
+        "selected": "Unknown",
+        "material_id": 0,
+        "xs_member": "devices/device-ZH009-1.json",
+        "xs_json_pointer": "/processing/8b34da95-8d97-43cf-beda-0c36fbe5a80b/modes/LASER_PLANE/data/material",
+        "category": null,
+        "authority": "material-category-evidence.md; absent material detail uses source-derived Plastic fallback, not an inferred physical category"
+      },
+      "effective_profile": {
+        "scanAngle": 0,
+        "angleType": 2,
+        "crossAngle": false,
+        "power": 40,
+        "speed": 200,
+        "repeat": 1,
+        "laser": "laser_20W",
+        "density": 75,
+        "bitmapScanMode": "zMode",
+        "processHead": "LASER",
+        "defocus": false,
+        "defocus_distance": 3,
+        "enableKerf": false,
+        "kerfDistance": 0,
+        "ramp": false,
+        "ramp_length": 0.5,
+        "ramp_min_power": 1,
+        "ramp_outer_edge": false,
+        "fill_type": "regular",
+        "offset_fill_direction": "IN_TO_OUT"
+      },
+      "parsed_element": {
+        "power": 400,
+        "speed": 12000,
+        "repeat": 1,
+        "density": 75,
+        "bitmapScanMode": "zMode",
+        "dpi": [
+          190.5,
+          190.5
+        ],
+        "x": 20.017,
+        "y": 30.023,
+        "width": 75,
+        "height": 46,
+        "cWidth": 10.01000000000002,
+        "cHeight": 6.020000000000003,
+        "gapNum": 1,
+        "processingType": "FILL_VECTOR_ENGRAVING",
+        "isFill": true
+      },
+      "pixels": {
+        "mode": "RGB",
+        "width": 75,
+        "height": 46,
+        "rgba_sha256": "0a84d56e6223c7e9294262b7673acc142334419aded8ea5c777917ec886918ca",
+        "row_groups": [
+          {
+            "rows": 46,
+            "runs": [
+              {
+                "pixels": 75,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "scan_records": [
+        {
+          "y_mm": 30.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.156,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.29,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.423,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.556,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.69,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.823,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 30.956,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.09,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.223,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.49,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.623,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.756,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 31.89,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.023,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.156,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.29,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.423,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.556,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.69,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.823,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 32.956,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.09,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.223,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.356,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.49,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.623,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.756,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 33.89,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.023,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.156,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.29,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.423,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.556,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.69,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.823,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 34.956,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.09,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.223,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.356,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.49,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.623,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.756,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        },
+        {
+          "y_mm": 35.89,
+          "from_x_mm": -8.983,
+          "to_x_mm": 1.017,
+          "power": 400.0
+        },
+        {
+          "y_mm": 36.023,
+          "from_x_mm": 1.017,
+          "to_x_mm": -8.983,
+          "power": 400.0
+        }
+      ],
+      "zero_power_travel_extent_x_mm": [
+        -18.983,
+        11.017
+      ],
+      "envelope": {
+        "label": "M1 LITE",
+        "feed_mm_min": 12000.0,
+        "distance_z_mm": 10,
+        "over_dist_mm": 10,
+        "block_config": {
+          "powerFactor": 0.4,
+          "offset": {
+            "x": 29,
+            "y": 0
+          },
+          "useOffset": true
+        },
+        "element_head_sha256": "0b5d0ecd07fe35fa38706cd664630dcea45094393856736625e6f376edc75611",
+        "element_tail_sha256": "e374dc0fbd92e71f8430c695f396d53da2efa345f3335cb6a1629097ba809f60",
+        "initial_commands": [
+          "# M1 LITE HEAD",
+          "G0 F9600",
+          "M4 S0",
+          "M19 S1",
+          "M18 S0",
+          "G90",
+          "G0 Z0"
+        ],
+        "final_commands": [
+          "G90",
+          "G0 S0",
+          "M3 S0",
+          "G0 F10000",
+          "G1 F10000",
+          "G0 Z0",
+          "G0 U0",
+          "G0 W0",
+          "G0 X0 Y0",
+          "G4 P0.1",
+          "M109 S0",
+          "M6"
+        ]
+      },
+      "verification": {
+        "svg_native_code": 0,
+        "motion_native_code": 0,
+        "descriptor_restoration_verified": true,
+        "pending": false,
+        "queue_empty": true,
+        "native_attempts": [
+          "svg",
+          "motion"
+        ],
+        "refused_routes": 0,
+        "manifest_and_pixels_unchanged": true
+      },
+      "artifacts": {
+        "project.xs": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-project.xs",
+          "sha256": "f229f61761edb1f80ea865db53fb3b030a9f6dc94bf3f6b31c80b5651817b423",
+          "bytes": 5127
+        },
+        "runtime.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-runtime.json",
+          "sha256": "82dca4fe764ec5d6b2830e4e6e9a50b6a4591bdac362b5d203441e18ad5d2ed4",
+          "bytes": 780
+        },
+        "reopened.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-reopened.json",
+          "sha256": "74d0c63ecae9fbe24da0e731974489636ba69f0c91923e6e211daf5ea4c9f4b8",
+          "bytes": 5834
+        },
+        "preflight.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-preflight.json",
+          "sha256": "a1c9643488b63ce8c4cae3280027e185f0206e3f89b01de8334d3de890938575",
+          "bytes": 4983
+        },
+        "capture.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-capture.json",
+          "sha256": "a115da0f6ac13f0dfadd7819bd33f7f328143bcabfc2d9f276fba14d1656d532",
+          "bytes": 2801
+        },
+        "parsed.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-parsed.json",
+          "sha256": "873d4c526227d33a6577bfd3e5a3ab940611a19dcf49c414c2cc52bd536d08a1",
+          "bytes": 5450
+        },
+        "actual-fill.svg": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-actual-fill.svg",
+          "sha256": "cbe5b08cd80fcc1365ab83dcdcaf14efe64b44f4f73a62defc5a70d308675072",
+          "bytes": 424
+        },
+        "svg-body.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-svg-body.json",
+          "sha256": "50ed4ea0b2f46633904d2c95645735fb5f00951915e65c677da7342ca1a23014",
+          "bytes": 500
+        },
+        "svg-gate.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-svg-gate.json",
+          "sha256": "9727c5e4915bd374606c0e3f98e67c4cfa47badc205cdff77e7989e663c76bdf",
+          "bytes": 6476
+        },
+        "svg-review.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-svg-review.json",
+          "sha256": "bd5a393593fa3b9e30c184245a6e3ad0135033b77e2d16dc0b35ca88b5926f18",
+          "bytes": 219
+        },
+        "final.png": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-final.png",
+          "sha256": "5f43bfe63d1793392c2b1d341436d430a8caca120295c7970263964f9a4ebe5c",
+          "bytes": 168
+        },
+        "manifest.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-manifest.json",
+          "sha256": "b324a044a38d8f7d8af8632733e2f41147da6b58b46c235082235cc35f739970",
+          "bytes": 3828
+        },
+        "complete.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-complete.json",
+          "sha256": "f80a998e6bcbbce385ec84aa90bb0dcfdc888df577a35faf6281112c46cefc88",
+          "bytes": 6591
+        },
+        "motion-gate.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-motion-gate.json",
+          "sha256": "a17e8a6758b98caeac44d2c865b3f5007a46220005b8470fde274e65501e06e7",
+          "bytes": 7823
+        },
+        "motion-review.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-motion-review.json",
+          "sha256": "2acde2e39783b66e4889d71b3fcd17a998df7431aa65c765fe7ebdde058c0209",
+          "bytes": 219
+        },
+        "gcode.txt": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-gcode.txt",
+          "sha256": "3ce83ab330a6adf55b5861579686f491a65472af22e8fbd7d9a0ce334b3db858",
+          "bytes": 2664
+        },
+        "motion-complete.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-motion-complete.json",
+          "sha256": "9c0c579664cce1a0e625693583f91570096012559214dc8a04afd6bebfae90e8",
+          "bytes": 1075
+        },
+        "motion-final-raw.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-motion-final-raw.json",
+          "sha256": "cc20df90ee35f8c7f35c1154506c793a792bf456b125c27634eef75cfefc5a56",
+          "bytes": 7190
+        },
+        "cleanup.json": {
+          "path": "app/target/vector-fill-control-reference-04/VF3-size-threshold-75-cleanup.json",
+          "sha256": "a55cdd73d10d18c2c59f1a200ffc8897401dd5c6528fd396e28eb95add463ffa",
+          "bytes": 7217
+        }
+      }
+    }
+  ],
+  "limits": [
+    "No concave, compound/hole, scan-direction, angle, repeat or text/bitmap case observed here.",
+    "Authored SVG files are geometry recipes; actual reference objects were drawn/edited in Studio, not SVG-imported.",
+    "Pixel and scan records are independent observations, not production-generated expectations.",
+    "Fixture-specific floating export coordinates and M1 profile envelope must remain explicit."
+  ]
+}

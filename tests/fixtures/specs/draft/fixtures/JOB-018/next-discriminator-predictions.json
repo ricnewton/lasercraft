@@ -1,0 +1,155 @@
+{
+  "status": "unobserved authored prediction only",
+  "source_size": [
+    6,
+    6
+  ],
+  "target_pixels": [
+    30,
+    30
+  ],
+  "target_mm": [
+    5,
+    5
+  ],
+  "centers": [
+    [
+      7,
+      7
+    ],
+    [
+      22,
+      7
+    ],
+    [
+      7,
+      22
+    ],
+    [
+      22,
+      22
+    ]
+  ],
+  "tiles": [
+    {
+      "rgb": [
+        1,
+        28,
+        50
+      ],
+      "predictions": {
+        "decimal/half_up": 32,
+        "decimal/ties_even": 32,
+        "q14/half_up": 31,
+        "q14/ties_even": 31,
+        "q15/half_up": 32,
+        "q15/ties_even": 32,
+        "q16/half_up": 31,
+        "q16/ties_even": 31
+      }
+    },
+    {
+      "rgb": [
+        5,
+        13,
+        1
+      ],
+      "predictions": {
+        "decimal/half_up": 9,
+        "decimal/ties_even": 8,
+        "q14/half_up": 8,
+        "q14/ties_even": 8,
+        "q15/half_up": 9,
+        "q15/ties_even": 8,
+        "q16/half_up": 9,
+        "q16/ties_even": 9
+      }
+    },
+    {
+      "rgb": [
+        102,
+        56,
+        0
+      ],
+      "predictions": {
+        "decimal/half_up": 45,
+        "decimal/ties_even": 44,
+        "q14/half_up": 45,
+        "q14/ties_even": 44,
+        "q15/half_up": 44,
+        "q15/ties_even": 44,
+        "q16/half_up": 45,
+        "q16/ties_even": 45
+      }
+    },
+    {
+      "rgb": [
+        0,
+        132,
+        184
+      ],
+      "predictions": {
+        "decimal/half_up": 133,
+        "decimal/ties_even": 132,
+        "q14/half_up": 132,
+        "q14/ties_even": 132,
+        "q15/half_up": 133,
+        "q15/ties_even": 133,
+        "q16/half_up": 133,
+        "q16/ties_even": 132
+      }
+    }
+  ],
+  "center_signatures": {
+    "decimal/half_up": [
+      32,
+      9,
+      45,
+      133
+    ],
+    "decimal/ties_even": [
+      32,
+      8,
+      44,
+      132
+    ],
+    "q14/half_up": [
+      31,
+      8,
+      45,
+      132
+    ],
+    "q14/ties_even": [
+      31,
+      8,
+      44,
+      132
+    ],
+    "q15/half_up": [
+      32,
+      9,
+      44,
+      133
+    ],
+    "q15/ties_even": [
+      32,
+      8,
+      44,
+      133
+    ],
+    "q16/half_up": [
+      31,
+      9,
+      45,
+      133
+    ],
+    "q16/ties_even": [
+      31,
+      9,
+      45,
+      132
+    ]
+  },
+  "input_png_sha256": "eebf17ce4cfcc399aa062dff9fcfa7828407f51c18463d92f044c60f06eb2536",
+  "input_rgba_sha256": "3fd4a9a5160960d2d8b325a7361ea000d0e0edb009ed7334cf3ca4a75457feb7"
+}

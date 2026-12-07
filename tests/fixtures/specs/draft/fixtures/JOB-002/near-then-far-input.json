@@ -1,0 +1,478 @@
+{
+  "schema": "JOB-002-two-object-score-motion-oracle-v1",
+  "case": "near-then-far-parser-input",
+  "scope": "offline M1 Ultra LASER_PLANE, two same-layer synthetic Score rectangles, no hardware",
+  "objects": {
+    "A": {
+      "sourceRectMm": {
+        "x": 50.370504000000025,
+        "y": 50.031628000000005,
+        "width": 50.83137500000001,
+        "height": 30.498825000000018,
+        "angleDegrees": 0,
+        "isFill": false
+      },
+      "sourcePathD": "M50.37050400000004 50.031628000000005L101.20187900000005 50.031628000000005 101.20187900000005 80.53045300000001 50.37050400000004 80.53045300000001 50.37050400000004 50.031628000000005Z",
+      "displayedSettings": {
+        "powerPercent": 2,
+        "speedMmPerSecond": 30,
+        "passes": 1
+      }
+    },
+    "B": {
+      "sourceRectMm": {
+        "x": 148.64449699999994,
+        "y": 109.3349,
+        "width": 40.66510000000005,
+        "height": 20.332549999999998,
+        "angleDegrees": 0,
+        "isFill": false
+      },
+      "sourcePathD": "M148.64449699999994 109.3349L189.30959699999994 109.3349 189.30959699999994 129.66745 148.64449699999994 129.66745 148.64449699999994 109.3349Z",
+      "displayedSettings": {
+        "powerPercent": 1,
+        "speedMmPerSecond": 20,
+        "passes": 1
+      }
+    }
+  },
+  "orders": {
+    "passedCanvas": [
+      "A",
+      "B"
+    ],
+    "parserSource": [
+      "A",
+      "B"
+    ],
+    "manifest": [
+      "A",
+      "B"
+    ],
+    "emittedElementHeads": [
+      "A",
+      "B"
+    ],
+    "emittedMotion": [
+      "A",
+      "B"
+    ]
+  },
+  "parser": {
+    "sourceElements": [
+      {
+        "object": "A",
+        "type": "Vector",
+        "x": 50.371,
+        "y": 50.032,
+        "width": 50.83137500000001,
+        "height": 30.498825000000018,
+        "power": 20,
+        "speed": 1800,
+        "repeat": 1,
+        "processingType": "VECTOR_ENGRAVING",
+        "processHead": "LASER",
+        "isFill": false
+      },
+      {
+        "object": "B",
+        "type": "Vector",
+        "x": 148.644,
+        "y": 109.335,
+        "width": 40.66510000000005,
+        "height": 20.332549999999998,
+        "power": 10,
+        "speed": 1200,
+        "repeat": 1,
+        "processingType": "VECTOR_ENGRAVING",
+        "processHead": "LASER",
+        "isFill": false
+      }
+    ],
+    "activeLaserTasks": 1,
+    "algorithm": "genGCodeSync"
+  },
+  "manifest": {
+    "elements": [
+      {
+        "object": "A",
+        "type": "Vector",
+        "x": 50.371,
+        "y": 50.032,
+        "width": 50.83137500000001,
+        "height": 30.498825000000018,
+        "power": 20,
+        "speed": 1800,
+        "repeat": 1,
+        "processingType": "VECTOR_ENGRAVING",
+        "processHead": "LASER",
+        "isFill": false
+      },
+      {
+        "object": "B",
+        "type": "Vector",
+        "x": 148.644,
+        "y": 109.335,
+        "width": 40.66510000000005,
+        "height": 20.332549999999998,
+        "power": 10,
+        "speed": 1200,
+        "repeat": 1,
+        "processingType": "VECTOR_ENGRAVING",
+        "processHead": "LASER",
+        "isFill": false
+      }
+    ],
+    "processMode": "LASER_PLANE",
+    "transform": [
+      {
+        "originalKey": "P1",
+        "targetKey": "X",
+        "factor": 1,
+        "offset": 29
+      },
+      {
+        "originalKey": "P2",
+        "targetKey": "Y",
+        "factor": 1,
+        "offset": 0
+      }
+    ],
+    "pathPlanning": "auto",
+    "fillPlanning": "separate",
+    "isProcessByLayer": false,
+    "headSha256": "a9321b9f786570321cdd7cd7bd6f0742fca98d69198a6ec39caa2d39a06070c1",
+    "headBytes": 54,
+    "headEmittedByteOffsets": [
+      0
+    ],
+    "tailSha256": "59696c2b9084e6535c8f8a4f7e875e06e67f8ee1927aeda7cf51b35b679fafd2",
+    "tailBytes": 97,
+    "tailEmittedByteOffsets": [
+      963
+    ],
+    "elementHeadSpans": [
+      {
+        "object": "A",
+        "headSha256": "d0dd0f0c409b3183612fd0b72a64eef5423c07a092b452ccd8ab851af46e06cc",
+        "headBytes": 316,
+        "emittedByteOffsets": [
+          55
+        ]
+      },
+      {
+        "object": "B",
+        "headSha256": "c77d0a8508dfd5890b3bf02bbe74cdccb148956b265c8ce453853fc33e4c10ae",
+        "headBytes": 316,
+        "emittedByteOffsets": [
+          462
+        ]
+      }
+    ],
+    "elementTailSpans": [
+      {
+        "sha256": "39fb18f2571e035ef3ff482df14da3b091034cffdc4d3ae690ba06f444e113d9",
+        "bytes": 84,
+        "emittedByteOffsets": [
+          879
+        ]
+      }
+    ]
+  },
+  "sourceSvg": [
+    {
+      "object": "A",
+      "viewBox": "49.870504000000025 49.531628000000005 51.83137500000001 31.498825000000018",
+      "pathD": "M50.37050400000004 50.031628000000005L101.20187900000005 50.031628000000005 101.20187900000005 80.53045300000001 50.37050400000004 80.53045300000001 50.37050400000004 50.031628000000005Z",
+      "closedPathVerticesMm": [
+        [
+          50.37050400000004,
+          50.031628000000005
+        ],
+        [
+          101.20187900000005,
+          50.031628000000005
+        ],
+        [
+          101.20187900000005,
+          80.53045300000001
+        ],
+        [
+          50.37050400000004,
+          80.53045300000001
+        ],
+        [
+          50.37050400000004,
+          50.031628000000005
+        ]
+      ],
+      "evidence": {
+        "name": "LOCAL-TWO-ab-vector-1.svg",
+        "bytes": 446,
+        "sha256": "7bd709b3fd9e2bd5d369692bc90e2207fd93853868e1d2b72cb97cc70663c6f1"
+      }
+    },
+    {
+      "object": "B",
+      "viewBox": "148.14449699999994 108.8349 41.66510000000005 21.332549999999998",
+      "pathD": "M148.64449699999994 109.3349L189.30959699999994 109.3349 189.30959699999994 129.66745 148.64449699999994 129.66745 148.64449699999994 109.3349Z",
+      "closedPathVerticesMm": [
+        [
+          148.64449699999994,
+          109.3349
+        ],
+        [
+          189.30959699999994,
+          109.3349
+        ],
+        [
+          189.30959699999994,
+          129.66745
+        ],
+        [
+          148.64449699999994,
+          129.66745
+        ],
+        [
+          148.64449699999994,
+          109.3349
+        ]
+      ],
+      "evidence": {
+        "name": "LOCAL-TWO-ab-vector-2.svg",
+        "bytes": 393,
+        "sha256": "755927bb853a73890c34d99f4fcc341fbc3aade11381882167b2ef82415d2daa"
+      }
+    }
+  ],
+  "motion": {
+    "records": [
+      {
+        "line": 27,
+        "object": "A",
+        "opcode": "G0",
+        "x": 21.371,
+        "y": 50.032,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": null,
+        "priorVectorF": null
+      },
+      {
+        "line": 28,
+        "object": "A",
+        "opcode": "G1",
+        "x": 72.202,
+        "y": 50.032,
+        "explicitS": 20,
+        "explicitF": 1800,
+        "priorVectorS": null,
+        "priorVectorF": null
+      },
+      {
+        "line": 29,
+        "object": "A",
+        "opcode": "G1",
+        "x": 72.202,
+        "y": 80.53,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": 20,
+        "priorVectorF": 1800
+      },
+      {
+        "line": 30,
+        "object": "A",
+        "opcode": "G1",
+        "x": 21.371,
+        "y": 80.53,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": 20,
+        "priorVectorF": 1800
+      },
+      {
+        "line": 31,
+        "object": "A",
+        "opcode": "G1",
+        "x": 21.371,
+        "y": 50.032,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": 20,
+        "priorVectorF": 1800
+      },
+      {
+        "line": 50,
+        "object": "B",
+        "opcode": "G0",
+        "x": 119.645,
+        "y": 109.335,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": 20,
+        "priorVectorF": 1800
+      },
+      {
+        "line": 51,
+        "object": "B",
+        "opcode": "G1",
+        "x": 160.31,
+        "y": 109.335,
+        "explicitS": 10,
+        "explicitF": 1200,
+        "priorVectorS": 20,
+        "priorVectorF": 1800
+      },
+      {
+        "line": 52,
+        "object": "B",
+        "opcode": "G1",
+        "x": 160.31,
+        "y": 129.667,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": 10,
+        "priorVectorF": 1200
+      },
+      {
+        "line": 53,
+        "object": "B",
+        "opcode": "G1",
+        "x": 119.645,
+        "y": 129.667,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": 10,
+        "priorVectorF": 1200
+      },
+      {
+        "line": 54,
+        "object": "B",
+        "opcode": "G1",
+        "x": 119.645,
+        "y": 109.335,
+        "explicitS": null,
+        "explicitF": null,
+        "priorVectorS": 10,
+        "priorVectorF": 1200
+      }
+    ],
+    "blocks": {
+      "A": {
+        "rapidLine": 27,
+        "firstCutLine": 28,
+        "startingCorner": "top-left",
+        "edgeDirections": [
+          "right",
+          "down",
+          "left",
+          "up"
+        ],
+        "firstCutExplicitS": 20,
+        "firstCutExplicitF": 1800,
+        "deltasFromRoundSourceMinusOffsetMm": [
+          {
+            "dx": 0,
+            "dy": 0
+          },
+          {
+            "dx": 0,
+            "dy": 0
+          },
+          {
+            "dx": 0,
+            "dy": 0
+          },
+          {
+            "dx": 0,
+            "dy": 0
+          },
+          {
+            "dx": 0,
+            "dy": 0
+          }
+        ]
+      },
+      "B": {
+        "rapidLine": 50,
+        "firstCutLine": 51,
+        "startingCorner": "top-left",
+        "edgeDirections": [
+          "right",
+          "down",
+          "left",
+          "up"
+        ],
+        "firstCutExplicitS": 10,
+        "firstCutExplicitF": 1200,
+        "deltasFromRoundSourceMinusOffsetMm": [
+          {
+            "dx": 0.001,
+            "dy": 0
+          },
+          {
+            "dx": 0,
+            "dy": 0
+          },
+          {
+            "dx": 0,
+            "dy": 0
+          },
+          {
+            "dx": 0.001,
+            "dy": 0
+          },
+          {
+            "dx": 0.001,
+            "dy": 0
+          }
+        ]
+      }
+    },
+    "interObjectRapid": {
+      "line": 50,
+      "explicitS": null,
+      "explicitF": null,
+      "priorVectorS": 20,
+      "priorVectorF": 1800
+    }
+  },
+  "precision": {
+    "emittedCoordinatesDecimalPlacesAtMost": 3,
+    "comparison": "for this fixture: compare the retained emitted endpoints directly; naive decimal rounding of (source X minus 29, source Y) differs by at most 0.001 mm, including B left X +0.001. Do not infer a general quantization rule.",
+    "emittedCoordinatesOmitTrailingZeros": true
+  },
+  "evidence": {
+    "input": {
+      "name": "LOCAL-TWO-preflight.json",
+      "bytes": 2134,
+      "sha256": "5f502c0e9f9c5dfded84e44686f0b122fc0d982f3fc9910bc41b3f0087726141"
+    },
+    "parse": {
+      "name": "LOCAL-TWO-parse-ab.json",
+      "bytes": 1689,
+      "sha256": "7ed2d2a630680f9c1cdafc71f2102078df9d351afa28e003124eccba9ae92b30"
+    },
+    "generation": {
+      "name": "LOCAL-TWO-generate-ab-result.json",
+      "bytes": 1956,
+      "sha256": "e2c71d3a8c9cb1fed0c2273a3831ed52a809e305f646493aecf1c3e79dfe3401"
+    },
+    "manifest": {
+      "name": "LOCAL-TWO-ab-manifest.json",
+      "bytes": 5018,
+      "sha256": "1ae26e91e0560ec581a24739054cfaeec4532a0c0654745672615e65ad0b614e"
+    },
+    "gcode": {
+      "name": "LOCAL-TWO-ab-gcode.txt",
+      "bytes": 1061,
+      "sha256": "db3841e1e52a64c21fec32db4b651d9a36403ae9cb5898989e70729eace20054"
+    }
+  },
+  "limits": [
+    "Parser-input permutation only; not a Studio UI stacking action.",
+    "Textual priorVectorS/F tracks only earlier vector G1 words, not physical machine state.",
+    "Byte-identical output does not identify a general path optimizer or exclude backend cache/file reuse."
+  ]
+}

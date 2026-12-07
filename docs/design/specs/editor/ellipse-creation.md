@@ -1,0 +1,45 @@
+# Retained ellipse creation and native drawing
+
+Status: independently approved bounded implementation contract for ST-013/ST-032; [review](https://github.com/ricnewton/lasercraft-evidence/blob/main/verification/studio-discovery/ellipse-creation-contract-review.md). No production ellipse or native acceptance is claimed. Reference: pinned Studio 1.9.11, M1 Ultra extension 1.9.36, source contract and [disconnected runtime corpus](https://github.com/ricnewton/lasercraft-evidence/tree/main/verification/studio-discovery/ellipse-reference). The [independent normalized cases](../../../../tests/fixtures/specs/editor/ellipse-reference-corpus.json) pin observed physical bounds and archived processing; expected half-extents use direct mathematics without production encoders or rendering. The reference and normalized corpus have passed independent hash, archive, binding and semantic review before production dispatch. Circle marking regions are separate transient device-session objects.
+
+## Intended outcome
+
+The ordinary Circle tool creates editable unequal-axis ellipses and circles in the live artwork document. The native gesture, strict CLI command and MCP tool invoke one typed guarded creation operation. Selection, processing, geometry, Undo/Redo, export and native project persistence retain an ellipse primitive rather than silently lowering its editable identity to an imported CurvePath.
+
+## Reference behavior and limits
+
+Ordinary drawing uses first/opposite corners; reverse drags normalize their bounds. Shift is sampled on movement and final release and uses horizontal extent for the vertical extent, with the sign of actual vertical movement. No centre-from-first-point modifier is established. Actual reference zero-axis drags produce a 0.01 mm thin axis, not a zero-radius primitive. Draw admission discards only when both rendered bound dimensions are below five CSS pixels: 4×4 discards and 6×4 accepts at two observed zooms. This threshold is not five millimetres.
+
+Ordinary release selects and records one addition; Undo removes it and Redo restores its identity. Circle mode remains active after an ordinary finish. Escape and a switch to Rectangle finalize an admissible pending ellipse before changing mode. Pending pointer cancellation is unresolved; source shows a distinct plugin-mediated route. Loss of ownership in Lasercraft must never commit an unguarded stale draft. A conservative local cancellation policy must be labelled as such until independently observed reference behavior replaces it.
+
+The reference saved/reopened CIRCLE retains identity and Score 1%/20 mm/s/one pass, with geometry serialized to six decimal places. The runtime reference and promoted byte-identical native archives pin these exact schema/processing observations; independent root and reviewer checks follow saved device bindings to their active profiles. Native `.lcraft` remains distinct from Studio `.xs`; this feature does not claim a Studio archive loader.
+
+## Independent representation
+
+Add a strict `Shape::Ellipse` containing stable ID, positive local x/y radii and the existing positive-axis scale/translation `CurveTransform`. Local centre is the origin; creation from x/y/width/height places the centre at `(x+w/2, y+h/2)`. Retain only this editable geometry; derive four quarter-arc segments for rendering, flattening, Score/Cut planning and SVG export. Do not persist duplicate independently mutable curve data. The reusable independent curve constructor may also serve existing SVG import while preserving its historical CurvePath representation and output behavior.
+
+Bounds, resize/translate, duplicate/group operations, validation, shape metadata, public projections, renderer and compiler explicitly recognize the new variant. This first packet supports the existing positive scale/translation transform only. Rotation, shear and reflection require separate inventoried transform work; do not silently widen CurveTransform across existing Text/Bitmap/CurvePath. Geometry must use the existing validated curve machinery and analytic bounds. Near-degenerate positive ellipses remain numerically bounded; resource/flatten limits remain active. No bitmap processing assignment is invented. Selected contour planning derives from actual ellipse geometry rather than a rectangle perimeter or cached vendor output.
+
+The current document format is **v13**. Introduce v14, retaining all v1–v13 migration behavior, canvas dimensions, IDs, groups, processing/material attribution and planning assignments. Older-version payloads cannot smuggle the new ellipse variant. Invalid or unsupported input fails before replacing the live document. Update native project/SVG persistence without weakening duplicate-field, finite-value, resource or unknown-field admission.
+
+## Shared creation operation
+
+`add_ellipse` takes finite millimetre x/y/width/height with positive dimensions. Follow existing document admission guards; any canvas-bound refusal is a local document policy, not inferred Studio parity. GUI drawing converts its final native viewport coordinates to these physical bounds exactly once. Strict adapters reject extra fields, non-finite/non-positive geometry and stale document/revision preconditions. Existing pending editor/device operations are not bypassed.
+
+Use the dedicated checked composition/create-and-select transaction pattern (as add_text does), rather than add_rectangle followed by a separate select. The transaction validates ID allocation and selection epoch before mutation, creates and selects the object in one revision and one Undo step, keeps unrelated shapes/settings untouched and restores identity on Redo. Its processing uses the remembered operation and profiles, as specified by the 20 October [editing-defaults contract](../../../architecture/application-library-storage.md#remembered-editing-defaults--20-october-2026); this supersedes the original pinned new-object Score default. GUI, CLI and MCP observe the same live object and selection. A guarded external edit/replacement during a pending gesture fences commit.
+
+## Native interaction
+
+Expose the pinned Circle entry and label, with a discoverable tooltip and active tool state. Use actual bed pointer coordinates and existing viewport scale, not a displayed zoom approximation. Preview remains transient until accepted finish. Capture current modifiers at release; do not latch Shift at pointer-down. Ignore middle/right gestures and prevent accidental simultaneous selection/creation. Tool switch and Escape use the same finalization path, followed by their observed tool transition. A rejected tiny gesture makes no document/history step.
+
+Register unfinished native drawing with a private, unforgeable current Session token and document/revision/selection-epoch origin so Save/Process/replacement cannot consume a half-finished draft. Consume the token and perform the shared typed create/select transaction under the same Session lock; clearing pending and then invoking add in a second lock is forbidden. CLI/MCP expose no token/ownership override. Finish/cancel/error releases only the current pending registration. Keep errors recoverable and primary actions reachable at 1100×740 and 1400×900. Pointer loss, focus changes and stale replies require explicit cases; no invented owner-display acceptance.
+
+## Delivery packets and proof
+
+1. Freeze and independently review reference gestures, units/schema/history, saved/reopened archive and restoration limits; pin an independent numerical case corpus.
+2. Implement retained geometry, v14 admission/migration, shared guarded transaction, composition/render/planning/export and focused independent geometry/history/persistence regressions. Run relevant integration tests, app formatting and strict all-target/all-feature Clippy. Keep adapters compiling across the model expansion.
+3. Implement strict CLI/MCP and native transient tool through the same controller. Independently exercise adapter processes and live document/selection guards; test pending/stale/no-mutation cases.
+4. Actual private native chooser/drawing/reverse/Shift-at-release/threshold/Escape/tool-switch/Undo/Redo/resize/processing/Save/New/Open/fresh-restart journey at both sizes, with matching-state Studio comparison and independent geometry/output checks. Native actions must not be CLI-seeded. Record all source/binary/fixture/viewport/input/cleanup pins and original failed attempts.
+5. Independent integrated review and coherent root-owned commits. Mark only the demonstrated ellipse subcases accepted; pointer cancellation, outside-canvas behavior, rich transforms and unresolved reference edges remain explicit until their own proof passes.
+
+The full feature-complete Studio objective remains active. This editor packet requires no new physical-device operation, owner display, simulator protocol invention or network restoration. Stop for conflicting writes, authoritative reference contradictions or unsafe migration; resolve within existing evidence and authority where possible.

@@ -1,0 +1,44 @@
+{
+  "setup_only": true,
+  "native_acceptance": false,
+  "producer_binary": "target/debug/lasercraft-cli",
+  "producer_binary_sha256": "9752dfb6fd5aacd240a488e8212fefd6b2cd9e1512e1669a12570b9640f3a895",
+  "project_sha256": "7c68784d4bc8cc3cb7d2be03ce9fd1112c32a8034152bf17c5190e715f95ab98",
+  "script_sha256": "d3d7c88d4cd59c35fa2c924766885125097bbbc90f28b72735e6b775d95f0eb5",
+  "oracle_driver_sha256": "13e19d51665907ea092753f457de83359633171efcff61e20cd6b09f33a4652e",
+  "pivot_mm": [
+    150,
+    150
+  ],
+  "selection_targets": [
+    {
+      "kind": "group",
+      "id": 2
+    },
+    {
+      "kind": "shape",
+      "id": 4
+    },
+    {
+      "kind": "shape",
+      "id": 5
+    },
+    {
+      "kind": "shape",
+      "id": 6
+    },
+    {
+      "kind": "shape",
+      "id": 7
+    },
+    {
+      "kind": "shape",
+      "id": 8
+    },
+    {
+      "kind": "shape",
+      "id": 9
+    }
+  ],
+  "expected_rule": "independent literal scalar reflection; enclosing Rectangle10..290 dominates all other explicitly interior fixtures; no production Flip or bounds query"
+}

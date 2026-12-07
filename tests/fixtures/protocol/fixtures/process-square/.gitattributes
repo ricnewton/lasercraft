@@ -1,0 +1,2 @@
+# Exact independent Studio output; trailing newlines are part of its hash.
+*.gcode -whitespace

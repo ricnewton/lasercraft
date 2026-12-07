@@ -1,0 +1,293 @@
+{
+  "schema": "lasercraft.simulator.events-source.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "worker_member": ".vite/renderer/packages/shared-cdn/core/atomm-sharedworker.esm.CM8d1Iq1.js",
+    "worker_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "renderer_member": ".vite/renderer/editor/static/js/router.BKISUl48.js",
+    "renderer_sha256": "d6d4ee1d563159b4426122c6d32c7cf125c046a6e3d8a32723ccd95a4e05b95e",
+    "pins": [
+      {
+        "name": "processing event mapping",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 118365,
+        "end_byte": 118628,
+        "sha256": "a8b2109d49411bca237326564de327c9f6a00a7ad5f87d1b0d72c7f8961ee287"
+      },
+      {
+        "name": "runtime status mapping",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 118629,
+        "end_byte": 118794,
+        "sha256": "3d293e792f41c1ff9b6ab8c195915132c9d156919a438e9f2f6cec8412d93db0"
+      },
+      {
+        "name": "mode key construction",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 103867,
+        "end_byte": 103908,
+        "sha256": "914dac939554e520e60e5977a1300542c952678e5d1b7084374f8e413d2bed8a"
+      },
+      {
+        "name": "head report mapping",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 110535,
+        "end_byte": 110607,
+        "sha256": "e1dd0242eaffad14e9f6ab994f69c6312cf7f8817038beabc23b29939f71c41e"
+      },
+      {
+        "name": "mode change projection",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 583194,
+        "end_byte": 583408,
+        "sha256": "63937d33d9d5d203708931fee939002e0fc6d7bb3ffedc6d79fbcf700d01d058"
+      },
+      {
+        "name": "processing transition including late finish",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 583408,
+        "end_byte": 584167,
+        "sha256": "8383ab19fd2044ea5e5bc2e896178e77bd4cea0f3cfbc2860f2b6734896505da"
+      },
+      {
+        "name": "payload dispatch",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 584167,
+        "end_byte": 584462,
+        "sha256": "0b671225b90cb7b4055f56245e0a715656f4a1ac5978a989559cc2e2154793dd"
+      },
+      {
+        "name": "runtime status consumer",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 588977,
+        "end_byte": 589326,
+        "sha256": "7f9bebd2ae2b7aa8d805d2380691a9c43e931693e7bef944581d71ec6c90fc7d"
+      },
+      {
+        "name": "status module handler",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 517235,
+        "end_byte": 517650,
+        "sha256": "ce5493392e0cf56db8b2f62a904a77633e57101f06203a38eb02258601eb4016"
+      },
+      {
+        "name": "head module handler",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 517650,
+        "end_byte": 518122,
+        "sha256": "edae688346b5e38c00fc42f78e6dddb6f3ea1466987ec75e53cb11dd4af76be4"
+      },
+      {
+        "name": "module dispatcher",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 520761,
+        "end_byte": 521469,
+        "sha256": "af78be4a506c6c924ab6e43d426d8eb8e4a3b119b3073616461d4d36854ae531"
+      },
+      {
+        "name": "socket response/event separation",
+        "source_sha256": "b65391d9260a4a230fbc9283eab73e37ace74478f76c4a9161697daa76f014fd",
+        "start_byte": 612216,
+        "end_byte": 612773,
+        "sha256": "473d596715526817e3f55310fb0f884dab36415e3e69fd356a4bee5518e086c7"
+      },
+      {
+        "name": "renderer extension message handoff",
+        "source_sha256": "d6d4ee1d563159b4426122c6d32c7cf125c046a6e3d8a32723ccd95a4e05b95e",
+        "start_byte": 1877020,
+        "end_byte": 1877224,
+        "sha256": "73f438f6b84a86765db1b58863b90b14309433510bd06ae5b39cc04ce699b2d7"
+      }
+    ]
+  },
+  "scope": "Original socket response/event callback and M1 payload/module/state consumers; original renderer message callback forwards event.data into extension entrypoint; inter-service transport and post-message hook stubbed; imported enums represented by symbolic property names; UI, cloud, log, error-modal and task side effects stubbed. No complete runtime/renderer handoff claim.",
+  "processing_mapping": {
+    "WORK_PREPARED": "BEFORE_START",
+    "WORK_STARTED": "START_PROCESS",
+    "WORK_PAUSED": "PAUSE_PROCESS",
+    "WORK_STOPED": "CANCEL_PROCESS",
+    "WORK_FINISHED": "FINISH_PROCESS",
+    "CLEAN_START": "DRAIN",
+    "IDLE": "IDLE",
+    "P_IDLE": "IDLE",
+    "P_MEASURE": "P_MEASURE"
+  },
+  "runtime_cases": [
+    {
+      "response": {
+        "curMode": {
+          "mode": "P_IDLE",
+          "subMode": ""
+        }
+      },
+      "expected": "IDLE"
+    },
+    {
+      "response": {
+        "curMode": {
+          "mode": "Work",
+          "subMode": "workReady"
+        }
+      },
+      "expected": "BEFORE_START"
+    },
+    {
+      "response": {
+        "curMode": {
+          "mode": "Work",
+          "subMode": "working"
+        }
+      },
+      "expected": "START_PROCESS"
+    },
+    {
+      "response": {
+        "curMode": {
+          "mode": "Work",
+          "subMode": "workPause"
+        }
+      },
+      "expected": "PAUSE_PROCESS"
+    },
+    {
+      "response": {
+        "curMode": {
+          "mode": "P_WORK_DONE",
+          "subMode": ""
+        }
+      },
+      "expected": "FINISH_PROCESS"
+    }
+  ],
+  "head_mapping": {
+    "MODE_REPORT": "autoReportPoint",
+    "MODE_CHANGE": "handleReceiveMultiPoint"
+  },
+  "checks": {
+    "processing_sequence": [
+      "BEFORE_START",
+      "START_PROCESS",
+      "PAUSE_PROCESS",
+      "START_PROCESS",
+      "FINISH_PROCESS"
+    ],
+    "cancel_then_late_finish": [
+      "BEFORE_START",
+      "START_PROCESS",
+      "CANCEL_PROCESS",
+      "CANCEL_PROCESS"
+    ],
+    "late_finish_completion_calls": 0,
+    "unknown_module_or_type_updates": 0,
+    "matching_id_event_does_not_enter_response_channel": true,
+    "head_report": [
+      {
+        "name": "autoReportPoint",
+        "info": {
+          "x": 10,
+          "y": 20
+        }
+      }
+    ]
+  },
+  "capture": {
+    "sha256": "5baa8515cdf4012064059a78ea9e928e36daf85718f33cdf9ce48bd178427705",
+    "script_sha256": "938a231dde718855a59df1b3524470c14a8d3c7998fbe597da47d29d21e4ff3e",
+    "sources": [
+      {
+        "name": "OBS-002-cdp.jsonl",
+        "bytes": 404109,
+        "sha256": "4bc4e7f5578695bf49954f1654a87b2632e73f273866477c6a99097db4c65487"
+      },
+      {
+        "name": "OBS-003-cdp.jsonl",
+        "bytes": 380076,
+        "sha256": "a757753ef87586d4520e3b9a52b6aef0d0c0a62ac5b4f5063fdeb43dd17a99ec"
+      }
+    ],
+    "retained_event_records": 6
+  },
+  "fixtures": {
+    "idle_event": {
+      "type": "request",
+      "method": "REPORT",
+      "url": "/work/mode",
+      "params": {},
+      "data": {
+        "level": "notice",
+        "module": "STATUS_CONTROLLER",
+        "type": "MODE_CHANGE",
+        "info": {
+          "mode": "P_IDLE",
+          "subMode": "",
+          "taskId": "",
+          "timeUse": 0
+        }
+      },
+      "timestamp": 1700000000000,
+      "transactionId": 1
+    },
+    "head_event": {
+      "type": "request",
+      "method": "NOTIFY",
+      "url": "/laser_head/status",
+      "params": {},
+      "data": {
+        "level": "notice",
+        "module": "LASER_HEAD",
+        "type": "MODE_REPORT",
+        "info": {
+          "x": 10,
+          "y": 20
+        }
+      },
+      "timestamp": 1700000000000,
+      "transactionId": 2
+    },
+    "runtime_idle": {
+      "curMode": {
+        "mode": "P_IDLE",
+        "subMode": "",
+        "taskId": "",
+        "desc": "simulator model"
+      },
+      "alarmInfo": {
+        "desc": "simulator model"
+      },
+      "curAlarmInfo": {
+        "desc": "simulator model"
+      },
+      "cpuTemp": 36,
+      "devTime": "0"
+    },
+    "runtime_by_status": {
+      "IDLE": [
+        "P_IDLE",
+        ""
+      ],
+      "WORK_PREPARED": [
+        "Work",
+        "workReady"
+      ],
+      "WORK_STARTED": [
+        "Work",
+        "working"
+      ],
+      "WORK_PAUSED": [
+        "Work",
+        "workPause"
+      ],
+      "WORK_FINISHED": [
+        "P_WORK_DONE",
+        ""
+      ],
+      "WORK_STOPED": [
+        "P_IDLE",
+        ""
+      ]
+    }
+  },
+  "actual_wire_projections": [],
+  "actual_completion_calls": 0
+}

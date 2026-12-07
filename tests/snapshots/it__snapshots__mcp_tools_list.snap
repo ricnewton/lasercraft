@@ -1,0 +1,1007 @@
+---
+source: tests/snapshots.rs
+expression: snapshot
+---
+167 tools (* marks a required argument), full list sha256 4dc4fbb3fde32d3ac1e758af66cd82f8a659c2deeb06a22e02cca97b6407a26e
+
+## import_material_catalogue
+Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
+arguments: source_path*, cache_path*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}
+schema sha256: d44321bb09e7c20e
+
+## load_material_catalogue
+Load and validate an existing local catalogue cache. Replaces the shared loaded catalogue without editing the document.
+arguments: path*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}
+schema sha256: 2ae9e9b7f61ebfe3
+
+## material_catalogue_status
+Read loaded catalogue snapshot identity, source versions, query coverage and counts.
+arguments: 
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: c06c6a266aedb0ff
+
+## material_summary
+Read one bounded material name and thickness by ID from an explicitly matching loaded snapshot.
+arguments: material_id*, expected_snapshot_sha256*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: c150807dddc7be1c
+
+## search_materials
+Search materials with optional exact category, subcategory, device, head, source, power and processing filters; returns bounded summaries in material-ID order.
+arguments: query, offset, limit*, category_code, subcategory_code, device_code, head_code, laser_source_code, laser_power_code, processing_mode, processing_type, recent
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: bf4c5a06d17ba091
+
+## material_recipes
+Page every exact recipe variant for a material, including unsupported reasons and complete recipe identity.
+arguments: material_id*, offset, limit*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: ac82ef58de811511
+
+## apply_material_recipe
+Apply one supported exact catalogue recipe to explicit vector targets as one undoable document transaction. Requires the loaded snapshot digest.
+arguments: targets*, expected_catalogue_sha256*, recipe_key*, variant_id*, expected_selection_epoch
+annotations: none
+schema sha256: 9793d65cc971bc3c
+
+## user_recipes
+List the owner's saved recipes, favourites first, and the starred catalogue recipes.
+arguments: favourites_only
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: f64acaa0ec4acbca
+
+## apply_user_recipe
+Apply a saved recipe as one undoable edit: to explicit targets, which take the recipe's process type, or without targets to every object of the active sheet already using it.
+arguments: id*, targets, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: f55e752673f870d0
+
+## canvas_material_state
+Read the canvas Material context, vector operations and Fill settings for one Output scope.
+arguments: scope*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 838dccf746daad35
+
+## preview_canvas_material
+Preview applying a canvas Material choice and explicit recipe variants without editing the document.
+arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 9d46e9843f8897a6
+
+## apply_canvas_material
+Apply a canvas Material choice and explicit recipe variants against the previewed context fingerprint as one undoable edit.
+arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 9d46e9843f8897a6
+
+## set_vector_operation
+Set one shape's vector operation (Score, Fill or Cut) with a selection epoch guard.
+arguments: shape_id*, operation*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: e88ed9495214ed35
+
+## set_targets_vector_operation
+Set the vector operation (Score, Fill or Cut) of explicit targets with a selection epoch guard.
+arguments: targets*, operation*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 38612e556b7de7ed
+
+## set_fill_settings
+Replace one shape's retained Fill settings with a selection epoch guard.
+arguments: shape_id*, settings*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 651b26b52a4f28db
+
+## patch_targets_fill_settings
+Change only the named Fill settings of explicit targets; unnamed fields keep each object's value.
+arguments: targets*, patch*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: e2a09fbca7c9cb6e
+
+## set_object_state
+Hide or show, lock or unlock explicit targets in one undoable edit. Hidden objects are not drawn or output; locked ones cannot be picked on the canvas or changed until unlocked. Both stay in the object list and are saved. An omitted state is left unchanged.
+arguments: targets*, hidden, locked, expected_selection_epoch
+annotations: none
+schema sha256: d7eacbbd7b0ca439
+
+## document
+Read active-sheet metadata. Multiple sheets and bitmap assets require whole-design project-file Save/Open; JSON and SVG export only the active sheet.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## new_document
+Create a new empty document and clear undo history.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## rename_project
+Rename the logical project title in one Undo step, preserving its file path and artwork. Names are trimmed and limited to 128 characters without controls.
+arguments: name*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 1c003176429f760e
+
+## list_sheets
+List ordered sheets, active sheet ID and deleted-sheet recovery availability within the current design.
+arguments: 
+annotations: {"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: c06c6a266aedb0ff
+
+## add_sheet
+Add and activate a blank sheet, copying current material and processing defaults independently.
+arguments: 
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: c06c6a266aedb0ff
+
+## switch_sheet
+Activate a sheet by stable sheet_id; retain its artwork and history and retire prior physical preparation.
+arguments: sheet_id*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 2a803a5991ca02b1
+
+## rename_sheet
+Rename a sheet; trim whitespace and reject blank, control characters or names over 128 characters.
+arguments: sheet_id*, name*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: a589092322598afc
+
+## duplicate_sheet
+Copy a sheet's artwork and settings into a new sheet with a fresh identity and history.
+arguments: sheet_id*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 2a803a5991ca02b1
+
+## move_sheet
+Move a sheet to a zero-based destination_index within the design.
+arguments: sheet_id*, destination_index*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 52a570728481e996
+
+## delete_sheet
+Delete a sheet, retaining one recovery slot. Set confirm_populated for artwork; the last sheet cannot be deleted.
+arguments: sheet_id*, confirm_populated
+annotations: {"readOnlyHint":false,"destructiveHint":true,"openWorldHint":false,"idempotentHint":false}
+schema sha256: adcf6432d12b3d36
+
+## recover_deleted_sheet
+Restore and activate the last deleted sheet, including its artwork, settings and history.
+arguments: 
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: c06c6a266aedb0ff
+
+## json
+Serialize only the active sheet as formatted JSON. Use save_file to preserve every sheet in the design.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## svg
+Export only the active sheet as SVG markup. Use save_file to preserve every sheet in the design.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## load_json
+Replace from strict asset-free JSON in the current document format; older formats are refused. Clears undo history. Use open_file for self-contained bitmap projects.
+arguments: document*
+annotations: none
+schema sha256: 2d41415858a25e42
+
+## open_file
+Open a bounded local JSON document, self-contained bitmap project or xTool Studio `.xs` project (unsaved, with `warnings`); clears undo history on success.
+arguments: path*
+annotations: none
+schema sha256: 5bb7620b687c561c
+
+## save_file
+Save the complete current project, including bitmap assets when present, with atomic replacement.
+arguments: path*
+annotations: none
+schema sha256: 5bb7620b687c561c
+
+## export_svg_file
+Export the current SVG to a local path with atomic replacement.
+arguments: path*, selection_only
+annotations: none
+schema sha256: f4e8cccd416be632
+
+## prepare_job
+Prepare an offline planar job from the current document and explicit fixture context; return bounded counts, size and SHA-256 only. No file write or device operation; machine qualification remains false.
+arguments: context*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: fd142e526667a7ad
+
+## prepare_frame_plan
+Inspect an offline rectangular frame plan for explicit selected shapes and caller-declared position metadata. Returns corners, speed, zero commanded power, one cycle and digest; authenticates no device observation and generates no firmware commands or device traffic.
+arguments: document_id*, revision*, selected_ids*, speed_mm_s*, return_xy_mm*, position_observation_sha256*, position_observed_at_ms*, connection_epoch*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 04627bc268f7eab4
+
+## prepare_frame_job
+Render an immutable offline zero-power, one-cycle frame job from the guarded current document and explicit frame inputs. Returns UTF-8 G-code and hashes without device traffic or motion authority.
+arguments: document_id*, revision*, selected_ids*, speed_mm_s*, return_xy_mm*, position_observation_sha256*, position_observed_at_ms*, connection_epoch*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 04627bc268f7eab4
+
+## begin_prepared_preview
+Prepare and open the shared offline viewer with explicit manual setup. Replaces its transient playback state without changing the document or enabling hardware.
+arguments: context*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}
+schema sha256: 4cc9de325dca7b2f
+
+## get_prepared_preview
+Read the shared viewer's bounded playback state, or null when closed. Progress follows its visual clock, not machine execution time.
+arguments: 
+annotations: {"readOnlyHint":true,"openWorldHint":false}
+schema sha256: c06c6a266aedb0ff
+
+## control_prepared_preview
+Control the shared viewer using its latest generation and control revision. Supports artwork/path, play/pause, distance seek, speed, trajectory visibility and close; no device actions.
+arguments: expected_generation*, expected_control_revision*, command*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}
+schema sha256: 1aa3205dfad496aa
+
+## export_job_file
+Compile the current document with explicit fixture context and atomically replace the named local file with G-code or a single-task ZIP. Returns bounded hashes and sizes; never uploads or starts a device job.
+arguments: context*, format*, path*
+annotations: {"readOnlyHint":false,"destructiveHint":true,"openWorldHint":false}
+schema sha256: bf7af0c8ab303ea2
+
+## import_svg
+Import one supported SVG rectangle into the current document as one undoable edit.
+arguments: svg*
+annotations: none
+schema sha256: ec9cf8dd0b077f40
+
+## import_svg_file
+Import one supported SVG rectangle from a bounded local file into the current document.
+arguments: path*
+annotations: none
+schema sha256: 5bb7620b687c561c
+
+## import_bitmap_file
+Import a PNG, JPEG or WebP image as retained editable artwork with one undo step; returns bounded asset metadata.
+arguments: path*, width_mm
+annotations: none
+schema sha256: 7e67092ab43b28b6
+
+## set_engrave_settings
+Set retained Engrave settings for bitmap targets atomically. This does not generate or run a job.
+arguments: targets*, settings*, expected_selection_epoch
+annotations: none
+schema sha256: a655cc50a8955533
+
+## common_engrave_settings
+Read common Engrave settings for bitmap targets; mixed values remain explicit.
+arguments: targets*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 52135273e63c835b
+
+## import_svg_design
+Import SVG text as one grouped design, preserving relative geometry and one Undo transaction; skipped content is listed in `warnings`. Optional unit_profile selects studio72 (default) or svg96 for pixel roots.
+arguments: svg*, unit_profile
+annotations: none
+schema sha256: b1efbb456205f348
+
+## import_design_file
+Import a local SVG, DXF, PDF or PDF-compatible Illustrator (.ai) file as one grouped design with one Undo transaction; the format is recognised from the content. Unsupported content (text, images, clipping, hatches, dimensions) is skipped and listed in `warnings`. DXF uses $INSUNITS (mm when unset); PDF uses points. Optional unit_profile selects studio72 (default) or svg96 for SVG pixel roots.
+arguments: path*, unit_profile
+annotations: none
+schema sha256: d337ca6b6e001553
+
+## select_targets
+Replace or toggle the shared ordered selection without changing document history.
+arguments: targets*, change*, expected_selection_epoch
+annotations: none
+schema sha256: c47f7cefc865f8b7
+
+## clipboard_guard
+Read the transient document incarnation, edit generation and selection epoch for guarded fragment Paste.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## copy_fragment
+Export a bounded portable artwork fragment file without editing the document; no OS clipboard claim.
+arguments: targets*, path*, replace*, expected_selection_epoch
+annotations: none
+schema sha256: 66d7a35399bf4f34
+
+## prepare_cut_fragment
+Export artwork and prepare a single-use Cut ticket; source remains until explicit acknowledged commit.
+arguments: targets*, path*, replace*, expected_selection_epoch
+annotations: none
+schema sha256: 66d7a35399bf4f34
+
+## commit_cut_fragment
+Acknowledge receipt of the exact digest and delete the captured roots if all guards still match; never OS clipboard authority.
+arguments: ticket*, digest*
+annotations: none
+schema sha256: c10bb9b5697bd0ca
+
+## cancel_cut_fragment
+Retire a pending Cut ticket without changing artwork or history.
+arguments: ticket*
+annotations: none
+schema sha256: 4cec3baeac336cfa
+
+## paste_fragment
+Import an own-format bounded fragment file atomically with fresh IDs, raster closure and exact font dependencies.
+arguments: path*, placement*, expected_guard*
+annotations: none
+schema sha256: fb422d5af24da142
+
+## duplicate_targets
+Duplicate explicit artwork in place with independent profiles and fresh shape/group IDs.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: 4e6c6aacf79b423b
+
+## group_targets
+Group explicit targets while preserving inner groups and geometry in one history step.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: 4e6c6aacf79b423b
+
+## ungroup_targets
+Remove one wrapper from each explicit group, preserving nested children.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: 4e6c6aacf79b423b
+
+## delete_targets
+Delete explicit selected subtrees and clean up their containing groups atomically.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: 4e6c6aacf79b423b
+
+## select_same
+Select every shown, unlocked shape with the same kind, operation or operation settings as any explicit target, replacing the selection.
+arguments: targets*, property*, expected_selection_epoch
+annotations: none
+schema sha256: 2a07407b7df8a330
+
+## delete_duplicates
+Delete unlocked shapes whose geometry and place equal a shape behind them, in one undoable edit. Returns the removed shape ids.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## rename_object
+Set a validated persistent name on an existing shape or group in one undoable edit.
+arguments: target*, name*, expected_selection_epoch
+annotations: none
+schema sha256: 434b95d46db71b7f
+
+## move_objects
+Move selected shape/group roots to a group or document root, optionally before a destination sibling, preserving leaf settings.
+arguments: targets*, parent_group_id, before, expected_selection_epoch
+annotations: none
+schema sha256: 11947f267ceddb5a
+
+## targets_bounds
+Read aggregate bounds of normalized explicit targets in millimetres.
+arguments: targets*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 52135273e63c835b
+
+## snap_position
+Where a box (or a point, with no size) dragged to x, y lands with snapping: the nearest edge, centre or node of another object or the bed, a guide or the grid within tolerance_mm (the editor uses 4 screen pixels). The moving targets are ignored. Returns the snapped x and y, the correction and the smart guide lines. Reads only.
+arguments: targets, x*, y*, width, height, tolerance_mm*, grid_mm, guides
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 7d3e17ed3c207389
+
+## translate_targets
+Translate normalized target leaves once by the same delta in one history step.
+arguments: targets*, delta_x*, delta_y*, expected_selection_epoch
+annotations: none
+schema sha256: 7eabcd392d2fe042
+
+## rotate_targets
+Rotate retained targets clockwise by degrees around their union center in one undoable edit.
+arguments: targets*, degrees*, expected_selection_epoch
+annotations: none
+schema sha256: e1a73e1b1249e6ed
+
+## flip_targets
+Reflect retained targets horizontally or vertically around their shared projected local-box center in one history step, preserving editable data and selection.
+arguments: targets*, axis*, expected_selection_epoch
+annotations: none
+schema sha256: 8e1ae24e82e2cdc8
+
+## combine_targets
+Combine closed vector shapes, back-most first, into one compound path in one undoable edit: union (weld), subtract (back-most minus the rest), intersect, exclude (overlaps become holes) or remove_overlap (each shape trimmed by those in front of it). The result keeps the back-most shape's id and settings (remove_overlap keeps each shape's own) and is selected. Lines, open paths and bitmaps are refused.
+arguments: targets*, operation*, expected_selection_epoch
+annotations: none
+schema sha256: 1c21619a783d63b9
+
+## offset_targets
+Add a new offset path around closed vector shapes or text, keeping them: external, inner or both (one path each), Miter/Round/Bevel corners, 0-25.4 mm (default 2 mm, external, round). Overlapping shapes are offset as one; outer_only leaves holes such as letter counters out. One undoable edit; the new paths are selected.
+arguments: targets*, settings, expected_selection_epoch
+annotations: none
+schema sha256: cfac760126473ac6
+
+## make_compound
+Join two or more closed vector shapes into one compound path that fills even-odd (a contour inside another is a hole), in the back-most shape's place with its id and settings; one undoable edit. The compound is selected.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: a68f199e07a3fe72
+
+## release_compound
+Split compound paths into one path per contour, each keeping the compound's settings; one undoable edit. The pieces are selected.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: a68f199e07a3fe72
+
+## make_clipping_mask
+Studio's Mask: a closed vector shape (`mask`, default the front-most targeted vector) clips the other targeted images and closed shapes, which then show and burn only inside it. They keep their own geometry until the mask is released; the mask shape itself is not processed. One undoable edit; returns the mask's id.
+arguments: mask, targets*, expected_selection_epoch
+annotations: none
+schema sha256: 2c7bc56f71d5c847
+
+## release_clipping_mask
+Release the clipping masks the targets are in (as mask or clipped object), giving the objects back whole. One undoable edit; returns the released shapes' ids.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: a68f199e07a3fe72
+
+## trim_at
+Trim (LightBurn's Trim, Studio's Scissors): remove the piece of a vector under x, y (mm) between its nearest crossings with the shown vectors or itself, in one undoable edit. target is a shape id; omitted, the shown, unlocked vector nearest the point within tolerance_mm (default 0.5) is trimmed. The shape keeps its id and settings and becomes an open path; a contour that nothing crosses goes whole, and a shape with nothing left is deleted. Returns the shape's id, or null when it was deleted.
+arguments: target, x*, y*, tolerance_mm
+annotations: none
+schema sha256: 67ce12f2dfab7341
+
+## set_targets_position
+Set the aggregate X or Y of explicit targets in one history step.
+arguments: targets*, axis*, value*, expected_selection_epoch
+annotations: none
+schema sha256: 0ec24a1fd3e573f0
+
+## reorder_targets
+Arrange selected shapes/groups within each parent, preserving existing sibling order; flatten the first-descendant group tree, including interleaved groups. One undoable edit; preserves geometry and settings. Step moves may change again on repetition.
+arguments: targets*, operation*, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 47d569a50d3c7cd0
+
+## align_targets
+Align shapes of any kind and groups (each group moves whole) by edge or centre to their combined bounds, the bed (one target is enough) or a key target, in one undoable edit.
+arguments: targets*, relative_to, mode*, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: a3a6f7ced9326465
+
+## fit_targets_to_bed
+Scale shapes and groups as one block to the largest size that fits the bed (work area), keeping the aspect ratio, and centre them on it. One undoable edit. To centre without scaling, use align_targets with mode "center" and relative_to "bed_as_one".
+arguments: targets*, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: e8ac323a45eec5b9
+
+## distribute_targets
+Space at least three shapes or groups evenly along an axis, by equal gaps between edges or equal distances between centres; the outermost stay put. One undoable edit.
+arguments: targets*, axis*, spacing, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: deeb2e8076d651fa
+
+## nest_targets
+Smart nesting: pack shapes and groups (each moved whole) into an area (default the bed), with spacing_mm (default 1) between parts and half of it as a margin. mode "standard" packs bounding boxes, largest first, filling rows (direction horizontal) or columns (vertical) from the top left; "compact" packs true outlines so parts sit in each other's hollows; "matrix" lines parts up in equal cells in selection order. rotate (Auto-Rotate) lets a part turn (90°, its tightest angle, and 180° in compact) when that places it better. Parts that do not fit stay where they are and are listed in unplaced. One undoable edit.
+arguments: targets*, area, spacing_mm, rotate, direction, mode, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: b4937a041db7af4f
+
+## array_targets
+Array shapes or groups, as one block: a grid (columns right, rows down, spacing between edges or centres) or copies round a circle (optionally turned with their angle). Adds independent copies, keeps the source and selects all of them, in one undoable edit.
+arguments: targets*, layout*, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 7ee02d5acd8fb4f7
+
+## resize_targets
+Resize the aggregate box of explicit targets to a width and/or height in one undo step, keeping its anchor (a corner, side middle or center; default top_left) in place, as the canvas handles do (center for Alt). Optional aspect lock.
+arguments: targets*, width, height, lock_aspect, anchor, expected_selection_epoch
+annotations: none
+schema sha256: 04fde44bb5e6d922
+
+## set_targets_bounds
+Set the aggregate bounds of explicit targets in one undo step.
+arguments: targets*, x*, y*, width*, height*, expected_selection_epoch
+annotations: none
+schema sha256: 4af7d6edfe16a505
+
+## targets_processing_settings
+Read shared processing profiles, or null when explicit targets differ.
+arguments: targets*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 52135273e63c835b
+
+## targets_output_state
+Read aggregate Output eligibility in the explicit project processing scope.
+arguments: targets*, scope*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 4e23981ef2cc8865
+
+## set_targets_output
+Set selected leaves Output eligibility atomically with one history entry.
+arguments: targets*, scope*, enabled*, expected_selection_epoch
+annotations: none
+schema sha256: 67db05173f31b032
+
+## set_targets_processing_mode
+Set active processing mode on each explicit target leaf once.
+arguments: targets*, mode*, expected_selection_epoch
+annotations: none
+schema sha256: 499d6921c50e3372
+
+## set_targets_process_settings
+Set one processing profile on explicit targets, retaining other profiles.
+arguments: targets*, mode*, settings*, expected_selection_epoch
+annotations: none
+schema sha256: e1a87b5c2f0818f2
+
+## patch_targets_process_settings
+Patch supplied power, speed or passes on matching active Score/Cut leaves in one undoable edit; omitted fields retain each leaf's value. Rejects Fill and mixed active modes. Cut also takes kerf offset (mm, positive moves outer outlines outward and holes inward), overcut and tabs (by count or spacing, size, power); they apply to closed outlines.
+arguments: targets*, mode*, patch*, expected_selection_epoch
+annotations: none
+schema sha256: 8c2f5abc67a15735
+
+## copy_processing_settings
+Copy identical full active Score/Cut profiles and Output from explicit targets to the application buffer. Conservative full-profile equality; no document edit. Retained across project switches in this process.
+arguments: targets*, expected_selection_epoch
+annotations: none
+schema sha256: a68f199e07a3fe72
+
+## paste_processing_settings
+Paste copied Score/Cut profile, active operation and Output with clipboard generation guard. Preserves destination inactive profiles; reports eligible/skipped leaves and one history entry even for same values.
+arguments: targets*, expected_selection_epoch, expected_clipboard_generation*
+annotations: none
+schema sha256: 74303f06e284ad60
+
+## processing_clipboard_status
+Read this application's processing clipboard availability, operation and generation; no raw payload.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## list_layers
+The cut list: the layers (colours 1-16) in use, in the order the job runs them, each with its colour, Output switch, settings, object count and how many objects have their own settings (per-object overrides).
+arguments: 
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: c06c6a266aedb0ff
+
+## set_targets_layer
+Put the targets' vector objects on a layer (colour 1-16) so they take its settings; objects that had their own settings follow the layer again. A colour not in use yet becomes a layer at the end of the cut list with the first object's settings. One undoable edit.
+arguments: targets*, layer*, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 5c815c900ee11b05
+
+## set_layer
+Change one layer: output (whether its objects go out with the job), operation, and score, cut or fill settings patches. Objects following the layer take the new settings; objects with their own settings keep them. One undoable edit.
+arguments: layer*, output, operation, score, cut, fill
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 4b345ece86e75c11
+
+## move_layer
+Move a layer to a position in the cut list (0 runs first). One undoable edit.
+arguments: layer*, position*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 9858430f9b7cf3fd
+
+## import_bed_photo
+Put a photo of the machine bed (PNG, JPEG or WebP, up to 32 MB) under the artwork to place designs on scrap; replaces an earlier one. Large photos are scaled to 1600 px on the long side. Then mark its corners with set_bed_photo. A picture only: jobs never include it. One undoable edit.
+arguments: path*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 5bb7620b687c561c
+
+## set_bed_photo
+Mark the bed photo: the stored photo's pixels of the area's four corners (top-left, top-right, bottom-right, bottom-left), the bed area they mark (mm; whole bed by default), opacity and whether it shows. The photo is straightened onto the bed. One undoable edit.
+arguments: corners, area, opacity, visible
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: de4d6d2ca2645e97
+
+## clear_bed_photo
+Remove the bed photo. One undoable edit.
+arguments: 
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: c06c6a266aedb0ff
+
+## set_planning_keys
+Set explicit signed32 layer/priority keys atomically for selected leaves or groups; one shared Undo.
+arguments: targets*, layer_id*, priority_id*, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 15e4b70c8408af31
+
+## set_processing_ordering
+Choose document_order, stable_layer_priority manual override (explicit keys required), or opt-in auto_contained_nearby. Auto requires an explicit offline routing start in the ordinary Process context and qualifies only unchanged renderer-grid closed Rectangle/Path contours; unsupported geometry refuses without fallback. Does not prepare, upload or start a device.
+arguments: ordering*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 6aea00628ea738ef
+
+## marquee_targets
+Find artwork intersecting a document-space marquee; returns logical targets without changing selection.
+arguments: area*, deep*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: e1f8a920a0512224
+
+## select_target
+Select a shape or group in the shared editor, or clear selection with null.
+arguments: target*
+annotations: none
+schema sha256: d614ca1dacaf125c
+
+## target_bounds
+Read geometric bounds of one shape or group in millimetres.
+arguments: target*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: c16b9cf67ca9a0a5
+
+## measure
+Measure from one point to another, or between the bounds centres of two shapes (then also the clear gap between their bounds per axis), in millimetres. The angle is in degrees counter-clockwise from +X as seen on screen. Never changes the document.
+arguments: from, to, ids
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: bee0ff6f1aeb1741
+
+## set_target_position
+Set one shape or group's left or top position in millimetres as one undoable edit.
+arguments: target*, axis*, value*
+annotations: none
+schema sha256: b00016368f6d1c56
+
+## resize_target
+Set one shape or group's width or height in millimetres, optionally preserving aspect ratio, as one undoable edit.
+arguments: target*, axis*, value*, lock_aspect*
+annotations: none
+schema sha256: cbe551e8f32d48e2
+
+## translate_target
+Move one shape or group by signed millimetre deltas as one undoable edit. Optionally guard against selection changes with expected_selection_epoch.
+arguments: target*, delta_x*, delta_y*, expected_selection_epoch
+annotations: none
+schema sha256: 41c84be87b292eed
+
+## group_bounds
+Read the combined geometric bounds of a group.
+arguments: group_id*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 49a0c69d81528d3b
+
+## group_processing_settings
+Read common retained group settings; null means members have mixed values.
+arguments: group_id*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 49a0c69d81528d3b
+
+## set_group_processing_mode
+Set active processing mode for every group member in one Undo transaction.
+arguments: mode*, group_id*
+annotations: none
+schema sha256: c703ba22bf5a8bbf
+
+## set_group_process_settings
+Update a retained processing profile for every group member in one Undo transaction.
+arguments: settings*, mode*, group_id*
+annotations: none
+schema sha256: ab74d208f82d5f7f
+
+## ungroup
+Remove a group while preserving its shapes and settings; one Undo transaction.
+arguments: group_id*
+annotations: none
+schema sha256: 49a0c69d81528d3b
+
+## clear
+Clear the document and undo history.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## add_rectangle
+Add a rectangle in millimetres within the active document canvas, at most 300 by 300 mm.
+arguments: x*, y*, width*, height*
+annotations: none
+schema sha256: c2585fab7bcf87b9
+
+## create_rectangle
+Create and select one rectangle from positive millimetre bounds in one Undo step, with optional corners (radius and style). A required selection epoch refuses changed selection; attached use also requires current document identity and revision.
+arguments: x*, y*, width*, height*, corners, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 85856c814f3c26fa
+
+## set_corner_radius
+Set the corner radius (mm, clamped to half the shorter side; 0 is sharp) and optional style (round, inverted_round, chamfer; omitted keeps each rectangle's) of the rectangles among explicit targets, in one undoable edit.
+arguments: targets*, radius*, style, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: fb1401945ebd4727
+
+## create_material_test_grid
+Add a material test grid as one Undo step and select it: one cell per column and row, each with its own Score, Engrave (fill), Cut or Bitmap settings (Bitmap cells are black images engraved as bitmaps; column and row parameters among power, speed, passes and focus, spaced linearly and rounded to whole numbers, or tenths of a mm for focus), plus text labels scored at 50 % and 150 mm/s. A focus test steps the focus offset: each cell's Z is the Distance plus its offset, and Process refuses a Z outside 0–33 mm. Without a position the grid is centred on the canvas; without a grid it is a Score test of power 10–100 % in 5 columns by speed 10–300 mm/s in 5 rows.
+arguments: grid, position, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: cf0405dd6b5d566a
+
+## generate
+Generate a finger-joint box (panels laid out flat), a jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters take their defaults; unusable ones are refused with what to change.
+arguments: center, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: f709562980a5a91d
+
+## create_line
+Create and select one directed open Line from a start point and signed endpoint delta in one Undo step. A required selection epoch refuses changed selection; attached use also requires current document identity and revision.
+arguments: start*, end_point*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: c8af53d31824ffae
+
+## create_polygon
+Create and select one retained regular Polygon from positive nominal millimetre bounds in one Undo step, initially with three corners. The projected contour may have a smaller true bounding box.
+arguments: x*, y*, width*, height*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 806a95afd62f8b9b
+
+## create_star
+Create and select one retained Star from positive nominal millimetre bounds in one Undo step, initially with five outer corners and 0.382 inner scale.
+arguments: x*, y*, width*, height*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 806a95afd62f8b9b
+
+## set_polygon_count
+Set the selected Polygon corner count (3–60) as one guarded Undo edit; a no-op adds no history.
+arguments: id*, count*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 310a39ea89dd415d
+
+## set_star_count
+Set the selected Star outer corner count (5–60) as one guarded Undo edit; a no-op adds no history.
+arguments: id*, count*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 902da52e943a1fce
+
+## set_star_inner_scale
+Set the selected Star inner scale (0.001–1) as one guarded Undo edit; a no-op adds no history.
+arguments: id*, inner_scale*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 843eb2384c87c741
+
+## add_ellipse
+Create and select one retained ellipse from positive millimetre bounds as one guarded Undo step. The optional selection epoch rejects a changed selection.
+arguments: x*, y*, width*, height*, expected_selection_epoch
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: fa82414bdd3a776f
+
+## add_path
+Add a polyline from two or more millimetre points within the active document canvas.
+arguments: points*
+annotations: none
+schema sha256: c1c35e4ad34614b2
+
+## list_fonts
+List available exact font identities and readable family/style names without returning font bytes, and under `missing` the fonts the open project names that aren't installed (that text keeps its saved outline until another font is picked).
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## add_text
+Create editable text, placed in millimetres either by the middle of its first baseline (center_x_mm, baseline_y_mm) or by the top-left of its box (left_x_mm, top_y_mm), as a click with the text tool does. One atomic undoable edit.
+arguments: spec*, placement*, expected_selection_epoch
+annotations: none
+schema sha256: 5a2436a2b7a7a921
+
+## set_text
+Atomically edit text, font or size. The text keeps its baseline and grows from its alignment edge (start, middle or end). Exact no-ops do not change history; missing fonts or invalid geometry reject wholly.
+arguments: id*, spec*, expected_selection_epoch
+annotations: none
+schema sha256: 4c2d11e6f468d3e6
+
+## convert_text_to_path
+Replace a text with its drawn outline: one compound path under the same id, keeping its place, settings and group. One undoable edit; the path is no longer editable as text.
+arguments: id*, expected_selection_epoch
+annotations: none
+schema sha256: 481072f58eeb3bdc
+
+## split_text
+Replace a text with one editable text per visible letter (spaces dropped), each where it was drawn, with the text's settings and group. One undoable edit; returns the new ids.
+arguments: id*, expected_selection_epoch
+annotations: none
+schema sha256: 481072f58eeb3bdc
+
+## import_text_csv
+Give a text CSV data from a file (header row first, RFC 4180 quoting) for its `{csv:Column}` fields, starting at the first row. One undoable edit. Serial and date settings live in the text spec's `variables` (set with set_text).
+arguments: id*, path*, expected_selection_epoch
+annotations: none
+schema sha256: dc0f68cca69f7b6a
+
+## advance_text_variables
+Move every variable text to its next copy (`by`, default 1; -1 goes back) or to copy `to` (0 is the first CSV row) to preview it: serial numbers count on, CSV fields read that row and date fields take the current local time. One undoable edit; returns the changed ids.
+arguments: by, to
+annotations: none
+schema sha256: f2c4ae269761e5e3
+
+## attach_text_to_path
+Lay a text along a path or shape (any but text and bitmaps): the shape leaves the document and the text keeps it, its middle at half the path's length. One undoable edit.
+arguments: id*, path_id*, expected_selection_epoch
+annotations: none
+schema sha256: afef3fd8e92dfd4a
+
+## detach_text_from_path
+Give a text on a path back its path as its own shape (its old id unless reused) and lay the text straight again. One undoable edit; returns the path's id.
+arguments: id*, expected_selection_epoch
+annotations: none
+schema sha256: 481072f58eeb3bdc
+
+## trace_bitmap
+Trace an image into one new compound path laid exactly over it and select the path; the image stays. Outline mode traces the edges of the dark areas (a filled path), centreline mode the middle of dark strokes (open lines). One undoable edit; returns the path's id.
+arguments: id*, options, expected_selection_epoch
+annotations: none
+schema sha256: fa69dbb1ea4288a1
+
+## crop_bitmap
+Studio's Crop: cut an image to `rect` (its own pixels from the top left; omitted, the whole image), narrowed around its centre to `ratio` (free, 1:1, 4:3, 3:2 or 16:9; a tall rectangle takes it upright). The kept pixels stay where they were. One undoable edit; `changed` is false, with no history, when nothing would be cut.
+arguments: id*, rect, ratio, expected_selection_epoch
+annotations: none
+schema sha256: 1aaf7c4c7b8f3efd
+
+## add_code
+Add a QR code or barcode `width_mm` wide, centred on `center`, and select it. One undoable edit; data the symbology can't encode is refused with what it takes.
+arguments: spec*, center*, width_mm*, expected_selection_epoch
+annotations: none
+schema sha256: 62c142655b03b954
+
+## set_code
+Change a QR code or barcode's kind, data, error correction or inversion; it keeps its width, direction and centre. One undoable edit; an exact no-op adds no history.
+arguments: id*, spec*, expected_selection_epoch
+annotations: none
+schema sha256: 54445b1e2d512678
+
+## edit_path
+Studio's node editor: one edit of a vector shape's nodes, addressed by contour and node index in world millimetres (read them with `path_nodes`). A shape that is not yet a path (rectangle, ellipse, polygon, line…) becomes one on its first node edit. One undoable edit.
+arguments: id*, edit*, expected_selection_epoch
+annotations: none
+schema sha256: 806727ca688aa69c
+
+## path_nodes
+The nodes of a vector shape as `edit_path` addresses them: contours of nodes with their handles, in world millimetres.
+arguments: id*
+annotations: none
+schema sha256: 3ccc4c326d3ec115
+
+## vector_state
+Read the current shared Vector editor state and lifecycle selection without contacting a device.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## vector_begin
+Studio's pen (Vector, P): enter an empty pen path; one active editor is allowed.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## vector_add_point
+Add one pen node as one undoable transition: a click gives a sharp node, a click-drag (`handle`) a symmetric curve node; the first node's point closes and finishes the path.
+arguments: point*, handle
+annotations: none
+schema sha256: 232d35a16a79056b
+
+## vector_finish
+Complete an active pen path with at least two nodes as one selected open path and a separate undo step.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## vector_escape
+Clear the active node indication first; a second Escape completes a valid Vector.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## vector_discard
+Explicitly abandon the current unfinished Vector and its transient history.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## set_bounds
+Move or resize a shape by ID within the active document canvas, in millimetres.
+arguments: id*, x*, y*, width*, height*, expected_selection_epoch
+annotations: none
+schema sha256: 183cabe1377b84f6
+
+## resize_rectangle_width
+Resize one rectangle from its top-left corner in millimetres; lock_aspect explicitly controls proportional height. One undoable edit.
+arguments: id*, width*, lock_aspect*
+annotations: none
+schema sha256: d980f512108fa195
+
+## resize_rectangle_corner
+Resize a rectangle outward from its bottom-right corner using millimetre deltas; preserve top-left, optionally preserve aspect ratio, and create one undo step.
+arguments: id*, delta_x*, delta_y*, lock_aspect*
+annotations: none
+schema sha256: 63cee7039f846a27
+
+## delete
+Delete a shape by ID.
+arguments: id*
+annotations: none
+schema sha256: 3ccc4c326d3ec115
+
+## undo
+Undo the most recent document or Vector editor transition.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## redo
+Redo the most recently undone document or Vector editor transition.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## undo_history
+List the undo history oldest first: each step's name (such as "Move" or "Combine: Union") and whether it is applied, plus `position`, the number of applied steps.
+arguments: 
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: c06c6a266aedb0ff
+
+## set_history_position
+Undo or redo until `position` steps of `undo_history` are applied, as one guarded request.
+arguments: position*
+annotations: none
+schema sha256: bf7497d8d97af786
+
+## preview
+Read the static document shape summary: each shape's id, kind, bounds in millimetres and vector operation. This does not report execution progress.
+arguments: 
+annotations: none
+schema sha256: c06c6a266aedb0ff
+
+## render_canvas
+Draw the active sheet as a PNG picture to check a design by eye: the bed white with a light 10 mm grid and grey outside it; Cut red, Score blue, Fill filled black, images as grey frames. Shows the whole bed, only `targets` framed to their bounds, or an `area` in millimetres; the longer side is `max_px` pixels (64–2048, default 1024). Never changes the document.
+arguments: targets, area, max_px
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 8582390d762d6cdb
+
+## preview_score_rectangle
+Compile one rectangle into an offline one-pass Score motion preview. Omitted settings use retained Score power/speed, independent of active mode and pass count; explicit settings are a read-only diagnostic override. Explicit offsets and provenance are required. Does not alter the document or contact hardware; not a complete machine job.
+arguments: id*, settings, translation*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 8667e4a92bea88b9
+
+## preview_score_document
+Compile one-pass Score documents only; rejects active Cut or multiple passes. Uses rectangles and supported open straight Vectors with retained Score settings into independent offline outlines in local document order. Fails wholly on unsupported contents; no verified machine sequence, travel, job or hardware activity.
+arguments: translation*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 76c0bf64b713cd0d
+
+## set_score_settings
+Persist rectangle or completed Vector Score power and speed as one undoable edit; preserves passes, Cut settings and active mode. No hardware effect.
+arguments: id*, settings*
+annotations: none
+schema sha256: 04111b54cb80560b
+
+## processing_settings
+Read an object's active processing mode and retained Score/Cut profiles.
+arguments: id*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 3ccc4c326d3ec115
+
+## set_processing_mode
+Select Score or Cut without replacing either retained profile; one undoable edit.
+arguments: id*, mode*
+annotations: none
+schema sha256: 2870f96b4cd82b4f
+
+## set_process_settings
+Edit the named Score/Cut profile without activating it; power, speed and 1–10 passes, one undoable edit.
+arguments: id*, mode*, settings*
+annotations: none
+schema sha256: a2d7460ff879e116
+
+## preview_processing_document
+Compile active Score/Cut profiles for rectangles, paths and retained curves into an offline preview with per-object passes, polyline lengths and explicit curve approximation bounds. Local document order; no full machine job or hardware operation.
+arguments: translation*
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: 76c0bf64b713cd0d
+
+## job_time_history
+List recent completed jobs with their estimated and actual processing times (oldest first, at most 100), recorded from the device's working and finished status, to recalibrate the time estimate. Reads application data only; no device contact.
+arguments: 
+annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
+schema sha256: c06c6a266aedb0ff

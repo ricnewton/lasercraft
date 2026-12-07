@@ -1,0 +1,233 @@
+{
+  "schema": "lasercraft.simulator.task-id.v1",
+  "source": {
+    "archive_sha256": "12546824da2d1c7683394448c505bbb185b514663ca5be6e47766f88817d0e32",
+    "extensions_sha256": "8e0e043c87916bf8a715f89ccd12312164810d1f058ec53d099bd559128869a6",
+    "runtime_member": ".vite/renderer/apps/devices/static/js/index.rR5PoGxX.js",
+    "runtime_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+    "model_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+    "shared_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+    "pins": [
+      {
+        "name": "normal upload descriptor",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 190315,
+        "end_byte": 190705,
+        "sha256": "ee7e4b6aee20e8087a780c065358c3a07749a61455521c7a290190ce4356ec3d"
+      },
+      {
+        "name": "taskId getter",
+        "source_sha256": "e3a8d5d95639f13e14a6de5b68525fa98a5825b1788669e959a09e2bb74557c5",
+        "start_byte": 188664,
+        "end_byte": 188804,
+        "sha256": "4e977f2ece028322c8ae2b829da23983c0f393fd9bd359071d23577980e430d5"
+      },
+      {
+        "name": "identity parameter hook",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 9687679,
+        "end_byte": 9687716,
+        "sha256": "515fbff5c031448605d138c73f1e5e6d8edc810db368095db84994beaea9083f"
+      },
+      {
+        "name": "normal upload facade",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 9688094,
+        "end_byte": 9688883,
+        "sha256": "df5ec2d3496e8b9774492cb55f6af2ad564eea3f4f1a3f989462948d3910aafa"
+      },
+      {
+        "name": "Processing UUID construction",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 9615328,
+        "end_byte": 9616376,
+        "sha256": "e6a04cdb93bb59308f1e731a1d25195ac739038dce8537d522510b8247ac7ec1"
+      },
+      {
+        "name": "task identity accessors",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 9693770,
+        "end_byte": 9694266,
+        "sha256": "e5a315ffaba53a501f6b8c6764a0a1f79f6a2916b3cf59fd88101fb5192c6688"
+      },
+      {
+        "name": "strict task identity comparison",
+        "source_sha256": "96208b8f902fd08cace560c2e761031fceca883316a3fe78ef8b618d809efdd4",
+        "start_byte": 9694567,
+        "end_byte": 9694825,
+        "sha256": "5c68ef131706aae05dcf1f54887b2d1f0137e624ed26142a930267012867fda3"
+      },
+      {
+        "name": "plain object helper",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680913,
+        "end_byte": 680991,
+        "sha256": "fc04e08cc7f765fbbdf4b5a87bb77fb0448f2780c63a461ab253a0c3d1694edc"
+      },
+      {
+        "name": "request argument merge",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 680991,
+        "end_byte": 681221,
+        "sha256": "2a3d3ed7b6f4516a5d55eaa3df0d8f06688cbbef1ddeb4cdbd3d827dad66e0fd"
+      },
+      {
+        "name": "sequential upload execution",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 681668,
+        "end_byte": 682057,
+        "sha256": "61887bcf4e111f72acefde7bedb86ceadb1f547a3f818ff4d23d6903a6b397ef"
+      },
+      {
+        "name": "request executor",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 682057,
+        "end_byte": 682520,
+        "sha256": "816ed1e558011cd9efd18ceb675c324f7b35a1294c4445a8028e906da5e0a8af"
+      },
+      {
+        "name": "stream success and projection",
+        "source_sha256": "8d757dbfb81bd8b2aa3da064d8199d35e8e322360914a27dd19388ac385288df",
+        "start_byte": 642720,
+        "end_byte": 643265,
+        "sha256": "4cbb4d929ab365b599c6c0a5c507fabd648c0c1ff80cb2fc7a5cf9719d54d6cc"
+      }
+    ]
+  },
+  "config_request": {
+    "method": "PUT",
+    "url": "/v1/processing/upload/config",
+    "params": {
+      "gcodeType": "combine",
+      "fileType": "normal",
+      "operate": "normal",
+      "taskId": "01234567-89ab-4cde-8fab-0123456789ab"
+    },
+    "data": {}
+  },
+  "getter_request": {
+    "method": "GET",
+    "url": "/v1/device/configs",
+    "params": {},
+    "data": {
+      "alias": "config",
+      "type": "user",
+      "kv": [
+        "taskId"
+      ]
+    }
+  },
+  "valid_task_ids": [
+    "01234567-89ab-4cde-8fab-0123456789ab",
+    "ABCDEF01-2345-4678-9ABC-DEF012345678"
+  ],
+  "invalid_task_ids": [
+    "",
+    1,
+    true,
+    null,
+    [],
+    {},
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "01234567-89ab-4cde-8fab-0123456789ab ",
+    "0123456789ab-4cde-8fab-0123456789ab",
+    "01234567-89ab-3cde-8fab-0123456789ab",
+    "01234567-89ab-4cde-7fab-0123456789ab",
+    "SIMULATOR-TASK"
+  ],
+  "original_upload_calls": [
+    {
+      "kind": "fileTransfer",
+      "params": {
+        "fileType": 1,
+        "fileName": "tmp.gcode",
+        "taskId": "01234567-89ab-4cde-8fab-0123456789ab"
+      }
+    },
+    {
+      "kind": "request",
+      "request": {
+        "method": "PUT",
+        "url": "/v1/processing/upload/config",
+        "params": {
+          "gcodeType": "combine",
+          "fileType": "normal",
+          "operate": "normal",
+          "taskId": "01234567-89ab-4cde-8fab-0123456789ab"
+        },
+        "data": {}
+      }
+    }
+  ],
+  "strict_comparison_cases": [
+    {
+      "expected": "01234567-89ab-4cde-8fab-0123456789ab",
+      "reply": {
+        "taskId": "01234567-89ab-4cde-8fab-0123456789ab"
+      },
+      "projection": {
+        "getter": "01234567-89ab-4cde-8fab-0123456789ab",
+        "same": true
+      }
+    },
+    {
+      "expected": "01234567-89ab-4cde-8fab-0123456789ab",
+      "reply": {
+        "taskId": "01234567-89AB-4CDE-8FAB-0123456789AB"
+      },
+      "projection": {
+        "getter": "01234567-89AB-4CDE-8FAB-0123456789AB",
+        "same": false
+      }
+    },
+    {
+      "expected": "01234567-89ab-4cde-8fab-0123456789ab",
+      "reply": {
+        "taskId": "ABCDEF01-2345-4678-9ABC-DEF012345678"
+      },
+      "projection": {
+        "getter": "ABCDEF01-2345-4678-9ABC-DEF012345678",
+        "same": false
+      }
+    },
+    {
+      "expected": "01234567-89ab-4cde-8fab-0123456789ab",
+      "reply": {
+        "taskId": ""
+      },
+      "projection": {
+        "getter": "",
+        "same": false
+      }
+    },
+    {
+      "expected": "01234567-89ab-4cde-8fab-0123456789ab",
+      "reply": {
+        "taskId": 1
+      },
+      "projection": {
+        "getter": 1,
+        "same": false
+      }
+    },
+    {
+      "expected": "01234567-89ab-4cde-8fab-0123456789ab",
+      "reply": {
+        "taskId": null
+      },
+      "projection": {
+        "getter": null,
+        "same": false
+      }
+    }
+  ],
+  "actual_reply_checked": false,
+  "actual_reply_projections": [],
+  "provenance": {
+    "generated_uuid_shape": "source-derived crypto.randomUUID; deterministic crypto stub for this execution",
+    "validation": "model policy: exactly 36 ASCII hex/hyphen characters, UUID version4, variant8/9/a/b, either hex case, supplied spelling preserved",
+    "lifetime": "model policy: configured transfer only; existing abort/owner retirement/reset hides identity, no durable recovery semantics",
+    "legacy": "normal/frame without taskId retains SIMULATOR-TASK"
+  },
+  "scope": "Original Processing UUID method, shared normal facade, task accessors/comparison, descriptor, sequential merge/request and getter executed. File reading/transfer, crypto, logger, event registration, ED binary selector and bt gcode extractor are synthetic collaborators. No actual file transfer, full Studio or hardware execution here."
+}

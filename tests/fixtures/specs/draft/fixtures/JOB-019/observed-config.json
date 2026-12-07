@@ -1,0 +1,75 @@
+{
+  "native_config": {
+    "dst_w": 6,
+    "dst_h": 5,
+    "thresh": 127,
+    "scale": 1,
+    "angle": 0,
+    "radius": 0,
+    "filter_type": "null",
+    "dither_type": "null"
+  },
+  "retained": {
+    "width": 0.9999990000000003,
+    "height": 0.8461530000000002,
+    "originWidth": 13,
+    "originHeight": 11,
+    "scale": {
+      "x": 0.07692300000000002,
+      "y": 0.07692300000000002
+    }
+  },
+  "exported": {
+    "width": 0.999998,
+    "height": 0.846145,
+    "oWidth": 13,
+    "oHeight": 11
+  },
+  "effective_settings": {
+    "power_percent": 1,
+    "speed_mm_s": 80,
+    "passes": 1,
+    "density_lines_cm": 60,
+    "bitmap_mode": "grayscale",
+    "scan_mode": "zMode",
+    "laser": "20W",
+    "manual_distance": null
+  },
+  "artifact_hashes": {
+    "JOB019-resize.xs": "a6ef2a77e5de1b23129aa6f92f07fbe9c6cd20843c7934b8a862949525a06580",
+    "JOB019-reopened.json": "12538accd4d69f8aa2f9590daaaeeaf396d82869b10ee04686710c9e6ae3048b",
+    "JOB019-capture.json": "d33249b950e8e3a8a09d3de6782c90dc1e51f00313e85281f48f6c77148ddd2d",
+    "JOB019-gate.json": "17e241f4da62fd31497a66fc8c68545dc3d416fed07e5abf6c9b03ac117df41b",
+    "JOB019-derived.png": "c8cefe397b994d52b422fd03f62175883e634d8d8a4a64f349f2fa6214bd8cb9"
+  },
+  "runtime_cv_script_sha256": "58a287eaa4d1c07d8f1bee40c7031479f47ae471e40e292abc222eaa1d06da24",
+  "authored_input": {
+    "mode": "RGBA",
+    "size": [
+      13,
+      11
+    ],
+    "encoded_bytes": 153,
+    "encoded_sha256": "cceacc9cce9a5b323df249d9b1b130500f68df51a11d4a50c4056466fd405349",
+    "decoded_sha256": "9996322e66e584dcd252bb1dfee9a5cf3b5dd634c5b8ba48031400ca27d72c10"
+  },
+  "derived_output": {
+    "mode": "L",
+    "size": [
+      6,
+      5
+    ],
+    "encoded_bytes": 101,
+    "encoded_sha256": "c8cefe397b994d52b422fd03f62175883e634d8d8a4a64f349f2fa6214bd8cb9",
+    "decoded_sha256": "42579f0a94daf83a5f9e1c8228433d6df711fc4407756f6a12f35434bcdf24bb"
+  },
+  "cleanup_root_verified": {
+    "native_calls": 1,
+    "refused": 0,
+    "drain": "complete",
+    "wrapper": "restored",
+    "studio_processes": 0,
+    "debug_listeners": 0,
+    "NIC": "up"
+  }
+}

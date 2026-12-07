@@ -1,0 +1,653 @@
+{
+  "schema_version": 1,
+  "reference": "xTool Studio1.9.11 / M1Ultra extension1.9.36 inventory pin",
+  "observations_sha256": "1ccfefccc11076d6bb9a6dbac3993122c379d20ed469924fe71186e95a5311d5",
+  "native_xs_sha256": "3fb0c050d1980c97cbe9c94b8e1c9196d8996818357b437d53c45fa194c0cda9",
+  "expected_primitive": "rectangle",
+  "expected_default_score": {
+    "power_percent": 1,
+    "speed_mm_s": 20,
+    "passes": 1
+  },
+  "bounds_role": "Literal observed physical values; no Lasercraft encoder/model/renderer generates expected outputs. Local world CSS bounds are not global CDP pointer coordinates or a viewport origin oracle.",
+  "cases": [
+    {
+      "id": "plain",
+      "provenance": "observed disconnected Studio pointer/key creation",
+      "bounds_mm": {
+        "x": 80.72534637326814,
+        "y": 81.74409127954361,
+        "width": 37.353979896767186,
+        "height": 16.97908177125781
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "6008beae-14a7-4150-88a5-7b8382dd63ce",
+      "actions": [
+        {
+          "kind": "click",
+          "x": 25.5,
+          "y": 277
+        },
+        {
+          "kind": "click",
+          "x": 132.64531326293945,
+          "y": 316.3999938964844
+        },
+        {
+          "kind": "choose Rectangle",
+          "control": {
+            "x": 25.5,
+            "y": 277
+          },
+          "option": {
+            "x": 132.64531326293945,
+            "y": 316.3999938964844
+          }
+        },
+        {
+          "kind": "release",
+          "to": [
+            760,
+            350
+          ],
+          "shift": false
+        },
+        {
+          "kind": "drag",
+          "from": [
+            650,
+            300
+          ],
+          "to": [
+            760,
+            350
+          ],
+          "shiftAtRelease": false,
+          "hold": false
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        },
+        {
+          "kind": "click",
+          "x": 1371,
+          "y": 952
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        }
+      ],
+      "reference_world_bounds_local_css": {
+        "x": 598,
+        "y": 300,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "id": "reverse",
+      "provenance": "observed disconnected Studio pointer/key creation",
+      "bounds_mm": {
+        "x": 80.72534637326814,
+        "y": 108.91062211355612,
+        "width": 37.353979896767186,
+        "height": 13.583265417006231
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "d38aedd8-bc01-4b80-9071-8e6d019e2a54",
+      "actions": [
+        {
+          "kind": "click",
+          "x": 25.5,
+          "y": 277
+        },
+        {
+          "kind": "click",
+          "x": 132.64531326293945,
+          "y": 316.3999938964844
+        },
+        {
+          "kind": "choose Rectangle",
+          "control": {
+            "x": 25.5,
+            "y": 277
+          },
+          "option": {
+            "x": 132.64531326293945,
+            "y": 316.3999938964844
+          }
+        },
+        {
+          "kind": "release",
+          "to": [
+            650,
+            380
+          ],
+          "shift": false
+        },
+        {
+          "kind": "drag",
+          "from": [
+            760,
+            420
+          ],
+          "to": [
+            650,
+            380
+          ],
+          "shiftAtRelease": false,
+          "hold": false
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        }
+      ],
+      "reference_world_bounds_local_css": {
+        "x": 598,
+        "y": 380,
+        "width": 110,
+        "height": 39.99999999999994
+      }
+    },
+    {
+      "id": "shift-end",
+      "provenance": "observed disconnected Studio pointer/key creation",
+      "bounds_mm": {
+        "x": 114.68350991578376,
+        "y": 183.61858190709046,
+        "width": 16.979081771257796,
+        "height": 16.979081771257796
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "7d2ad7fb-db8e-4ab9-b817-64345e9607f6",
+      "actions": [
+        {
+          "kind": "click",
+          "x": 25.5,
+          "y": 277
+        },
+        {
+          "kind": "click",
+          "x": 132.64531326293945,
+          "y": 316.3999938964844
+        },
+        {
+          "kind": "choose Rectangle",
+          "control": {
+            "x": 25.5,
+            "y": 277
+          },
+          "option": {
+            "x": 132.64531326293945,
+            "y": 316.3999938964844
+          }
+        },
+        {
+          "kind": "release",
+          "to": [
+            800,
+            620
+          ],
+          "shift": true
+        },
+        {
+          "kind": "drag",
+          "from": [
+            750,
+            600
+          ],
+          "to": [
+            800,
+            620
+          ],
+          "shiftAtRelease": true,
+          "hold": false
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        }
+      ],
+      "reference_world_bounds_local_css": {
+        "x": 698,
+        "y": 600,
+        "width": 50,
+        "height": 50
+      }
+    },
+    {
+      "id": "escape",
+      "provenance": "observed disconnected Studio pointer/key creation",
+      "bounds_mm": {
+        "x": 165.6207552295572,
+        "y": 81.74409127954361,
+        "width": 23.770714479760898,
+        "height": 13.58326541700626
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "b20f270a-b95f-4b80-853a-c32cc549bf5b",
+      "actions": [
+        {
+          "kind": "click",
+          "x": 25.5,
+          "y": 277
+        },
+        {
+          "kind": "click",
+          "x": 132.64531326293945,
+          "y": 316.3999938964844
+        },
+        {
+          "kind": "choose Rectangle",
+          "control": {
+            "x": 25.5,
+            "y": 277
+          },
+          "option": {
+            "x": 132.64531326293945,
+            "y": 316.3999938964844
+          }
+        },
+        {
+          "kind": "drag",
+          "from": [
+            900,
+            300
+          ],
+          "to": [
+            970,
+            340
+          ],
+          "shiftAtRelease": false,
+          "hold": true
+        },
+        {
+          "kind": "key",
+          "key": "Escape"
+        },
+        {
+          "kind": "release",
+          "to": [
+            970,
+            340
+          ],
+          "shift": false
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        }
+      ],
+      "reference_world_bounds_local_css": {
+        "x": 848,
+        "y": 300,
+        "width": 69.99999999999989,
+        "height": 40.00000000000006
+      }
+    },
+    {
+      "id": "tool-switch",
+      "provenance": "observed disconnected Studio pointer/key creation",
+      "bounds_mm": {
+        "x": 216.55800054333062,
+        "y": 81.74409127954361,
+        "width": 23.770714479760898,
+        "height": 13.58326541700626
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "61c8dfe0-62ac-4185-86ed-1b1092db212a",
+      "actions": [
+        {
+          "kind": "click",
+          "x": 25.5,
+          "y": 277
+        },
+        {
+          "kind": "click",
+          "x": 132.64531326293945,
+          "y": 316.3999938964844
+        },
+        {
+          "kind": "choose Rectangle",
+          "control": {
+            "x": 25.5,
+            "y": 277
+          },
+          "option": {
+            "x": 132.64531326293945,
+            "y": 316.3999938964844
+          }
+        },
+        {
+          "kind": "drag",
+          "from": [
+            1050,
+            300
+          ],
+          "to": [
+            1120,
+            340
+          ],
+          "shiftAtRelease": false,
+          "hold": true
+        },
+        {
+          "kind": "key",
+          "key": "c"
+        },
+        {
+          "kind": "release",
+          "to": [
+            1120,
+            340
+          ],
+          "shift": false
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        }
+      ],
+      "reference_world_bounds_local_css": {
+        "x": 998,
+        "y": 300,
+        "width": 70,
+        "height": 40.00000000000006
+      }
+    },
+    {
+      "id": "zero-horizontal",
+      "provenance": "observed disconnected Studio pointer/key creation",
+      "bounds_mm": {
+        "x": 80.72534637326814,
+        "y": 47.785927737028004,
+        "width": 16.979081771257796,
+        "height": 0.01
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "3ef98a9d-6d78-4dff-b91a-349a5e797604",
+      "actions": [
+        {
+          "kind": "click",
+          "x": 25.5,
+          "y": 277
+        },
+        {
+          "kind": "click",
+          "x": 132.64531326293945,
+          "y": 316.3999938964844
+        },
+        {
+          "kind": "choose Rectangle",
+          "control": {
+            "x": 25.5,
+            "y": 277
+          },
+          "option": {
+            "x": 132.64531326293945,
+            "y": 316.3999938964844
+          }
+        },
+        {
+          "kind": "release",
+          "to": [
+            700,
+            200
+          ],
+          "shift": false
+        },
+        {
+          "kind": "drag",
+          "from": [
+            650,
+            200
+          ],
+          "to": [
+            700,
+            200
+          ],
+          "shiftAtRelease": false,
+          "hold": false
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        }
+      ],
+      "reference_world_bounds_local_css": {
+        "x": 598,
+        "y": 200.00000000000003,
+        "width": 50,
+        "height": 0.02944800000000214
+      }
+    },
+    {
+      "id": "zero-vertical",
+      "provenance": "observed disconnected Studio pointer/key creation",
+      "bounds_mm": {
+        "x": 107.89187720728063,
+        "y": 47.785927737028004,
+        "width": 0.01,
+        "height": 16.97908177125781
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "fb8e30ed-e60b-45f8-9229-74e0875ae364",
+      "actions": [
+        {
+          "kind": "click",
+          "x": 25.5,
+          "y": 277
+        },
+        {
+          "kind": "click",
+          "x": 132.64531326293945,
+          "y": 316.3999938964844
+        },
+        {
+          "kind": "choose Rectangle",
+          "control": {
+            "x": 25.5,
+            "y": 277
+          },
+          "option": {
+            "x": 132.64531326293945,
+            "y": 316.3999938964844
+          }
+        },
+        {
+          "kind": "release",
+          "to": [
+            730,
+            250
+          ],
+          "shift": false
+        },
+        {
+          "kind": "drag",
+          "from": [
+            730,
+            200
+          ],
+          "to": [
+            730,
+            250
+          ],
+          "shiftAtRelease": false,
+          "hold": false
+        },
+        {
+          "kind": "click",
+          "x": 1339,
+          "y": 952
+        }
+      ],
+      "reference_world_bounds_local_css": {
+        "x": 678,
+        "y": 200.00000000000003,
+        "width": 0.02944800000000214,
+        "height": 50
+      }
+    },
+    {
+      "id": "archive-reopened",
+      "provenance": "observed native XS reopen; six-decimal archive geometry independently inspected",
+      "bounds_mm": {
+        "x": 80.869329,
+        "y": 81.547081,
+        "width": 37.276342,
+        "height": 16.943792
+      },
+      "absolute_tolerance_mm": 1e-08,
+      "reference_shape_id": "6f1c3d7b-91ff-46f5-a3b1-67d6044294d4"
+    }
+  ],
+  "threshold_observations": [
+    {
+      "label": "threshold-4x4-high",
+      "css_drag": [
+        4,
+        4
+      ],
+      "zoom": "294%",
+      "new_rect_count": 0,
+      "object": null
+    },
+    {
+      "label": "threshold-6x4-high",
+      "css_drag": [
+        6,
+        4
+      ],
+      "zoom": "294%",
+      "new_rect_count": 1,
+      "object": {
+        "type": "RECT",
+        "id": "3a22929c-2166-408e-8835-f1c84341fca4",
+        "x": 63.746264602010314,
+        "y": 47.785927737028004,
+        "width": 2.0374898125509446,
+        "height": 1.3583265417006203,
+        "radius": 0,
+        "isClosePath": true,
+        "angle": 0,
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "fill": {
+          "paintType": "color",
+          "visible": true,
+          "color": 0,
+          "alpha": 1
+        },
+        "stroke": {
+          "paintType": "color",
+          "visible": false,
+          "color": 0,
+          "alpha": 1,
+          "width": 1,
+          "cap": "butt",
+          "join": "miter",
+          "miterLimit": 4,
+          "alignment": 0.5
+        },
+        "zOrder": 2,
+        "world_bounds": {
+          "x": 548,
+          "y": 200.00000000000003,
+          "width": 6,
+          "height": 4
+        },
+        "world_matrix": {
+          "a": 2.9448000000000003,
+          "b": 0,
+          "c": 0,
+          "d": 2.9448000000000003,
+          "tx": 548,
+          "ty": 200.00000000000003
+        }
+      }
+    },
+    {
+      "label": "threshold-4x4-low",
+      "css_drag": [
+        4,
+        4
+      ],
+      "zoom": "269%",
+      "new_rect_count": 0,
+      "object": null
+    },
+    {
+      "label": "threshold-6x4-low",
+      "css_drag": [
+        6,
+        4
+      ],
+      "zoom": "269%",
+      "new_rect_count": 1,
+      "object": {
+        "type": "RECT",
+        "id": "e3efa720-3782-48c0-923f-3efe5940ae52",
+        "x": 56.05943078839351,
+        "y": 38.6184333117719,
+        "width": 2.2265103161644504,
+        "height": 1.4843402107763097,
+        "radius": 0,
+        "isClosePath": true,
+        "angle": 0,
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "fill": {
+          "paintType": "color",
+          "visible": true,
+          "color": 0,
+          "alpha": 1
+        },
+        "stroke": {
+          "paintType": "color",
+          "visible": false,
+          "color": 0,
+          "alpha": 1,
+          "width": 1,
+          "cap": "butt",
+          "join": "miter",
+          "miterLimit": 4,
+          "alignment": 0.5
+        },
+        "zOrder": 2,
+        "world_bounds": {
+          "x": 548,
+          "y": 200,
+          "width": 6,
+          "height": 4
+        },
+        "world_matrix": {
+          "a": 2.6948000000000003,
+          "b": 0,
+          "c": 0,
+          "d": 2.6948000000000003,
+          "tx": 548,
+          "ty": 200
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Exact5 boundary is common source-derived, not runtime-observed",
+    "Global Studio pointer-to-mm origin calibration is unknown",
+    "Rounded corners/rotation/rich transforms/process output/pointer loss/physical effects not tested"
+  ]
+}

@@ -1,0 +1,209 @@
+//! Offline single-laser serialization. Packaging does not verify machine setup or device acceptance.
+use serde::Serialize;
+use std::io::{self, Seek, SeekFrom, Write};
+use zip::{CompressionMethod, DateTime, ZipWriter, write::SimpleFileOptions};
+
+pub const LASER_TASK_FILENAME: &str = "1-laser_gcode.txt";
+pub const DESCRIPTION_FILENAME: &str = "describe.json";
+/// Local resource policy, not a machine storage limit.
+pub const MAX_LASER_TASK_BYTES: usize = 16 * 1024 * 1024;
+/// Includes conservative space for deflate expansion and ZIP records.
+pub const MAX_ARCHIVE_BYTES: usize = 17 * 1024 * 1024;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LaserTaskEntry {
+    pub cycle_num: u32,
+    pub tool_type: &'static str,
+    pub file_name: &'static str,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LaserTaskDescription {
+    pub task_total: u32,
+    pub task_list: [&'static str; 1],
+    pub t_0: LaserTaskEntry,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PreparedTaskArchive {
+    pub zip_bytes: Vec<u8>,
+    pub description: LaserTaskDescription,
+    pub machine_sequence_verified: bool,
+    pub device_acceptance_verified: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum TaskArchiveError {
+    #[error("laser task is empty")]
+    EmptyTask,
+    #[error("laser task has {size} bytes; local limit is {maximum}")]
+    TaskTooLarge { size: usize, maximum: usize },
+    #[error("archive exceeds the local output limit")]
+    ArchiveTooLarge,
+    #[error("task description serialization failed")]
+    Serialization,
+    #[error("archive construction failed")]
+    ArchiveConstruction,
+}
+
+/// Preserve prepared task bytes without interpreting or generating machine instructions.
+/// The fixed timestamp/permissions are a local deterministic policy, not Studio metadata parity.
+pub fn build_single_laser_archive(task: &[u8]) -> Result<PreparedTaskArchive, TaskArchiveError> {
+    if task.is_empty() {
+        return Err(TaskArchiveError::EmptyTask);
+    }
+    if task.len() > MAX_LASER_TASK_BYTES {
+        return Err(TaskArchiveError::TaskTooLarge {
+            size: task.len(),
+            maximum: MAX_LASER_TASK_BYTES,
+        });
+    }
+    let description = LaserTaskDescription {
+        task_total: 1,
+        task_list: ["t_0"],
+        t_0: LaserTaskEntry {
+            cycle_num: 1,
+            tool_type: "Laser",
+            file_name: LASER_TASK_FILENAME,
+        },
+    };
+    let description_bytes =
+        serde_json::to_vec(&description).map_err(|_| TaskArchiveError::Serialization)?;
+    let timestamp = DateTime::from_date_and_time(1980, 1, 1, 0, 0, 0)
+        .map_err(|_| TaskArchiveError::ArchiveConstruction)?;
+    let options = SimpleFileOptions::default()
+        .compression_method(CompressionMethod::Deflated)
+        .compression_level(Some(4))
+        .last_modified_time(timestamp)
+        .unix_permissions(0o644)
+        .system(zip::System::Unix);
+    let mut writer = ZipWriter::new(BoundedBuffer::new(MAX_ARCHIVE_BYTES));
+    writer
+        .start_file(LASER_TASK_FILENAME, options)
+        .map_err(zip_error)?;
+    writer.write_all(task).map_err(io_error)?;
+    writer
+        .start_file(DESCRIPTION_FILENAME, options)
+        .map_err(zip_error)?;
+    writer.write_all(&description_bytes).map_err(io_error)?;
+    let zip_bytes = writer.finish().map_err(zip_error)?.bytes;
+    Ok(PreparedTaskArchive {
+        zip_bytes,
+        description,
+        machine_sequence_verified: false,
+        device_acceptance_verified: false,
+    })
+}
+
+fn io_error(error: io::Error) -> TaskArchiveError {
+    if error.kind() == io::ErrorKind::FileTooLarge {
+        TaskArchiveError::ArchiveTooLarge
+    } else {
+        TaskArchiveError::ArchiveConstruction
+    }
+}
+fn zip_error(error: zip::result::ZipError) -> TaskArchiveError {
+    match error {
+        zip::result::ZipError::Io(error) => io_error(error),
+        _ => TaskArchiveError::ArchiveConstruction,
+    }
+}
+
+/// Prevent writes and seeks from growing the archive beyond the local cap.
+struct BoundedBuffer {
+    bytes: Vec<u8>,
+    position: usize,
+    maximum: usize,
+}
+impl BoundedBuffer {
+    fn new(maximum: usize) -> Self {
+        Self {
+            bytes: Vec::new(),
+            position: 0,
+            maximum,
+        }
+    }
+    fn limit_error() -> io::Error {
+        io::Error::new(io::ErrorKind::FileTooLarge, "archive output limit exceeded")
+    }
+}
+impl Write for BoundedBuffer {
+    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+        let end = self
+            .position
+            .checked_add(buffer.len())
+            .filter(|end| *end <= self.maximum)
+            .ok_or_else(Self::limit_error)?;
+        if end > self.bytes.len() {
+            self.bytes
+                .try_reserve_exact(end - self.bytes.len())
+                .map_err(io::Error::other)?;
+            self.bytes.resize(end, 0);
+        }
+        self.bytes[self.position..end].copy_from_slice(buffer);
+        self.position = end;
+        Ok(buffer.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+impl Seek for BoundedBuffer {
+    fn seek(&mut self, from: SeekFrom) -> io::Result<u64> {
+        let position = match from {
+            SeekFrom::Start(position) => i128::from(position),
+            SeekFrom::End(offset) => self.bytes.len() as i128 + i128::from(offset),
+            SeekFrom::Current(offset) => self.position as i128 + i128::from(offset),
+        };
+        if position < 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "negative archive seek",
+            ));
+        }
+        if position > self.maximum as i128 {
+            return Err(Self::limit_error());
+        }
+        self.position = position as usize;
+        Ok(self.position as u64)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn final_directory_writes_cannot_bypass_output_cap() {
+        let mut writer = ZipWriter::new(BoundedBuffer::new(64));
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+        writer.start_file("x", options).unwrap();
+        writer.write_all(b"a").unwrap();
+        let error = match writer.finish() {
+            Ok(_) => panic!("central directory exceeded the cap"),
+            Err(error) => error,
+        };
+        assert_eq!(zip_error(error), TaskArchiveError::ArchiveTooLarge);
+    }
+
+    #[test]
+    fn output_cap_covers_writes_and_seeks_before_allocation() {
+        let mut buffer = BoundedBuffer::new(4);
+        buffer.write_all(b"abcd").unwrap();
+        assert_eq!(
+            buffer.write_all(b"e").unwrap_err().kind(),
+            io::ErrorKind::FileTooLarge
+        );
+        assert_eq!(
+            buffer.seek(SeekFrom::Start(u64::MAX)).unwrap_err().kind(),
+            io::ErrorKind::FileTooLarge
+        );
+        assert_eq!(
+            buffer.seek(SeekFrom::End(-5)).unwrap_err().kind(),
+            io::ErrorKind::InvalidInput
+        );
+        buffer.seek(SeekFrom::Start(1)).unwrap();
+        buffer.write_all(b"X").unwrap();
+        assert_eq!(buffer.bytes, b"aXcd");
+        assert_eq!(buffer.bytes.len(), 4);
+    }
+}

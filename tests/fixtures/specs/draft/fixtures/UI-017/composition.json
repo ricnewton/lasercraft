@@ -1,0 +1,1692 @@
+{
+  "schema": "ui017-normalized-composition-v1",
+  "provenance": {
+    "report": "lasercraft-research:notes/docs/research/UI-017-composition-observation.md",
+    "reference": "xTool Studio 1.9.11 / M1 Ultra plugin 1.9.36",
+    "viewport_pixels": [
+      1920,
+      1080
+    ],
+    "zoom_percent": 295,
+    "archive": "/var/lib/lasercraft-re/observations/UI-017",
+    "derivation": "Direct JSON leaf/selection/history records; active profile base plus ordered patch overrides. No geometry guessed; no vendor graphs retained. resolved empty is ignored.",
+    "scope": "Expected observed states, not universal behavior or executable vendor controller."
+  },
+  "stable_labels": {
+    "4cccde40-84a2-4922-adfc-3027970efa06": "original_l",
+    "d4354c28-c052-481f-ac40-1aedcc9cbe3b": "original_rect",
+    "d1c734bf-4a09-4ad0-8c9f-b9b3ef7c73ba": "copy1_l",
+    "8f55882d-389c-40d7-9546-af305d06ef04": "copy1_rect",
+    "b2b04883-121c-4c03-8979-43b7df6f4cde": "copy2_l",
+    "2e78d7f3-ef07-4db2-b29d-511da5eb90aa": "copy2_rect",
+    "g-e7a661b0-0f49-4747-a734-77f5be95cd10": "inner_group",
+    "g-c3d87ed5-a2b8-4d75-82ca-41e21463e5b7": "outer_group"
+  },
+  "stages": [
+    {
+      "stage": "baseline",
+      "source": "/tmp/UI017-baseline.json",
+      "source_sha256": "5fe27d13102b125b01838a91c491a0d261a21ea58da530f65245f4e182530d82",
+      "ordered_selection": [],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "select-l",
+      "source": "/tmp/UI017-select-l.json",
+      "source_sha256": "83b27261b5dda70efff965f686bb66a01ab02c1373f4f2e3455a5ae43e47e3a6",
+      "ordered_selection": [
+        "original_l"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "shift-add",
+      "source": "/tmp/UI017-shift-add.json",
+      "source_sha256": "660ba58695ab4201f3d2056e31336d9473e3daf72a8af8d1cbb906e125a31612",
+      "ordered_selection": [
+        "original_l",
+        "original_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "shift-remove",
+      "source": "/tmp/UI017-shift-remove.json",
+      "source_sha256": "7c37764ab3b0e121df8ac54488eeeb185989b26afe9d2b914a4c1410b1bd772c",
+      "ordered_selection": [
+        "original_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "shift-readd",
+      "source": "/tmp/UI017-shift-readd.json",
+      "source_sha256": "3d04b23dbadc07de463748a74a717f92620e88438707cf598a044f08a409c36b",
+      "ordered_selection": [
+        "original_rect",
+        "original_l"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "duplicate",
+      "source": "/tmp/UI017-duplicate.json",
+      "source_sha256": "fd89e573a9a7ee5e741f92e2c24d6a2fab75d8ea5b9c97edf81aa994447f6424",
+      "ordered_selection": [
+        "copy1_l",
+        "copy1_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 1,
+        "operationCount": 1,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "undo-duplicate",
+      "source": "/tmp/UI017-undo-duplicate.json",
+      "source_sha256": "5608dd91f005d23992eb23418ca64f6c0f142141898de2c6007e2696ec79c09a",
+      "ordered_selection": [],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": true,
+        "stackPointer": 0,
+        "operationCount": 1,
+        "isStackPointerTop": false
+      }
+    },
+    {
+      "stage": "redo-duplicate",
+      "source": "/tmp/UI017-redo-duplicate.json",
+      "source_sha256": "af735cff21b1a8be23abb3ec4c23274d28cccf7f959afd543831fa7156c08f59",
+      "ordered_selection": [
+        "copy1_l",
+        "copy1_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 1,
+        "operationCount": 1,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "duplicate-again",
+      "source": "/tmp/UI017-duplicate-again.json",
+      "source_sha256": "cbb6970b674a56342a26422fc0426781f532793d27807b409de5a2a5231a63a7",
+      "ordered_selection": [
+        "copy2_l",
+        "copy2_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 2,
+        "operationCount": 2,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "group-copies",
+      "source": "/tmp/UI017-group-copies.json",
+      "source_sha256": "c946015e7105d7f9d5251216672c1854f5b5432b1afc4c3aa1476368a2dc0802",
+      "ordered_selection": [
+        "copy2_l",
+        "copy2_rect"
+      ],
+      "selected_groups": [
+        "inner_group"
+      ],
+      "groups": [
+        "inner_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 3,
+        "operationCount": 3,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "select-group-and-loose",
+      "source": "/tmp/UI017-select-group-and-loose.json",
+      "source_sha256": "4a44e3a6834dd0d277997416a6f0ee7f1eb7564de8069889852bd57cb4c2d6c6",
+      "ordered_selection": [
+        "original_l",
+        "original_rect",
+        "copy1_l",
+        "copy1_rect",
+        "copy2_l",
+        "copy2_rect"
+      ],
+      "selected_groups": [
+        "inner_group"
+      ],
+      "groups": [
+        "inner_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 3,
+        "operationCount": 3,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "nested-group",
+      "source": "/tmp/UI017-nested-group.json",
+      "source_sha256": "dc04d787360d4b9ee373d6adb73ecfe3c9792a18ba2380b52074254ef2b8f3e0",
+      "ordered_selection": [
+        "original_l",
+        "original_rect",
+        "copy1_l",
+        "copy1_rect",
+        "copy2_l",
+        "copy2_rect"
+      ],
+      "selected_groups": [
+        "outer_group"
+      ],
+      "groups": [
+        "inner_group",
+        "outer_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 4,
+        "operationCount": 4,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "ungroup-outer",
+      "source": "/tmp/UI017-ungroup-outer.json",
+      "source_sha256": "815b03e9b5c01f0526abfe43b3851f38c4fd6b0110092dc381b1f9361043004e",
+      "ordered_selection": [
+        "original_l",
+        "original_rect",
+        "copy1_l",
+        "copy1_rect",
+        "copy2_l",
+        "copy2_rect"
+      ],
+      "selected_groups": [
+        "inner_group"
+      ],
+      "groups": [
+        "inner_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 5,
+        "operationCount": 5,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "undo-ungroup",
+      "source": "/tmp/UI017-undo-ungroup.json",
+      "source_sha256": "c56a79be35ff08f1674f1f73ce33ca26a01bfe4f7e7069907b68eb9e2987d905",
+      "ordered_selection": [
+        "original_l",
+        "original_rect",
+        "copy1_l",
+        "copy1_rect",
+        "copy2_l",
+        "copy2_rect"
+      ],
+      "selected_groups": [
+        "outer_group"
+      ],
+      "groups": [
+        "inner_group",
+        "outer_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": true,
+        "stackPointer": 4,
+        "operationCount": 5,
+        "isStackPointerTop": false
+      }
+    },
+    {
+      "stage": "deep-rectangle",
+      "source": "/tmp/UI017-deep-rectangle.json",
+      "source_sha256": "8adab418c656b5b94a5b49bc13fb20ad76ccd091e28ce3ee188af76fca2e64d7",
+      "ordered_selection": [
+        "copy2_rect"
+      ],
+      "selected_groups": [],
+      "groups": [
+        "inner_group",
+        "outer_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": true,
+        "stackPointer": 4,
+        "operationCount": 5,
+        "isStackPointerTop": false
+      }
+    },
+    {
+      "stage": "clone-power-seven",
+      "source": "/tmp/UI017-clone-power-seven.json",
+      "source_sha256": "45f065c0bd5dfd5a09c7518ece4ab4d1b8d6d64f9cde0fcab84cbba4c663a7d5",
+      "ordered_selection": [
+        "copy2_rect"
+      ],
+      "selected_groups": [],
+      "groups": [
+        "inner_group",
+        "outer_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 7,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": false,
+        "stackPointer": 5,
+        "operationCount": 5,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "undo-clone-power",
+      "source": "/tmp/UI017-undo-clone-power.json",
+      "source_sha256": "6c36e3c55b3e4874b0aa060e1740c1ae7c3eaf912900fb82c8bf1d28f650cca0",
+      "ordered_selection": [
+        "copy2_rect"
+      ],
+      "selected_groups": [],
+      "groups": [
+        "inner_group",
+        "outer_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": true,
+        "enableRedo": true,
+        "stackPointer": 4,
+        "operationCount": 5,
+        "isStackPointerTop": false
+      }
+    },
+    {
+      "stage": "reopened",
+      "source": "/tmp/UI017-reopened.json",
+      "source_sha256": "20343e5c374227225b4386f14cb28ce5115d954fa7f0a910eace5602e4a2f1e2",
+      "ordered_selection": [],
+      "selected_groups": [],
+      "groups": [
+        "inner_group",
+        "outer_group"
+      ],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_l",
+          "source": "original_l",
+          "z_order": 3,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy1_rect",
+          "source": "original_rect",
+          "z_order": 4,
+          "group_ancestry": [
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_l",
+          "source": "copy1_l",
+          "z_order": 5,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "copy2_rect",
+          "source": "copy1_rect",
+          "z_order": 6,
+          "group_ancestry": [
+            "inner_group",
+            "outer_group"
+          ],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "marquee-baseline",
+      "source": "/tmp/UI017-marquee-baseline.json",
+      "source_sha256": "3cede6b8ef67412a267693d7bf88eaa67e6d5c8985c343cf0ffd33dc96dc263c",
+      "ordered_selection": [],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "marquee-contained",
+      "source": "/tmp/UI017-marquee-contained.json",
+      "source_sha256": "7474122c91903854c2b0564cab55041f644ddec1017e6a0990ecb8c7b70d1485",
+      "ordered_selection": [
+        "original_l"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "marquee-intersect-forward",
+      "source": "/tmp/UI017-marquee-intersect-forward.json",
+      "source_sha256": "0f221185d4fec44725d309fdf34baf76ce6ba6344e59435c6799098f32b521cb",
+      "ordered_selection": [
+        "original_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "marquee-intersect-reverse",
+      "source": "/tmp/UI017-marquee-intersect-reverse.json",
+      "source_sha256": "e49e01cfc8f6f5a267c4e78d145470f261d46213957469726572422291fe048a",
+      "ordered_selection": [
+        "original_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    },
+    {
+      "stage": "marquee-intersect-forward-wide",
+      "source": "/tmp/UI017-marquee-intersect-forward-wide.json",
+      "source_sha256": "d6e5c63b9d21fe932b07e0daf79c9b63f15bd32674bd157109f2fb287b4bcc3a",
+      "ordered_selection": [
+        "original_rect"
+      ],
+      "selected_groups": [],
+      "groups": [],
+      "leaves": [
+        {
+          "id": "original_l",
+          "source": null,
+          "z_order": 1,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "score",
+            "power_percent": 2,
+            "speed_mm_s": 30,
+            "passes": 2
+          }
+        },
+        {
+          "id": "original_rect",
+          "source": null,
+          "z_order": 2,
+          "group_ancestry": [],
+          "active_settings": {
+            "mode": "cut",
+            "power_percent": 3,
+            "speed_mm_s": 16,
+            "passes": 2
+          }
+        }
+      ],
+      "history": {
+        "enableUndo": false,
+        "enableRedo": false,
+        "stackPointer": 0,
+        "operationCount": 0,
+        "isStackPointerTop": true
+      }
+    }
+  ]
+}

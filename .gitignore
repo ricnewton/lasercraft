@@ -1,0 +1,25 @@
+/target/
+/firmware-archive/
+*.pcap
+*.pcapng
+*.asar
+*.exe
+*.dll
+*.node
+*.qcow2
+*.keylog
+**/__pycache__/
+/docs/working-documents/
+/.worktrees/
+
+# Short private Unix-socket roots used by verification tools.
+/.run/
+/.w*/
+/.rt*/
+
+# Local pinned reference inputs and historical recovery; never build output.
+/reference-archive/
+
+# Historical evidence moved to the private lasercraft-evidence repository
+# (docs/evidence-index.md). Run evidence goes under target/, never here.
+/docs/verification/

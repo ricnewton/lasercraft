@@ -1,0 +1,658 @@
+{
+  "version": 28,
+  "width_mm": 300.0,
+  "height_mm": 300.0,
+  "shapes": [
+    {
+      "kind": "rectangle",
+      "id": 1,
+      "x": 10.0,
+      "y": 10.0,
+      "width": 280.0,
+      "height": 280.0,
+      "reflection": {
+        "x": true,
+        "y": false
+      }
+    },
+    {
+      "kind": "line",
+      "id": 2,
+      "start": {
+        "x": 50.0,
+        "y": 60.0
+      },
+      "end_point": {
+        "x": -7.0,
+        "y": 9.0
+      },
+      "transform": {
+        "scale_x": -1.0,
+        "scale_y": 1.0,
+        "translate_x": 300.0,
+        "translate_y": 0.0
+      }
+    },
+    {
+      "kind": "path",
+      "id": 3,
+      "points": [
+        {
+          "x": 70.0,
+          "y": 80.0
+        },
+        {
+          "x": 75.0,
+          "y": 81.0
+        },
+        {
+          "x": 79.0,
+          "y": 86.0
+        }
+      ],
+      "transform": {
+        "scale_x": -1.0,
+        "scale_y": 1.0,
+        "translate_x": 300.0,
+        "translate_y": 0.0
+      }
+    },
+    {
+      "kind": "regular_polygon",
+      "id": 4,
+      "nominal_width": 10.0,
+      "nominal_height": 12.0,
+      "count": 3,
+      "transform": {
+        "scale_x": -1.0,
+        "scale_y": 1.0,
+        "translate_x": 260.0,
+        "translate_y": 40.0
+      }
+    },
+    {
+      "kind": "star",
+      "id": 5,
+      "nominal_width": 12.0,
+      "nominal_height": 14.0,
+      "count": 5,
+      "inner_scale": 0.382,
+      "transform": {
+        "scale_x": -1.0,
+        "scale_y": 1.0,
+        "translate_x": 230.0,
+        "translate_y": 40.0
+      }
+    },
+    {
+      "kind": "ellipse",
+      "id": 6,
+      "radius_x": 5.0,
+      "radius_y": 8.0,
+      "transform": {
+        "scale_x": -1.0,
+        "scale_y": 1.0,
+        "translate_x": 195.0,
+        "translate_y": 48.0
+      }
+    },
+    {
+      "kind": "curve_path",
+      "id": 7,
+      "geometry": {
+        "start": {
+          "x": 10.0,
+          "y": 100.0
+        },
+        "segments": [
+          {
+            "kind": "cubic",
+            "control1": {
+              "x": 15.0,
+              "y": 110.0
+            },
+            "control2": {
+              "x": 25.0,
+              "y": 115.0
+            },
+            "to": {
+              "x": 30.0,
+              "y": 100.0
+            }
+          },
+          {
+            "kind": "arc",
+            "center": {
+              "x": 30.0,
+              "y": 110.0
+            },
+            "axis_u": {
+              "x": 10.0,
+              "y": 0.0
+            },
+            "axis_v": {
+              "x": 0.0,
+              "y": 10.0
+            },
+            "start_angle": -1.5707963267948968,
+            "sweep_angle": 1.5707963267948968,
+            "to": {
+              "x": 40.0,
+              "y": 110.0
+            }
+          }
+        ]
+      },
+      "transform": {
+        "scale_x": -1.0,
+        "scale_y": 1.0,
+        "translate_x": 175.0,
+        "translate_y": 45.0
+      }
+    },
+    {
+      "kind": "text",
+      "id": 8,
+      "spec": {
+        "text": "AV",
+        "font": {
+          "family": "Lato",
+          "style": "Regular",
+          "postscript_name": "Lato-Regular",
+          "sha256": "e82542aed8293f49fc83c4aaea566b1f6b4fc7a9ab5da11e6fb9bc0973b5324b"
+        },
+        "font_size_pt": 12.0
+      },
+      "transform": {
+        "scale_x": -0.16666666666666666,
+        "scale_y": 0.16666666666666666,
+        "translate_x": 222.73473333333334,
+        "translate_y": 110.0
+      }
+    },
+    {
+      "kind": "bitmap",
+      "id": 9,
+      "asset": {
+        "info": {
+          "sha256": "4780f91995e958c869b33963331a5e814c1e31f23542fb103eebbd9a3c8f0928",
+          "encoded_bytes": 129,
+          "pixel_width": 16,
+          "pixel_height": 12,
+          "rgba_sha256": "ef3929bd4d191366b1313b495938c530749cb21a7257847f6686ddfd0821036c"
+        }
+      },
+      "transform": {
+        "scale_x": -0.9375,
+        "scale_y": 0.9375,
+        "translate_x": 153.5,
+        "translate_y": 148.375
+      },
+      "engrave": {
+        "power_percent": 1.0,
+        "speed_mm_s": 80.0,
+        "passes": 1,
+        "density_lines_cm": 60
+      }
+    }
+  ],
+  "processing_settings": [
+    {
+      "shape_id": 1,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 7.0,
+          "speed_mm_s": 13.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "custom"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    },
+    {
+      "shape_id": 2,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    },
+    {
+      "shape_id": 3,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    },
+    {
+      "shape_id": 4,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    },
+    {
+      "shape_id": 5,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    },
+    {
+      "shape_id": 6,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    },
+    {
+      "shape_id": 7,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    },
+    {
+      "shape_id": 8,
+      "active_operation": "score",
+      "score": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 20.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "fill": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 80.0,
+          "passes": 1,
+          "laser": "laser_20W",
+          "process_head": "LASER",
+          "density_lines_per_cm": 60,
+          "scan_mode": "zMode",
+          "scan_angle_degrees": 0.0,
+          "angle_type": "incremental",
+          "cross_angle": false,
+          "kerf_enabled": false,
+          "kerf_distance_mm": 0.0,
+          "defocus_enabled": false,
+          "defocus_distance_mm": 3.0,
+          "ramp_enabled": false,
+          "ramp_length_mm": 0.5,
+          "ramp_min_power_percent": 1.0,
+          "ramp_outer_edge": false,
+          "fill_type": "regular",
+          "offset_fill_direction": "IN_TO_OUT"
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      },
+      "cut": {
+        "settings": {
+          "power_percent": 1.0,
+          "speed_mm_s": 16.0,
+          "passes": 1
+        },
+        "origin": {
+          "kind": "software_default"
+        }
+      }
+    }
+  ],
+  "material_contexts": [],
+  "groups": [
+    {
+      "id": 1,
+      "members": [
+        {
+          "kind": "shape",
+          "id": 1
+        },
+        {
+          "kind": "shape",
+          "id": 2
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "members": [
+        {
+          "kind": "group",
+          "id": 1
+        },
+        {
+          "kind": "shape",
+          "id": 3
+        }
+      ]
+    }
+  ],
+  "processing_ordering": "document_order",
+  "planning_assignments": [
+    {
+      "shape_id": 2,
+      "layer_id": -2,
+      "priority_id": 4
+    }
+  ],
+  "output_scopes": [
+    {
+      "scope": {
+        "canvas": "primary",
+        "target": "project_primary",
+        "mode": "laser_plane"
+      },
+      "disabled_shape_ids": [
+        1
+      ]
+    }
+  ]
+}
