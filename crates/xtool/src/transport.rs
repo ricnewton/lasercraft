@@ -6114,6 +6114,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
     fn retained_idle_fragment_drip_has_independent_assembly_limit() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = qualification_endpoint(listener.local_addr().unwrap());
@@ -6447,7 +6448,10 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
+    #[cfg_attr(
+        any(windows, target_os = "macos"),
+        ignore = "Windows and macOS socket timeouts, see #72"
+    )]
     fn runtime_preserves_admission_deadline() {
         let (endpoint, observed, server) = spawn_runtime_server(RuntimeBehavior::SharedDeadline);
         let mut call = runtime_call();

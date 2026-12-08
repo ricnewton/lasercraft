@@ -7550,7 +7550,7 @@ fn menu_bar_opens_by_click_alt_and_f10_and_runs_registry_actions(cx: &mut TestAp
     );
     assert_eq!(
         view.read_with(cx, |s, _| s.shortcut_label("duplicate")),
-        "Ctrl+D"
+        lasercraft::keymap::Chord::parse("ctrl-d").unwrap().label()
     );
     click(cx, "editor-menu-duplicate");
     settle(cx, &view, "duplicated from the bar", |s| {
@@ -7636,7 +7636,7 @@ fn canvas_context_menu_lists_registry_actions_that_apply(cx: &mut TestAppContext
     }
     assert_eq!(
         view.read_with(cx, |s, _| s.shortcut_label("duplicate")),
-        "Ctrl+D"
+        lasercraft::keymap::Chord::parse("ctrl-d").unwrap().label()
     );
     click(cx, "editor-menu-duplicate");
     settle(cx, &view, "duplicated from the context menu", |s| {

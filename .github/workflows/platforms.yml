@@ -44,8 +44,6 @@ jobs:
       - run: cargo clippy --workspace --locked --all-targets --all-features -- -D warnings
       - run: cargo check -p lasercraft --locked --lib --bins --no-default-features
       - run: cargo nextest run --workspace --locked --all-features --lib --bins --test it
-        # macOS: 21 known failures (Cmd shortcuts, closed-socket EINVAL), #75.
-        continue-on-error: ${{ matrix.os == 'macos-latest' }}
       # The socket-timing tests skipped on Windows (#72), run for information.
       - if: runner.os == 'Windows'
         run: >-

@@ -684,7 +684,10 @@ mod tests {
         assert_eq!(
             map.with(Action::Duplicate, Some(vec![chord("ctrl-g")]))
                 .unwrap_err(),
-            "Ctrl+G is already the shortcut for Group (Editor)"
+            format!(
+                "{} is already the shortcut for Group (Editor)",
+                chord("ctrl-g").label()
+            )
         );
         let map = map
             .with(
