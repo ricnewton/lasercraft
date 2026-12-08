@@ -37,6 +37,7 @@ Selected actions and arguments (use CLI `api actions` and MCP `tools/list` for t
 | `add_rectangle` | `{"x":number,"y":number,"width":number,"height":number}` | new `id` |
 | `list_fonts` | `{}` | bounded `fonts` metadata, optional `inventory` diagnostics, and `missing`: fonts the open project names that aren't installed |
 | `set_font_favorite` | `{family, favorite}` | starred font families (an application preference, at most 64) in `favorite_fonts` of the preference snapshot |
+| `use_template` | `{id}` | puts a template id first among the recently used (an application preference, newest first, at most 6) in `recent_templates` of the preference snapshot; unknown ids are refused, and ids no longer known are dropped on load |
 | `list_shortcuts` | `{}` | `shortcuts`: every keyboard shortcut action in display order, each `{action, label, keys, default_keys}`; the editor's hotkey list |
 | `set_shortcut` | `{"action":"duplicate","keys":["ctrl-j"]}`; `keys` `[]` unbinds, `null` restores the defaults | the preference snapshot; `shortcuts` holds only actions changed from their defaults (an application preference). Chords are `ctrl-`, `shift-`, `alt-`, `super-` then one key (`g`, `delete`, `f1`, `tab`), at most 4 per action. Refuses with `shortcut_conflict` naming the action that already uses a chord; Escape and the arrow keys (nudge: plain 1 mm, Shift 10, Ctrl 0.1) are fixed |
 | `reset_shortcuts` | `{}` | the preference snapshot with every shortcut back to its default |

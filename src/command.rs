@@ -1110,6 +1110,9 @@ commands! {
     /// Star or unstar a font family in the font drawer; the list is an application preference,
     /// kept in starring order, at most 64 families. No document guards.
     SetFontFavorite(FontFavoriteArgs) = SET.attached(),
+    /// Put a template first among the recently used in the template browser (an application
+    /// preference, newest first, at most 6). No document guards.
+    UseTemplate(UseTemplateArgs) = SET.attached(),
     /// List every keyboard shortcut action with its label, current keys and default keys.
     ListShortcuts(NoArgs) = READ.attached(),
     /// Bind a keyboard shortcut action to key chords such as "ctrl-shift-g" ([] unbinds it), or
@@ -3003,6 +3006,12 @@ pub struct SvgImportProfileArgs {
 pub struct FontFavoriteArgs {
     pub family: String,
     pub favorite: bool,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct UseTemplateArgs {
+    /// Template id, such as "coasters-round".
+    pub id: String,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
