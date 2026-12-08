@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh pr merge:*)",
+      "Bash(gh api -X PUT repos/ricnewton/lasercraft/pulls/*/merge*)",
+      "Bash(gh api --method PUT repos/ricnewton/lasercraft/pulls/*/merge*)",
+      "Bash(gh api repos/ricnewton/lasercraft/pulls/*/merge -X PUT*)",
+      "Bash(gh api -X PUT repos/ricnewton/lasercraft/pulls/*/ccr/auto_merge*)",
+      "Bash(gh project item-edit:*)"
+    ]
+  }
+}

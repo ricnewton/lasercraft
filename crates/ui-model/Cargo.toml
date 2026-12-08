@@ -4,9 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 license = "MIT OR Apache-2.0"
-description = "GPUI-free view models for the editor: the panel registry and the docking layout"
+description = "GPUI-free view models for the editor: the panel registry, the docking layout and panel view models"
 
 [dependencies]
+lasercraft-model = { path = "../model" }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

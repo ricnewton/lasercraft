@@ -47,6 +47,7 @@ mod panels_ui;
 mod path_edit_ui;
 mod path_ops_ui;
 mod pen_ui;
+mod phone_photo;
 mod placement_ui;
 mod planning_ui;
 mod prepared_preview_ui;
@@ -117,6 +118,7 @@ use lasercraft::{
     transport::upload_session::{CompletionPolicy, ProcessingSnapshot},
 };
 use lasercraft::{model::ProcessingDocumentOrdering, processing::ProcessingDocumentPreview};
+use lasercraft_ui_model::text::TextDrawer;
 use local_frame_ui::{LocalFrameUi, Phase as LocalFramePhase};
 use local_upload_ui::{CHECK_LABELS, LocalUploadUi, Phase as LocalUploadPhase};
 use manual_setup_ui::{NumericField, TranslationChoice, accept_native_draft, accept_raw_paste};
@@ -1361,12 +1363,13 @@ struct Studio {
     panel_grab: std::rc::Rc<std::cell::Cell<Point<Pixels>>>,
     /// Where a floating panel's resize began, and its size then.
     float_resize_from: Option<(Point<Pixels>, f32, f32)>,
-    history_panel: history_ui::HistoryPanel,
+    history_panel: lasercraft_ui_model::history::HistoryPanel,
     object_tree: object_tree_ui::ObjectTreeUi,
     object_selection_anchor: Option<(String, SelectionTarget)>,
     recent_projects: Vec<String>,
     recent_database: Option<PathBuf>,
-    objects_collapsed: HashSet<u64>,
+    /// The Objects panel's filter and folded groups.
+    objects: objects_ui::ObjectsPanel,
     project_tabs_cache: Vec<lasercraft::session::ProjectTab>,
     project_tab_scroll: ScrollHandle,
     project_tab_revealed: Option<String>,
@@ -1512,10 +1515,8 @@ struct Studio {
     text_inputs: Option<[Entity<InputState>; 8]>,
     text_subscriptions: Vec<Subscription>,
     text_input_generation: u64,
-    text_fonts_open: bool,
-    text_styles_open: bool,
-    text_sizes_open: bool,
-    text_more_open: bool,
+    /// The text controls' open drawer and font search.
+    text_panel: lasercraft_ui_model::text::TextPanel,
     /// The open Warp popover: the warp being chosen and its three
     /// percentage fields.
     text_warp: Option<(Warp, [Entity<InputState>; 3])>,
@@ -1525,7 +1526,6 @@ struct Studio {
     text_warp_preview: Option<Vec<Vec<lasercraft::model::Point>>>,
     /// The open grid or circular array dialog.
     array_dialog: Option<array_ui::ArrayDialog>,
-    text_font_search: String,
     text_font_search_input: Option<Entity<InputState>>,
     text_font_search_subscription: Option<Subscription>,
     text_font_search_reset_pending: bool,
@@ -1674,15 +1674,13 @@ struct Studio {
     /// The last box created; Box opens with it, on its next sheet.
     last_box: Option<lasercraft::generators::BoxParams>,
     nesting: Option<nesting_ui::NestingDialog>,
-    /// The cut list layer whose settings are open.
-    /// The Objects panel shows only this operation's objects; Ctrl+A then
-    /// selects just those.
-    objects_filter: Option<VectorOperation>,
     /// The settings panel's layer colours are showing.
     layer_menu_open: bool,
     recipe_form: Option<recipe_ui::RecipeForm>,
     templates_focus: Option<FocusHandle>,
-    template_controls: Vec<FocusHandle>,
+    template_browser: Option<templates_ui::TemplateBrowser>,
+    /// Template ids added or opened this session, newest first.
+    recent_templates: Vec<&'static str>,
     editor_menu: Option<EditorMenu>,
     editor_menu_focus: Option<FocusHandle>,
     editor_menu_index: usize,
@@ -1723,10 +1721,7 @@ impl Studio {
         if let Some(origin) = self.text_creation.cancel() {
             self.text_release = Some(Self::release_text_origin(&self.handle, origin));
         }
-        self.text_fonts_open = false;
-        self.text_styles_open = false;
-        self.text_sizes_open = false;
-        self.text_more_open = false;
+        self.text_panel.close_all();
         self.text_warp = None;
         self.text_entry_control = None;
         self.text_focus_field = None;
@@ -1854,23 +1849,23 @@ impl Studio {
         match self.text_entry_control.take() {
             Some(TextEntryControl::Content) => self.text_focus_field = Some(0),
             Some(TextEntryControl::SizePresets) => {
-                self.text_sizes_open = true;
+                self.text_panel.open(TextDrawer::Sizes);
                 self.text_creation.needs_focus = false;
             }
             Some(TextEntryControl::Font) => {
-                self.text_sizes_open = false;
-                self.text_fonts_open = true;
+                self.text_panel.close(TextDrawer::Sizes);
+                self.text_panel.open(TextDrawer::Fonts);
                 self.text_font_search_reset_pending = true;
                 self.text_focus_field = Some(FONT_SEARCH_FIELD);
             }
             Some(TextEntryControl::More) => {
-                self.text_sizes_open = false;
-                self.text_more_open = true;
+                self.text_panel.close(TextDrawer::Sizes);
+                self.text_panel.open(TextDrawer::More);
                 self.text_creation.needs_focus = false;
             }
             Some(TextEntryControl::Style) => {
-                self.text_sizes_open = false;
-                self.text_styles_open = true;
+                self.text_panel.close(TextDrawer::Sizes);
+                self.text_panel.open(TextDrawer::Styles);
                 self.text_creation.needs_focus = false;
             }
             Some(TextEntryControl::Size) => {
@@ -1984,7 +1979,7 @@ impl Studio {
                             studio.settle_text_entry_control();
                             // Text in a missing font waits for a new one: offer the list.
                             if studio.text_creation.missing_font().is_some() {
-                                studio.text_fonts_open = true;
+                                studio.text_panel.open(TextDrawer::Fonts);
                             }
                             studio.text_input_generation = generation.wrapping_sub(1);
                             studio.message.clear();
@@ -2414,7 +2409,7 @@ impl Studio {
                     cx.subscribe_in(&input, window, |this: &mut Studio, input, event, _, cx| {
                         if matches!(event, InputEvent::Change) {
                             this.cancel_clipboard();
-                            this.text_font_search = input.read(cx).value().to_string();
+                            this.text_panel.font_search = input.read(cx).value().to_string();
                             cx.notify();
                         }
                     }),
@@ -2423,7 +2418,7 @@ impl Studio {
         }
         if self.text_font_search_reset_pending {
             self.text_font_search_reset_pending = false;
-            self.text_font_search.clear();
+            self.text_panel.font_search.clear();
             if let Some(search) = &self.text_font_search_input {
                 search.update(cx, |state, cx| state.set_value(String::new(), window, cx));
             }
@@ -2552,11 +2547,8 @@ impl Studio {
                 cx.stop_propagation();
             }))
             .capture_action::<InputEscape>(cx.listener(|this,_,_,cx|{
-                if this.text_sizes_open || this.text_styles_open || this.text_fonts_open || this.text_more_open {
-                    this.text_sizes_open = false;
-                    this.text_more_open = false;
-                    this.text_styles_open = false;
-                    this.text_fonts_open = false;
+                if this.text_panel.is_open(TextDrawer::Sizes) || this.text_panel.is_open(TextDrawer::Styles) || this.text_panel.is_open(TextDrawer::Fonts) || this.text_panel.is_open(TextDrawer::More) {
+                    this.text_panel.close_all();
                 } else {
                     this.commit_text_creation(cx);
                 }
@@ -2692,10 +2684,7 @@ impl Studio {
                             if !this.text_creation.active {
                                 this.start_selected_text_control(TextEntryControl::Font, cx);
                             } else if !this.text_creation.busy {
-                                this.text_fonts_open = !this.text_fonts_open;
-                                this.text_more_open = false;
-                                this.text_styles_open = false;
-                                this.text_sizes_open = false;
+                                this.text_panel.toggle(TextDrawer::Fonts);
                             }
                             cx.stop_propagation();
                             cx.notify();
@@ -2727,16 +2716,13 @@ impl Studio {
                                 if !this.text_creation.active {
                                     this.start_selected_text_control(TextEntryControl::Style, cx);
                                 } else if !this.text_creation.busy {
-                                    this.text_styles_open = !this.text_styles_open;
-                                    this.text_more_open = false;
-                                    this.text_fonts_open = false;
-                                    this.text_sizes_open = false;
+                                    this.text_panel.toggle(TextDrawer::Styles);
                                 }
                                 cx.stop_propagation();
                                 cx.notify();
                             })),
                     )
-                    .when(self.text_styles_open, |field| {
+                    .when(self.text_panel.is_open(TextDrawer::Styles), |field| {
                         field.child(
                             deferred(
                                 self.text_style_list(
@@ -2817,10 +2803,7 @@ impl Studio {
                                                 cx,
                                             );
                                         } else if !this.text_creation.busy {
-                                            this.text_sizes_open = !this.text_sizes_open;
-                                            this.text_more_open = false;
-                                            this.text_fonts_open = false;
-                                            this.text_styles_open = false;
+                                            this.text_panel.toggle(TextDrawer::Sizes);
                                         }
                                         cx.stop_propagation();
                                         cx.notify();
@@ -2841,7 +2824,7 @@ impl Studio {
                                 })
                             )),
                     )
-                    .when(self.text_sizes_open, |field| {
+                    .when(self.text_panel.is_open(TextDrawer::Sizes), |field| {
                         field.child(deferred(self.text_size_list(cx)).with_priority(3))
                     }),
             )
@@ -2980,7 +2963,7 @@ impl Studio {
                                 inputs[0]
                                     .update(cx, |state, cx| state.set_value(value, window, cx));
                             }
-                            this.text_sizes_open = false;
+                            this.text_panel.close(TextDrawer::Sizes);
                         }
                         cx.stop_propagation();
                         cx.notify();
@@ -3738,10 +3721,7 @@ impl Studio {
                 if !this.text_creation.active {
                     this.start_selected_text_control(TextEntryControl::More, cx);
                 } else if !this.text_creation.busy {
-                    this.text_more_open = !this.text_more_open;
-                    this.text_fonts_open = false;
-                    this.text_styles_open = false;
-                    this.text_sizes_open = false;
+                    this.text_panel.toggle(TextDrawer::More);
                 }
                 cx.stop_propagation();
                 cx.notify();
@@ -3889,10 +3869,9 @@ impl Studio {
                 .child(label)
                 .child(div().w(px(70.)).child(field))
         };
-        div()
-            .relative()
-            .child(toggle)
-            .when(active && self.text_more_open, |control| {
+        div().relative().child(toggle).when(
+            active && self.text_panel.is_open(TextDrawer::More),
+            |control| {
                 control.child(
                     deferred(
                         div()
@@ -3949,7 +3928,8 @@ impl Studio {
                     )
                     .with_priority(3),
                 )
-            })
+            },
+        )
     }
     fn text_style_list(&self, family: Option<&str>, cx: &mut Context<Self>) -> impl IntoElement {
         let mut choices = div()
@@ -3983,7 +3963,7 @@ impl Studio {
                         if !this.text_creation.busy {
                             this.text_creation.font_index = Some(index);
                             this.text_creation.error = None;
-                            this.text_styles_open = false;
+                            this.text_panel.close(TextDrawer::Styles);
                         }
                         cx.stop_propagation();
                         cx.notify();
@@ -4014,7 +3994,7 @@ impl Studio {
             .collect();
         let sections = text_creation_ui::drawer_sections(
             fonts,
-            &self.text_font_search,
+            &self.text_panel.font_search,
             &self.favorite_fonts,
             &used,
         );
@@ -4092,7 +4072,7 @@ impl Studio {
                                     this.text_creation.font_index = Some(index);
                                 }
                                 this.text_creation.error = None;
-                                this.text_fonts_open = false;
+                                this.text_panel.close(TextDrawer::Fonts);
                             }
                             cx.stop_propagation();
                             cx.notify();
@@ -4128,7 +4108,7 @@ impl Studio {
                             .cursor_pointer()
                             .child("✕")
                             .on_click(cx.listener(|this, _, _, cx| {
-                                this.text_fonts_open = false;
+                                this.text_panel.close(TextDrawer::Fonts);
                                 cx.stop_propagation();
                                 cx.notify();
                             })),
@@ -4415,15 +4395,11 @@ impl Studio {
             text_inputs: None,
             text_subscriptions: Vec::new(),
             text_input_generation: 0,
-            text_fonts_open: false,
-            text_styles_open: false,
-            text_sizes_open: false,
-            text_more_open: false,
+            text_panel: Default::default(),
             text_warp: None,
             text_warp_drag: None,
             text_warp_preview: None,
             array_dialog: None,
-            text_font_search: String::new(),
             text_font_search_input: None,
             text_font_search_subscription: None,
             text_font_search_reset_pending: false,
@@ -4556,7 +4532,7 @@ impl Studio {
                 lasercraft::application_storage::application_path()
             },
             object_tree: object_tree_ui::ObjectTreeUi::default(),
-            objects_collapsed: HashSet::new(),
+            objects: Default::default(),
             marking,
             mark_area_open_ticket: None,
             hardware_position: None,
@@ -4580,11 +4556,11 @@ impl Studio {
             generator: None,
             last_box: None,
             nesting: None,
-            objects_filter: None,
             layer_menu_open: false,
             recipe_form: None,
             templates_focus: None,
-            template_controls: Vec::new(),
+            template_browser: None,
+            recent_templates: Vec::new(),
             editor_menu: None,
             editor_menu_focus: None,
             editor_menu_index: 0,
@@ -4827,8 +4803,11 @@ impl Studio {
         if sheet_context_changed {
             // The node editor is bound to the shape in the sheet it was opened in.
             self.pen.edit = None;
-            // So is marking the bed photo.
+            // So is marking the bed photo, and a phone page waiting to send one.
             self.bed_photo.marking = None;
+            if self.bed_photo.phone.take().is_some() {
+                self.message = Notice::warning("Project changed; phone photo page closed");
+            }
             self.sheets.dismiss_stale(&metadata);
             self.hover_hint = None;
             self.project_views.insert(
@@ -5234,7 +5213,9 @@ impl Studio {
             || self.text_armed.is_some()
             || self.shape_menu_open
             || (!allow_text
-                && (self.text_styles_open || self.text_sizes_open || self.text_more_open))
+                && (self.text_panel.is_open(TextDrawer::Styles)
+                    || self.text_panel.is_open(TextDrawer::Sizes)
+                    || self.text_panel.is_open(TextDrawer::More)))
             || self.drawing.dragging.is_some()
             || self.drawing.finishing.is_some()
             || self.processing_slider_gesture.is_some()
@@ -5468,10 +5449,13 @@ impl Studio {
                 json!({"targets":self.selection.observed.targets,"expected_selection_epoch":epoch}),
                 Transition::Composed,
             ),
-            CompositionAction::SelectAll => match self.active_objects_filter().map_or_else(
-                || SelectionUi::all_roots(&self.document),
-                |op| Ok(objects_ui::subset(&self.document, Some(op))),
-            ) {
+            CompositionAction::SelectAll => match self
+                .objects
+                .active_filter(&self.document)
+                .map_or_else(
+                    || SelectionUi::all_roots(&self.document),
+                    |op| Ok(objects_ui::subset(&self.document, Some(op))),
+                ) {
                 Ok(targets) => self.dispatch_selection(
                     "select_targets",
                     json!({"targets":targets,"change":"replace","expected_selection_epoch":epoch}),
@@ -6256,11 +6240,7 @@ impl Studio {
                 match action {
                     FileAction::Import => import_notice(reply.result.as_ref(), "Artwork"),
                     FileAction::ImportBitmap => Notice::done("Image imported"),
-                    FileAction::ImportBedPhoto => {
-                        // Mark the new photo's corners straight away.
-                        self.bed_photo.marking = Some(Vec::new());
-                        Notice::info("Bed photo added; click the bed's four corners on it")
-                    }
+                    FileAction::ImportBedPhoto => self.place_new_bed_photo(),
                     FileAction::Open if reply.result.as_ref().is_some_and(|r| r.is_object()) => {
                         import_notice(reply.result.as_ref(), "Studio project")
                     }
@@ -14981,10 +14961,10 @@ impl Studio {
                         return;
                     }
                     if this.text_creation.active
-                        && !this.text_fonts_open
-                        && !this.text_styles_open
-                        && !this.text_sizes_open
-                        && !this.text_more_open
+                        && !this.text_panel.is_open(TextDrawer::Fonts)
+                        && !this.text_panel.is_open(TextDrawer::Styles)
+                        && !this.text_panel.is_open(TextDrawer::Sizes)
+                        && !this.text_panel.is_open(TextDrawer::More)
                     {
                         this.commit_text_creation(cx);
                         cx.stop_propagation();
@@ -15975,7 +15955,8 @@ impl Studio {
         if self.scene != Scene::Editor {
             return Some("Return to the editor before continuing");
         }
-        if (!allow_text && (self.text_creation.active || self.text_fonts_open))
+        if (!allow_text
+            && (self.text_creation.active || self.text_panel.is_open(TextDrawer::Fonts)))
             || self.text_creation.busy
             || self.text_operations.load(Ordering::Acquire) != 0
         {
@@ -16933,11 +16914,6 @@ impl Studio {
     }
     // One row of fixed height: extra chips scroll sideways instead of wrapping
     // onto a second row and pushing the object list down.
-    /// The Objects filter, or None once nothing is left on its operation.
-    fn active_objects_filter(&self) -> Option<VectorOperation> {
-        self.objects_filter
-            .filter(|op| !objects_ui::subset(&self.document, Some(*op)).is_empty())
-    }
     fn object_subset_buttons(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         // A segmented filter: one segment per operation in use, with its
         // colour dot and count. The segment being shown is raised.
@@ -16950,20 +16926,10 @@ impl Studio {
             .p(px(2.))
             .rounded(px(6.))
             .overflow_x_scroll();
-        let mut empty = true;
-        for op in [
-            None,
-            Some(VectorOperation::Fill),
-            Some(VectorOperation::Cut),
-            Some(VectorOperation::Score),
-        ] {
-            let targets = objects_ui::subset(&self.document, op);
-            if targets.is_empty() {
-                continue;
-            }
-            empty = false;
-            let label = op.map_or("All", VectorOperation::label);
-            let active = self.active_objects_filter() == op;
+        let segments = self.objects.segments(&self.document);
+        let empty = segments.is_empty();
+        for segment in segments {
+            let (op, label, active) = (segment.operation, segment.label, segment.active);
             let id = format!(
                 "objects-subset-{}",
                 op.map_or("all", VectorOperation::label)
@@ -17006,7 +16972,7 @@ impl Studio {
                         div()
                             .text_size(px(10.))
                             .text_color(rgb(palette().text_muted))
-                            .child(targets.len().to_string()),
+                            .child(segment.count.to_string()),
                     )
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| {
                         this.hover_hint = (*on).then_some(if op.is_some() {
@@ -17017,7 +16983,7 @@ impl Studio {
                         cx.notify();
                     }))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.objects_filter = op;
+                        this.objects.filter = op;
                         cx.notify();
                     })),
             );
@@ -17134,7 +17100,7 @@ impl Studio {
                                     &this.document,
                                     &this.selection.observed.targets,
                                 ) {
-                                    this.objects_collapsed.remove(&id);
+                                    this.objects.collapsed.remove(&id);
                                 }
                                 cx.notify();
                             })),
@@ -22627,11 +22593,12 @@ impl Render for Studio {
                     return;
                 }
                 if this.templates_open {
+                    // Other keys go on to the search and option fields as text.
                     if event.keystroke.key == "escape" {
                         this.templates_open = false;
+                        cx.stop_propagation();
                         cx.notify();
                     }
-                    cx.stop_propagation();
                     return;
                 }
                 if this.recovery_prompt.is_some() {
@@ -22840,15 +22807,12 @@ impl Render for Studio {
                     this.dismiss_editor_menu(window, cx);
                     cx.stop_propagation();
                     cx.notify();
-                } else if this.text_fonts_open
-                    || this.text_styles_open
-                    || this.text_sizes_open
-                    || this.text_more_open
+                } else if this.text_panel.is_open(TextDrawer::Fonts)
+                    || this.text_panel.is_open(TextDrawer::Styles)
+                    || this.text_panel.is_open(TextDrawer::Sizes)
+                    || this.text_panel.is_open(TextDrawer::More)
                 {
-                    this.text_fonts_open = false;
-                    this.text_styles_open = false;
-                    this.text_sizes_open = false;
-                    this.text_more_open = false;
+                    this.text_panel.close_all();
                     cx.stop_propagation();
                     cx.notify();
                 } else if this.text_armed.take().is_some() {
@@ -22965,9 +22929,10 @@ impl Render for Studio {
                 self.nesting.is_some() && self.scene == Scene::Editor,
                 |root| root.child(self.nesting_overlay(cx)),
             )
-            .when(self.text_fonts_open && self.text_creation.active, |root| {
-                root.child(self.text_font_drawer(cx))
-            })
+            .when(
+                self.text_panel.is_open(TextDrawer::Fonts) && self.text_creation.active,
+                |root| root.child(self.text_font_drawer(cx)),
+            )
             .when(
                 self.editor_menu.is_some() && self.scene == Scene::Editor,
                 |root| root.child(self.editor_menu_overlay(cx)),
@@ -23296,7 +23261,6 @@ fn init_app(cx: &mut App) {
     }
     cx.bind_keys(upload_details_key_bindings());
     cx.bind_keys(framing_panel::key_bindings());
-    cx.bind_keys(templates_ui::key_bindings());
     cx.bind_keys(sheet_tabs_ui::key_bindings());
 }
 
@@ -23409,6 +23373,7 @@ fn main() -> std::process::ExitCode {
 #[cfg(test)]
 mod tests {
     use crate::notice_ui::Notice;
+    use lasercraft_ui_model::text::TextDrawer;
     #[test]
     fn jog_cross_travels_at_jog_speed_and_stops_on_the_target() {
         use crate::{JOG_SPEED_MM_S, JogCross};
@@ -24436,20 +24401,20 @@ mod tests {
             match control {
                 TextEntryControl::Content => assert_eq!(studio.text_focus_field, Some(0)),
                 TextEntryControl::SizePresets => {
-                    assert!(studio.text_sizes_open);
+                    assert!(studio.text_panel.is_open(TextDrawer::Sizes));
                     assert!(!studio.text_creation.needs_focus);
                 }
                 TextEntryControl::Font => {
-                    assert!(studio.text_fonts_open);
+                    assert!(studio.text_panel.is_open(TextDrawer::Fonts));
                     assert!(studio.text_font_search_reset_pending);
                     assert_eq!(studio.text_focus_field, Some(super::FONT_SEARCH_FIELD));
                 }
                 TextEntryControl::More => {
-                    assert!(studio.text_more_open);
+                    assert!(studio.text_panel.is_open(TextDrawer::More));
                     assert!(!studio.text_creation.needs_focus);
                 }
                 TextEntryControl::Style => {
-                    assert!(studio.text_styles_open);
+                    assert!(studio.text_panel.is_open(TextDrawer::Styles));
                     assert!(!studio.text_creation.needs_focus);
                 }
                 TextEntryControl::Size => assert_eq!(studio.text_focus_field, Some(1)),

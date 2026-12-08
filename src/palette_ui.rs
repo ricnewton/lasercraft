@@ -217,7 +217,7 @@ impl Studio {
                 self.select_objects(vec![target]);
                 self.panels.set_open(Panel::Objects, true);
                 for id in objects_ui::group_path(&self.document, &[target]) {
-                    self.objects_collapsed.remove(&id);
+                    self.objects.collapsed.remove(&id);
                 }
             }
             PaletteItem::Layer(layer, _) => {

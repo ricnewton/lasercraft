@@ -78,6 +78,7 @@ pub fn parse_dxf(bytes: &[u8]) -> Result<SvgDesignCandidate, SvgImportError> {
         groups: Vec::new(),
         leaf_names: Default::default(),
         leaf_colours: Default::default(),
+        leaf_operations: Default::default(),
         warnings: import.warnings,
     })
 }
@@ -319,7 +320,15 @@ impl<'a> DxfImport<'a> {
                     .vertices()
                     .map(|v| (point(&v.location), v.bulge))
                     .collect();
+                // 3D polylines and meshes are in world coordinates already;
+                // only 2D polylines live in their extrusion's OCS.
+                let world = polyline.is_3d_polyline()
+                    || polyline.is_3d_polygon_mesh()
+                    || polyline.is_polyface_mesh();
                 bulge_polyline(&vertices, polyline.is_closed()).and_then(|(start, segments)| {
+                    if world {
+                        return Some((start, segments, affine));
+                    }
                     self.plane(affine, &polyline.normal, polyline.location.z)
                         .map(|affine| (start, segments, affine))
                 })
@@ -811,6 +820,19 @@ mod tests {
         let design = parse_dxf(&dxf("", "", &edge_on)).unwrap();
         assert_eq!(design.leaves.len(), 1);
         assert_eq!(design.warnings.messages(), vec![EDGE_ON]);
+    }
+
+    #[test]
+    fn a_3d_polyline_keeps_its_world_coordinates_whatever_its_extrusion() {
+        // Flag 8 = 3D polyline; its vertices are world points, so the tilted
+        // extrusion must not squash or mirror them.
+        let polyline = "0\nPOLYLINE\n8\n0\n66\n1\n70\n8\n210\n0\n220\n-0.8\n230\n0.6\n\
+            0\nVERTEX\n8\n0\n10\n0\n20\n0\n30\n0\n70\n32\n\
+            0\nVERTEX\n8\n0\n10\n10\n20\n20\n30\n0\n70\n32\n\
+            0\nSEQEND\n8\n0\n";
+        let design = parse_dxf(&dxf("", "", polyline)).unwrap();
+        assert!(close(bounds(&design.leaves), (0.0, -20.0, 10.0, 0.0)));
+        assert!(design.warnings.messages().is_empty());
     }
 
     #[test]

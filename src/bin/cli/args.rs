@@ -395,7 +395,7 @@ const COMMANDS: &[(&str, &str, &str, &str)] = &[
         "object",
         "generate",
         "generate",
-        "Add a finger-joint box, jigsaw puzzle or tag",
+        "Add a finger-joint box, joint fit test, jigsaw puzzle or tag",
     ),
     (
         "object",

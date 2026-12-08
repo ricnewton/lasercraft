@@ -69,6 +69,7 @@ pub fn parse_pdf(bytes: &[u8]) -> Result<SvgDesignCandidate, SvgImportError> {
         groups: Vec::new(),
         leaf_names: Default::default(),
         leaf_colours: Default::default(),
+        leaf_operations: Default::default(),
         warnings: import.warnings,
     })
 }

@@ -3,6 +3,7 @@
 
 use crate::compound::{CompoundOutline, OutlineContour};
 use crate::curves::{self, CurveGeometry, CurveSegment};
+use crate::material_context::VectorOperation;
 use crate::model::{MAX_POINTS, Point};
 use quick_xml::{
     Reader,
@@ -54,6 +55,8 @@ pub struct SvgDesignCandidate {
     /// Source paint colour (0xRRGGBB) of leaves, by leaf index: the stroke,
     /// or the fill for unstroked shapes. Multicolour files map these to layers.
     pub leaf_colours: BTreeMap<usize, u32>,
+    /// Operations named by `data-operation`, by leaf index.
+    pub leaf_operations: BTreeMap<usize, VectorOperation>,
     pub warnings: ImportWarnings,
 }
 
@@ -179,6 +182,9 @@ struct Presentation {
     fill: Option<String>,
     stroke: Option<String>,
     hidden: bool,
+    /// `data-operation` ("cut", "score" or "engrave"): the operation the
+    /// shape starts with, as starter templates mark their paths.
+    operation: Option<VectorOperation>,
 }
 
 /// Parse the entire input before returning physical rectangle dimensions.
@@ -824,6 +830,7 @@ pub fn parse_svg_design_with_profile(
             }],
             leaf_names: BTreeMap::new(),
             leaf_colours: BTreeMap::new(),
+            leaf_operations: BTreeMap::new(),
             warnings,
         },
         visits: 0,
@@ -1279,6 +1286,11 @@ impl Expansion<'_> {
                         self.candidate.leaf_colours.insert(index, colour);
                     }
                 }
+                if let Some(operation) = presentation.operation {
+                    for index in first..self.candidate.leaves.len() {
+                        self.candidate.leaf_operations.insert(index, operation);
+                    }
+                }
                 self.candidate.groups[parent.candidate_group_index]
                     .members
                     .extend(
@@ -1556,6 +1568,12 @@ impl Presentation {
         }
         if let Some(visibility) = explicit("visibility") {
             next.hidden = matches!(visibility, "hidden" | "collapse");
+        }
+        match attrs.get("data-operation").map(String::as_str) {
+            Some("cut") => next.operation = Some(VectorOperation::Cut),
+            Some("score") => next.operation = Some(VectorOperation::Score),
+            Some("engrave") => next.operation = Some(VectorOperation::Fill),
+            _ => {}
         }
         next
     }
