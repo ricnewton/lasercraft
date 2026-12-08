@@ -113,6 +113,14 @@ fn corner_markers_are_added_at_the_bed_corners_and_place_a_photo() {
     let (w, h) = (c.document().width_mm, c.document().height_mm);
     let added = run_action(&mut c, "add_bed_markers", json!({})).unwrap();
     assert_eq!(added["shape_ids"].as_array().unwrap().len(), 14, "{added}");
+    // They engrave filled, so they come out solid.
+    let document = c.document();
+    assert!(document.shapes.iter().all(|shape| {
+        document.processing_settings.iter().any(|b| {
+            b.shape_id == shape.id()
+                && b.active_operation == lasercraft::material_context::VectorOperation::Fill
+        })
+    }));
     let bounds = run_action(
         &mut c,
         "group_bounds",

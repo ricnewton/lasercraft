@@ -320,8 +320,8 @@ impl Studio {
                 button("bed-photo-markers", "Add corner markers".into(), false)
                     .on_hover(cx.listener(|this, on: &bool, _, cx| {
                         this.hover_hint = (*on).then_some(
-                            "Engrave these at the bed's corners, or print them at 100 % and lay \
-                             them there: a photo showing all four places itself",
+                            "Engrave these on scrap laid at the bed's corners: a photo showing \
+                             all four places itself",
                         );
                         cx.notify();
                     }))
@@ -329,8 +329,8 @@ impl Studio {
                         this.bed_photo_command(
                             "add_bed_markers",
                             json!({}),
-                            "Corner markers added at the bed's corners. Engrave them, or export \
-                             and print them at 100 %",
+                            "Corner markers added at the bed's corners, set to engrave. Lay \
+                             scrap there and engrave them",
                         );
                         cx.notify();
                     })),

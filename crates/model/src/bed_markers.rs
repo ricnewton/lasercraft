@@ -1,4 +1,4 @@
-//! Corner markers for the bed photo: four squares, printed or engraved, at
+//! Corner markers for the bed photo: four squares, engraved on scrap, at
 //! the bed's corners, so a photo of the bed places itself with no clicks.
 //! Each is a black square with a white window holding one to four dots that
 //! say which corner it is: one top-left, two top-right, three bottom-right
@@ -33,21 +33,21 @@ fn centres(width_mm: f64, height_mm: f64) -> [Point; 4] {
     [(l, t), (r, t), (r, b), (l, b)].map(|(x, y)| Point { x, y })
 }
 
-/// The markers as an SVG of the whole bed, in mm: engrave it, or print it
-/// at 100 % and cut the markers out.
+/// The markers as an SVG of the whole bed, in mm, set to engrave: lay scrap
+/// at the bed's corners and engrave them in place.
 pub fn svg(width_mm: f64, height_mm: f64) -> String {
     let mut body = String::new();
     let (s, w, m) = (SIDE, WINDOW, (SIDE - WINDOW) / 2.0);
     for (n, c) in centres(width_mm, height_mm).iter().enumerate() {
         let (x, y) = (c.x - s / 2.0, c.y - s / 2.0);
         body += &format!(
-            r#"<path d="M{x} {y}h{s}v{s}h-{s}ZM{} {}v{w}h{w}v-{w}Z"/>"#,
+            r#"<path data-operation="engrave" d="M{x} {y}h{s}v{s}h-{s}ZM{} {}v{w}h{w}v-{w}Z"/>"#,
             x + m,
             y + m
         );
         for (dx, dy) in &DOTS[..=n] {
             body += &format!(
-                r#"<rect x="{}" y="{}" width="{DOT}" height="{DOT}"/>"#,
+                r#"<rect data-operation="engrave" x="{}" y="{}" width="{DOT}" height="{DOT}"/>"#,
                 c.x + dx - DOT / 2.0,
                 c.y + dy - DOT / 2.0
             );
