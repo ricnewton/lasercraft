@@ -167,6 +167,11 @@ impl SnapshotWatch {
     pub fn socket(&self) -> std::io::Result<UnixStream> {
         self.0.get_ref().try_clone()
     }
+    /// Set on the watch's own handle: Windows doesn't carry a timeout set on
+    /// a [`socket`](Self::socket) copy over to this one.
+    pub fn set_read_timeout(&self, timeout: Option<Duration>) -> std::io::Result<()> {
+        self.0.get_ref().set_read_timeout(timeout)
+    }
 }
 impl Iterator for SnapshotWatch {
     type Item = SnapshotChange;
@@ -528,7 +533,9 @@ fn watch_snapshots(mut stream: UnixStream, handle: &SessionHandle) -> anyhow::Re
     use std::{future::Future, pin::Pin, task::Poll};
     let ended = handle.work.root.child_token();
     let mut peer = stream.try_clone()?;
-    peer.set_read_timeout(None)?;
+    // Windows doesn't wake a blocked read when the socket is shut down, so
+    // the reader also wakes now and then to see whether the watch ended.
+    peer.set_read_timeout(Some(Duration::from_millis(200)))?;
     let runtime = tokio::runtime::Builder::new_current_thread().build()?;
     let mut editor = handle.subscribe_editor();
     let mut device = handle.subscribe_device();
@@ -537,7 +544,19 @@ fn watch_snapshots(mut stream: UnixStream, handle: &SessionHandle) -> anyhow::Re
         let client_left = ended.clone();
         scope.spawn(move || {
             // The client sends nothing more; its EOF or a shutdown ends the watch.
-            let _ = std::io::copy(&mut peer, &mut std::io::sink());
+            let mut buffer = [0; 256];
+            loop {
+                match std::io::Read::read(&mut peer, &mut buffer) {
+                    Ok(0) => break,
+                    Ok(_) => {}
+                    Err(error)
+                        if matches!(
+                            error.kind(),
+                            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                        ) && !client_left.is_cancelled() => {}
+                    Err(_) => break,
+                }
+            }
             client_left.cancel();
         });
         let watched = runtime.block_on(async {
@@ -583,6 +602,7 @@ fn watch_snapshots(mut stream: UnixStream, handle: &SessionHandle) -> anyhow::Re
                 }
             }
         });
+        ended.cancel();
         let _ = stream.shutdown(std::net::Shutdown::Both);
         watched
     })

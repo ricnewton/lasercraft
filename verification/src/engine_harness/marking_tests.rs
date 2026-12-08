@@ -458,7 +458,6 @@ fn marking_host_abort_preserves_confirmed_regions_and_recovers_after_reconnect()
 /// REL-009: restarting the app after End, or while Done or Cancel waits on
 /// the device, never loses a confirmed area, and the restarted app marks again.
 #[test]
-#[cfg_attr(windows, ignore = "Windows saved marked project, see #95")]
 fn restart_during_each_completion_step_keeps_confirmed_areas() {
     for step in ["mark_area_end", "mark_area_done", "mark_area_cancel"] {
         let (mut harness, handle, output, owner) = fixture();
@@ -506,7 +505,7 @@ fn restart_during_each_completion_step_keeps_confirmed_areas() {
         }
 
         // What the app saves when it closes, then a fresh app restores it.
-        let path = std::fs::canonicalize(&path)
+        let path = dunce::canonicalize(&path)
             .unwrap()
             .to_str()
             .unwrap()

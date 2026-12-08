@@ -309,7 +309,7 @@ fn follow(
     // The watch starts with each snapshot's current sequence. A session that
     // closes or stalls before sending all of them fails the subscription
     // instead of acknowledging one that never updates or blocking requests.
-    socket.set_read_timeout(Some(std::time::Duration::from_secs(2)))?;
+    changes.set_read_timeout(Some(std::time::Duration::from_secs(2)))?;
     let mut seen: std::collections::HashMap<_, _> = changes
         .by_ref()
         .take(RESOURCES.len())
@@ -321,7 +321,7 @@ fn follow(
             "The session closed before its snapshots arrived".into(),
         ));
     }
-    socket.set_read_timeout(None)?;
+    changes.set_read_timeout(None)?;
     let thread = std::thread::spawn(move || {
         for change in changes {
             if seen.insert(change.snapshot, change.sequence) != Some(change.sequence)
@@ -715,7 +715,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "Windows socket path too long, see #94")]
     fn subscriptions_resume_when_a_restarted_app_is_attached() {
         let first = SessionOwner::new().unwrap();
         let first_server = SessionServer::start(first.client(), None).unwrap();

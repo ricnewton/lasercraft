@@ -34,6 +34,9 @@ fn peer(reply: Value) -> Peer {
     listener.set_nonblocking(true).unwrap();
     let port = listener.local_addr().unwrap().port();
     let observer = listener.try_clone().unwrap();
+    // A Windows copy doesn't keep the listener's non-blocking mode, and the
+    // test's last accept must not wait for a client that never comes.
+    observer.set_nonblocking(true).unwrap();
     let (seen_tx, seen) = mpsc::channel();
     let (release, gate) = mpsc::channel();
     let worker = thread::spawn(move || {
@@ -232,7 +235,6 @@ fn close_discards_already_published_payload_and_rejects_late_success() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "Windows shutdown does not wake reads, see #96")]
 fn closed_before_admission_sends_nothing_and_close_between_pages_stops_next_page() {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
     listener.set_nonblocking(true).unwrap();

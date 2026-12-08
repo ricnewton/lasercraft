@@ -6088,7 +6088,7 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn retained_idle_disconnect_interrupts_read_without_an_application_send() {
         let (endpoint, observed, server) = spawn_retained_server(2);
         let interrupt = ConnectionInterrupt::new();
@@ -6116,7 +6116,7 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn retained_idle_fragment_drip_has_independent_assembly_limit() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = qualification_endpoint(listener.local_addr().unwrap());
@@ -6450,7 +6450,7 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn runtime_preserves_admission_deadline() {
         let (endpoint, observed, server) = spawn_runtime_server(RuntimeBehavior::SharedDeadline);
         let mut call = runtime_call();
@@ -6740,7 +6740,7 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn stages_share_event_budget_and_overall_deadline() {
         let (endpoint, observed, server) =
             spawn_two_stage_server(TwoStageBehavior::SharedEventLimit, false);
