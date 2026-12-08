@@ -109,6 +109,10 @@ nokhwa = { version = "=0.10.11", default-features = false, features = ["input-v4
 [target.'cfg(windows)'.dependencies]
 uds_windows = "=1.2.1"
 
+# Embeds the app icon (assets/icons/lasercraft.rc) in lasercraft.exe.
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "=3.0.12"
+
 [dev-dependencies]
 # Benchmarks only (`benches/`); no plotting or rayon.
 criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }

@@ -1,0 +1,2 @@
+// Icon resource 1: Explorer, the taskbar and GPUI's window class all load it.
+1 ICON "lasercraft.ico"

@@ -3720,6 +3720,7 @@ dependencies = [
  "criterion",
  "dirs",
  "dunce",
+ "embed-resource",
  "gpui-kit",
  "gpui-pre",
  "gpui-pre-linux",
