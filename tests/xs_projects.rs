@@ -21,10 +21,7 @@ fn open_project_opens_a_studio_project_as_a_new_unsaved_project() {
     let result = reply.result.unwrap();
     assert_eq!(
         result["warnings"],
-        json!([
-            "Studio QRCODE objects aren't supported and were skipped",
-            "Studio setting enableBreakPoint was not imported"
-        ])
+        json!(["Studio QRCODE objects aren't supported and were skipped"])
     );
     assert_eq!(result["projects"].as_array().unwrap().len(), 2);
     let metadata = handle.metadata();
@@ -50,7 +47,7 @@ fn open_file_reads_a_studio_project_standalone() {
     let path = sample_path("open-file.xs");
     let mut controller = Controller::new();
     let result = run_action(&mut controller, "open_file", json!({"path": path})).unwrap();
-    assert_eq!(result["warnings"].as_array().unwrap().len(), 2);
+    assert_eq!(result["warnings"].as_array().unwrap().len(), 1);
     assert_eq!(controller.document().name.as_deref(), Some("Coaster set"));
 }
 

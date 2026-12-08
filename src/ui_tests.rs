@@ -1284,8 +1284,7 @@ fn opens_a_studio_project_and_processes_it_to_the_simulator(cx: &mut TestAppCont
     view.read_with(cx, |studio, _| {
         assert_eq!(
             studio.message,
-            "Import notes · Studio QRCODE objects aren't supported and were skipped · \
-             Studio setting enableBreakPoint was not imported"
+            "Import notes · Studio QRCODE objects aren't supported and were skipped"
         );
         assert!(studio.metadata.dirty && studio.metadata.path.is_none());
         assert_eq!(studio.handle.project_tabs().len(), 2);
