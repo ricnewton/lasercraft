@@ -13,6 +13,16 @@ pub(super) enum KeyOutcome {
     Ignored,
 }
 
+/// The chord a key press makes. Shortcuts are written with Ctrl; on macOS
+/// Command plays that part (and Control the Super one), as Mac users expect.
+pub(crate) fn pressed_chord(key: &str, m: gpui::Modifiers) -> Option<Chord> {
+    if cfg!(target_os = "macos") {
+        Chord::pressed(key, m.platform, m.shift, m.alt, m.control)
+    } else {
+        Chord::pressed(key, m.control, m.shift, m.alt, m.platform)
+    }
+}
+
 /// The registry action a key press asks for, given the first key of a
 /// two-step chord still waiting in `pending`. Escape and the arrow-key nudges
 /// are fixed and never come through here.
@@ -26,8 +36,7 @@ pub(super) fn editor_shortcut(
         *pending = None;
         return KeyOutcome::Ignored;
     }
-    let Some(chord) = Chord::pressed(&event.keystroke.key, m.control, m.shift, m.alt, m.platform)
-    else {
+    let Some(chord) = pressed_chord(&event.keystroke.key, m) else {
         return KeyOutcome::Ignored; // A modifier on its own.
     };
     if let Some(first) = pending.take() {
@@ -199,9 +208,7 @@ impl Studio {
             return false;
         };
         let m = event.keystroke.modifiers;
-        let Some(chord) =
-            Chord::pressed(&event.keystroke.key, m.control, m.shift, m.alt, m.platform)
-        else {
+        let Some(chord) = pressed_chord(&event.keystroke.key, m) else {
             return true; // A modifier on its own: keep waiting.
         };
         panel.capturing = None;
@@ -503,9 +510,21 @@ mod tests {
     use super::{Action, Chord, KeyOutcome, Keymap, editor_shortcut, shortcut_shown};
     use crate::actions_ui::menu_action;
     use gpui_kit::{KeyDownEvent, Keystroke};
+    /// The keystroke a user presses for `key` as written for Linux: on macOS
+    /// Command and Control swap parts.
+    fn keystroke(key: &str) -> Keystroke {
+        let key = if cfg!(target_os = "macos") {
+            key.replace("ctrl-", "\u{0}")
+                .replace("cmd-", "ctrl-")
+                .replace('\u{0}', "cmd-")
+        } else {
+            key.to_owned()
+        };
+        Keystroke::parse(&key).unwrap()
+    }
     fn press(key: &str, held: bool, character: bool) -> Option<Action> {
         let event = KeyDownEvent {
-            keystroke: Keystroke::parse(key).unwrap(),
+            keystroke: keystroke(key),
             is_held: held,
             prefer_character_input: character,
         };
@@ -517,7 +536,7 @@ mod tests {
     #[test]
     fn two_step_chords_wait_for_their_second_key() {
         let event = |key: &str| KeyDownEvent {
-            keystroke: Keystroke::parse(key).unwrap(),
+            keystroke: keystroke(key),
             is_held: false,
             prefer_character_input: false,
         };
@@ -607,7 +626,12 @@ mod tests {
         };
         assert!(shown(Action::Duplicate, "", None));
         assert!(shown(Action::Duplicate, "DUP", None));
-        assert!(shown(Action::Duplicate, "edit ctrl+d", None));
+        let query = if cfg!(target_os = "macos") {
+            "edit cmd+d"
+        } else {
+            "edit ctrl+d"
+        };
+        assert!(shown(Action::Duplicate, query, None));
         assert!(!shown(Action::Duplicate, "group", None));
         assert!(shown(Action::Duplicate, "", Some("ctrl-d")));
         assert!(!shown(Action::Group, "", Some("ctrl-d")));

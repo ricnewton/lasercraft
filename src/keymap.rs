@@ -324,11 +324,24 @@ impl Chord {
     /// Readable form for menus and the shortcut list, such as `Ctrl+Shift+G`.
     pub fn label(&self) -> String {
         let mut out = String::new();
+        // On macOS Command plays Ctrl's part and Control plays Super's.
+        let (ctrl, super_key) = if cfg!(target_os = "macos") {
+            ("Cmd+", "Ctrl+")
+        } else {
+            ("Ctrl+", "Super+")
+        };
         for (on, name) in [
-            (self.ctrl, "Ctrl+"),
+            (self.ctrl, ctrl),
             (self.shift, "Shift+"),
-            (self.alt, "Alt+"),
-            (self.super_key, "Super+"),
+            (
+                self.alt,
+                if cfg!(target_os = "macos") {
+                    "Option+"
+                } else {
+                    "Alt+"
+                },
+            ),
+            (self.super_key, super_key),
         ] {
             if on {
                 out.push_str(name);
@@ -550,9 +563,16 @@ mod tests {
         let c = chord(" Alt-CTRL-shift-G ");
         assert!(c.ctrl && c.shift && c.alt && !c.super_key);
         assert_eq!(c.to_string(), "ctrl-shift-alt-g");
-        assert_eq!(c.label(), "Ctrl+Shift+Alt+G");
+        let mac = cfg!(target_os = "macos");
+        let label = if mac {
+            "Cmd+Shift+Option+G"
+        } else {
+            "Ctrl+Shift+Alt+G"
+        };
+        assert_eq!(c.label(), label);
         assert_eq!(chord("ctrl--").key, "-");
-        assert_eq!(chord("super-delete").label(), "Super+Delete");
+        let label = if mac { "Ctrl+Delete" } else { "Super+Delete" };
+        assert_eq!(chord("super-delete").label(), label);
         assert_eq!(
             chord("ctrl-tab"),
             Chord::pressed("Tab", true, false, false, false).unwrap()
@@ -579,7 +599,12 @@ mod tests {
     fn two_step_chords_parse_and_clash_with_their_first_key() {
         let save = chord("ctrl-k  ctrl-S");
         assert_eq!(save.to_string(), "ctrl-k ctrl-s");
-        assert_eq!(save.label(), "Ctrl+K Ctrl+S");
+        let label = if cfg!(target_os = "macos") {
+            "Cmd+K Cmd+S"
+        } else {
+            "Ctrl+K Ctrl+S"
+        };
+        assert_eq!(save.label(), label);
         assert_eq!(chord("ctrl-k").followed_by(chord("ctrl-s")), save);
         let json = serde_json::to_string(&save).unwrap();
         assert_eq!(serde_json::from_str::<Chord>(&json).unwrap(), save);
@@ -659,7 +684,10 @@ mod tests {
         assert_eq!(
             map.with(Action::Duplicate, Some(vec![chord("ctrl-g")]))
                 .unwrap_err(),
-            "Ctrl+G is already the shortcut for Group (Editor)"
+            format!(
+                "{} is already the shortcut for Group (Editor)",
+                chord("ctrl-g").label()
+            )
         );
         let map = map
             .with(

@@ -88,7 +88,11 @@ fn accept_bounded(listener: &TcpListener) -> (std::net::TcpStream, std::net::Soc
     let deadline = std::time::Instant::now() + Duration::from_secs(3);
     loop {
         match listener.accept() {
-            Ok(value) => return value,
+            Ok(value) => {
+                // macOS and Windows hand out the listener's non-blocking mode.
+                value.0.set_nonblocking(false).unwrap();
+                return value;
+            }
             Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
                 assert!(
                     std::time::Instant::now() < deadline,
