@@ -40,7 +40,11 @@ fn peer(reply: Value) -> Peer {
         let until = std::time::Instant::now() + Duration::from_secs(3);
         let mut stream = loop {
             match listener.accept() {
-                Ok((s, _)) => break s,
+                Ok((s, _)) => {
+                    // macOS and Windows hand out the listener's non-blocking mode.
+                    s.set_nonblocking(false).unwrap();
+                    break s;
+                }
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                     if std::time::Instant::now() >= until {
                         return Err("no admitted client".into());

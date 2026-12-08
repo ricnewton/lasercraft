@@ -6018,9 +6018,9 @@ fn server_shutdown_interrupts_idle_and_partial_clients_and_allows_restart() {
     assert_eq!(active.load(Ordering::Acquire), 0, "client tasks leaked");
     assert!(!path.exists());
     for stream in [&mut idle, &mut partial] {
-        stream
-            .set_read_timeout(Some(Duration::from_secs(1)))
-            .unwrap();
+        // macOS refuses socket options (EINVAL) once the peer has closed;
+        // the read below still proves the close.
+        let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
         assert_eq!(stream.read(&mut [0; 1]).unwrap(), 0);
     }
     let restarted = SessionServer::start(handle, None).unwrap();

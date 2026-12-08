@@ -352,7 +352,7 @@ fn undo_queued_behind_a_busy_engine_applies_without_the_poll_clock(cx: &mut Test
         studio.refresh();
     });
     let held = view.read_with(cx, |studio, _| crate::tests::hold_selection_session(studio));
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     view.read_with(cx, |studio, _| {
         assert_eq!(studio.message, "Undo is waiting…");
         assert_eq!(studio.document.shapes.len(), 1);
@@ -489,7 +489,7 @@ fn numeric_apply_queued_behind_a_busy_engine_applies_without_the_poll_clock(
     draw_rectangle(cx, &view);
     let held = view.read_with(cx, |studio, _| crate::tests::hold_selection_session(studio));
     click(cx, "transform-input-0");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("80");
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
@@ -546,7 +546,7 @@ fn places_text_and_types_into_it(cx: &mut TestAppContext) {
         studio.text_creation.active && studio.text_creation.origin.is_some()
     });
     // The draft starts as a sample label; replace it as a user would.
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("Hi there");
     // Escape leaves the field and accepts the label, as in the app.
     cx.simulate_keystrokes("escape");
@@ -587,7 +587,7 @@ fn adds_a_qr_code_and_edits_it_into_a_barcode(cx: &mut TestAppContext) {
     });
     // Type new data and press Enter.
     click(cx, "code-data");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("400638133393");
     cx.simulate_keystrokes("enter");
     settle(cx, &view, "data applied", |studio| {
@@ -2311,7 +2311,7 @@ fn geometry_fields_refuse_invalid_sizes_and_move_with_one_undo(cx: &mut TestAppC
     let drawn = document(cx);
     let type_into = |cx: &mut VisualTestContext, field: usize, value: &str| {
         click(cx, &format!("transform-input-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
         cx.simulate_keystrokes("enter");
         cx.run_until_parked();
@@ -2338,7 +2338,7 @@ fn geometry_fields_refuse_invalid_sizes_and_move_with_one_undo(cx: &mut TestAppC
         drawn.shapes[0].bounds().2
     );
     cx.simulate_keystrokes("escape");
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "move undone", |studio| {
         studio.document.shapes == drawn.shapes
     });
@@ -2354,7 +2354,7 @@ fn details_dialog_blocks_the_editor_and_closes_with_escape_or_back(cx: &mut Test
         click(cx, "sidebar-diagnostics");
         assert_eq!(scene(cx), Scene::Upload);
         // Editor shortcuts and canvas clicks do not reach the design behind it.
-        cx.simulate_keystrokes("ctrl-z delete");
+        cx.simulate_keystrokes("secondary-z delete");
         let blank = bed_point(cx, &view, (200., 200.));
         cx.simulate_click(blank, Modifiers::none());
         cx.run_until_parked();
@@ -2532,7 +2532,7 @@ fn more_sets_alignment_case_letter_spacing_and_leading(cx: &mut TestAppContext) 
     });
     for (field, value) in [("text-draft-4", "5"), ("text-draft-5", "-2.5")] {
         click(cx, field);
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
     }
     click(cx, "text-create-accept");
@@ -3017,7 +3017,7 @@ fn variable_fields_are_inserted_previewed_and_advanced(cx: &mut TestAppContext) 
     click(cx, "text-more-toggle");
     click(cx, "text-var-serial");
     click(cx, "text-draft-8");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("3");
     // The file chooser hands its path to the same loader.
     let csv = std::env::temp_dir().join(format!("lasercraft-ui-{}.csv", std::process::id()));
@@ -3130,7 +3130,7 @@ fn warp_popover_confirms_clamps_and_releases_a_warp(cx: &mut TestAppContext) {
     click(cx, "text-warp");
     click(cx, "text-warp-vertical");
     click(cx, "text-warp-value");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("-200");
     click(cx, "text-warp-confirm");
     settle(
@@ -3238,7 +3238,7 @@ fn custom_warp_drags_an_envelope_handle_and_confirms(cx: &mut TestAppContext) {
         )
     });
     assert!(rose < top_before, "{rose} vs {top_before}");
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "undone", |studio| {
         studio
             .selected_standalone_text()
@@ -3553,7 +3553,7 @@ fn the_curve_handle_bends_text_live_and_commits_one_undo_step(cx: &mut TestAppCo
             .is_some_and(|spec| (spec.curve - 90.).abs() <= 1.)
     });
     // One undo straightens it.
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "straight again", |studio| {
         studio
             .selected_standalone_text()
@@ -3606,7 +3606,7 @@ fn text_on_a_path_slides_along_it_by_its_anchor_and_flips_side(cx: &mut TestAppC
         (middle.0 - 60.).abs() < 0.5 && (middle.1 - 130.).abs() < 0.5,
         "{middle:?}"
     );
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "back to the middle", |studio| {
         anchor(studio) == Some((0.5, false))
     });
@@ -3676,7 +3676,7 @@ fn drag_handle(
             && studio.document.shapes != before.shapes
     });
     let after = selection_box(cx, view);
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(
         cx,
         view,
@@ -3876,7 +3876,7 @@ fn handles_resize_groups_and_text_and_text_keeps_its_size_in_step(cx: &mut TestA
     assert!((nw / w - 1.5).abs() < 1e-3 && (nh / h - 1.5).abs() < 1e-3);
     assert!((nx - x).abs() < 1e-3 && (ny - y).abs() < 1e-3);
     assert_eq!(size(cx), Some(108.));
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "text resize undone", |studio| {
         studio.document.shapes == before.shapes
     });
@@ -3937,7 +3937,7 @@ fn align_menu_and_shortcuts_arrange_text_ellipses_and_groups(cx: &mut TestAppCon
     settle(cx, &view, "ellipse selected", |studio| {
         studio.selection.observed.targets == [roots[1]]
     });
-    cx.simulate_keystrokes("ctrl-shift-alt-m");
+    cx.simulate_keystrokes("secondary-shift-alt-m");
     settle(cx, &view, "ellipse centred on the bed", |studio| {
         let b = lasercraft::composition::targets_bounds(&studio.document, &[roots[1]]).unwrap();
         (b.x + b.width / 2. - 150.).abs() < 1e-9 && (b.y + b.height / 2. - 150.).abs() < 1e-9
@@ -4279,7 +4279,7 @@ fn bitmap_panel_sets_mode_density_and_adjustments(cx: &mut TestAppContext) {
 
     // Lines per cm is editable for bitmaps (1–300).
     click(cx, "processing-input-3");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("20");
     cx.simulate_keystrokes("enter");
     settle(cx, &view, "density applied", |studio| {
@@ -4359,7 +4359,7 @@ fn material_test_dialog_adds_a_labelled_grid_from_the_selected_settings(cx: &mut
     click(cx, "material-test-rows-Passes");
     for (field, value) in [(5, "1"), (6, "3"), (7, "3")] {
         click(cx, &format!("material-test-field-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
     }
     // With the engine busy, Create waits for the reply instead of failing.
@@ -4403,7 +4403,7 @@ fn material_test_dialog_adds_a_labelled_grid_from_the_selected_settings(cx: &mut
     click(cx, "rail-9");
     click(cx, "applications-material-test");
     click(cx, "material-test-field-2");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("150");
     click(cx, "material-test-create");
     view.read_with(cx, |studio, _| {
@@ -4428,7 +4428,7 @@ fn material_test_dialog_adds_a_focus_row_and_a_bitmap_grid(cx: &mut TestAppConte
     click(cx, "material-test-columns-Focus");
     for (field, value) in [(1, "-2"), (2, "2"), (3, "5"), (7, "1")] {
         click(cx, &format!("material-test-field-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
     }
     click(cx, "material-test-create");
@@ -4459,7 +4459,7 @@ fn material_test_dialog_adds_a_focus_row_and_a_bitmap_grid(cx: &mut TestAppConte
     click(cx, "material-test-columns-Power");
     for (field, value) in [(3, "2"), (7, "2")] {
         click(cx, &format!("material-test-field-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
     }
     click(cx, "material-test-create");
@@ -4516,7 +4516,7 @@ fn applications_smart_nesting_packs_the_selection_and_reports_what_did_not_fit(
     click(cx, "applications-nesting");
     for (field, value) in [(2, "100"), (3, "30")] {
         click(cx, &format!("nesting-field-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
     }
     click(cx, "nesting-rotate");
@@ -4639,7 +4639,7 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
         && !studio.applications_open));
     // Fingers thinner than the material keep the dialog open with the reason.
     click(cx, "generator-field-4");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("2");
     click(cx, "generator-create");
     view.read_with(cx, |studio, _| {
@@ -4651,7 +4651,7 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
     });
     // Blank is automatic; an open box has five panels.
     click(cx, "generator-field-4");
-    cx.simulate_keystrokes("ctrl-a backspace");
+    cx.simulate_keystrokes("secondary-a backspace");
     click(cx, "generator-open_top");
     click(cx, "generator-create");
     settle(cx, &view, "box added", |studio| {
@@ -4677,7 +4677,7 @@ fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext)
     let (view, cx) = open(cx, Studio::new());
     let type_into = |cx: &mut VisualTestContext, field: usize, text: &str| {
         click(cx, &format!("generator-field-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(text);
     };
     click(cx, "rail-9");
@@ -4758,7 +4758,7 @@ fn joint_fit_test_adds_scored_labels_and_cut_pairs(cx: &mut TestAppContext) {
     // Three pairs from 0.1 mm in steps of 0.05 mm.
     for (field, text) in [(2, "0.1"), (4, "3")] {
         click(cx, &format!("generator-field-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(text);
     }
     click(cx, "generator-create");
@@ -5074,24 +5074,24 @@ fn rebinding_duplicate_in_the_shortcuts_panel_moves_the_key(cx: &mut TestAppCont
     }));
     // A taken chord is refused inline and nothing changes.
     click(cx, "shortcut-keys-edit.duplicate");
-    cx.simulate_keystrokes("ctrl-g");
+    cx.simulate_keystrokes("secondary-g");
     bounds(cx, "shortcut-conflict");
     assert!(
         view.read_with(cx, |s, _| s.shortcuts_panel.is_some())
             && duplicate_keys(cx) == [Chord::parse("ctrl-d").unwrap()]
     );
     click(cx, "shortcut-keys-edit.duplicate");
-    cx.simulate_keystrokes("ctrl-j");
+    cx.simulate_keystrokes("secondary-j");
     settle(cx, &view, "Duplicate rebound", |s| {
         s.keymap.keys(Action::Duplicate) == [Chord::parse("ctrl-j").unwrap()]
     });
     click(cx, "shortcuts-close");
 
-    press_on_rectangle(cx, "ctrl-d");
+    press_on_rectangle(cx, "secondary-d");
     settle(cx, &view, "ctrl-d ignored", |s| {
         s.document.shapes.len() == 1
     });
-    press_on_rectangle(cx, "ctrl-j");
+    press_on_rectangle(cx, "secondary-j");
     settle(cx, &view, "ctrl-j duplicates", |s| {
         s.document.shapes.len() == 2
     });
@@ -5107,8 +5107,8 @@ fn rebinding_duplicate_in_the_shortcuts_panel_moves_the_key(cx: &mut TestAppCont
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
     assert!(view.read_with(cx, |s, _| s.shortcuts_panel.is_none()));
-    press_on_rectangle(cx, "ctrl-j");
-    press_on_rectangle(cx, "ctrl-d");
+    press_on_rectangle(cx, "secondary-j");
+    press_on_rectangle(cx, "secondary-d");
     settle(cx, &view, "ctrl-d duplicates again", |s| {
         s.document.shapes.len() == 3
     });
@@ -5130,13 +5130,13 @@ fn the_shortcut_editor_searches_finds_by_key_and_follows_the_keymap_file(cx: &mu
     let _ = std::fs::remove_file(&keymap);
     let owner = lasercraft::session::SessionOwner::new_with_preferences(path.clone()).unwrap();
     let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
-    cx.simulate_keystrokes("ctrl-k ctrl-s");
+    cx.simulate_keystrokes("secondary-k secondary-s");
     cx.run_until_parked();
     bounds(cx, "shortcuts-keymap-file");
 
     // Find by key: press Ctrl+G and only Group is listed; Escape clears it.
     click(cx, "shortcuts-find-key");
-    cx.simulate_keystrokes("ctrl-g");
+    cx.simulate_keystrokes("secondary-g");
     cx.run_until_parked();
     bounds(cx, "shortcut-keys-object.group");
     assert!(cx.debug_bounds("shortcut-keys-edit.duplicate").is_none());
@@ -5200,10 +5200,10 @@ fn panels_toggle_tab_split_float_resize_and_come_back_after_a_restart(cx: &mut T
     assert!(cx.debug_bounds("properties-panel").is_none());
     assert!(cx.debug_bounds("dock-right").is_none());
     assert!(bounds(cx, "canvas-area").size.width > before);
-    cx.simulate_keystrokes("ctrl-alt-b");
+    cx.simulate_keystrokes("secondary-alt-b");
     cx.run_until_parked();
     bounds(cx, "properties-panel");
-    cx.simulate_keystrokes("ctrl-b");
+    cx.simulate_keystrokes("secondary-b");
     cx.run_until_parked();
     assert!(cx.debug_bounds("objects-panel").is_none());
     click(cx, "activity-objects");
@@ -5344,7 +5344,7 @@ fn combine_menu_and_shortcuts_join_the_selected_shapes(cx: &mut TestAppContext) 
         studio.document.shapes.len() == 2
     });
     let select_both = |cx: &mut VisualTestContext| {
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         settle(cx, &view, "both selected", |studio| {
             studio.combine_enabled()
         });
@@ -5367,7 +5367,7 @@ fn combine_menu_and_shortcuts_join_the_selected_shapes(cx: &mut TestAppContext) 
         cx.debug_bounds("object-Combine").is_none(),
         "one shape left"
     );
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "undone", |studio| {
         studio.document.shapes.len() == 2
     });
@@ -5405,7 +5405,7 @@ fn trim_tool_highlights_and_removes_the_piece_between_crossings(cx: &mut TestApp
             Some(Shape::Outline { outline, .. }) if !outline.contours[0].closed
         )
     });
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "undone in one step", |studio| {
         matches!(
             studio.document.shapes.first(),
@@ -5423,7 +5423,7 @@ fn offset_panel_adds_external_and_inner_paths(cx: &mut TestAppContext) {
     settle(cx, &view, "square", |studio| {
         studio.document.shapes.len() == 1
     });
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     settle(cx, &view, "selected", |studio| studio.offset_enabled());
     click(cx, "object-Offset");
     assert!(view.read_with(cx, |studio, _| studio.offset_dialog
@@ -5505,7 +5505,7 @@ fn offset_panel_adds_external_and_inner_paths(cx: &mut TestAppContext) {
             )
         });
         // Studio's Show / Hide shortcut toggles the selected ellipse back.
-        cx.simulate_keystrokes("ctrl-alt-h");
+        cx.simulate_keystrokes("secondary-alt-h");
         settle(cx, &view, "shown", |studio| !studio.document.is_hidden(1));
     }
     #[gpui::test]
@@ -5518,7 +5518,7 @@ fn offset_panel_adds_external_and_inner_paths(cx: &mut TestAppContext) {
         settle(cx, &view, "two squares", |studio| {
             studio.document.shapes.len() == 2
         });
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         settle(cx, &view, "both selected", |studio| {
             studio.compound_action() == Some("make_compound")
         });
@@ -5563,7 +5563,7 @@ fn offset_panel_adds_external_and_inner_paths(cx: &mut TestAppContext) {
             click(cx, "editor-menu-grid-array");
             assert_eq!(preview(cx), 6);
             click(cx, "array-columns");
-            cx.simulate_keystrokes("ctrl-a");
+            cx.simulate_keystrokes("secondary-a");
             cx.simulate_input("3");
             assert_eq!(preview(cx), 10);
             click(cx, "array-cancel");
@@ -5576,7 +5576,7 @@ fn offset_panel_adds_external_and_inner_paths(cx: &mut TestAppContext) {
             click(cx, "editor-menu-grid-array");
             click(cx, "array-center-to-center");
             click(cx, "array-x-spacing");
-            cx.simulate_keystrokes("ctrl-a");
+            cx.simulate_keystrokes("secondary-a");
             cx.simulate_input("40");
             click(cx, "array-confirm");
             settle(cx, &view, "grid array added", |studio| {
@@ -5607,7 +5607,7 @@ fn offset_panel_adds_external_and_inner_paths(cx: &mut TestAppContext) {
             click(cx, "editor-menu-circular-array");
             assert_eq!(preview(cx), 14);
             click(cx, "array-copies");
-            cx.simulate_keystrokes("ctrl-a");
+            cx.simulate_keystrokes("secondary-a");
             cx.simulate_input("4");
             click(cx, "array-rotate");
             assert_eq!(preview(cx), 6);
@@ -5637,7 +5637,7 @@ fn offset_panel_adds_external_and_inner_paths(cx: &mut TestAppContext) {
                         _ => None,
                     };
                 click(cx, "corner-radius");
-                cx.simulate_keystrokes("ctrl-a");
+                cx.simulate_keystrokes("secondary-a");
                 cx.simulate_input("6");
                 cx.simulate_keystrokes("enter");
                 settle(cx, &view, "radius applied", |studio| {
@@ -5721,7 +5721,7 @@ fn dragging_near_another_object_snaps_unless_ctrl_is_held(cx: &mut TestAppContex
             studio.canvas_gesture.is_none() && studio.document.shapes != before.shapes
         });
         let (b, _) = selection_box(cx, &view);
-        cx.simulate_keystrokes("ctrl-z");
+        cx.simulate_keystrokes("secondary-z");
         settle(cx, &view, "undone", |studio| {
             studio.document.shapes == before.shapes
         });
@@ -5741,7 +5741,7 @@ fn ctrl_r_and_the_tick_box_toggle_snapping(cx: &mut TestAppContext) {
         view.read_with(cx, |studio, _| studio.snap_aids.snapping.objects)
     };
     assert!(snapping(cx), "on by default");
-    cx.simulate_keystrokes("ctrl-r");
+    cx.simulate_keystrokes("secondary-r");
     settle(cx, &view, "snapping off", |studio| {
         !studio.snap_aids.snapping.objects && !studio.preference_busy
     });
@@ -5912,7 +5912,7 @@ fn node_editing_moves_inserts_and_deletes_nodes(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(first_nodes(cx, &view)[0].nodes.len(), 4);
     // Each node edit is its own undo step.
-    cx.simulate_keystrokes("ctrl-z");
+    cx.simulate_keystrokes("secondary-z");
     settle(cx, &view, "delete undone", |studio| {
         lasercraft::node_edit::editable(&studio.document.shapes[0]).unwrap()[0]
             .nodes
@@ -6079,7 +6079,7 @@ fn the_cut_list_reorders_switches_output_and_edits_a_layer(cx: &mut TestAppConte
             .is_some_and(|l| l.settings.active_operation == VectorOperation::Cut)
     });
     click(cx, "processing-input-0");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("42");
     cx.simulate_keystrokes("enter");
     settle(cx, &view, "layer 2 power", |studio| {
@@ -6363,7 +6363,7 @@ fn saved_recipes_are_saved_starred_edited_applied_and_deleted(cx: &mut TestAppCo
     click(cx, "save-recipe");
     for (field, value) in [(0, "Birch cut"), (1, "Birch plywood"), (2, "3")] {
         click(cx, &format!("recipe-field-{field}"));
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
     }
     click(cx, "recipe-form-save");
@@ -6405,7 +6405,7 @@ fn saved_recipes_are_saved_starred_edited_applied_and_deleted(cx: &mut TestAppCo
 
     click(cx, "user-recipe-edit-1");
     click(cx, "recipe-field-0");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("Birch 3 mm cut");
     click(cx, "recipe-form-save");
     settle(cx, &view, "recipe renamed", |studio| {
@@ -6857,7 +6857,7 @@ fn inches_show_and_take_lengths_in_every_geometry_field(cx: &mut TestAppContext)
     };
     let type_into = |cx: &mut VisualTestContext, selector: &str, value: &str| {
         click(cx, selector);
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes("secondary-a");
         cx.simulate_input(value);
         cx.simulate_keystrokes("enter");
         cx.run_until_parked();
@@ -7389,7 +7389,7 @@ fn command_palette_finds_and_runs_actions_from_the_keyboard(cx: &mut TestAppCont
     });
 
     // Ctrl+Shift+P opens the palette; typing filters and Enter runs the best match.
-    cx.simulate_keystrokes("ctrl-shift-p");
+    cx.simulate_keystrokes("secondary-shift-p");
     cx.run_until_parked();
     bounds(cx, "palette");
     cx.simulate_input("duplicate");
@@ -7421,7 +7421,7 @@ fn command_palette_finds_and_runs_actions_from_the_keyboard(cx: &mut TestAppCont
     assert_eq!(view.read_with(cx, |s, _| s.document.shapes.len()), 2);
 
     // A disabled action says why and stays open.
-    cx.simulate_keystrokes("ctrl-shift-p");
+    cx.simulate_keystrokes("secondary-shift-p");
     cx.run_until_parked();
     cx.simulate_input("release clipping");
     cx.run_until_parked();
@@ -7432,7 +7432,7 @@ fn command_palette_finds_and_runs_actions_from_the_keyboard(cx: &mut TestAppCont
     cx.run_until_parked();
 
     // Ctrl+/ toggles the cheat sheet; Escape closes it.
-    cx.simulate_keystrokes("ctrl-/");
+    cx.simulate_keystrokes("secondary-/");
     cx.run_until_parked();
     bounds(cx, "cheat-sheet");
     cx.simulate_keystrokes("escape");
@@ -7440,7 +7440,7 @@ fn command_palette_finds_and_runs_actions_from_the_keyboard(cx: &mut TestAppCont
     assert!(view.read_with(cx, |s, _| !s.cheat_sheet_open));
 
     // The two-step Ctrl+K Ctrl+S opens the shortcut editor.
-    cx.simulate_keystrokes("ctrl-k ctrl-s");
+    cx.simulate_keystrokes("secondary-k secondary-s");
     cx.run_until_parked();
     assert!(view.read_with(cx, |s, _| s.shortcuts_panel.is_some()));
 }
@@ -7815,7 +7815,7 @@ fn quick_open_finds_objects_layers_and_actions_by_prefix(cx: &mut TestAppContext
     let items = |cx: &mut VisualTestContext| view.read_with(cx, |s, _| s.palette_items());
 
     // Plain text finds objects; Enter selects the match.
-    cx.simulate_keystrokes("ctrl-p");
+    cx.simulate_keystrokes("secondary-p");
     cx.run_until_parked();
     bounds(cx, "palette");
     assert!(matches!(items(cx).first(), Some(PaletteItem::Object(..))));
@@ -7828,7 +7828,7 @@ fn quick_open_finds_objects_layers_and_actions_by_prefix(cx: &mut TestAppContext
     });
 
     // `#` lists layers and `>` lists actions.
-    cx.simulate_keystrokes("ctrl-p");
+    cx.simulate_keystrokes("secondary-p");
     cx.run_until_parked();
     cx.simulate_input("#");
     cx.run_until_parked();
@@ -7865,7 +7865,7 @@ fn template_browser_searches_adds_and_opens_generators(cx: &mut TestAppContext) 
     // A value it can't build is refused in the panel.
     click(cx, "template-coasters-square");
     click(cx, "template-field-1");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("80");
     click(cx, "template-add");
     view.read_with(cx, |studio, _| {
@@ -7874,7 +7874,7 @@ fn template_browser_searches_adds_and_opens_generators(cx: &mut TestAppContext) 
         assert_eq!(error.as_deref(), Some("Corner radius (mm) must be 0 to 30"));
     });
     click(cx, "template-field-1");
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes("secondary-a");
     cx.simulate_input("8");
     click(cx, "template-add");
     settle(cx, &view, "coasters added", |studio| {
@@ -7896,7 +7896,7 @@ fn template_browser_searches_adds_and_opens_generators(cx: &mut TestAppContext) 
         studio.templates_open
     });
     click(cx, "template-search");
-    cx.simulate_keystrokes("ctrl-a backspace");
+    cx.simulate_keystrokes("secondary-a backspace");
     cx.run_until_parked();
     bounds(cx, "template-recent-coasters-square");
     click(cx, "template-category-boxes");

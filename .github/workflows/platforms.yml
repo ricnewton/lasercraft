@@ -46,3 +46,9 @@ jobs:
       - run: cargo nextest run --workspace --locked --all-features --lib --bins --test it
         # macOS: 21 known failures (Cmd shortcuts, closed-socket EINVAL), #75.
         continue-on-error: ${{ matrix.os == 'macos-latest' }}
+      # The socket-timing tests skipped on Windows (#72), run for information.
+      - if: runner.os == 'Windows'
+        run: >-
+          cargo nextest run --workspace --locked --all-features --lib --bins --test it
+          --run-ignored only --no-fail-fast -E 'test(~a_subscription_fails_when_the_session_closes_or_stalls_before_its_snapshots) | test(~closed_before_admission_sends_nothing_and_close_between_pages_stops_next_page) | test(~completed_upload_reuses_instruction_with_fresh_tasks_files_and_wire_ids) | test(~guest_production_controller_connect_runtime_mismatch_retires_without_extra_send) | test(~main_heartbeat_maintains_delayed_admission_idle_and_active_reads) | test(~parity_failure_or_disconnect_sends_zero_identity_requests) | test(~restart_during_each_completion_step_keeps_confirmed_areas) | test(~retained_instruction_socket_serves_only_five_fixed_requests) | test(~retained_placement_fake_peer_dynamic_bundle_local_adoption_and_refresh) | test(~retained_placement_partial_peer_failure_publishes_no_live_record) | test(~runtime_preserves_admission_deadline) | test(~subscriptions_resume_when_a_restarted_app_is_attached) | test(~timeout_and_disconnect_end_one_shot_exchange) | test(~vendor_marking_outside_points_keep_owner_for_end_done_cancel_and_reopen)'
+        continue-on-error: true

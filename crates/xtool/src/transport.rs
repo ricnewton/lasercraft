@@ -6364,10 +6364,11 @@ pub mod tests {
                     let _ = ws.send(Message::binary(reply));
                 }
             }
-            ws.get_mut()
+            // macOS refuses socket options (EINVAL) once the client has closed.
+            let _ = ws
+                .get_mut()
                 .sock
-                .set_read_timeout(Some(Duration::from_millis(70)))
-                .unwrap();
+                .set_read_timeout(Some(Duration::from_millis(70)));
             if let Ok(Message::Binary(extra)) = ws.read() {
                 let _ = sender.send(extra.to_vec());
             }
