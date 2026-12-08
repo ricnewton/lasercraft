@@ -446,6 +446,7 @@ impl SessionState {
                 | Command::SetSvgImportProfile(_)
                 | Command::SetDisplayUnits(_)
                 | Command::SetFontFavorite(_)
+                | Command::UseTemplate(_)
                 | Command::ListShortcuts(_)
                 | Command::SetShortcut(_)
                 | Command::ResetShortcuts(_)
@@ -479,6 +480,11 @@ impl SessionState {
                     .library
                     .preferences
                     .set_font_favorite(&args.family, args.favorite)
+                    .map(|value| json!(value)),
+                Command::UseTemplate(args) => self
+                    .library
+                    .preferences
+                    .use_template(&args.id)
                     .map(|value| json!(value)),
                 Command::SetSnapping(args) => self
                     .library
@@ -701,6 +707,7 @@ impl SessionState {
                     | Command::SetLayer(_)
                     | Command::MoveLayer(_)
                     | Command::ImportBedPhoto(_)
+                    | Command::AddBedMarkers(_)
                     | Command::SetBedPhoto(_)
                     | Command::ClearBedPhoto(_)
                     | Command::ReorderTargets(_)
@@ -857,6 +864,7 @@ impl SessionState {
                 | Command::SetLayer(_)
                 | Command::MoveLayer(_)
                 | Command::ImportBedPhoto(_)
+                | Command::AddBedMarkers(_)
                 | Command::SetBedPhoto(_)
                 | Command::ClearBedPhoto(_)
                 | Command::ApplyMaterialRecipe(_)

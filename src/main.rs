@@ -4,6 +4,8 @@ mod array_ui;
 mod automatic_distance_ui;
 mod bed_photo_ui;
 mod bitmap_ui;
+#[cfg(all(target_os = "linux", feature = "camera"))]
+mod camera_photo;
 mod canvas_gesture_ui;
 mod canvas_pan_ui;
 mod clipboard_transport;
@@ -1680,7 +1682,7 @@ struct Studio {
     templates_focus: Option<FocusHandle>,
     template_browser: Option<templates_ui::TemplateBrowser>,
     /// Template ids added or opened this session, newest first.
-    recent_templates: Vec<&'static str>,
+    recent_templates: Vec<String>,
     editor_menu: Option<EditorMenu>,
     editor_menu_focus: Option<FocusHandle>,
     editor_menu_index: usize,
@@ -4560,7 +4562,7 @@ impl Studio {
             recipe_form: None,
             templates_focus: None,
             template_browser: None,
-            recent_templates: Vec::new(),
+            recent_templates: preferences.recent_templates,
             editor_menu: None,
             editor_menu_focus: None,
             editor_menu_index: 0,
@@ -6240,7 +6242,7 @@ impl Studio {
                 match action {
                     FileAction::Import => import_notice(reply.result.as_ref(), "Artwork"),
                     FileAction::ImportBitmap => Notice::done("Image imported"),
-                    FileAction::ImportBedPhoto => self.place_new_bed_photo(),
+                    FileAction::ImportBedPhoto => self.place_new_bed_photo(reply.result.as_ref()),
                     FileAction::Open if reply.result.as_ref().is_some_and(|r| r.is_object()) => {
                         import_notice(reply.result.as_ref(), "Studio project")
                     }

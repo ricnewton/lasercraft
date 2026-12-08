@@ -11,6 +11,8 @@ use std::{fs::File, io::Read, path::PathBuf};
 const MAX_BYTES: u64 = crate::application_storage::PREFERENCES_MAX_BYTES as u64;
 /// Favourite font families kept, each at most `MAX_FAMILY_BYTES` long.
 pub const MAX_FAVORITE_FONTS: usize = 64;
+/// How many recently used templates the template browser remembers.
+pub const MAX_RECENT_TEMPLATES: usize = 6;
 const MAX_FAMILY_BYTES: usize = 256;
 
 #[derive(
@@ -152,6 +154,8 @@ pub struct PreferenceSnapshot {
     pub display_units: DisplayUnits,
     /// Font families starred in the font drawer, in the order they were starred.
     pub favorite_fonts: Vec<String>,
+    /// Template ids most recently used from the template browser, newest first.
+    pub recent_templates: Vec<String>,
     /// Keyboard shortcuts changed from their defaults, by action.
     pub shortcuts: Overrides,
     pub snapping: Snapping,
@@ -178,6 +182,8 @@ struct StoredPreferences {
     display_units: DisplayUnits,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     favorite_fonts: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    recent_templates: Vec<String>,
     #[serde(default, skip_serializing_if = "Overrides::is_empty")]
     shortcuts: Overrides,
     #[serde(default, skip_serializing_if = "is_default")]
@@ -232,6 +238,7 @@ fn decode(bytes: &[u8]) -> Result<StoredPreferences, String> {
                 svg_import_profile: old.svg_import_profile,
                 display_units: DisplayUnits::Mm,
                 favorite_fonts: vec![],
+                recent_templates: vec![],
                 shortcuts: Overrides::new(),
                 snapping: Snapping::default(),
                 autosave: Autosave::default(),
@@ -240,8 +247,13 @@ fn decode(bytes: &[u8]) -> Result<StoredPreferences, String> {
             })
         }
         2 => {
-            let stored: StoredPreferences =
+            let mut stored: StoredPreferences =
                 serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+            // Templates may be renamed or removed; forget ids no longer known.
+            stored
+                .recent_templates
+                .retain(|id| crate::templates::find(id).is_some());
+            stored.recent_templates.truncate(MAX_RECENT_TEMPLATES);
             if stored.favorite_fonts.len() > MAX_FAVORITE_FONTS
                 || stored
                     .favorite_fonts
@@ -393,6 +405,7 @@ impl Preferences {
                     preferences.snapshot.svg_import_profile = stored.svg_import_profile;
                     preferences.snapshot.display_units = stored.display_units;
                     preferences.snapshot.favorite_fonts = stored.favorite_fonts;
+                    preferences.snapshot.recent_templates = stored.recent_templates;
                     preferences.snapshot.shortcuts = stored.shortcuts;
                     preferences.snapshot.snapping = stored.snapping;
                     preferences.snapshot.autosave = stored.autosave;
@@ -425,6 +438,7 @@ impl Preferences {
             svg_import_profile: SvgUnitProfile::Studio72,
             display_units: DisplayUnits::Mm,
             favorite_fonts: vec![],
+            recent_templates: vec![],
             shortcuts: Overrides::new(),
             snapping: Snapping::default(),
             autosave: Autosave::default(),
@@ -444,6 +458,7 @@ impl Preferences {
                     snapshot.svg_import_profile = stored.svg_import_profile;
                     snapshot.display_units = stored.display_units;
                     snapshot.favorite_fonts = stored.favorite_fonts;
+                    snapshot.recent_templates = stored.recent_templates;
                     snapshot.shortcuts = stored.shortcuts;
                     snapshot.snapping = stored.snapping;
                     snapshot.autosave = stored.autosave;
@@ -514,6 +529,20 @@ impl Preferences {
             }
             next.favorite_fonts.push(family.to_owned());
         }
+        self.store(next)
+    }
+    /// Puts a template first among the recently used, keeping the newest few.
+    pub(crate) fn use_template(&mut self, id: &str) -> Result<PreferenceSnapshot, ActionError> {
+        if crate::templates::find(id).is_none() {
+            return Err(ActionError::new(
+                "invalid_arguments",
+                format!("There is no template {id:?}"),
+            ));
+        }
+        let mut next = self.snapshot();
+        next.recent_templates.retain(|known| known != id);
+        next.recent_templates.insert(0, id.to_owned());
+        next.recent_templates.truncate(MAX_RECENT_TEMPLATES);
         self.store(next)
     }
     /// Binds `action` to `keys`, or back to its defaults for `None`; refuses a
@@ -617,6 +646,7 @@ impl Preferences {
         if self.snapshot.svg_import_profile == next.svg_import_profile
             && self.snapshot.display_units == next.display_units
             && self.snapshot.favorite_fonts == next.favorite_fonts
+            && self.snapshot.recent_templates == next.recent_templates
             && self.snapshot.shortcuts == next.shortcuts
             && self.snapshot.snapping == next.snapping
             && self.snapshot.autosave == next.autosave
@@ -674,6 +704,7 @@ impl From<&PreferenceSnapshot> for StoredPreferences {
             svg_import_profile: snapshot.svg_import_profile,
             display_units: snapshot.display_units,
             favorite_fonts: snapshot.favorite_fonts.clone(),
+            recent_templates: snapshot.recent_templates.clone(),
             shortcuts: snapshot.shortcuts.clone(),
             snapping: snapshot.snapping,
             autosave: snapshot.autosave,
@@ -864,6 +895,37 @@ mod tests {
         );
         assert_eq!(restarted.snapshot().display_units, DisplayUnits::In);
         assert!(restarted.snapshot().diagnostic.is_none());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
+    fn recent_templates_survive_a_reload_newest_first() {
+        let dir = directory();
+        let path = dir.join("settings.json");
+        let mut owner = Preferences::load(Some(path.clone()));
+        let ids: Vec<&str> = (crate::templates::TEMPLATES.iter().take(8))
+            .map(|t| t.id)
+            .collect();
+        for id in &ids {
+            owner.use_template(id).unwrap();
+        }
+        owner.use_template(ids[4]).unwrap();
+        let expected = [ids[4], ids[7], ids[6], ids[5], ids[3], ids[2]];
+        assert_eq!(owner.snapshot().recent_templates, expected);
+        assert_eq!(
+            owner.use_template("no-such").unwrap_err().code,
+            "invalid_arguments"
+        );
+        assert_eq!(
+            Preferences::load(Some(path.clone()))
+                .snapshot()
+                .recent_templates,
+            expected
+        );
+        // A renamed template is forgotten, not an error.
+        std::fs::write(&path, format!(r#"{{"schema_version":2,"svg_import_profile":"svg96","display_units":"mm","recent_templates":["gone","{}"]}}"#, ids[0])).unwrap();
+        let renamed = Preferences::load(Some(path));
+        assert_eq!(renamed.snapshot().recent_templates, [ids[0]]);
+        assert!(renamed.snapshot().diagnostic.is_none());
         std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]

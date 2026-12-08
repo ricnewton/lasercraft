@@ -847,9 +847,14 @@ commands! {
     MoveLayer(MoveLayerArgs) = SET.guarded(),
     /// Put a photo of the machine bed (PNG, JPEG or WebP, up to 32 MB) under the artwork to place
     /// designs on scrap; replaces an earlier one. Large photos are scaled to 1600 px on the long
-    /// side. Then mark its corners with set_bed_photo. A picture only: jobs never include it. One
-    /// undoable edit.
+    /// side. A photo showing all four corner markers (add_bed_markers) places itself and replies
+    /// found_markers: true; otherwise mark its corners with set_bed_photo. A picture only: jobs
+    /// never include it. One undoable edit.
     ImportBedPhoto(FileArgs) = EDIT.guarded(),
+    /// Add four corner markers as artwork at the bed's corners: engrave them on scrap, or export
+    /// and print them at 100 %. A bed photo showing all four places itself on import. One undoable
+    /// edit.
+    AddBedMarkers(NoArgs) = EDIT.guarded(),
     /// Mark the bed photo: the stored photo's pixels of the area's four corners (top-left,
     /// top-right, bottom-right, bottom-left), the bed area they mark (mm; whole bed by default),
     /// opacity and whether it shows. The photo is straightened onto the bed. One undoable edit.
@@ -914,11 +919,12 @@ commands! {
     /// each cell's Z is the Distance plus its offset, and Process refuses a Z outside 0–33 mm. Without a position the grid is centred on the canvas; without a grid it
     /// is a Score test of power 10–100 % in 5 columns by speed 10–300 mm/s in 5 rows.
     CreateMaterialTestGrid(CreateMaterialTestGridArgs) = EDIT.guarded(),
-    /// Generate a finger-joint box (panels laid out flat), a joint fit test (finger-joint pairs at
-    /// several kerfs, labels set to Score), a jigsaw puzzle (border and cut lines) or a tag (rounded
-    /// rectangle with a hole) as compound paths, centred on `center` or the
-    /// canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters
-    /// take their defaults; unusable ones are refused with what to change.
+    /// Generate a finger-joint box (panels laid out flat; lid closed, open, sliding or hinged), a
+    /// hexagon box, a joint fit test (finger-joint pairs at several kerfs, labels set to Score), a
+    /// jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound
+    /// paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns
+    /// the new ids. Omitted parameters take their defaults; unusable ones are refused with what to
+    /// change.
     Generate(GenerateArgs) = EDIT.guarded(),
     /// Create and select one directed open Line from a start point and signed endpoint delta in one
     /// Undo step. A required selection epoch refuses changed selection; attached use also requires
@@ -1104,6 +1110,9 @@ commands! {
     /// Star or unstar a font family in the font drawer; the list is an application preference,
     /// kept in starring order, at most 64 families. No document guards.
     SetFontFavorite(FontFavoriteArgs) = SET.attached(),
+    /// Put a template first among the recently used in the template browser (an application
+    /// preference, newest first, at most 6). No document guards.
+    UseTemplate(UseTemplateArgs) = SET.attached(),
     /// List every keyboard shortcut action with its label, current keys and default keys.
     ListShortcuts(NoArgs) = READ.attached(),
     /// Bind a keyboard shortcut action to key chords such as "ctrl-shift-g" ([] unbinds it), or
@@ -2997,6 +3006,12 @@ pub struct SvgImportProfileArgs {
 pub struct FontFavoriteArgs {
     pub family: String,
     pub favorite: bool,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct UseTemplateArgs {
+    /// Template id, such as "coasters-round".
+    pub id: String,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

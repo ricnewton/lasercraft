@@ -1298,7 +1298,7 @@ fn processes_a_generated_box_to_the_simulator(cx: &mut TestAppContext) {
     action(
         &handle,
         "generate",
-        json!({"kind":"box","width_mm":40,"depth_mm":30,"height_mm":20,"open_top":true}),
+        json!({"kind":"box","width_mm":40,"depth_mm":30,"height_mm":20,"lid":"open"}),
     );
     let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
     settle(cx, &view, "Distance accepted", |studio| {
@@ -4652,7 +4652,7 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
     // Blank is automatic; an open box has five panels.
     click(cx, "generator-field-4");
     cx.simulate_keystrokes("secondary-a backspace");
-    click(cx, "generator-open_top");
+    click(cx, "generator-lid-open");
     click(cx, "generator-create");
     settle(cx, &view, "box added", |studio| {
         studio.generator.is_none() && studio.document.shapes.len() == 5
@@ -4673,7 +4673,7 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext) {
-    use lasercraft::generators::{BoxParams, Generator};
+    use lasercraft::generators::{BoxParams, Generator, Lid};
     let (view, cx) = open(cx, Studio::new());
     let type_into = |cx: &mut VisualTestContext, field: usize, text: &str| {
         click(cx, &format!("generator-field-{field}"));
@@ -4687,12 +4687,12 @@ fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext)
     for (field, text) in [(0, "250"), (1, "150"), (2, "100"), (6, "1"), (7, "1")] {
         type_into(cx, field, text);
     }
-    click(cx, "generator-open_top");
+    click(cx, "generator-lid-open");
     let params = BoxParams {
         width_mm: 250.,
         depth_mm: 150.,
         height_mm: 100.,
-        open_top: true,
+        lid: Lid::Open,
         width_dividers: 1,
         depth_dividers: 1,
         ..BoxParams::default()
@@ -4743,6 +4743,88 @@ fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext)
         let error = studio.generator.as_ref().unwrap().error.clone().unwrap();
         assert!(error.contains("dividers leave compartments"), "{error}");
     });
+}
+
+#[gpui::test]
+fn box_dialog_adds_sliding_hinged_and_hexagon_boxes(cx: &mut TestAppContext) {
+    use lasercraft::generators::{BoxParams, Generator, HexagonParams, Lid};
+    let (view, cx) = open(cx, Studio::new());
+    let names = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |studio, _| {
+            let names = studio.handle.document().object_names;
+            names.into_iter().map(|n| n.name).collect::<Vec<_>>()
+        })
+    };
+    let mut shapes = 0;
+    for (menu, lid, generator, parts, lid_part) in [
+        (
+            "applications-box",
+            "generator-lid-sliding",
+            Generator::Box(BoxParams {
+                lid: Lid::Sliding,
+                ..BoxParams::default()
+            }),
+            6,
+            "Lid",
+        ),
+        (
+            "applications-box",
+            "generator-lid-hinged",
+            Generator::Box(BoxParams {
+                lid: Lid::Hinged,
+                ..BoxParams::default()
+            }),
+            8,
+            "Lid side",
+        ),
+        (
+            "applications-hexagon",
+            "generator-lid-closed",
+            Generator::Hexagon(HexagonParams::default()),
+            8,
+            "Side",
+        ),
+    ] {
+        click(cx, "rail-9");
+        click(cx, menu);
+        click(cx, lid);
+        view.read_with(cx, |studio, _| {
+            assert_eq!(studio.generator.as_ref().unwrap().generator, generator);
+        });
+        click(cx, "generator-create");
+        shapes += parts;
+        settle(cx, &view, "box added", |studio| {
+            studio.generator.is_none() && studio.document.shapes.len() == shapes
+        });
+        let title = generator.title();
+        view.read_with(cx, |studio, _| {
+            assert_eq!(
+                studio.message,
+                format!("{title} added, set to Cut; Undo removes it")
+            );
+            assert!(
+                studio
+                    .handle
+                    .document()
+                    .processing_settings
+                    .iter()
+                    .all(|b| {
+                        b.active_operation == lasercraft::material_context::VectorOperation::Cut
+                    })
+            );
+        });
+        let names = names(cx);
+        assert!(names.iter().any(|n| n == lid_part) && names.iter().any(|n| n == title));
+    }
+    // A hexagon box offers only a lid or an open top.
+    click(cx, "rail-9");
+    click(cx, "applications-hexagon");
+    click(cx, "generator-lid-open");
+    view.read_with(cx, |studio, _| {
+        let generator = &studio.generator.as_ref().unwrap().generator;
+        assert!(matches!(generator, Generator::Hexagon(p) if p.lid == Lid::Open));
+    });
+    assert!(cx.debug_bounds("generator-lid-sliding").is_none());
 }
 
 #[gpui::test]
@@ -7907,6 +7989,43 @@ fn template_browser_searches_adds_and_opens_generators(cx: &mut TestAppContext) 
     });
 }
 
+/// The joint fit test tile opens its generator's options, and the recently
+/// used row comes back after a restart.
+#[gpui::test]
+fn template_browser_fit_test_tile_and_recent_row_survive_a_restart(cx: &mut TestAppContext) {
+    use lasercraft::generators::Generator;
+    let path = std::env::temp_dir().join(format!(
+        "lc-ui-recent-templates-{}-{:016x}.json",
+        std::process::id(),
+        rand::random::<u64>()
+    ));
+    let owner = SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
+    click(cx, "rail-8");
+    settle(cx, &view, "templates open", |studio| studio.templates_open);
+    click(cx, "template-category-tests");
+    click(cx, "template-fit-test");
+    settle(cx, &view, "fit test options open", |studio| {
+        !studio.templates_open
+            && matches!(
+                studio.generator.as_ref().map(|d| &d.generator),
+                Some(Generator::FitTest(_))
+            )
+    });
+    settle(cx, &view, "fit test remembered", |studio| {
+        studio.handle.preferences().recent_templates == ["fit-test"]
+    });
+
+    let owner = SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
+    click(cx, "rail-8");
+    settle(cx, &view, "templates open after restart", |studio| {
+        studio.templates_open
+    });
+    bounds(cx, "template-recent-fit-test");
+    std::fs::remove_file(path).unwrap();
+}
+
 /// Adds a bed photo from the panel by the zoom controls, marks the bed's
 /// corners on the photo (starting over once) and shows the straightened
 /// photo under the artwork; opacity, hide and remove follow.
@@ -8049,6 +8168,87 @@ fn bed_photo_is_marked_on_the_photo_and_shown_under_the_artwork(cx: &mut TestApp
         studio.document.bed_photo.is_none()
     });
     let _ = std::fs::remove_file(file);
+}
+
+/// "Add corner markers" puts the four markers on the canvas at the bed's
+/// corners; a pasted photo showing them is placed with no clicks.
+#[gpui::test]
+fn bed_photo_with_corner_markers_places_itself(cx: &mut TestAppContext) {
+    use lasercraft::{bed_markers, model::Point as BedPoint};
+    let (view, cx) = open(cx, Studio::new());
+    click(cx, "bed-photo-button");
+    click(cx, "bed-photo-markers");
+    settle(cx, &view, "markers added", |studio| {
+        studio.document.shapes.len() == 14
+    });
+    let (w, h) = view.read_with(cx, |studio, _| {
+        (studio.document.width_mm, studio.document.height_mm)
+    });
+    // A slightly tilted photo of the bed with the markers, 2 px per mm.
+    let bed = [(0., 0.), (w, 0.), (w, h), (0., h)].map(|(x, y)| BedPoint { x, y });
+    let seen = [
+        (30., 20.),
+        (2. * w - 10., 40.),
+        (2. * w + 10., 2. * h),
+        (10., 2. * h + 20.),
+    ]
+    .map(|(x, y)| BedPoint { x, y });
+    let to_bed = lasercraft::bed_photo::Homography::between(seen, bed).unwrap();
+    let img = image::RgbaImage::from_fn((2. * w + 40.) as u32, (2. * h + 40.) as u32, |x, y| {
+        let at = to_bed
+            .apply(BedPoint {
+                x: f64::from(x) + 0.5,
+                y: f64::from(y) + 0.5,
+            })
+            .unwrap();
+        image::Rgba([
+            if bed_markers::inked(w, h, at) {
+                30
+            } else {
+                190
+            },
+            180,
+            170,
+            255,
+        ])
+    });
+    let mut png = Vec::new();
+    img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .unwrap();
+    cx.write_to_clipboard(gpui::ClipboardItem::new_image(&gpui::Image {
+        format: gpui::ImageFormat::Png,
+        bytes: png,
+        id: 0,
+    }));
+    click(cx, "bed-photo-paste");
+    settle(cx, &view, "pasted photo placed by its markers", |studio| {
+        studio
+            .document
+            .bed_photo
+            .as_ref()
+            .is_some_and(|photo| photo.corners.is_some())
+            && studio.bed_photo.straightened_ready()
+    });
+    view.read_with(cx, |studio, _| {
+        assert!(studio.bed_photo.marking.is_none());
+        let photo = studio.document.bed_photo.as_ref().unwrap();
+        assert_eq!(photo.area, bed_markers::area(w, h));
+        let to_photo = lasercraft::bed_photo::Homography::between(bed, seen).unwrap();
+        let a = photo.area;
+        let want = [
+            (a.x, a.y),
+            (a.x + a.width, a.y),
+            (a.x + a.width, a.y + a.height),
+            (a.x, a.y + a.height),
+        ];
+        for (got, (x, y)) in photo.corners.unwrap().iter().zip(want) {
+            let want = to_photo.apply(BedPoint { x, y }).unwrap();
+            assert!(
+                (got.x - want.x).hypot(got.y - want.y) < 2.,
+                "{got:?} {want:?}"
+            );
+        }
+    });
 }
 
 /// "From phone…" shows a QR code for a page this computer serves; a photo
@@ -8217,4 +8417,57 @@ fn settings_switch_the_app_to_dark_and_keep_it(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(theme::palette(), &theme::LIGHT);
     std::fs::remove_file(path).unwrap();
+}
+
+/// "From camera" takes a still off the UI thread and adds it like any other
+/// photo; a missing camera says so, and a photo taken for a project that has
+/// since been closed is not added to the next one.
+#[gpui::test]
+fn bed_photo_from_the_camera_is_added_or_explains_why_not(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, Studio::new());
+    let png = || {
+        let mut bytes = Vec::new();
+        image::RgbaImage::from_pixel(80, 60, image::Rgba([90, 120, 150, 255]))
+            .write_to(
+                &mut std::io::Cursor::new(&mut bytes),
+                image::ImageFormat::Png,
+            )
+            .unwrap();
+        bytes
+    };
+    click(cx, "bed-photo-button");
+    #[cfg(all(target_os = "linux", feature = "camera"))]
+    bounds(cx, "bed-photo-camera");
+    view.update(cx, |studio, cx| {
+        studio.take_camera_photo(|| Err("No camera found on this computer".into()), cx);
+        assert!(studio.bed_photo.camera_busy);
+    });
+    settle(cx, &view, "missing camera explained", |studio| {
+        !studio.bed_photo.camera_busy && studio.message == "No camera found on this computer"
+    });
+    assert!(view.read_with(cx, |studio, _| studio.document.bed_photo.is_none()));
+
+    // The project changes while the photo is being taken.
+    view.update(cx, |studio, cx| {
+        studio.take_camera_photo(move || Ok(png()), cx);
+        studio.metadata.document_id = "another project".into();
+    });
+    settle(cx, &view, "stale camera photo dropped", |studio| {
+        !studio.bed_photo.camera_busy && studio.message == "Project changed; camera photo not added"
+    });
+    let reply = view.read_with(cx, |studio, _| {
+        studio.handle.action("new_project", json!({}), false)
+    });
+    assert!(reply.ok, "{reply:?}");
+    settle(cx, &view, "new project shown", |studio| {
+        studio.metadata.document_id != "another project"
+    });
+    assert!(view.read_with(cx, |studio, _| studio.document.bed_photo.is_none()));
+
+    view.update(cx, |studio, cx| {
+        studio.take_camera_photo(move || Ok(png()), cx)
+    });
+    settle(cx, &view, "camera photo added and marking open", |studio| {
+        studio.document.bed_photo.is_some() && studio.bed_photo.marking.is_some()
+    });
 }

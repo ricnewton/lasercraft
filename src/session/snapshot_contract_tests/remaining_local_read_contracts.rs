@@ -38,6 +38,7 @@ fn nondefault_preferences_busy_and_release() {
         svg_import_profile: SvgUnitProfile::Svg96,
         display_units: DisplayUnits::In,
         favorite_fonts: vec![],
+        recent_templates: vec![],
         shortcuts: Default::default(),
         snapping: Default::default(),
         autosave: Default::default(),

@@ -48,7 +48,7 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
 
     let reply = call(
         "generate",
-        json!({"kind":"box","open_top":true,"center":{"x":150,"y":150}}),
+        json!({"kind":"box","lid":"open","center":{"x":150,"y":150}}),
     );
     assert_eq!(reply["ok"], true, "{reply}");
     let ids = reply["result"]["ids"].as_array().unwrap();
@@ -73,7 +73,7 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
     // count of bedfuls the parts need.
     let reply = call(
         "generate",
-        json!({"kind":"box","width_mm":120,"depth_mm":90,"height_mm":50,"open_top":true,
+        json!({"kind":"box","width_mm":120,"depth_mm":90,"height_mm":50,"lid":"open",
             "inner":true,"kerf_mm":0.1,"width_dividers":2,"depth_dividers":1}),
     );
     assert_eq!(reply["ok"], true, "{reply}");
@@ -110,7 +110,7 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
     );
     let big = call(
         "generate",
-        json!({"kind":"box","width_mm":250,"depth_mm":150,"height_mm":100,"open_top":true,"sheet":2}),
+        json!({"kind":"box","width_mm":250,"depth_mm":150,"height_mm":100,"lid":"open","sheet":2}),
     );
     assert_eq!(big["ok"], true, "{big}");
     assert_eq!(
@@ -122,7 +122,7 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
     call("undo", json!({}));
     let reply = call(
         "generate",
-        json!({"kind":"box","open_top":true,"width_dividers":1}),
+        json!({"kind":"box","lid":"open","width_dividers":1}),
     );
     assert_eq!(reply["ok"], true, "{reply}");
     let document = handle.document();

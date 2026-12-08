@@ -43,6 +43,8 @@ pub(super) struct BedPhotoView {
     pub last_corners: Option<LastCorners>,
     /// The phone upload page while it waits for a photo.
     pub phone: Option<PhoneCode>,
+    /// A photo is being taken with this computer's camera.
+    pub camera_busy: bool,
 }
 
 /// A waiting phone upload page and its QR code's modules.
@@ -308,6 +310,30 @@ impl Studio {
                     cx.notify();
                 })),
             )
+            .when(
+                cfg!(all(target_os = "linux", feature = "camera")),
+                |sources| {
+                    sources.child(
+                        button(
+                            "bed-photo-camera",
+                            if self.bed_photo.camera_busy {
+                                "Taking photo…"
+                            } else {
+                                "From camera"
+                            }
+                            .into(),
+                            self.bed_photo.camera_busy,
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            #[cfg(all(target_os = "linux", feature = "camera"))]
+                            this.take_camera_photo(crate::camera_photo::capture, cx);
+                            #[cfg(not(all(target_os = "linux", feature = "camera")))]
+                            let _ = this;
+                            cx.notify();
+                        })),
+                    )
+                },
+            )
             .child(
                 button("bed-photo-paste", "Paste".into(), false).on_click(cx.listener(
                     |this, _, _, cx| {
@@ -315,6 +341,25 @@ impl Studio {
                         cx.notify();
                     },
                 )),
+            )
+            .child(
+                button("bed-photo-markers", "Add corner markers".into(), false)
+                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
+                        this.hover_hint = (*on).then_some(
+                            "Engrave these on scrap laid at the bed's corners: a photo showing \
+                             all four places itself",
+                        );
+                        cx.notify();
+                    }))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.bed_photo_command(
+                            "add_bed_markers",
+                            json!({}),
+                            "Corner markers added at the bed's corners, set to engrave. Lay \
+                             scrap there and engrave them",
+                        );
+                        cx.notify();
+                    })),
             );
         let phone = self.phone_code(cx);
         let mut panel = div()
@@ -556,6 +601,43 @@ impl Studio {
     }
 
     /// Add a received photo through the same import as a chosen file.
+    /// Take a photo with `capture` off the UI thread and add it as the bed
+    /// photo; one at a time.
+    #[cfg_attr(
+        not(any(all(target_os = "linux", feature = "camera"), test)),
+        allow(dead_code)
+    )]
+    pub(super) fn take_camera_photo(
+        &mut self,
+        capture: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        if self.bed_photo.camera_busy {
+            return;
+        }
+        self.bed_photo.camera_busy = true;
+        self.message = Notice::progress("Taking a photo with the camera…");
+        let document = self.metadata.document_id.clone();
+        let task = cx.background_executor().spawn(async move { capture() });
+        cx.spawn(async move |view, cx| {
+            let photo = task.await;
+            let _ = view.update(cx, |studio, cx| {
+                studio.bed_photo.camera_busy = false;
+                // A photo taken for another project is not wanted here.
+                if studio.metadata.document_id != document {
+                    studio.message = Notice::warning("Project changed; camera photo not added");
+                } else {
+                    match photo {
+                        Ok(bytes) => studio.import_bed_photo_bytes(&bytes, cx),
+                        Err(reason) => studio.message = Notice::warning(reason),
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn import_bed_photo_bytes(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
         let extension = match image::guess_format(bytes) {
             Ok(image::ImageFormat::Png) => "png",
@@ -582,14 +664,20 @@ impl Studio {
         self.accept_file_choice(FileAction::ImportBedPhoto, guard, Some(path), cx);
     }
 
-    /// After a new photo is added: place it at the last marked corners when
-    /// it comes from the same spot, otherwise start marking. Returns the notice.
-    pub(super) fn place_new_bed_photo(&mut self) -> Notice {
+    /// After a new photo is added (`reply` is the import's): it is placed by
+    /// its corner markers when they show, else at the last marked corners
+    /// when it comes from the same spot, else marking starts. Returns the notice.
+    pub(super) fn place_new_bed_photo(&mut self, reply: Option<&serde_json::Value>) -> Notice {
         const REUSED: &str =
             "Bed photo added at your last corners. If it looks off, use Mark corners";
         let Some(photo) = self.document.bed_photo.as_ref() else {
             return Notice::info("Bed photo added");
         };
+        if reply.is_some_and(|r| r["found_markers"] == true) {
+            return Notice::done(
+                "Bed photo placed by its corner markers. If it looks off, use Mark corners",
+            );
+        }
         if photo.corners.is_some() {
             return Notice::done(REUSED);
         }
@@ -606,7 +694,9 @@ impl Studio {
             }
             _ => {
                 self.bed_photo.marking = Some(Vec::new());
-                Notice::info("Bed photo added; click the bed's four corners on it")
+                Notice::info(
+                    "No corner markers found in the photo; click the bed's four corners on it",
+                )
             }
         }
     }
