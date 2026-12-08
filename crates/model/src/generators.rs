@@ -1,5 +1,5 @@
 //! Generators (Studio's Applications): a finger-joint box with optional
-//! dividers, a joint fit test, a jigsaw puzzle and a tag, as named compound
+//! dividers and a closed, sliding or hinged lid, a hexagon box, a joint fit test, a jigsaw puzzle and a tag, as named compound
 //! outlines in millimetres with their top-left at (0, 0), each set to Cut or,
 //! for labels, Score. A box's parts are packed onto as many bed-sized sheets
 //! as they need. Pure; the controller places them on the canvas.
@@ -26,11 +26,14 @@ const FIT_PIECE_MM: f64 = 30.;
 const LABEL_EM_MM: f64 = 6.;
 /// Smaller differences (mm) count as equal when packing.
 const EPS: f64 = 1e-6;
+/// The hinge pin's diameter: a 3 mm dowel or filament.
+const PIN_MM: f64 = 3.;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Generator {
     Box(BoxParams),
+    Hexagon(HexagonParams),
     FitTest(FitTestParams),
     Puzzle(PuzzleParams),
     Tag(TagParams),
@@ -43,8 +46,8 @@ pub struct BoxParams {
     pub width_mm: f64,
     pub depth_mm: f64,
     pub height_mm: f64,
-    /// The sizes are inside measurements (outer = inner + 2 × thickness, or
-    /// height + 1 × thickness for an open box).
+    /// The sizes are inside measurements (outer = inner + 2 × thickness; the
+    /// height adds 1 × thickness for an open box and 3 × for a sliding lid).
     pub inner: bool,
     pub thickness_mm: f64,
     /// Nominal finger width; null picks 2.5 × thickness (less on short
@@ -53,8 +56,7 @@ pub struct BoxParams {
     /// Kerf compensation: outlines grow by half of it on every side and
     /// holes shrink by half, so parts come out at their drawn size.
     pub kerf_mm: f64,
-    /// Leave out the lid.
-    pub open_top: bool,
+    pub lid: Lid,
     /// Dividers running front to back, splitting the width into equal
     /// compartments. They slot into the front and back walls and the bottom.
     #[schemars(range(max = 20))]
@@ -78,9 +80,62 @@ impl Default for BoxParams {
             thickness_mm: 3.,
             finger_mm: None,
             kerf_mm: 0.,
-            open_top: false,
+            lid: Lid::Closed,
             width_dividers: 0,
             depth_dividers: 0,
+            sheet: 1,
+        }
+    }
+}
+
+/// How a box closes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Lid {
+    /// A lid finger-jointed to the walls all round.
+    #[default]
+    Closed,
+    /// No lid.
+    Open,
+    /// A flat lid that slides in from the front through slots near the top
+    /// of the side walls, over a front wall lowered to the slots.
+    Sliding,
+    /// A lid with a side strip down each side that pivots on a 3 mm pin
+    /// (a dowel or filament) through a round ear at the back of each side
+    /// wall. The lid is two thicknesses wider than the box.
+    Hinged,
+}
+
+/// A hexagonal box: a regular hexagon bottom (and lid) with a finger joint
+/// to each of six walls, whose upright edges butt at their inside corners
+/// and are glued.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct HexagonParams {
+    /// The outside length of each of the six sides.
+    pub side_mm: f64,
+    /// Outside height, bottom and lid included.
+    pub height_mm: f64,
+    pub thickness_mm: f64,
+    /// Nominal finger width; null picks 2.5 × thickness (less on short walls).
+    pub finger_mm: Option<f64>,
+    /// Kerf compensation, as for the box.
+    pub kerf_mm: f64,
+    /// `closed` or `open`.
+    pub lid: Lid,
+    /// When the parts need more than one bed, which bedful to add, from 1.
+    #[schemars(range(min = 1))]
+    pub sheet: u8,
+}
+impl Default for HexagonParams {
+    fn default() -> Self {
+        Self {
+            side_mm: 40.,
+            height_mm: 40.,
+            thickness_mm: 3.,
+            finger_mm: None,
+            kerf_mm: 0.,
+            lid: Lid::Closed,
             sheet: 1,
         }
     }
@@ -191,6 +246,7 @@ impl Generator {
     pub fn title(&self) -> &'static str {
         match self {
             Self::Box(_) => "Box",
+            Self::Hexagon(_) => "Hexagon box",
             Self::FitTest(_) => "Joint fit test",
             Self::Puzzle(_) => "Puzzle",
             Self::Tag(_) => "Tag",
@@ -202,7 +258,8 @@ impl Generator {
     /// parameters ask for. Or a plain refusal of the parameters.
     pub fn parts(&self, bed: (f64, f64)) -> Result<(Vec<Part>, usize), DocumentError> {
         match self {
-            Self::Box(p) => box_sheet(p, bed),
+            Self::Box(p) => sheet(box_parts(p)?, p.sheet, p.kerf_mm, bed),
+            Self::Hexagon(p) => sheet(hexagon_parts(p)?, p.sheet, p.kerf_mm, bed),
             Self::FitTest(p) => Ok((fit_test(p)?, 1)),
             Self::Puzzle(p) => {
                 let names = ["Puzzle border", "Puzzle cuts"];
@@ -214,10 +271,14 @@ impl Generator {
     }
 }
 
-/// Pack the box's parts onto as few beds as they go, `PANEL_GAP_MM` and the
-/// kerf apart, and return the asked-for sheet in part order.
-fn box_sheet(p: &BoxParams, bed: (f64, f64)) -> Result<(Vec<Part>, usize), DocumentError> {
-    let parts = box_parts(p)?;
+/// Pack a box's parts onto as few beds as they go, `PANEL_GAP_MM` and the
+/// kerf apart, and return sheet `sheet` (from 1) in part order.
+fn sheet(
+    parts: Vec<NamedContours>,
+    sheet: u8,
+    kerf: f64,
+    bed: (f64, f64),
+) -> Result<(Vec<Part>, usize), DocumentError> {
     let sizes: Vec<_> = parts
         .iter()
         .map(|(_, contours)| {
@@ -239,19 +300,15 @@ fn box_sheet(p: &BoxParams, bed: (f64, f64)) -> Result<(Vec<Part>, usize), Docum
         )
         .into());
     }
-    let placed = pack(&sizes, bed, PANEL_GAP_MM + p.kerf_mm);
-    let count = placed
-        .iter()
-        .map(|&(sheet, ..)| sheet + 1)
-        .max()
-        .unwrap_or(1);
-    if !(1..=count).contains(&usize::from(p.sheet)) {
+    let placed = pack(&sizes, bed, PANEL_GAP_MM + kerf);
+    let count = placed.iter().map(|&(on, ..)| on + 1).max().unwrap_or(1);
+    if !(1..=count).contains(&usize::from(sheet)) {
         return Err(format!("The parts fit on {count} sheet(s); pick sheet 1 to {count}").into());
     }
     let parts = parts
         .into_iter()
         .zip(placed)
-        .filter(|(_, (sheet, ..))| sheet + 1 == usize::from(p.sheet))
+        .filter(|(_, (on, ..))| on + 1 == usize::from(sheet))
         .map(|((name, contours), (_, x, y, turned))| {
             Part::cut(name, place(&contours, (x, y), turned))
         })
@@ -380,7 +437,7 @@ fn take(free: &mut Vec<Rect>, used: Rect) {
 /// come first as one scored shape.
 fn fit_test(p: &FitTestParams) -> Result<Vec<Part>, DocumentError> {
     let t = p.thickness_mm;
-    check_material(t, p.finger_mm)?;
+    check_material(t, p.finger_mm, 0.)?;
     if !(2..=MAX_FIT_PAIRS).contains(&p.pairs) {
         return Err(format!("Use 2 to {MAX_FIT_PAIRS} pairs").into());
     }
@@ -520,9 +577,8 @@ fn finger_count(name: &str, length: f64, finger: f64) -> Result<usize, DocumentE
 
 /// Auto finger width: 2.5 × thickness, narrower (down to the thickness) so
 /// `length` still takes 3 fingers.
-fn finger_width(p: &BoxParams, length: f64) -> f64 {
-    let t = p.thickness_mm;
-    p.finger_mm.unwrap_or((2.5 * t).min(length / 3.).max(t))
+fn finger_width(t: f64, finger: Option<f64>, length: f64) -> f64 {
+    finger.unwrap_or((2.5 * t).min(length / 3.).max(t))
 }
 
 /// Centres of `count` dividers `t` thick that split the inside of an outer
@@ -546,7 +602,10 @@ fn divider_centres(name: &str, outer: f64, t: f64, count: u8) -> Result<Vec<f64>
 type NamedContours = (&'static str, Vec<Vec<Point>>);
 
 /// A usable material thickness and finger width, or what to change.
-fn check_material(t: f64, finger: Option<f64>) -> Result<(), DocumentError> {
+fn check_material(t: f64, finger: Option<f64>, kerf: f64) -> Result<(), DocumentError> {
+    if !(kerf.is_finite() && (0. ..=1.).contains(&kerf)) {
+        return Err("Kerf must be between 0 and 1 mm".into());
+    }
     if !(t.is_finite() && (0.5..=20.).contains(&t)) {
         return Err("Material thickness must be between 0.5 and 20 mm".into());
     }
@@ -563,26 +622,32 @@ fn hole(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<Point> {
 }
 
 /// Parts in local coordinates, kerf applied, each as its outline (clockwise
-/// on screen) then its holes: front, back, left, right, bottom, the top
-/// unless the box is open, then the dividers. Front and back hold tabs on
-/// every edge and own the box corners; left and right hold tabs against
-/// bottom and top; bottom and top hold slots only. Dividers stand on the
-/// bottom, reach the top of an open box (the lid otherwise), push tabs
-/// through holes in the walls and the bottom (one foot in every compartment
-/// they span) and cross each other with half-height slots.
+/// on screen) then its holes: front, back, left, right, bottom, the lid
+/// parts, then the dividers. Front and back hold tabs on every edge and own
+/// the box corners (with a sliding or hinged lid, left and right own them
+/// instead); left and right hold tabs against bottom and top; bottom and
+/// top hold slots only. Dividers stand on the bottom, reach up to the lid
+/// (the top of an open box), push tabs through holes in the walls and the
+/// bottom (one foot in every compartment they span) and cross each other
+/// with half-height slots.
 fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
     let t = p.thickness_mm;
-    check_material(t, p.finger_mm)?;
-    if !(p.kerf_mm.is_finite() && (0. ..=1.).contains(&p.kerf_mm)) {
-        return Err("Kerf must be between 0 and 1 mm".into());
-    }
-    let lids = if p.open_top { 1. } else { 2. };
+    check_material(t, p.finger_mm, p.kerf_mm)?;
+    // The wall's y at the dividers' top: below the closed lid, or the
+    // sliding lid and the strip above it.
+    let top = match p.lid {
+        Lid::Open | Lid::Hinged => 0.,
+        Lid::Closed => t,
+        Lid::Sliding => 2. * t,
+    };
+    // A hinged lid lies on top of the walls.
+    let above = if p.lid == Lid::Hinged { t } else { 0. };
     let mut sizes = [0.; 3];
     let mut fingers = [0; 3];
     for (i, (name, size, grow)) in [
         ("Width", p.width_mm, 2. * t),
         ("Depth", p.depth_mm, 2. * t),
-        ("Height", p.height_mm, lids * t),
+        ("Height", p.height_mm, t + top + above),
     ]
     .into_iter()
     .enumerate()
@@ -591,21 +656,26 @@ fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
         if !size_ok(outer, 10.) {
             return Err(format!("{name} must be between 10 and {MAX_SIZE_MM} mm outside").into());
         }
+        let outer = if i == 2 { outer - above } else { outer };
         let length = outer - 2. * t;
-        (sizes[i], fingers[i]) = (outer, finger_count(name, length, finger_width(p, length))?);
+        let finger = finger_width(t, p.finger_mm, length);
+        (sizes[i], fingers[i]) = (outer, finger_count(name, length, finger)?);
     }
     let [w, d, h] = sizes;
     let [nx, ny, nz] = fingers;
     let across = divider_centres("front-to-back", w, t, p.width_dividers)?;
     let along = divider_centres("side-to-side", d, t, p.depth_dividers)?;
-    // Dividers: their height, the wall's y at their top, and the tab rows
-    // (y ranges from their top) their ends push through the walls.
-    let divider = h - lids * t;
-    let top = if p.open_top { 0. } else { t };
+    // Dividers: their height and the tab rows (y ranges from their top)
+    // their ends push through the walls.
+    let divider = h - t - top;
     let tabs: Vec<(f64, f64)> = if across.is_empty() && along.is_empty() {
         Vec::new()
     } else {
-        let count = finger_count("Divider height", divider, finger_width(p, divider))?;
+        let count = finger_count(
+            "Divider height",
+            divider,
+            finger_width(t, p.finger_mm, divider),
+        )?;
         let step = divider / count as f64;
         (1..count)
             .step_by(2)
@@ -622,14 +692,13 @@ fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
             .chunks(2)
             .map(|stretch| {
                 let (a, b) = (stretch[0], stretch[1]);
-                let half = finger_width(p, b - a).min((b - a) / 3.) / 2.;
+                let half = finger_width(t, p.finger_mm, b - a).min((b - a) / 3.) / 2.;
                 ((a + b) / 2. - half, (a + b) / 2. + half)
             })
             .collect();
         feet
     };
     let (across_feet, along_feet) = (feet(d, &along), feet(w, &across));
-    let lid = |edge| if p.open_top { Edge::Free } else { edge };
     let wall = |a, edges, centres: &[f64]| {
         let mut contours = vec![panel(a, h, t, edges)];
         for &x in centres {
@@ -639,27 +708,29 @@ fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
         }
         contours
     };
-    let front = wall(
+    let (front_edge, side_edge) = match p.lid {
+        Lid::Sliding | Lid::Hinged => (Edge::Slots(nz), Edge::Tabs(nz)),
+        Lid::Closed | Lid::Open => (Edge::Tabs(nz), Edge::Slots(nz)),
+    };
+    let lid = |edge| {
+        if p.lid == Lid::Closed {
+            edge
+        } else {
+            Edge::Free
+        }
+    };
+    let back = wall(
         w,
-        [
-            lid(Edge::Tabs(nx)),
-            Edge::Tabs(nz),
-            Edge::Tabs(nx),
-            Edge::Tabs(nz),
-        ],
+        [lid(Edge::Tabs(nx)), front_edge, Edge::Tabs(nx), front_edge],
         &across,
     );
-    let side = wall(
+    let mut front = back.clone();
+    let mut side = wall(
         d,
-        [
-            lid(Edge::Tabs(ny)),
-            Edge::Slots(nz),
-            Edge::Tabs(ny),
-            Edge::Slots(nz),
-        ],
+        [lid(Edge::Tabs(ny)), side_edge, Edge::Tabs(ny), side_edge],
         &along,
     );
-    let lid_panel = vec![panel(
+    let lid_panel = panel(
         w,
         d,
         t,
@@ -669,9 +740,53 @@ fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
             Edge::Slots(nx),
             Edge::Slots(ny),
         ],
-    )];
+    );
+    let lids = match p.lid {
+        Lid::Closed => vec![("Lid", vec![lid_panel.clone()])],
+        Lid::Open => Vec::new(),
+        Lid::Sliding => {
+            // The front stops under the lid, which slides through a slot
+            // in each side under a strip held by the back corner (the
+            // sides own the corners, and fingers are at least `t` wide).
+            for q in &mut front[0] {
+                q.y = q.y.max(2. * t);
+            }
+            front[0] = simplify(std::mem::take(&mut front[0]));
+            let slot = [(0., 2.), (d - t, 2.), (d - t, 1.), (0., 1.)];
+            side[0].splice(0..0, slot.map(|(x, y)| point(x, y * t)));
+            let lid = [(0., 0.), (w, 0.), (w, d - t), (0., d - t)];
+            vec![("Lid", vec![lid.map(|(x, y)| point(x, y)).to_vec()])]
+        }
+        Lid::Hinged => {
+            // The ear fills the side's top corner and first finger at the
+            // back, which the side owns.
+            let r = (t + (h - 2. * t) / nz as f64) / 2.;
+            if r - PIN_MM / 2. < 1. {
+                return Err(
+                    "The fingers up the walls are too narrow for the hinge's 3 mm pin; use wider fingers"
+                        .into(),
+                );
+            }
+            let pin = knuckle(&mut side[0], d, 0., r);
+            side.push(pin);
+            let mut strip = panel(
+                d,
+                t + 2. * r,
+                t,
+                [Edge::Tabs(ny), Edge::Free, Edge::Free, Edge::Free],
+            );
+            let pin = knuckle(&mut strip, d, t, r);
+            let strip = vec![strip, pin];
+            let edges = [Edge::Free, Edge::Slots(ny), Edge::Free, Edge::Slots(ny)];
+            vec![
+                ("Lid", vec![panel(w + 2. * t, d, t, edges)]),
+                ("Lid side", strip.clone()),
+                ("Lid side", strip),
+            ]
+        }
+    };
     // The bottom: y runs from the front, x from the left side.
-    let mut bottom = lid_panel.clone();
+    let mut bottom = vec![lid_panel];
     for &x in &across {
         let holes = across_feet
             .iter()
@@ -685,15 +800,13 @@ fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
         bottom.extend(holes);
     }
     let mut parts = vec![
-        ("Front", front.clone()),
-        ("Back", front),
+        ("Front", front),
+        ("Back", back),
         ("Left side", side.clone()),
         ("Right side", side),
         ("Bottom", bottom),
     ];
-    if !p.open_top {
-        parts.push(("Lid", lid_panel));
-    }
+    parts.extend(lids);
     let divider_part = |length, crossings: &[f64], feet: &[(f64, f64)], from_top| {
         vec![divider_panel(
             (length, divider, t),
@@ -715,15 +828,67 @@ fn box_parts(p: &BoxParams) -> Result<Vec<NamedContours>, DocumentError> {
             divider_part(w, &across, &along_feet, false),
         ));
     }
-    let k = p.kerf_mm / 2.;
-    Ok(parts
-        .into_iter()
-        .map(|(name, contours)| {
-            // Outlines grow and holes (drawn the other way round) shrink.
-            let contours = contours.iter().map(|c| grown(c, k)).collect();
-            (name, contours)
+    Ok(kerfed(parts, p.kerf_mm))
+}
+
+/// A hexagon box's parts in local coordinates, kerf applied: six sides, the
+/// bottom and, unless open, the lid. Each side is as long as the inside
+/// hexagon's side, so neighbours butt at their inside corners, and holds
+/// slots along its bottom (and top); bottom and lid hold the tabs.
+fn hexagon_parts(p: &HexagonParams) -> Result<Vec<NamedContours>, DocumentError> {
+    let (s, h, t) = (p.side_mm, p.height_mm, p.thickness_mm);
+    check_material(t, p.finger_mm, p.kerf_mm)?;
+    let closed = match p.lid {
+        Lid::Closed => true,
+        Lid::Open => false,
+        Lid::Sliding | Lid::Hinged => {
+            return Err("A hexagon box has a plain lid or an open top".into());
+        }
+    };
+    if !size_ok(s, 10.) || !size_ok(h, 10.) {
+        return Err(format!("Side and height must be between 10 and {MAX_SIZE_MM} mm").into());
+    }
+    if h < 3. * t {
+        return Err("The height must be at least 3 × the material thickness".into());
+    }
+    let length = s - 2. * t / 3f64.sqrt();
+    let n = finger_count(
+        "Side",
+        length - 2. * t,
+        finger_width(t, p.finger_mm, length - 2. * t),
+    )?;
+    let top = if closed { Edge::Slots(n) } else { Edge::Free };
+    let side = panel(length, h, t, [top, Edge::Free, Edge::Slots(n), Edge::Free]);
+    // Clockwise on screen from the right-hand corner.
+    let corners: Vec<Point> = (0..6)
+        .map(|k| {
+            let angle = PI / 3. * f64::from(k);
+            point(s + s * angle.cos(), s * 3f64.sqrt() / 2. + s * angle.sin())
         })
-        .collect())
+        .collect();
+    let mut hexagon = Vec::new();
+    for k in 0..6 {
+        let at = along(corners[k], corners[(k + 1) % 6], s);
+        let offset = (s - length) / 2.;
+        hexagon.push(corners[k]);
+        hexagon.extend(fingers(length, t, Edge::Tabs(n)).map(|(x, depth)| at(offset + x, depth)));
+    }
+    let hexagon = simplify(hexagon);
+    let mut parts = vec![("Side", vec![side]); 6];
+    parts.push(("Bottom", vec![hexagon.clone()]));
+    if closed {
+        parts.push(("Lid", vec![hexagon]));
+    }
+    Ok(kerfed(parts, p.kerf_mm))
+}
+
+/// Outlines grown and holes (drawn the other way round) shrunk by half the
+/// kerf.
+fn kerfed(parts: Vec<NamedContours>, kerf: f64) -> Vec<NamedContours> {
+    let grow = |(name, contours): NamedContours| {
+        (name, contours.iter().map(|c| grown(c, kerf / 2.)).collect())
+    };
+    parts.into_iter().map(grow).collect()
 }
 
 /// A divider `length` long (end tabs included) and `height` tall, clockwise
@@ -786,7 +951,6 @@ fn divider_panel(
 /// from the top-left, with collinear points removed.
 fn panel(a: f64, b: f64, t: f64, edges: [Edge; 4]) -> Vec<Point> {
     let corners = [point(0., 0.), point(a, 0.), point(a, b), point(0., b)];
-    let dirs = [point(1., 0.), point(0., 1.), point(-1., 0.), point(0., -1.)];
     let filled = |k: usize| {
         ![edges[(k + 3) % 4], edges[k]]
             .iter()
@@ -794,33 +958,62 @@ fn panel(a: f64, b: f64, t: f64, edges: [Edge; 4]) -> Vec<Point> {
     };
     let mut out: Vec<Point> = Vec::new();
     for k in 0..4 {
-        let (from, dir, inward) = (corners[k], dirs[k], dirs[(k + 1) % 4]);
-        let at = |s: f64, depth: f64| {
-            point(
-                from.x + s * dir.x + depth * inward.x,
-                from.y + s * dir.y + depth * inward.y,
-            )
-        };
         let length = if k % 2 == 0 { a } else { b };
+        let at = along(corners[k], corners[(k + 1) % 4], length);
         // A corner the panel doesn't own is notched t × t.
         let corner = |k| if filled(k) { 0. } else { t };
         out.push(at(corner(k), corner(k)));
         out.push(at(t, corner(k)));
-        let (count, owns_even) = match edges[k] {
-            Edge::Free => (1, true),
-            Edge::Tabs(n) => (n, true),
-            Edge::Slots(n) => (n, false),
-        };
-        let step = (length - 2. * t) / count as f64;
-        for i in 0..count {
-            let depth = if (i % 2 == 0) == owns_even { 0. } else { t };
-            let s = t + step * i as f64;
-            out.push(at(s, depth));
-            out.push(at(s + step, depth));
-        }
+        out.extend(fingers(length, t, edges[k]).map(|(s, depth)| at(s, depth)));
         out.push(at(length - t, corner((k + 1) % 4)));
     }
     simplify(out)
+}
+
+/// The point `s` along the edge `length` long from `from` to `to` of a
+/// clockwise outline, `depth` in from it.
+fn along(from: Point, to: Point, length: f64) -> impl Fn(f64, f64) -> Point {
+    let dir = point((to.x - from.x) / length, (to.y - from.y) / length);
+    move |s, depth| {
+        point(
+            from.x + s * dir.x - depth * dir.y,
+            from.y + s * dir.y + depth * dir.x,
+        )
+    }
+}
+
+/// An edge's fingers between its corners `t` from each end, as (distance
+/// along, depth in) points.
+fn fingers(length: f64, t: f64, edge: Edge) -> impl Iterator<Item = (f64, f64)> {
+    let (count, owns_even) = match edge {
+        Edge::Free => (1, true),
+        Edge::Tabs(n) => (n, true),
+        Edge::Slots(n) => (n, false),
+    };
+    let step = (length - 2. * t) / count as f64;
+    (0..count).flat_map(move |i| {
+        let depth = if (i % 2 == 0) == owns_even { 0. } else { t };
+        let s = t + step * i as f64;
+        [(s, depth), (s + step, depth)]
+    })
+}
+
+/// Bulge `outline`'s right edge `x`, below its corner (x, 0), out into a
+/// half disc of radius `r` from y `y0` down; returns the pin hole at the
+/// disc's centre.
+fn knuckle(outline: &mut Vec<Point>, x: f64, y0: f64, r: f64) -> Vec<Point> {
+    let corner = outline
+        .iter()
+        .position(|q| (q.x - x).abs() < 1e-9 && q.y.abs() < 1e-9)
+        .expect("the outline has a top-right corner");
+    let on =
+        |radius: f64, angle: f64| point(x + radius * angle.cos(), y0 + r + radius * angle.sin());
+    let arc = (0..=16).map(|i| on(r, PI * (f64::from(i) / 16. - 0.5)));
+    outline.splice(corner + 1..corner + 1, arc);
+    *outline = simplify(std::mem::take(outline));
+    (0..24)
+        .map(|i| on(PIN_MM / 2., -PI * f64::from(i) / 12.))
+        .collect()
 }
 
 /// Drop repeated and collinear points of a closed polygon.
@@ -847,8 +1040,8 @@ fn simplify(points: Vec<Point>) -> Vec<Point> {
         .collect()
 }
 
-/// Offset a clockwise, axis-aligned polygon outward by `by`: every corner is
-/// a right angle, so each vertex moves along both outward edge normals.
+/// Offset a clockwise polygon outward by `by`: each vertex moves to where
+/// its two edges, each moved `by` along its outward normal, meet.
 fn grown(points: &[Point], by: f64) -> Vec<Point> {
     let n = points.len();
     let outward = |a: Point, b: Point| {
@@ -859,6 +1052,7 @@ fn grown(points: &[Point], by: f64) -> Vec<Point> {
         .map(|i| {
             let (prev, here, next) = (points[(i + n - 1) % n], points[i], points[(i + 1) % n]);
             let (a, b) = (outward(prev, here), outward(here, next));
+            let by = by / (1. + a.x * b.x + a.y * b.y);
             point(here.x + by * (a.x + b.x), here.y + by * (a.y + b.y))
         })
         .collect()
@@ -1109,7 +1303,7 @@ mod tests {
             width_mm: w,
             depth_mm: d,
             height_mm: h,
-            open_top: true,
+            lid: Lid::Open,
             width_dividers: 2,
             depth_dividers: 1,
             ..BoxParams::default()
@@ -1272,7 +1466,7 @@ mod tests {
             width_mm: 250.,
             depth_mm: 150.,
             height_mm: 100.,
-            open_top: true,
+            lid: Lid::Open,
             ..BoxParams::default()
         };
         assert_eq!(sheets(&shoe).len(), 2);
@@ -1297,7 +1491,7 @@ mod tests {
         // Closed, each 250 × 150 mm panel leaves room for one other part:
         // three beds is the least.
         let closed = BoxParams {
-            open_top: false,
+            lid: Lid::Closed,
             ..shoe.clone()
         };
         assert_eq!(sheets(&closed).len(), 3);
@@ -1307,12 +1501,17 @@ mod tests {
             .flat_map(|w| [30., 100., 180.].map(|d| (w, d)))
             .flat_map(|(w, d)| [20., 60., 140.].map(|h| (w, d, h)))
         {
-            for (open_top, dividers) in [(false, 0), (true, 1)] {
+            for (lid, dividers) in [
+                (Lid::Closed, 0),
+                (Lid::Open, 1),
+                (Lid::Sliding, 0),
+                (Lid::Hinged, 1),
+            ] {
                 let p = BoxParams {
                     width_mm: w,
                     depth_mm: d,
                     height_mm: h,
-                    open_top,
+                    lid,
                     width_dividers: dividers,
                     depth_dividers: dividers,
                     kerf_mm: 0.1,
@@ -1413,11 +1612,194 @@ mod tests {
         assert!(error(thin).contains("at least the material thickness"));
     }
 
+    fn names(parts: &[NamedContours]) -> Vec<&str> {
+        parts.iter().map(|(name, _)| *name).collect()
+    }
+
+    #[test]
+    fn sliding_lid_runs_in_slots_over_a_lowered_front() {
+        let p = BoxParams {
+            lid: Lid::Sliding,
+            ..BoxParams::default()
+        };
+        let parts = box_parts(&p).unwrap();
+        assert_eq!(
+            names(&parts),
+            ["Front", "Back", "Left side", "Right side", "Bottom", "Lid"]
+        );
+        let (w, d, h, t) = (80., 60., 40., 3.);
+        let [front, back, left, _, bottom, lid] =
+            parts.iter().map(|(_, c)| c.as_slice()).collect::<Vec<_>>()[..]
+        else {
+            unreachable!()
+        };
+        // The front stops two thicknesses down, under the lid; the back is
+        // full height; the lid reaches from the front to the back's inside.
+        let (_, top, _, b) = extent(&front[0]);
+        assert!((top - 2. * t).abs() < 1e-9 && (b - h).abs() < 1e-9);
+        assert_eq!(extent(&back[0]).1, 0.);
+        assert_eq!(extent(&lid[0]), (0., 0., w, d - t));
+        // The sides own the corners: their front edge mates the lowered
+        // front, their back edge the back, their bottom edge the bottom.
+        let tabs = mate(
+            (left, |s| (t / 2., 2. * t + s)),
+            (front, |s| (t / 2., 2. * t + s)),
+            h - 2. * t,
+        );
+        assert_eq!(
+            tabs, 2,
+            "3 fingers up 34 mm: the side's first and last, with the corners"
+        );
+        mate((left, |s| (d - t / 2., s)), (back, |s| (t / 2., s)), h);
+        mate((left, |s| (s, h - t / 2.)), (bottom, |s| (t / 2., s)), d);
+        mate(
+            (front, |s| (t + s, h - t / 2.)),
+            (bottom, |s| (t + s, t / 2.)),
+            w - 2. * t,
+        );
+        // A slot the lid's thickness, open at the front, ends at the back's
+        // inside; the strip above it holds on at the back corner.
+        for x in [0.1, d / 2., d - t - 0.1] {
+            assert!(!material(left, x, 1.5 * t), "slot at {x}");
+            assert!(material(left, x, 0.5 * t) && material(left, x, 2.5 * t));
+        }
+        assert!(material(left, d - t / 2., 1.5 * t));
+        // Inside sizes add the bottom, the lid and the strip above it.
+        let inner = BoxParams { inner: true, ..p };
+        assert_eq!(extent(&box_parts(&inner).unwrap()[1].1[0]).3, 40. + 3. * t);
+    }
+
+    #[test]
+    fn hinged_lid_turns_on_pins_through_ears_on_the_sides() {
+        let p = BoxParams {
+            lid: Lid::Hinged,
+            width_dividers: 1,
+            ..BoxParams::default()
+        };
+        let parts = box_parts(&p).unwrap();
+        assert_eq!(
+            names(&parts),
+            [
+                "Front",
+                "Back",
+                "Left side",
+                "Right side",
+                "Bottom",
+                "Lid",
+                "Lid side",
+                "Lid side",
+                "Front-to-back divider"
+            ]
+        );
+        let (w, d, h, t) = (80., 60., 40. - 3., 3.);
+        let [front, _, left, _, _, lid, strip, _, divider] =
+            parts.iter().map(|(_, c)| c.as_slice()).collect::<Vec<_>>()[..]
+        else {
+            unreachable!()
+        };
+        // The walls stop a lid's thickness down; the lid covers them and
+        // the lid sides outside them, and the dividers reach its underside.
+        assert_eq!(extent(&front[0]).3, h);
+        assert_eq!(extent(&lid[0]), (0., 0., w + 2. * t, d));
+        assert_eq!(extent(&divider[0]).3, h);
+        // Each lid side pushes its fingers up into the lid's edge.
+        let tabs = mate(
+            (strip, |s| (s, t / 2.)),
+            (lid, |s| (w + 2. * t - t / 2., s)),
+            d,
+        );
+        assert_eq!(tabs, 4, "7 fingers along 54 mm, the corners the lid side's");
+        // The side's ear and the lid side's knuckle are half discs behind
+        // the box around the same pin hole, one finger and a thickness
+        // tall (3 fingers up 31 mm), and the lid's back edge clears the ear.
+        let r = (t + (h - 2. * t) / 3.) / 2.;
+        let (l, top, right, b) = extent(&left[0]);
+        assert!((right - d - r).abs() < 1e-9 && l == 0. && top == 0. && b == h);
+        assert!(material(left, d + r - 0.1, r) && !material(left, d + 0.1, 2. * r + 0.1));
+        assert_eq!(left.len(), 2, "the outline and the pin hole");
+        let pin = extent(&left[1]);
+        assert!((pin.0 + pin.2 - 2. * d).abs() < 1e-9 && (pin.1 + pin.3 - 2. * r).abs() < 1e-9);
+        assert!((pin.2 - pin.0 - PIN_MM).abs() < 1e-9);
+        let knuckle = extent(&strip[1]);
+        assert!((knuckle.1 + knuckle.3 - 2. * (t + r)).abs() < 1e-9);
+        assert!((extent(&strip[0]).2 - d - r).abs() < 1e-9);
+        // Too narrow fingers leave no room round the pin.
+        let thin = BoxParams {
+            thickness_mm: 1.,
+            finger_mm: Some(1.),
+            ..p
+        };
+        let error = Generator::Box(thin).parts(BED).unwrap_err().to_string();
+        assert!(error.contains("too narrow for the hinge"), "{error}");
+    }
+
+    #[test]
+    fn hexagon_sides_butt_inside_and_mate_bottom_and_lid() {
+        let (s, h, t) = (40., 40., 3.);
+        let p = HexagonParams::default();
+        let parts = hexagon_parts(&p).unwrap();
+        assert_eq!(
+            names(&parts),
+            [vec!["Side"; 6], vec!["Bottom", "Lid"]].concat()
+        );
+        let side = &parts[0].1;
+        let (bottom, lid) = (&parts[6].1, &parts[7].1);
+        // Sides as long as the inside hexagon's side, full height.
+        let length = s - 2. * t / 3f64.sqrt();
+        assert_eq!(extent(&side[0]), (0., 0., length, h));
+        let (l, top, r, b) = extent(&bottom[0]);
+        assert!((r - l - 2. * s).abs() < 1e-9 && (b - top - s * 3f64.sqrt()).abs() < 1e-9);
+        // Along every edge of bottom and lid, at the middle of the finger
+        // depth, exactly one of side and hexagon has material.
+        let corners: Vec<Point> = (0..6)
+            .map(|k| {
+                let angle = PI / 3. * f64::from(k);
+                point(s + s * angle.cos(), s * 3f64.sqrt() / 2. + s * angle.sin())
+            })
+            .collect();
+        for k in 0..6 {
+            let at = along(corners[k], corners[(k + 1) % 6], s);
+            let on = |x: f64| {
+                let q = at((s - length) / 2. + x, t / 2.);
+                (q.x, q.y)
+            };
+            let tabs = mate((side, |x| (x, h - t / 2.)), (bottom, on), length);
+            assert_eq!(
+                tabs, 1,
+                "3 fingers along 30.5 mm: the side holds the middle one"
+            );
+            mate((side, |x| (x, t / 2.)), (lid, on), length);
+        }
+        // Kerf moves the 120° corners out along their bisectors.
+        let kerf = HexagonParams {
+            kerf_mm: 0.2,
+            lid: Lid::Open,
+            ..p.clone()
+        };
+        let parts = hexagon_parts(&kerf).unwrap();
+        assert_eq!(parts.len(), 7);
+        let (l, _, r, _) = extent(&parts[6].1[0]);
+        assert!((r - l - 2. * s - 0.2 / 3f64.sqrt() * 2.).abs() < 1e-9);
+        let sheets = Generator::Hexagon(p.clone()).parts(BED).unwrap().1;
+        assert_eq!(sheets, 1);
+        let error = |p| Generator::Hexagon(p).parts(BED).unwrap_err().to_string();
+        let sliding = HexagonParams {
+            lid: Lid::Sliding,
+            ..p.clone()
+        };
+        assert_eq!(
+            error(sliding),
+            "A hexagon box has a plain lid or an open top"
+        );
+        let small = HexagonParams { side_mm: 12., ..p };
+        assert!(error(small).contains("Side is too short"));
+    }
+
     #[test]
     fn inside_sizes_add_the_walls_once_for_an_open_box() {
         let inner = BoxParams {
             inner: true,
-            open_top: true,
+            lid: Lid::Open,
             ..BoxParams::default()
         };
         let panels = contours(&inner);
@@ -1425,7 +1807,7 @@ mod tests {
         let (l, t, r, b) = extent(&panels[0][0]);
         assert!((r - l - 86.).abs() < 1e-9 && (b - t - 43.).abs() < 1e-9);
         let closed = BoxParams {
-            open_top: false,
+            lid: Lid::Closed,
             ..inner
         };
         let (_, t, _, b) = extent(&contours(&closed)[0][0]);
