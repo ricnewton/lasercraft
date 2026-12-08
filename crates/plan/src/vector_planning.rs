@@ -82,7 +82,6 @@ impl VectorSamplingProvenance {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VectorPlanPreservation {
-    MixedRasterOrFill,
     ResourceLimit,
     UnsupportedTopology,
     CoordinateDomain,
@@ -106,9 +105,6 @@ impl VectorPlanQualification {
                 crate::automatic_vector_mapping::MAPPING_REVISION
             }
             Self::PlannedSampledContours => ORDINARY_PLANNER_REVISION,
-            Self::Preserved(VectorPlanPreservation::MixedRasterOrFill) => {
-                "preserved_mixed_raster_or_fill"
-            }
             Self::Preserved(VectorPlanPreservation::ResourceLimit) => {
                 "preserved_planner_resource_limit"
             }
@@ -397,7 +393,7 @@ fn sampled_contours(
                 })
                 .collect();
         }
-        Shape::Bitmap { .. } => return Err(VectorPlanPreservation::MixedRasterOrFill),
+        Shape::Bitmap { .. } => return Err(VectorPlanPreservation::SourceAssociation),
     };
     Ok(vec![plain_contour(points)])
 }
@@ -432,13 +428,6 @@ pub(crate) fn plan_ordinary_vectors(
     prepared: &PreparedDocument,
     translation: PlanarTranslation,
 ) -> Result<VectorExecutionPlan, VectorPlanPreservation> {
-    if prepared
-        .items
-        .iter()
-        .any(|item| !matches!(item, PreparedItem::Vector(_)))
-    {
-        return Err(VectorPlanPreservation::MixedRasterOrFill);
-    }
     let offset = PlanningPoint {
         x: translation.x_offset_mm as f32,
         y: translation.y_offset_mm as f32,
@@ -463,8 +452,9 @@ pub(crate) fn plan_ordinary_vectors(
         let source_item_index = *by_id
             .get(&shape.id())
             .ok_or(VectorPlanPreservation::SourceAssociation)?;
+        // Fills and images are not routed: the job writes them first.
         let PreparedItem::Vector(item) = &prepared.items[source_item_index] else {
-            return Err(VectorPlanPreservation::MixedRasterOrFill);
+            continue;
         };
         let (layer, priority) =
             if document.processing_ordering == ProcessingDocumentOrdering::StableLayerPriority {
@@ -525,13 +515,16 @@ pub(crate) fn plan_ordinary_vectors(
                 .push(record_index);
         }
     }
-    if records.is_empty()
-        || records
+    if records
+        .iter()
+        .map(|r| r.source_id)
+        .collect::<HashSet<_>>()
+        .len()
+        != prepared
+            .items
             .iter()
-            .map(|r| r.source_id)
-            .collect::<HashSet<_>>()
-            .len()
-            != prepared.items.len()
+            .filter(|item| matches!(item, PreparedItem::Vector(_)))
+            .count()
     {
         return Err(VectorPlanPreservation::SourceAssociation);
     }

@@ -704,7 +704,7 @@ fn native_group_cap_refuses_only_its_contour_and_retains_independent_output() {
 }
 
 #[test]
-fn mixed_raster_preserves_the_entire_legacy_program_with_reason() {
+fn images_come_before_the_planned_vectors() {
     let mut document = Document::default();
     add(
         &mut document,
@@ -738,13 +738,19 @@ fn mixed_raster_preserves_the_entire_legacy_program_with_reason() {
     let context = context(PlanarTranslation::document_coordinates());
     let legacy = prepare_planar_job(&document, context).unwrap();
     let ordinary = prepare_ordinary_planar_job(&document, context).unwrap();
+    // Like Studio, the image is written first, then the routed vectors.
     assert_eq!(
-        ordinary.processing.vector_plan_qualification,
-        VectorPlanQualification::Preserved(VectorPlanPreservation::MixedRasterOrFill)
+        ordinary
+            .processing
+            .vector_execution_plan
+            .unwrap()
+            .runs
+            .len(),
+        1
     );
-    assert!(ordinary.processing.vector_execution_plan.is_none());
-    assert_eq!(ordinary.gcode, legacy.gcode);
-    assert_eq!(ordinary.motion_line_metadata, legacy.motion_line_metadata);
+    let order = |gcode: &str| gcode.find("BITMAP START") < gcode.find("LASER VECTOR START");
+    assert!(!order(&legacy.gcode));
+    assert!(order(&ordinary.gcode));
 }
 
 #[test]

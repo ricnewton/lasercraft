@@ -534,6 +534,89 @@ fn prepare_planar_job_with_context(
     let mut motion_lines = MotionLines::default();
     append_job(&mut gcode, GENERAL_HEAD)?;
     append_job(&mut gcode, "\n")?;
+    // Like Studio, a planned job writes Fills and images first, by layer,
+    // then the planned vector runs.
+    let items: Vec<_> = match &processing.vector_execution_plan {
+        Some(_) => {
+            let rank = document.output_rank();
+            let mut others: Vec<_> = processing
+                .items
+                .iter()
+                .filter(|item| item.as_vector().is_none())
+                .collect();
+            others.sort_by_key(|item| rank(item.id()));
+            others
+        }
+        None => processing.items.iter().collect(),
+    };
+    for item in items {
+        match item {
+            crate::prepared_processing::PreparedItem::Vector(item) => {
+                append_job(&mut gcode, &vector_head(item))?;
+                let (body, metadata) =
+                    motion_outlines(item, &next_paths()?, context.manual_distance_mm, true)?;
+                motion_lines.append(&mut gcode, &body, &metadata)?;
+                append_job(&mut gcode, ELEMENT_TAIL)?;
+            }
+            crate::prepared_processing::PreparedItem::Fill(item) => {
+                let head = element_head(
+                    item.settings.power_percent * 10.,
+                    offset,
+                    vector,
+                    accessories,
+                    match accessories.head_air_assist {
+                        HeadAirAssist::Off => None,
+                        HeadAirAssist::Levels(levels) => Some(levels.score),
+                    },
+                );
+                // Studio writes Offset Fill as a vector element, Standard Fill as a bitmap.
+                let offset = item.settings.fill_type == crate::material_context::FillType::Offset;
+                if offset {
+                    append_job(&mut gcode, &head)?;
+                } else {
+                    append_job(
+                        &mut gcode,
+                        &head.replace("LASER VECTOR START", "BITMAP START"),
+                    )?;
+                    append_job(&mut gcode, "\n\n")?;
+                }
+                let (body, metadata) = fill_motion(item, context.manual_distance_mm.unwrap())?;
+                motion_lines.append(&mut gcode, &body, &metadata)?;
+                append_job(
+                    &mut gcode,
+                    if offset {
+                        ELEMENT_TAIL
+                    } else {
+                        "# motion_end\n# M1 LITE BITMAP END\n# blockConfig={\"useOffset\":false}\nM4021 S1\n\n"
+                    },
+                )?;
+            }
+            crate::prepared_processing::PreparedItem::Raster(item) => {
+                for pass_index in 0..item.settings.passes {
+                    let head = element_head(
+                        item.settings.power_percent * 10.0,
+                        offset,
+                        vector,
+                        accessories,
+                        match accessories.head_air_assist {
+                            HeadAirAssist::Off => None,
+                            HeadAirAssist::Levels(levels) => Some(levels.score),
+                        },
+                    )
+                    .replace("LASER VECTOR START", "BITMAP START");
+                    append_job(&mut gcode, &head)?;
+                    append_job(&mut gcode, "\n\n")?;
+                    let (body, metadata) =
+                        raster_motion(item, context.manual_distance_mm, pass_index)?;
+                    motion_lines.append(&mut gcode, &body, &metadata)?;
+                    append_job(
+                        &mut gcode,
+                        "# motion_end\n# M1 LITE BITMAP END\n# blockConfig={\"useOffset\":false}\nM4021 S1\n\n",
+                    )?;
+                }
+            }
+        }
+    }
     if let Some(plan) = &processing.vector_execution_plan {
         // Like Studio, each planned bucket is one section. Inside it a new
         // head is written only when the head changes (power or air), without
@@ -567,76 +650,6 @@ fn prepare_planar_job_with_context(
         }
         if open.is_some() {
             append_job(&mut gcode, ELEMENT_TAIL)?;
-        }
-    } else {
-        for item in &processing.items {
-            match item {
-                crate::prepared_processing::PreparedItem::Vector(item) => {
-                    append_job(&mut gcode, &vector_head(item))?;
-                    let (body, metadata) =
-                        motion_outlines(item, &next_paths()?, context.manual_distance_mm, true)?;
-                    motion_lines.append(&mut gcode, &body, &metadata)?;
-                    append_job(&mut gcode, ELEMENT_TAIL)?;
-                }
-                crate::prepared_processing::PreparedItem::Fill(item) => {
-                    let head = element_head(
-                        item.settings.power_percent * 10.,
-                        offset,
-                        vector,
-                        accessories,
-                        match accessories.head_air_assist {
-                            HeadAirAssist::Off => None,
-                            HeadAirAssist::Levels(levels) => Some(levels.score),
-                        },
-                    );
-                    // Studio writes Offset Fill as a vector element, Standard Fill as a bitmap.
-                    let offset =
-                        item.settings.fill_type == crate::material_context::FillType::Offset;
-                    if offset {
-                        append_job(&mut gcode, &head)?;
-                    } else {
-                        append_job(
-                            &mut gcode,
-                            &head.replace("LASER VECTOR START", "BITMAP START"),
-                        )?;
-                        append_job(&mut gcode, "\n\n")?;
-                    }
-                    let (body, metadata) = fill_motion(item, context.manual_distance_mm.unwrap())?;
-                    motion_lines.append(&mut gcode, &body, &metadata)?;
-                    append_job(
-                        &mut gcode,
-                        if offset {
-                            ELEMENT_TAIL
-                        } else {
-                            "# motion_end\n# M1 LITE BITMAP END\n# blockConfig={\"useOffset\":false}\nM4021 S1\n\n"
-                        },
-                    )?;
-                }
-                crate::prepared_processing::PreparedItem::Raster(item) => {
-                    for pass_index in 0..item.settings.passes {
-                        let head = element_head(
-                            item.settings.power_percent * 10.0,
-                            offset,
-                            vector,
-                            accessories,
-                            match accessories.head_air_assist {
-                                HeadAirAssist::Off => None,
-                                HeadAirAssist::Levels(levels) => Some(levels.score),
-                            },
-                        )
-                        .replace("LASER VECTOR START", "BITMAP START");
-                        append_job(&mut gcode, &head)?;
-                        append_job(&mut gcode, "\n\n")?;
-                        let (body, metadata) =
-                            raster_motion(item, context.manual_distance_mm, pass_index)?;
-                        motion_lines.append(&mut gcode, &body, &metadata)?;
-                        append_job(
-                            &mut gcode,
-                            "# motion_end\n# M1 LITE BITMAP END\n# blockConfig={\"useOffset\":false}\nM4021 S1\n\n",
-                        )?;
-                    }
-                }
-            }
         }
     }
     append_job(&mut gcode, GENERAL_TAIL)?;
@@ -992,13 +1005,9 @@ mod tests {
             manual_distance_mm: Some(23.),
         };
         let ordinary = prepare_ordinary_planar_job(&document, context).unwrap();
-        let diagnostic = prepare_planar_job(&document, context).unwrap();
-        assert_eq!(ordinary.gcode, diagnostic.gcode);
-        assert_eq!(
-            ordinary.motion_line_metadata,
-            diagnostic.motion_line_metadata
-        );
         assert_eq!(ordinary.gcode.matches("M9033 V100").count(), 9);
+        // Like Studio, the Fills come before the planned outline.
+        assert!(ordinary.gcode.rfind("BITMAP START") < ordinary.gcode.find("LASER VECTOR START"));
         assert_eq!(ordinary.gcode.matches("M9039 C4").count(), 18);
         let fills: Vec<_> = ordinary
             .processing

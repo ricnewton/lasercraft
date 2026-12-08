@@ -55,3 +55,20 @@ fn equally_near_contours_follow_studio_settings_groups() {
 fn halfway_coordinates_round_like_studio() {
     assert_matches_studio("r1-halfway");
 }
+
+#[test]
+fn fills_come_before_the_routed_vectors() {
+    // Score, Fill and Cut interleaved: the Fills first, in document order,
+    // then the Score bucket and the Cut bucket.
+    assert_matches_studio("m1-score-fill-cut");
+    assert_matches_studio("m2-two-fills");
+}
+
+#[test]
+fn studio_cut_options_carry_over_into_the_job() {
+    // Kerf offset, overcut and tabs.
+    assert_matches_studio("s2-cut-options");
+    // Cut focus drop, alone and mixed with plain cuts in one bucket.
+    assert_matches_studio("g4-cut-drop");
+    assert_matches_studio("g9-cut-drop-mixed");
+}

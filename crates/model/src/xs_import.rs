@@ -8,7 +8,10 @@ use crate::{
     curves::CurveTransform,
     design::{Design, DesignError, DesignSheet, MAX_SHEETS},
     material_context::{ProfileOrigin, VectorAssignment, VectorOperation},
-    model::{Document, GroupMember, MAX_SHAPES, Point, Shape, ShapeGroup, normalize_project_name},
+    model::{
+        Document, GroupMember, MAX_SHAPES, Point, Shape, ShapeGroup, TabPlacement,
+        normalize_project_name,
+    },
     output::{OutputScope, OutputScopeState},
     project::MAX_PROJECT_BYTES,
     raster::{self, BitmapMode, EngraveSettings, RasterAssetRef},
@@ -27,7 +30,7 @@ pub struct XsImport {
 }
 
 /// Settings keys that map onto Lasercraft's, or that only name the laser and head.
-const MAPPED: [&str; 7] = [
+const MAPPED: [&str; 37] = [
     "power",
     "speed",
     "repeat",
@@ -35,6 +38,36 @@ const MAPPED: [&str; 7] = [
     "bitmapMode",
     "laser",
     "processHead",
+    "enableKerf",
+    "kerfDistance",
+    "enableOverCut",
+    "overCutDistance",
+    "enableBreakPoint",
+    "breakPointGenMode",
+    "breakPointMode",
+    "breakPointCount",
+    "breakPointDistance",
+    "breakPointSize",
+    "breakPointPower",
+    "cuttingDrop",
+    "sinkingMethod",
+    "cuttingDropValue",
+    "firstCuttingDropValue",
+    "descentIntervalDescent",
+    "descentPerStep",
+    "defocus",
+    "defocus_distance",
+    "bitmapScanMode",
+    "scanAngle",
+    "angleType",
+    "crossAngle",
+    "ramp",
+    "ramp_length",
+    "ramp_min_power",
+    "ramp_outer_edge",
+    "fill_type",
+    "offset_fill_direction",
+    "processingType",
 ];
 
 pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignError> {
@@ -516,11 +549,14 @@ fn vector_settings(
     notes: &mut ImportWarnings,
 ) {
     let get = |key: &str| values.get(key).and_then(Value::as_f64);
+    let on = |key: &str| values.get(key).and_then(Value::as_bool) == Some(true);
+    let text = |key: &str| values.get(key).and_then(Value::as_str);
     let passes = get("repeat").and_then(|r| u8::try_from(r as u64).ok());
     let before = binding.clone();
     match kind {
         "VECTOR_ENGRAVING" | "VECTOR_CUTTING" => {
-            let (operation, profile) = if kind == "VECTOR_CUTTING" {
+            let cut = kind == "VECTOR_CUTTING";
+            let (operation, profile) = if cut {
                 (VectorOperation::Cut, &mut binding.cut)
             } else {
                 (VectorOperation::Score, &mut binding.score)
@@ -530,6 +566,41 @@ fn vector_settings(
             s.power_percent = get("power").unwrap_or(s.power_percent);
             s.speed_mm_s = get("speed").unwrap_or(s.speed_mm_s);
             s.passes = passes.unwrap_or(s.passes);
+            if cut {
+                let o = &mut s.cut_options;
+                o.kerf_enabled = on("enableKerf");
+                o.kerf_distance_mm = get("kerfDistance").unwrap_or(o.kerf_distance_mm);
+                o.overcut_enabled = on("enableOverCut");
+                o.overcut_mm = get("overCutDistance").unwrap_or(o.overcut_mm);
+                o.tabs_enabled = on("enableBreakPoint");
+                if o.tabs_enabled && text("breakPointGenMode").is_some_and(|m| m != "auto") {
+                    notes.note("Studio's hand-placed tabs were imported as evenly spaced tabs");
+                }
+                o.tab_placement = if text("breakPointMode") == Some("distance") {
+                    TabPlacement::Spacing
+                } else {
+                    TabPlacement::Count
+                };
+                o.tab_count = get("breakPointCount").map_or(o.tab_count, |c| c as u8);
+                o.tab_spacing_mm = get("breakPointDistance").unwrap_or(o.tab_spacing_mm);
+                o.tab_size_mm = get("breakPointSize").unwrap_or(o.tab_size_mm);
+                o.tab_power_percent = get("breakPointPower").unwrap_or(o.tab_power_percent);
+                if on("cuttingDrop") {
+                    if text("sinkingMethod") == Some("step") {
+                        notes.note("Studio's stepwise focus descent was not imported");
+                    } else {
+                        o.focus_offset_mm = get("cuttingDropValue").unwrap_or(0.0);
+                    }
+                }
+            } else {
+                if on("defocus") {
+                    // Studio lowers the Score focus by the defocus distance.
+                    s.cut_options.focus_offset_mm = -get("defocus_distance").unwrap_or(0.0);
+                }
+                if on("enableKerf") {
+                    notes.note("Studio's Score kerf offset was not imported");
+                }
+            }
             profile.origin = ProfileOrigin::Custom;
         }
         "FILL_VECTOR_ENGRAVING" => {
@@ -539,6 +610,20 @@ fn vector_settings(
             s.speed_mm_s = get("speed").unwrap_or(s.speed_mm_s);
             s.passes = passes.unwrap_or(s.passes);
             s.density_lines_per_cm = get("density").map_or(s.density_lines_per_cm, |d| d as u16);
+            s.scan_mode = parse(values, "bitmapScanMode").unwrap_or(s.scan_mode);
+            s.scan_angle_degrees = get("scanAngle").unwrap_or(s.scan_angle_degrees);
+            s.cross_angle = on("crossAngle");
+            s.kerf_enabled = on("enableKerf");
+            s.kerf_distance_mm = get("kerfDistance").unwrap_or(s.kerf_distance_mm);
+            s.defocus_enabled = on("defocus");
+            s.defocus_distance_mm = get("defocus_distance").unwrap_or(s.defocus_distance_mm);
+            s.ramp_enabled = on("ramp");
+            s.ramp_length_mm = get("ramp_length").unwrap_or(s.ramp_length_mm);
+            s.ramp_min_power_percent = get("ramp_min_power").unwrap_or(s.ramp_min_power_percent);
+            s.ramp_outer_edge = on("ramp_outer_edge");
+            s.fill_type = parse(values, "fill_type").unwrap_or(s.fill_type);
+            s.offset_fill_direction =
+                parse(values, "offset_fill_direction").unwrap_or(s.offset_fill_direction);
             binding.fill.origin = ProfileOrigin::Custom;
         }
         _ => return,
@@ -547,6 +632,11 @@ fn vector_settings(
         notes.note("Studio settings outside Lasercraft's ranges were left at the defaults");
         *binding = before;
     }
+}
+
+/// A Studio string value Lasercraft names the same way, such as `zMode`.
+fn parse<T: serde::de::DeserializeOwned>(values: &Map<String, Value>, key: &str) -> Option<T> {
+    serde_json::from_value(values.get(key)?.clone()).ok()
 }
 
 fn bitmap_settings(
@@ -844,10 +934,7 @@ mod tests {
         assert!(!document.output_enabled(OutputScope::PRIMARY, 5));
         assert_eq!(
             import.notes,
-            [
-                "Studio QRCODE objects aren't supported and were skipped",
-                "Studio setting enableBreakPoint was not imported"
-            ]
+            ["Studio QRCODE objects aren't supported and were skipped"]
         );
     }
 
@@ -910,6 +997,61 @@ mod tests {
                 import.notes
             );
         }
+    }
+
+    #[test]
+    fn cut_options_and_score_defocus_carry_over() {
+        let mut binding = VectorAssignment::defaults(0);
+        let mut notes = ImportWarnings::default();
+        let values = |json: Value| json.as_object().unwrap().clone();
+        vector_settings(
+            &mut binding,
+            "VECTOR_CUTTING",
+            &values(serde_json::json!({
+                "enableKerf": true, "kerfDistance": 0.2,
+                "enableOverCut": true, "overCutDistance": 1,
+                "enableBreakPoint": true, "breakPointMode": "distance",
+                "breakPointDistance": 15, "breakPointSize": 0.5, "breakPointPower": 0,
+                "cuttingDrop": true, "sinkingMethod": "one", "cuttingDropValue": 1.5
+            })),
+            &mut notes,
+        );
+        let cut = binding.cut.settings.cut_options;
+        assert!(cut.kerf_enabled && cut.overcut_enabled && cut.tabs_enabled);
+        assert_eq!((cut.kerf_distance_mm, cut.overcut_mm), (0.2, 1.0));
+        assert_eq!(cut.tab_placement, TabPlacement::Spacing);
+        assert_eq!((cut.tab_spacing_mm, cut.tab_size_mm), (15.0, 0.5));
+        assert_eq!(cut.focus_offset_mm, 1.5);
+        // Studio's defocus lowers the Score focus; Score kerf has no counterpart.
+        vector_settings(
+            &mut binding,
+            "VECTOR_ENGRAVING",
+            &values(serde_json::json!({
+                "defocus": true, "defocus_distance": 2, "enableKerf": true
+            })),
+            &mut notes,
+        );
+        assert_eq!(binding.score.settings.cut_options.focus_offset_mm, -2.0);
+        assert!(binding.score.settings.cut_options.outline_off());
+        assert_eq!(
+            notes.messages(),
+            ["Studio's Score kerf offset was not imported"]
+        );
+        // Stepwise descent is not a Lasercraft setting: the focus stays put.
+        let mut binding = VectorAssignment::defaults(0);
+        vector_settings(
+            &mut binding,
+            "VECTOR_CUTTING",
+            &values(serde_json::json!({"cuttingDrop": true, "sinkingMethod": "step"})),
+            &mut notes,
+        );
+        assert_eq!(binding.cut.settings.cut_options.focus_offset_mm, 0.0);
+        assert!(
+            notes
+                .messages()
+                .iter()
+                .any(|n| n == "Studio's stepwise focus descent was not imported")
+        );
     }
 
     #[test]
