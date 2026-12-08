@@ -8418,3 +8418,56 @@ fn settings_switch_the_app_to_dark_and_keep_it(cx: &mut TestAppContext) {
     assert_eq!(theme::palette(), &theme::LIGHT);
     std::fs::remove_file(path).unwrap();
 }
+
+/// "From camera" takes a still off the UI thread and adds it like any other
+/// photo; a missing camera says so, and a photo taken for a project that has
+/// since been closed is not added to the next one.
+#[gpui::test]
+fn bed_photo_from_the_camera_is_added_or_explains_why_not(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, Studio::new());
+    let png = || {
+        let mut bytes = Vec::new();
+        image::RgbaImage::from_pixel(80, 60, image::Rgba([90, 120, 150, 255]))
+            .write_to(
+                &mut std::io::Cursor::new(&mut bytes),
+                image::ImageFormat::Png,
+            )
+            .unwrap();
+        bytes
+    };
+    click(cx, "bed-photo-button");
+    #[cfg(all(target_os = "linux", feature = "camera"))]
+    bounds(cx, "bed-photo-camera");
+    view.update(cx, |studio, cx| {
+        studio.take_camera_photo(|| Err("No camera found on this computer".into()), cx);
+        assert!(studio.bed_photo.camera_busy);
+    });
+    settle(cx, &view, "missing camera explained", |studio| {
+        !studio.bed_photo.camera_busy && studio.message == "No camera found on this computer"
+    });
+    assert!(view.read_with(cx, |studio, _| studio.document.bed_photo.is_none()));
+
+    // The project changes while the photo is being taken.
+    view.update(cx, |studio, cx| {
+        studio.take_camera_photo(move || Ok(png()), cx);
+        studio.metadata.document_id = "another project".into();
+    });
+    settle(cx, &view, "stale camera photo dropped", |studio| {
+        !studio.bed_photo.camera_busy && studio.message == "Project changed; camera photo not added"
+    });
+    let reply = view.read_with(cx, |studio, _| {
+        studio.handle.action("new_project", json!({}), false)
+    });
+    assert!(reply.ok, "{reply:?}");
+    settle(cx, &view, "new project shown", |studio| {
+        studio.metadata.document_id != "another project"
+    });
+    assert!(view.read_with(cx, |studio, _| studio.document.bed_photo.is_none()));
+
+    view.update(cx, |studio, cx| {
+        studio.take_camera_photo(move || Ok(png()), cx)
+    });
+    settle(cx, &view, "camera photo added and marking open", |studio| {
+        studio.document.bed_photo.is_some() && studio.bed_photo.marking.is_some()
+    });
+}

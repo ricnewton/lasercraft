@@ -43,6 +43,8 @@ pub(super) struct BedPhotoView {
     pub last_corners: Option<LastCorners>,
     /// The phone upload page while it waits for a photo.
     pub phone: Option<PhoneCode>,
+    /// A photo is being taken with this computer's camera.
+    pub camera_busy: bool,
 }
 
 /// A waiting phone upload page and its QR code's modules.
@@ -307,6 +309,30 @@ impl Studio {
                     }
                     cx.notify();
                 })),
+            )
+            .when(
+                cfg!(all(target_os = "linux", feature = "camera")),
+                |sources| {
+                    sources.child(
+                        button(
+                            "bed-photo-camera",
+                            if self.bed_photo.camera_busy {
+                                "Taking photo…"
+                            } else {
+                                "From camera"
+                            }
+                            .into(),
+                            self.bed_photo.camera_busy,
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            #[cfg(all(target_os = "linux", feature = "camera"))]
+                            this.take_camera_photo(crate::camera_photo::capture, cx);
+                            #[cfg(not(all(target_os = "linux", feature = "camera")))]
+                            let _ = this;
+                            cx.notify();
+                        })),
+                    )
+                },
             )
             .child(
                 button("bed-photo-paste", "Paste".into(), false).on_click(cx.listener(
@@ -575,6 +601,43 @@ impl Studio {
     }
 
     /// Add a received photo through the same import as a chosen file.
+    /// Take a photo with `capture` off the UI thread and add it as the bed
+    /// photo; one at a time.
+    #[cfg_attr(
+        not(any(all(target_os = "linux", feature = "camera"), test)),
+        allow(dead_code)
+    )]
+    pub(super) fn take_camera_photo(
+        &mut self,
+        capture: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        if self.bed_photo.camera_busy {
+            return;
+        }
+        self.bed_photo.camera_busy = true;
+        self.message = Notice::progress("Taking a photo with the camera…");
+        let document = self.metadata.document_id.clone();
+        let task = cx.background_executor().spawn(async move { capture() });
+        cx.spawn(async move |view, cx| {
+            let photo = task.await;
+            let _ = view.update(cx, |studio, cx| {
+                studio.bed_photo.camera_busy = false;
+                // A photo taken for another project is not wanted here.
+                if studio.metadata.document_id != document {
+                    studio.message = Notice::warning("Project changed; camera photo not added");
+                } else {
+                    match photo {
+                        Ok(bytes) => studio.import_bed_photo_bytes(&bytes, cx),
+                        Err(reason) => studio.message = Notice::warning(reason),
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn import_bed_photo_bytes(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
         let extension = match image::guess_format(bytes) {
             Ok(image::ImageFormat::Png) => "png",
