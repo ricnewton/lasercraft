@@ -307,7 +307,7 @@ fn patch_json_is_sparse_strict_and_nonnullable() {
 }
 
 #[test]
-fn cut_options_patch_on_cut_only_and_round_trip() {
+fn cut_options_patch_round_trips_and_score_takes_only_the_kerf_offset() {
     use lasercraft::model::{CutOptions, TabPlacement};
     let (mut c, targets) = fixture(Mode::Cut);
     let patch: Patch = serde_json::from_value(json!({
@@ -316,7 +316,7 @@ fn cut_options_patch_on_cut_only_and_round_trip() {
         "tab_count": 4, "tab_spacing_mm": 50.0, "tab_size_mm": 0.8, "tab_power_percent": 5.0
     }))
     .unwrap();
-    assert!(patch.edits_cut_options());
+    assert!(patch.edits_cut_only_options());
     assert!(
         c.patch_targets_process_settings(&targets, Mode::Cut, patch)
             .unwrap()
@@ -332,7 +332,7 @@ fn cut_options_patch_on_cut_only_and_round_trip() {
         tab_spacing_mm: 50.0,
         tab_size_mm: 0.8,
         tab_power_percent: 5.0,
-        focus_offset_mm: 0.0,
+        ..CutOptions::OFF
     };
     for binding in &c.document().processing_settings {
         assert_eq!(binding.cut.settings.cut_options, expected);
@@ -365,21 +365,28 @@ fn cut_options_patch_on_cut_only_and_round_trip() {
         assert_eq!(c.document(), &before);
     }
     let (mut c, targets) = fixture(Mode::Score);
+    let kerf = Patch {
+        kerf_enabled: Some(true),
+        kerf_distance_mm: Some(0.2),
+        ..Patch::default()
+    };
+    assert!(!kerf.edits_cut_only_options());
+    assert!(
+        c.patch_targets_process_settings(&targets, Mode::Score, kerf)
+            .unwrap()
+    );
     let before = c.document().clone();
     let error = c
         .patch_targets_process_settings(
             &targets,
             Mode::Score,
             Patch {
-                kerf_enabled: Some(true),
+                overcut_enabled: Some(true),
                 ..Patch::default()
             },
         )
         .unwrap_err();
-    assert_eq!(
-        error.to_string(),
-        "Kerf offset, overcut and tabs apply to Cut only"
-    );
+    assert_eq!(error.to_string(), "Overcut and tabs apply to Cut only");
     assert_eq!(c.document(), &before);
     // A saved Score profile with Cut options is refused.
     let mut doc = before.clone();

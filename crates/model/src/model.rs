@@ -90,8 +90,8 @@ pub enum TabPlacement {
 }
 
 /// Outline options, as in xTool Studio's Cut tab. Disabled options keep their
-/// values. Kerf offset, overcut and tabs are Cut-only and apply to closed
-/// outlines; the focus offset applies to Score and Cut.
+/// values. Kerf offset, overcut and tabs apply to closed outlines; overcut and
+/// tabs are Cut-only. The focus offset and step apply to Score and Cut.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CutOptions {
@@ -119,6 +119,14 @@ pub struct CutOptions {
     #[serde(default)]
     #[schemars(range(min = -12, max = 12))]
     pub focus_offset_mm: f64,
+    /// Moves the focus down by this much every `focus_step_passes` passes,
+    /// as with Studio's stepwise focus descent.
+    #[serde(default)]
+    #[schemars(range(min = 0, max = 12))]
+    pub focus_step_mm: f64,
+    #[serde(default = "CutOptions::one_pass")]
+    #[schemars(range(min = 1, max = 10))]
+    pub focus_step_passes: u8,
 }
 
 impl Default for CutOptions {
@@ -140,17 +148,23 @@ impl CutOptions {
         tab_size_mm: 0.5,
         tab_power_percent: 0.0,
         focus_offset_mm: 0.0,
+        focus_step_mm: 0.0,
+        focus_step_passes: 1,
     };
     pub const MAX_FOCUS_OFFSET_MM: f64 = 12.0;
+    fn one_pass() -> u8 {
+        1
+    }
     fn is_off(&self) -> bool {
         *self == Self::OFF
     }
-    /// Kerf offset, overcut and tabs are all off (the focus offset may be set).
-    pub fn outline_off(&self) -> bool {
-        Self {
-            focus_offset_mm: 0.0,
-            ..*self
-        } == Self::OFF
+    /// Overcut and tabs, which only Cut has, are off.
+    pub fn score_compatible(&self) -> bool {
+        !self.overcut_enabled && !self.tabs_enabled
+    }
+    /// The focus offset of pass `pass` (from 0), with the focus step.
+    pub fn pass_focus_mm(&self, pass: u8) -> f64 {
+        self.focus_offset_mm + self.focus_step_mm * f64::from(pass / self.focus_step_passes.max(1))
     }
     /// Any option changes the planned outline.
     pub fn active(&self) -> bool {
@@ -170,11 +184,13 @@ impl CutOptions {
                 -Self::MAX_FOCUS_OFFSET_MM,
                 Self::MAX_FOCUS_OFFSET_MM,
             ),
+            (self.focus_step_mm, 0.0, Self::MAX_FOCUS_OFFSET_MM),
         ];
         if ranges
             .iter()
             .any(|(v, a, b)| !v.is_finite() || v < a || v > b)
             || !(1..=50).contains(&self.tab_count)
+            || !(1..=10).contains(&self.focus_step_passes)
         {
             return Err("Kerf offset, overcut, tab or focus offset settings are invalid".into());
         }
@@ -198,7 +214,7 @@ pub struct ProcessSettings {
     pub speed_mm_s: f64,
     #[schemars(range(min = 1, max = 10))]
     pub passes: u8,
-    /// Kerf offset, overcut and tabs. Cut only; Score keeps them off.
+    /// Outline and focus options. Score keeps overcut and tabs off.
     #[serde(default, skip_serializing_if = "CutOptions::is_off")]
     pub cut_options: CutOptions,
 }
@@ -313,12 +329,14 @@ where
 }
 
 impl ProcessSettingsPatch {
-    /// The patch edits Cut-only options.
-    pub fn edits_cut_options(&self) -> bool {
+    /// The patch edits overcut or tabs, which only Cut has.
+    pub fn edits_cut_only_options(&self) -> bool {
         let base = Self {
             power_percent: self.power_percent,
             speed_mm_s: self.speed_mm_s,
             passes: self.passes,
+            kerf_enabled: self.kerf_enabled,
+            kerf_distance_mm: self.kerf_distance_mm,
             ..Self::default()
         };
         *self != base

@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-168 tools (* marks a required argument), full list sha256 888b2dc8457edb82f78ec8aec5223efb77e81a206f56417cf9fc5c2cdba833d3
+168 tools (* marks a required argument), full list sha256 b6671d44268feb11ab1c35a73e4cb340e13ab03762401a831aa835465ec14bfe
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -536,7 +536,7 @@ schema sha256: 499d6921c50e3372
 Set one processing profile on explicit targets, retaining other profiles.
 arguments: targets*, mode*, settings*, expected_selection_epoch
 annotations: none
-schema sha256: e1a87b5c2f0818f2
+schema sha256: 4a5f950e4a813212
 
 ## patch_targets_process_settings
 Patch supplied power, speed or passes on matching active Score/Cut leaves in one undoable edit; omitted fields retain each leaf's value. Rejects Fill and mixed active modes. Cut also takes kerf offset (mm, positive moves outer outlines outward and holes inward), overcut and tabs (by count or spacing, size, power); they apply to closed outlines.
@@ -686,7 +686,7 @@ schema sha256: c703ba22bf5a8bbf
 Update a retained processing profile for every group member in one Undo transaction.
 arguments: settings*, mode*, group_id*
 annotations: none
-schema sha256: ab74d208f82d5f7f
+schema sha256: 73356573b048a055
 
 ## ungroup
 Remove a group while preserving its shapes and settings; one Undo transaction.
@@ -722,7 +722,7 @@ schema sha256: fb1401945ebd4727
 Add a material test grid as one Undo step and select it: one cell per column and row, each with its own Score, Engrave (fill), Cut or Bitmap settings (Bitmap cells are black images engraved as bitmaps; column and row parameters among power, speed, passes and focus, spaced linearly and rounded to whole numbers, or tenths of a mm for focus), plus text labels scored at 50 % and 150 mm/s. A focus test steps the focus offset: each cell's Z is the Distance plus its offset, and Process refuses a Z outside 0–33 mm. Without a position the grid is centred on the canvas; without a grid it is a Score test of power 10–100 % in 5 columns by speed 10–300 mm/s in 5 rows.
 arguments: grid, position, expected_selection_epoch*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: cf0405dd6b5d566a
+schema sha256: c22e27c0cf5ef873
 
 ## generate
 Generate a finger-joint box (panels laid out flat; lid closed, open, sliding or hinged), a hexagon box, a joint fit test (finger-joint pairs at several kerfs, labels set to Score), a jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters take their defaults; unusable ones are refused with what to change.
@@ -998,7 +998,7 @@ schema sha256: 2870f96b4cd82b4f
 Edit the named Score/Cut profile without activating it; power, speed and 1–10 passes, one undoable edit.
 arguments: id*, mode*, settings*
 annotations: none
-schema sha256: a2d7460ff879e116
+schema sha256: 3d4a99e09fd9f442
 
 ## preview_processing_document
 Compile active Score/Cut profiles for rectangles, paths and retained curves into an offline preview with per-object passes, polyline lengths and explicit curve approximation bounds. Local document order; no full machine job or hardware operation.

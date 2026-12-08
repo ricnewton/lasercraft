@@ -587,7 +587,9 @@ fn vector_settings(
                 o.tab_power_percent = get("breakPointPower").unwrap_or(o.tab_power_percent);
                 if on("cuttingDrop") {
                     if text("sinkingMethod") == Some("step") {
-                        notes.note("Studio's stepwise focus descent was not imported");
+                        o.focus_offset_mm = get("firstCuttingDropValue").unwrap_or(0.0);
+                        o.focus_step_mm = get("descentPerStep").unwrap_or(0.0);
+                        o.focus_step_passes = get("descentIntervalDescent").map_or(1, |n| n as u8);
                     } else {
                         o.focus_offset_mm = get("cuttingDropValue").unwrap_or(0.0);
                     }
@@ -597,9 +599,9 @@ fn vector_settings(
                     // Studio lowers the Score focus by the defocus distance.
                     s.cut_options.focus_offset_mm = -get("defocus_distance").unwrap_or(0.0);
                 }
-                if on("enableKerf") {
-                    notes.note("Studio's Score kerf offset was not imported");
-                }
+                let o = &mut s.cut_options;
+                o.kerf_enabled = on("enableKerf");
+                o.kerf_distance_mm = get("kerfDistance").unwrap_or(o.kerf_distance_mm);
             }
             profile.origin = ProfileOrigin::Custom;
         }
@@ -1022,36 +1024,38 @@ mod tests {
         assert_eq!(cut.tab_placement, TabPlacement::Spacing);
         assert_eq!((cut.tab_spacing_mm, cut.tab_size_mm), (15.0, 0.5));
         assert_eq!(cut.focus_offset_mm, 1.5);
-        // Studio's defocus lowers the Score focus; Score kerf has no counterpart.
+        // Studio's defocus lowers the Score focus; Score has a kerf offset too.
         vector_settings(
             &mut binding,
             "VECTOR_ENGRAVING",
             &values(serde_json::json!({
-                "defocus": true, "defocus_distance": 2, "enableKerf": true
+                "defocus": true, "defocus_distance": 2, "enableKerf": true, "kerfDistance": 0.3
             })),
             &mut notes,
         );
-        assert_eq!(binding.score.settings.cut_options.focus_offset_mm, -2.0);
-        assert!(binding.score.settings.cut_options.outline_off());
-        assert_eq!(
-            notes.messages(),
-            ["Studio's Score kerf offset was not imported"]
-        );
-        // Stepwise descent is not a Lasercraft setting: the focus stays put.
+        let score = binding.score.settings.cut_options;
+        assert_eq!(score.focus_offset_mm, -2.0);
+        assert!(score.kerf_enabled && score.score_compatible());
+        assert_eq!(score.kerf_distance_mm, 0.3);
+        // Stepwise descent: the first drop, then a step every N passes.
         let mut binding = VectorAssignment::defaults(0);
         vector_settings(
             &mut binding,
             "VECTOR_CUTTING",
-            &values(serde_json::json!({"cuttingDrop": true, "sinkingMethod": "step"})),
+            &values(serde_json::json!({
+                "cuttingDrop": true, "sinkingMethod": "step", "firstCuttingDropValue": 1,
+                "descentIntervalDescent": 2, "descentPerStep": 0.5
+            })),
             &mut notes,
         );
-        assert_eq!(binding.cut.settings.cut_options.focus_offset_mm, 0.0);
-        assert!(
-            notes
-                .messages()
-                .iter()
-                .any(|n| n == "Studio's stepwise focus descent was not imported")
+        let cut = binding.cut.settings.cut_options;
+        assert_eq!(
+            (0..5)
+                .map(|pass| cut.pass_focus_mm(pass))
+                .collect::<Vec<_>>(),
+            [1.0, 1.0, 1.5, 1.5, 2.0]
         );
+        assert!(notes.messages().is_empty(), "{:?}", notes.messages());
     }
 
     #[test]
