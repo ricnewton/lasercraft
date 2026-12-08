@@ -4661,7 +4661,6 @@ fn guest_reconfiguration_rejects_old_completion_and_uuid_has_no_fallback() {
     );
 }
 #[test]
-#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn guest_production_controller_connect_runtime_mismatch_retires_without_extra_send() {
     use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
     use sha2::{Digest, Sha256};

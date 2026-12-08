@@ -4037,7 +4037,6 @@ fn owner_head_test() -> ReviewedInstalledHead {
     }
 }
 #[test]
-#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn retained_placement_fake_peer_dynamic_bundle_local_adoption_and_refresh() {
     use crate::device::{ConnectionState, IdentityState};
     let (endpoint, rx, server) = crate::transport::retained_bundle_peer_for_test(false);
@@ -4281,7 +4280,6 @@ fn retained_placement_fake_peer_dynamic_bundle_local_adoption_and_refresh() {
     assert_eq!(requests[9]["data"]["offset"], "2");
 }
 #[test]
-#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn retained_placement_partial_peer_failure_publishes_no_live_record() {
     use crate::device::ConnectionState;
     let (endpoint, rx, server) = crate::transport::retained_bundle_peer_for_test(true);

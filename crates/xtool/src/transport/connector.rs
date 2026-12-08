@@ -73,7 +73,7 @@ pub struct TcpTlsConnector;
 
 struct PendingTcp {
     endpoint: IdentityEndpoint,
-    tcp: TcpStream,
+    tcp: Arc<TcpStream>,
     control: IoControlHandle,
 }
 
@@ -88,12 +88,14 @@ impl ByteStreamConnector for TcpTlsConnector {
         connect_timeout: Duration,
         deadline: Instant,
     ) -> Result<Box<dyn PendingByteStream>, TransportError> {
-        let tcp = TcpStream::connect_timeout(
-            &endpoint.address,
-            connect_timeout.min(remaining(deadline)?),
-        )
-        .map_err(|error| io_error(error, deadline))?;
-        let control = IoControlHandle::from_tcp(&tcp)?;
+        let tcp = Arc::new(
+            TcpStream::connect_timeout(
+                &endpoint.address,
+                connect_timeout.min(remaining(deadline)?),
+            )
+            .map_err(|error| io_error(error, deadline))?,
+        );
+        let control = IoControlHandle::from_tcp(&tcp);
         Ok(Box::new(PendingTcp {
             endpoint: endpoint.clone(),
             tcp,
@@ -148,7 +150,7 @@ impl PendingByteStream for PendingTcp {
 /// A socket read or write past its timeout fails with WouldBlock on Unix and
 /// TimedOut on Windows. The transport retries WouldBlock and keeps its
 /// TLS and WebSocket state, so report both that way.
-struct Tcp(TcpStream);
+pub(super) struct Tcp(pub(super) Arc<TcpStream>);
 fn timeout_as_would_block(error: io::Error) -> io::Error {
     if error.kind() == io::ErrorKind::TimedOut {
         io::ErrorKind::WouldBlock.into()
@@ -158,15 +160,15 @@ fn timeout_as_would_block(error: io::Error) -> io::Error {
 }
 impl io::Read for Tcp {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        self.0.read(buf).map_err(timeout_as_would_block)
+        (&*self.0).read(buf).map_err(timeout_as_would_block)
     }
 }
 impl io::Write for Tcp {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        self.0.write(buf).map_err(timeout_as_would_block)
+        (&*self.0).write(buf).map_err(timeout_as_would_block)
     }
     fn flush(&mut self) -> io::Result<()> {
-        self.0.flush().map_err(timeout_as_would_block)
+        (&*self.0).flush().map_err(timeout_as_would_block)
     }
 }
 
