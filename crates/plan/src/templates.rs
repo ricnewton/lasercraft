@@ -6,7 +6,7 @@ use crate::job::MACHINE_BED_MM;
 use lasercraft_model::code::{CodeKind, CodeSpec};
 use lasercraft_model::curves::CurveTransform;
 use lasercraft_model::generators::{
-    BoxParams, Generator, HexagonParams, Lid, PuzzleParams, TagParams,
+    BoxParams, FitTestParams, Generator, HexagonParams, Lid, PuzzleParams, TagParams,
 };
 use std::f64::consts::{PI, TAU};
 use std::fmt::Write;
@@ -1585,6 +1585,13 @@ pub const TEMPLATES: &[Template] = &[
         description: "Grid of power and speed squares to find settings for a material.",
         kind: Kind::MaterialTest,
     },
+    generator(
+        "fit-test",
+        "Joint fit test",
+        Tests,
+        "Pairs of finger joints at stepped kerfs; the pair that fits snugly finds the kerf for finger-joint boxes.",
+        || Generator::FitTest(FitTestParams::default()),
+    ),
     drawing(
         "focus-ramp",
         "Focus ramp",

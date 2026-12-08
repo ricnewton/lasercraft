@@ -1680,7 +1680,7 @@ struct Studio {
     templates_focus: Option<FocusHandle>,
     template_browser: Option<templates_ui::TemplateBrowser>,
     /// Template ids added or opened this session, newest first.
-    recent_templates: Vec<&'static str>,
+    recent_templates: Vec<String>,
     editor_menu: Option<EditorMenu>,
     editor_menu_focus: Option<FocusHandle>,
     editor_menu_index: usize,
@@ -4560,7 +4560,7 @@ impl Studio {
             recipe_form: None,
             templates_focus: None,
             template_browser: None,
-            recent_templates: Vec::new(),
+            recent_templates: preferences.recent_templates,
             editor_menu: None,
             editor_menu_focus: None,
             editor_menu_index: 0,

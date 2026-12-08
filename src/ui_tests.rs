@@ -7989,6 +7989,43 @@ fn template_browser_searches_adds_and_opens_generators(cx: &mut TestAppContext) 
     });
 }
 
+/// The joint fit test tile opens its generator's options, and the recently
+/// used row comes back after a restart.
+#[gpui::test]
+fn template_browser_fit_test_tile_and_recent_row_survive_a_restart(cx: &mut TestAppContext) {
+    use lasercraft::generators::Generator;
+    let path = std::env::temp_dir().join(format!(
+        "lc-ui-recent-templates-{}-{:016x}.json",
+        std::process::id(),
+        rand::random::<u64>()
+    ));
+    let owner = SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
+    click(cx, "rail-8");
+    settle(cx, &view, "templates open", |studio| studio.templates_open);
+    click(cx, "template-category-tests");
+    click(cx, "template-fit-test");
+    settle(cx, &view, "fit test options open", |studio| {
+        !studio.templates_open
+            && matches!(
+                studio.generator.as_ref().map(|d| &d.generator),
+                Some(Generator::FitTest(_))
+            )
+    });
+    settle(cx, &view, "fit test remembered", |studio| {
+        studio.handle.preferences().recent_templates == ["fit-test"]
+    });
+
+    let owner = SessionOwner::new_with_preferences(path.clone()).unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle(false, owner));
+    click(cx, "rail-8");
+    settle(cx, &view, "templates open after restart", |studio| {
+        studio.templates_open
+    });
+    bounds(cx, "template-recent-fit-test");
+    std::fs::remove_file(path).unwrap();
+}
+
 /// Adds a bed photo from the panel by the zoom controls, marks the bed's
 /// corners on the photo (starting over once) and shows the straightened
 /// photo under the artwork; opacity, hide and remove follow.

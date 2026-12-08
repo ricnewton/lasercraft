@@ -51,10 +51,19 @@ impl Studio {
         focus.focus(window, cx);
     }
 
-    fn used_template(&mut self, template: &'static Template) {
-        self.recent_templates.retain(|id| *id != template.id);
-        self.recent_templates.insert(0, template.id);
-        self.recent_templates.truncate(6);
+    /// Shows the template first in the recent row at once and saves it.
+    fn used_template(&mut self, template: &'static Template, cx: &mut Context<Self>) {
+        self.recent_templates.retain(|id| id != template.id);
+        self.recent_templates.insert(0, template.id.to_owned());
+        self.recent_templates
+            .truncate(lasercraft::app_preferences::MAX_RECENT_TEMPLATES);
+        // Remembering it is best effort: a session without saved preferences
+        // keeps the row for this run only.
+        let handle = self.handle.clone();
+        let id = template.id;
+        cx.background_executor()
+            .spawn(async move { handle.action("use_template", json!({"id": id}), false) })
+            .detach();
     }
 
     /// A starter shows its options; a generator closes the browser and
@@ -86,12 +95,12 @@ impl Studio {
             }
             Kind::Generator(make) => {
                 self.templates_open = false;
-                self.used_template(template);
+                self.used_template(template, cx);
                 self.open_generator(make(), window, cx);
             }
             Kind::MaterialTest => {
                 self.templates_open = false;
-                self.used_template(template);
+                self.used_template(template, cx);
                 self.open_material_test(false, window, cx);
             }
         }
@@ -130,7 +139,7 @@ impl Studio {
             self.message = Notice::info(reason);
             return;
         }
-        self.used_template(template);
+        self.used_template(template, cx);
         let guard = self.guard();
         let request = CommandRequest {
             command: cmd::Command::ImportSvgDesign(cmd::SvgDesignArgs {
