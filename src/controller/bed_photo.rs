@@ -35,7 +35,7 @@ impl Controller {
     }
 
     /// Add the four corner markers as artwork at the bed's corners, to
-    /// engrave on scrap or export and print at 100 %.
+    /// engrave (filled) on scrap laid there.
     pub fn add_bed_markers(&mut self) -> Result<ImportResult, DocumentError> {
         let (width, height) = (self.document.width_mm, self.document.height_mm);
         let svg = crate::bed_markers::svg(width, height);
