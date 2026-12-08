@@ -1780,7 +1780,7 @@ fn run_labelled_command(
         }
         Command::Generate(a) => {
             selection_unchanged(controller, a.expected_selection_epoch)?;
-            let (ids, sheets) = controller.generate(&a.generator, a.center)?;
+            let (ids, sheets) = controller.generate(&a.generator, a.center, a.area_mm)?;
             Ok(json!({"ids": ids, "sheets": sheets}))
         }
         Command::SetCode(a) => {

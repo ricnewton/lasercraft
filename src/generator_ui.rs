@@ -148,13 +148,14 @@ impl Studio {
     }
 
     fn create_generated(&mut self, cx: &mut Context<Self>) {
+        let area = self.selected_marked_rectangle();
         let Some(dialog) = self.generator.as_mut().filter(|d| !d.pending) else {
             return;
         };
         let bed = (self.document.width_mm, self.document.height_mm);
         let generator = dialog.read(cx).and_then(|generator| {
             generator
-                .parts(bed)
+                .parts_within(bed, area.map(|(_, _, w, h)| (w, h)))
                 .map(|(_, sheets)| (generator, sheets))
                 .map_err(|e| e.to_string())
         });
@@ -175,6 +176,10 @@ impl Studio {
         dialog.pending = true;
         let mut arguments = serde_json::to_value(&generator).unwrap_or_default();
         arguments["expected_selection_epoch"] = json!(self.selection.observed.epoch);
+        if let Some((x, y, w, h)) = area {
+            arguments["center"] = json!({"x": x + w / 2., "y": y + h / 2.});
+            arguments["area_mm"] = json!([w, h]);
+        }
         // The reply may arrive later; `finish_generator` closes the dialog.
         self.dispatch_selection("generate", arguments, Transition::Composed);
         let queued = self
@@ -185,6 +190,18 @@ impl Studio {
             dialog.pending = false;
             dialog.error = Some(std::mem::take(&mut self.message).text);
         }
+    }
+
+    /// The selected rectangular marked area (left, top, width, height) mm:
+    /// a generator is placed inside it.
+    pub(super) fn selected_marked_rectangle(&self) -> Option<(f64, f64, f64, f64)> {
+        let id = self.marking.selected_area.as_deref()?;
+        let area = self.marking.areas.iter().find(|area| area.id == id)?;
+        let points: &[crate::marking_ui::Point; 2] = match area.shape {
+            crate::marking_ui::Shape::Rectangle => area.points.as_slice().try_into().ok()?,
+            _ => return None,
+        };
+        Some(crate::marking_ui::rectangle_mm(points))
     }
 
     /// Applies the generate command's reply: `None` when it was cancelled.
@@ -435,6 +452,16 @@ impl Studio {
                     panel.child(row)
                 },
             )
+            .when_some(self.selected_marked_rectangle(), |panel, (_, _, w, h)| {
+                panel.child(
+                    div()
+                        .debug_selector(|| "generator-marked-area".into())
+                        .text_color(rgb(palette().text_muted))
+                        .child(format!(
+                            "Fits inside the selected {w:.0} × {h:.0} mm marked area"
+                        )),
+                )
+            })
             .when_some(dialog.error.clone(), |panel, error| {
                 panel.child(div().text_color(rgb(palette().danger)).child(error))
             })

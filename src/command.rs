@@ -2803,6 +2803,15 @@ pub struct GenerateArgs {
     )]
     #[schemars(with = "Point", transform = on_bed)]
     pub center: Option<Point>,
+    /// Keep it inside this width and height (mm), centred on `center`, such
+    /// as a marked area: a joint fit test lays its pieces out to fit.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "[f64; 2]")]
+    pub area_mm: Option<[f64; 2]>,
     #[serde(
         default,
         deserialize_with = "present",
