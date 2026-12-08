@@ -44,6 +44,7 @@ fn accessories() -> PlanarAccessories {
         purifier: 4,
         purifier_later: 50,
         head_air_assist: HeadAirAssist::Levels(HeadAirAssistLevels { cut: 4, score: 1 }),
+        air_pump_v2: false,
     }
 }
 fn context(profile: PlanarSetupProfile) -> PlanarJobContext {

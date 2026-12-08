@@ -221,6 +221,8 @@ pub struct ObservedHeadAirBinding {
     pub settings_attempt_id: u64,
     pub observation: crate::device::DeviceSettingsObservation,
     pub requested: crate::job::HeadAirAssist,
+    /// The laser reports Studio's V2 air pump (`airassistV2_app`).
+    pub air_pump_v2: bool,
 }
 
 impl ObservedHeadAirBinding {
@@ -245,11 +247,9 @@ impl ObservedHeadAirBinding {
             .accessories
             .as_ref()
             .ok_or(Refused("process_air_unavailable"))?;
-        match accessories.v2_source_predicate {
-            Some(true) => return Err(Refused("process_air_v2_unsupported")),
-            None => return Err(Refused("process_air_unavailable")),
-            Some(false) => {}
-        }
+        let air_pump_v2 = accessories
+            .v2_source_predicate
+            .ok_or(Refused("process_air_unavailable"))?;
         let requested = match accessories.state {
             Observed::Value(AirAssistState::Off) => HeadAirAssist::Off,
             Observed::Value(AirAssistState::On) => match (
@@ -273,6 +273,7 @@ impl ObservedHeadAirBinding {
                 .ok_or(Refused("process_air_unavailable"))?,
             observation: observation.clone(),
             requested,
+            air_pump_v2,
         })
     }
 
@@ -290,6 +291,7 @@ impl ObservedHeadAirBinding {
             .resolved_accessories()
             .map_err(|_| ProcessPreparationError::InvalidProfile)?;
         accessories.head_air_assist = self.requested;
+        accessories.air_pump_v2 = self.air_pump_v2;
         resolved.context.profile = PlanarSetupProfile::M1Ultra20WExplicitPlanar(accessories);
         Ok(())
     }

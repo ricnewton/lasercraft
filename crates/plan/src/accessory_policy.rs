@@ -65,6 +65,7 @@ impl ProcessAccessoryPolicy {
                     purifier_later: u8::try_from(exact_u16(later)?)
                         .map_err(|_| PlanarJobError::InvalidContext)?,
                     head_air_assist: HeadAirAssist::Off,
+                    air_pump_v2: false,
                 };
                 accessories.validate()?;
                 Ok(PlanarSetupProfile::M1Ultra20WExplicitPlanar(accessories))

@@ -46,6 +46,11 @@ pub struct PlanarAccessories {
     #[schemars(extend("const" = 50))]
     pub purifier_later: u8,
     pub head_air_assist: HeadAirAssist,
+    /// The laser reports Studio's V2 air pump. Like Studio, every head then
+    /// also sets the pump flow: `M15 S3900` for Cut (Studio's default 100%
+    /// cut flow), `M15 S500` for everything else.
+    #[serde(default)]
+    pub air_pump_v2: bool,
 }
 /// Air Assist requested in each job element head as `M15 S<level>`: the firmware's
 /// original (non-V2) air path, with separate Cut and Score levels 0–4.
@@ -72,6 +77,7 @@ impl PlanarAccessories {
             purifier: 2,
             purifier_later: 50,
             head_air_assist: HeadAirAssist::Off,
+            air_pump_v2: false,
         }
     }
     pub fn validate(self) -> Result<(), PlanarJobError> {
@@ -100,7 +106,8 @@ impl PlanarSetupProfile {
                     HeadAirAssist::Off => "Air Assist off".into(),
                     HeadAirAssist::Levels(levels) => format!("Legacy Air Assist Cut {} / Score {}", levels.cut, levels.score),
                 };
-                format!("Explicit accessories · backpack {} · AP2 {} · duct {} · purifier {} · later {} · {}",value.backpack,value.ap2_automatic,value.duct,value.purifier,value.purifier_later,air)
+                let v2 = if value.air_pump_v2 { " · V2 air pump" } else { "" };
+                format!("Explicit accessories · backpack {} · AP2 {} · duct {} · purifier {} · later {} · {}{v2}",value.backpack,value.ap2_automatic,value.duct,value.purifier,value.purifier_later,air)
             }
         }
     }
@@ -245,15 +252,23 @@ fn element_head(
     offset: PlanarTranslation,
     vector: [u16; 6],
     accessories: PlanarAccessories,
-    head_air_level: Option<u8>,
+    cut: bool,
 ) -> String {
     // Preserve the characterized JS operation order and positive half-up rule.
     let factor = ((power / 1000.0 * 1000.0).round()) / 1000.0;
-    let air = head_air_level
-        .map(|level| format!("M15 S{level}"))
-        .unwrap_or_default();
+    let air = match accessories.head_air_assist {
+        HeadAirAssist::Off => String::new(),
+        HeadAirAssist::Levels(levels) => {
+            format!("M15 S{}", if cut { levels.cut } else { levels.score })
+        }
+    };
+    let v2 = match (accessories.air_pump_v2, cut) {
+        (false, _) => "",
+        (true, true) => "M15 S3900",
+        (true, false) => "M15 S500",
+    };
     format!(
-        "# M1 LITE LASER VECTOR START\n# gc={{}}\nG198 P84 \"M9033 V{}\"\nG198 P85 \"M9401 D2 V{}\"\nM9064 B{}\nG198 P70 \"M9064 B{}\"\nG198 P78 \"M9064 B{}\"\nM9039 C{}\nG198 P69 \"M9039 C{}\"\nG198 P76 \"M9039 V{}\"\nG198 P76 \"M9043 H{} I{} J{} K{} L{} M{}\"\n\n{}\nM4010 S1\nM204 V0\n\n\n# blockConfig={{\"powerFactor\":{},\"offset\":{{\"x\":{},\"y\":{}}},\"useOffset\":true}}\n",
+        "# M1 LITE LASER VECTOR START\n# gc={{}}\nG198 P84 \"M9033 V{}\"\nG198 P85 \"M9401 D2 V{}\"\nM9064 B{}\nG198 P70 \"M9064 B{}\"\nG198 P78 \"M9064 B{}\"\nM9039 C{}\nG198 P69 \"M9039 C{}\"\nG198 P76 \"M9039 V{}\"\nG198 P76 \"M9043 H{} I{} J{} K{} L{} M{}\"\n\n{}\nM4010 S1\nM204 V0\n\n{}\n# blockConfig={{\"powerFactor\":{},\"offset\":{{\"x\":{},\"y\":{}}},\"useOffset\":true}}\n",
         accessories.backpack,
         accessories.ap2_automatic,
         accessories.duct,
@@ -269,6 +284,7 @@ fn element_head(
         vector[4],
         vector[5],
         air,
+        v2,
         plain_decimal(factor),
         plain_decimal(offset.x_offset_mm),
         plain_decimal(offset.y_offset_mm)
@@ -472,6 +488,7 @@ fn prepare_planar_job_with_context(
     // unqualified; admit only the existing neutral non-air values.
     let raster_accessories = PlanarAccessories {
         head_air_assist: HeadAirAssist::Off,
+        air_pump_v2: false,
         ..accessories
     };
     if raster_accessories != PlanarAccessories::neutral()
@@ -520,14 +537,7 @@ fn prepare_planar_job_with_context(
             offset,
             vector,
             accessories,
-            match accessories.head_air_assist {
-                HeadAirAssist::Off => None,
-                HeadAirAssist::Levels(levels) => Some(if item.mode == ProcessingMode::Cut {
-                    levels.cut
-                } else {
-                    levels.score
-                }),
-            },
+            item.mode == ProcessingMode::Cut,
         )
     };
     let mut gcode = String::new();
@@ -564,10 +574,7 @@ fn prepare_planar_job_with_context(
                     offset,
                     vector,
                     accessories,
-                    match accessories.head_air_assist {
-                        HeadAirAssist::Off => None,
-                        HeadAirAssist::Levels(levels) => Some(levels.score),
-                    },
+                    false,
                 );
                 // Studio writes Offset Fill as a vector element, Standard Fill as a bitmap.
                 let offset = item.settings.fill_type == crate::material_context::FillType::Offset;
@@ -598,10 +605,7 @@ fn prepare_planar_job_with_context(
                         offset,
                         vector,
                         accessories,
-                        match accessories.head_air_assist {
-                            HeadAirAssist::Off => None,
-                            HeadAirAssist::Levels(levels) => Some(levels.score),
-                        },
+                        false,
                     )
                     .replace("LASER VECTOR START", "BITMAP START");
                     append_job(&mut gcode, &head)?;

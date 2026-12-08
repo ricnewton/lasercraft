@@ -251,7 +251,7 @@ impl Machine {
             "installed_firmware":VERSION,"firmware_plan":null,"firmware_attempt":null,"firmware_rebooting":false,
             "clock":0,"position":{"X":10.0,"Y":20.0},"reported_position":null,"arrival_offset":null,"distance":23.0,"status":"IDLE",
             "head":{"driving":3,"drived":41,"drivingLock":1,"drivingError":0},
-            "air_assist":{"state":"on","cut":4,"score":1},"adsorption_mat_present":false,
+            "air_assist":{"state":"on","cut":4,"score":1},"air_pump_v2_firmware":"","adsorption_mat_present":false,
             "purifier_timeout_seconds":30,"settings_fault":null,
             "machine_lock_locked":true,"photo_calibration_value":"",
             "process_accessories":{"gap_closed":true,"drawer_closed":true,"heighten_present":false,"heighten_door_closed":false,"smoking_fan_present":true},
@@ -671,6 +671,15 @@ impl Machine {
                 }
                 self.state["air_assist"] =
                     json!({"state":o["state"],"cut":o["cut"],"score":o["score"]});
+            }
+            // A V2 air pump reports its firmware version; "" means none.
+            "air_pump_v2" => {
+                if !keys(o, &["action", "firmware"])
+                    || o["firmware"].as_str().is_none_or(|f| f.len() > 64)
+                {
+                    return Err(err("V2 air pump firmware text"));
+                }
+                self.state["air_pump_v2_firmware"] = o["firmware"].clone();
             }
             "adsorption_mat" => {
                 if !keys(o, &["action", "present"]) || !o["present"].is_boolean() {
@@ -1475,7 +1484,7 @@ impl Machine {
             }
             if route == "/v1/device/machineInfo" && *p == json!({}) && *d == json!({}) {
                 return Ok(
-                    json!({"machineType":"M1 Ultra","laserPower":20.0,"laserType":"ACTIVE_LASER","deviceCode":"ZH009","deviceName":"Lasercraft M1 Ultra simulator","deviceId":"lasercraft-simulator","sn":"SIMULATOR-M1-ULTRA-0001","uuid":"","machineSubType":"","mac":"","ip":{"wlan0-ip":self.advertise_address,"usb0-ip":"","eth0-0-ip":""},"firmware":{"package_version":self.state["installed_firmware"],"version":{},"buildTime":"","modules":[],"accessories":{"airassistV2_app":"","airassist_app":""}}}),
+                    json!({"machineType":"M1 Ultra","laserPower":20.0,"laserType":"ACTIVE_LASER","deviceCode":"ZH009","deviceName":"Lasercraft M1 Ultra simulator","deviceId":"lasercraft-simulator","sn":"SIMULATOR-M1-ULTRA-0001","uuid":"","machineSubType":"","mac":"","ip":{"wlan0-ip":self.advertise_address,"usb0-ip":"","eth0-0-ip":""},"firmware":{"package_version":self.state["installed_firmware"],"version":{},"buildTime":"","modules":[],"accessories":{"airassistV2_app":self.state["air_pump_v2_firmware"],"airassist_app":""}}}),
                 );
             }
             if route == "/v1/device/runtime-infos" && *p == json!({}) && *d == json!({}) {

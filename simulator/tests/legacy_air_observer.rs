@@ -84,7 +84,7 @@ fn consecutive_blocks_record_four_one_zero_and_omission_without_inheritance() {
     }
 }
 #[test]
-fn malformed_later_v2_and_frame_air_requests_are_not_accepted_as_legacy() {
+fn malformed_air_and_frame_air_requests_are_refused() {
     for request in [
         "M15",
         "M15 S-1",
@@ -95,8 +95,10 @@ fn malformed_later_v2_and_frame_air_requests_are_not_accepted_as_legacy() {
         "M15 S1 S2",
         "M15 S1\nM15 S2",
         "M4010 S1\nM15 S1",
-        "M204 V0\nM15 S1950",
-        "M204 V0\nM15 S1",
+        "M204 V0\nM15 S0",
+        "M204 V0\nM15 S3901",
+        "M204 V0\nM15 S500\nM15 S500",
+        "M204 V0\nG0 X1\nM15 S500",
     ] {
         let code = format!("# M1 LITE BITMAP START\n{request}\nG90\nG1 X1 F60\n");
         assert!(
@@ -112,4 +114,14 @@ fn malformed_later_v2_and_frame_air_requests_are_not_accepted_as_legacy() {
         )
         .is_err()
     );
+}
+
+#[test]
+fn the_later_slot_is_the_v2_pump_flow() {
+    for (request, flow) in [("M204 V0\nM15 S1950", 1950), ("M204 V0\nM15 S1", 1)] {
+        let code = format!("# M1 LITE BITMAP START\n{request}\nG90\nG1 X1 F60\n");
+        let preview = Preview::from_transfer(code.as_bytes()).unwrap();
+        assert_eq!(preview.air_assist_blocks[0].requested_v2_flow, Some(flow));
+        assert_eq!(preview.air_assist_blocks[0].requested_legacy_level, None);
+    }
 }
