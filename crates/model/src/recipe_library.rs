@@ -53,8 +53,8 @@ pub enum RecipeSettings {
 impl RecipeSettings {
     pub fn validate(&self) -> Result<(), RecipeError> {
         match self {
-            Self::Score(s) if !s.cut_options.outline_off() => {
-                Err(invalid("Kerf offset, overcut and tabs apply to Cut only"))
+            Self::Score(s) if !s.cut_options.score_compatible() => {
+                Err(invalid("Overcut and tabs apply to Cut only"))
             }
             Self::Score(s) | Self::Cut(s) => s.validate().map_err(|e| invalid(e.to_string())),
             Self::Fill(s) => s.validate().map_err(|e| invalid(e.to_string())),
@@ -438,10 +438,10 @@ mod tests {
             ));
         }
         let mut score = DEFAULT_SCORE_PROCESS_SETTINGS;
-        score.cut_options.kerf_enabled = true;
+        score.cut_options.tabs_enabled = true;
         assert!(
             library
-                .add(details("Kerf"), RecipeSettings::Score(score))
+                .add(details("Tabs"), RecipeSettings::Score(score))
                 .is_err()
         );
         score = DEFAULT_SCORE_PROCESS_SETTINGS;

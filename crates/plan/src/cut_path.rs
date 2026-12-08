@@ -1,11 +1,11 @@
-//! Kerf offset, overcut and tabs for closed Cut outlines (xTool Studio's Cut
-//! options), and the concentric loops of Offset Fill. Open outlines and Score
-//! keep their planned points unchanged. Polygon offsetting is `i_overlay`'s,
+//! Kerf offset, overcut and tabs for closed outlines (xTool Studio's Cut
+//! options; Score has only the kerf offset), and the concentric loops of
+//! Offset Fill. Open outlines keep their planned points unchanged. Polygon offsetting is `i_overlay`'s,
 //! which merges, splits and drops offset fronts where they meet.
 use crate::engraving_geometry::{self, contains_point};
 use crate::job::PlanarJobError;
 use crate::material_context::{FillSettings, OffsetDirection};
-use crate::model::{CutOptions, Point, ProcessingMode, TabPlacement};
+use crate::model::{CutOptions, Point, TabPlacement};
 use crate::processing::{ProcessingError, ProcessingItem};
 use crate::score::PlanarTranslation;
 use crate::score::quantize;
@@ -55,7 +55,7 @@ pub(crate) fn cut_path(
             .map(|&point| CutStep { point, tab: false })
             .collect(),
     };
-    if item.mode != ProcessingMode::Cut || !options.active() || !closed(points) {
+    if !options.active() || !closed(points) {
         return Ok(plain());
     }
     if !(options.kerf_enabled && options.kerf_distance_mm != 0.0) {
@@ -617,6 +617,25 @@ mod tests {
             refused
         );
         assert!(refused.to_string().contains("0 to 33 mm"));
+        // Stepwise descent: every pass's Z must be in range, the last included.
+        let (mut document, context) = prepare(
+            square(),
+            CutOptions {
+                focus_step_mm: 12.0,
+                ..focus(1.0)
+            },
+        );
+        document.processing_settings[0].cut.settings.passes = 4;
+        assert_eq!(
+            prepare_ordinary_planar_job(&document, context).unwrap_err(),
+            refused
+        );
+        document.processing_settings[0].cut.settings.passes = 2;
+        let gcode = prepare_ordinary_planar_job(&document, context)
+            .unwrap()
+            .gcode;
+        assert!(gcode.contains("\nG0Z4.000\n") && gcode.contains("\nG0Z16.000\n"));
+        let mut context = context;
         // An offset needs a Distance to add to.
         context.manual_distance_mm = None;
         assert_eq!(

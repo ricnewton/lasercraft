@@ -704,8 +704,7 @@ fn compile_document(
             &one_pass.emitted_points,
             curve_approximation,
             bed,
-            resolved.active_mode == crate::model::ProcessingMode::Cut
-                && settings.cut_options.active(),
+            settings.cut_options.active(),
         )? {
             if clipped.is_empty() {
                 off_bed_ids.push(id);

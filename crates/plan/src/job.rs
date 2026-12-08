@@ -322,40 +322,52 @@ fn motion_outlines(
             Ok(())
         };
     let invalid = || PlanarJobError::Processing(ProcessingError::InvalidDocument);
-    let focus = item.settings.cut_options.focus_offset_mm;
-    if focus != 0.0 && distance.is_none() {
-        return Err(PlanarJobError::InvalidContext);
-    }
-    if let Some(distance) = distance {
-        let (contour, path) = paths.first().ok_or_else(invalid)?;
-        // Z is the Distance plus the focus offset, as with Studio's focus descent.
-        let distance = distance + focus;
-        if !(0.0..=MAX_Z_MM).contains(&distance) {
+    let options = &item.settings.cut_options;
+    let passes = item.settings.passes;
+    // Z is the Distance plus the pass's focus offset, as with Studio's focus
+    // descent.
+    let z = |pass| -> Result<Option<f64>, PlanarJobError> {
+        let focus = options.pass_focus_mm(pass);
+        let Some(distance) = distance else {
+            return if focus == 0.0 {
+                Ok(None)
+            } else {
+                Err(PlanarJobError::InvalidContext)
+            };
+        };
+        let z = distance + focus;
+        if !(0.0..=MAX_Z_MM).contains(&z) {
             return Err(PlanarJobError::FocusOutOfRange {
                 object_id: item.source.id(),
             });
         }
-        let distance = if distance == 0.0 { 0.0 } else { distance };
+        Ok(Some(if z == 0.0 { 0.0 } else { z }))
+    };
+    z(passes - 1)?;
+    let xy = |p: crate::model::Point| format!("X{}Y{}", plain_decimal(p.x), plain_decimal(p.y));
+    // Without a Z move the head is already at the first pass's height.
+    let mut at_z = z(0)?;
+    if let Some(first) = at_z {
+        let (contour, path) = paths.first().ok_or_else(invalid)?;
         if move_z {
-            append(
-                &format!(
-                    "G0X{}Y{}\n",
-                    plain_decimal(path.start.x),
-                    plain_decimal(path.start.y)
-                ),
-                *contour,
-                0,
-            )?;
-            append(&format!("G0Z{distance:.3}\n"), *contour, 0)?;
+            append(&format!("G0{}\n", xy(path.start)), *contour, 0)?;
+            append(&format!("G0Z{first:.3}\n"), *contour, 0)?;
         }
     }
-    let xy = |p: crate::model::Point| format!("X{}Y{}", plain_decimal(p.x), plain_decimal(p.y));
-    let tab_power_s = item.settings.cut_options.tab_power_percent * 10.0;
+    let tab_power_s = options.tab_power_percent * 10.0;
     let mut line = String::new();
     for &(contour_index, ref path) in paths {
-        // S and F are modal: write them on the first cut and after each tab.
+        // S and F are modal: write them on the first cut, after each tab and
+        // after a focus step.
         let mut modal_power = None;
-        for pass_index in 0..item.settings.passes {
+        for pass_index in 0..passes {
+            if let Some(next) = z(pass_index)?
+                && at_z != Some(next)
+            {
+                append(&format!("G0Z{next:.3}\n"), contour_index, pass_index)?;
+                at_z = Some(next);
+                modal_power = None;
+            }
             append(
                 &format!("G0{}\n", xy(path.start)),
                 contour_index,
@@ -660,7 +672,11 @@ fn prepare_planar_job_with_context(
                 record.planning_mode,
             );
             let head = vector_head(item);
-            let focus = item.settings.cut_options.focus_offset_mm;
+            let options = &item.settings.cut_options;
+            let (focus, last_focus) = (
+                options.pass_focus_mm(0),
+                options.pass_focus_mm(item.settings.passes - 1),
+            );
             let previous = open.take();
             let same = previous.as_ref().filter(|(open, ..)| *open == bucket);
             if previous.is_some() && same.is_none() {
@@ -676,7 +692,7 @@ fn prepare_planar_job_with_context(
             let (body, metadata) =
                 motion_outlines(item, &next_paths()?, context.manual_distance_mm, move_z)?;
             motion_lines.append(&mut gcode, &body, &metadata)?;
-            open = Some((bucket, head, focus));
+            open = Some((bucket, head, last_focus));
         }
         if open.is_some() {
             append_job(&mut gcode, ELEMENT_TAIL)?;

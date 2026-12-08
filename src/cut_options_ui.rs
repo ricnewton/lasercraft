@@ -1,18 +1,19 @@
 //! Cut options in the inspector: kerf offset, overcut and tabs, as in xTool
-//! Studio's Cut tab. Each click sends one processing settings patch; the
-//! engine owns and checks the values.
+//! Studio's Cut tab, and the kerf offset of its Score tab. Each click sends
+//! one processing settings patch; the engine owns and checks the values.
 use super::*;
 use lasercraft::model::{CutOptions, ProcessSettingsPatch, TabPlacement};
 
-/// The Cut options every selected leaf shares, when all of them cut.
-fn common(document: &Document, targets: &[SelectionTarget]) -> Option<CutOptions> {
+/// The mode and outline options every selected leaf shares, when all of
+/// them Score or all of them Cut.
+fn common(
+    document: &Document,
+    targets: &[SelectionTarget],
+) -> Option<(ProcessingMode, CutOptions)> {
     let ids = lasercraft::controller::resolve_target_leaf_ids(document, targets).ok()?;
     let mut options = ids.into_iter().map(|id| {
-        document
-            .processing_settings(id)
-            .ok()
-            .filter(|p| p.active_mode == ProcessingMode::Cut)
-            .map(|p| p.cut.cut_options)
+        let p = document.processing_settings(id).ok()?;
+        Some((p.active_mode, p.settings(p.active_mode).cut_options))
     });
     let first = options.next()??;
     options.all(|o| o == Some(first)).then_some(first)
@@ -112,10 +113,13 @@ impl Studio {
                 Notice::info("Apply or reset pending settings before changing Cut options");
             return;
         }
+        let Some((mode, _)) = common(&self.document, &self.selection.observed.targets) else {
+            return;
+        };
         let request = CommandRequest {
             command: cmd::Command::PatchTargetsProcessSettings(cmd::PatchSettingsTargetsArgs {
                 targets: self.selection.observed.targets.clone(),
-                mode: ProcessingMode::Cut,
+                mode,
                 patch,
                 expected_selection_epoch: Some(self.selection.observed.epoch),
             }),
@@ -316,10 +320,10 @@ impl Studio {
         )
     }
 
-    /// Kerf offset, overcut and tabs for a selection that cuts. Other
-    /// operations show nothing, keeping the panel short.
+    /// Kerf offset, overcut and tabs for a selection that cuts, and the
+    /// kerf offset alone for one that scores.
     pub(super) fn cut_options_section(&self, cx: &mut Context<Self>) -> Div {
-        let Some(options) = common(&self.document, &self.selection.observed.targets) else {
+        let Some((mode, options)) = common(&self.document, &self.selection.observed.targets) else {
             return div();
         };
         let placement = |label: &'static str, choice: TabPlacement, cx: &mut Context<Self>| {
@@ -340,13 +344,16 @@ impl Studio {
                 cx,
             )
         };
-        div()
+        let kerf = div()
             .mt(px(6.))
             .child(self.cut_toggle_row("Kerf offset", Toggle::Kerf, &options, cx))
             .when(options.kerf_enabled, |el| {
                 el.child(self.cut_value_row(Value::Kerf, &options, cx))
-            })
-            .child(self.cut_toggle_row("Overcut", Toggle::Overcut, &options, cx))
+            });
+        if mode == ProcessingMode::Score {
+            return kerf;
+        }
+        kerf.child(self.cut_toggle_row("Overcut", Toggle::Overcut, &options, cx))
             .when(options.overcut_enabled, |el| {
                 el.child(self.cut_value_row(Value::Overcut, &options, cx))
             })

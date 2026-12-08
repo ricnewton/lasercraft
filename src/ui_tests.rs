@@ -4267,6 +4267,37 @@ fn cut_options_toggle_and_step_through_the_engine(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn score_shows_only_the_kerf_offset_and_applies_it(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, Studio::new());
+    cx.simulate_resize(size(px(1100.), px(1500.)));
+    draw_rectangle(cx, &view);
+    let id = view.read_with(cx, |studio, _| studio.handle.document().shapes[0].id());
+    let score = |studio: &Studio| {
+        studio
+            .document
+            .vector_assignment(id)
+            .unwrap()
+            .score
+            .settings
+            .cut_options
+    };
+    assert!(cx.debug_bounds("cut-option-kerf").is_some());
+    assert!(cx.debug_bounds("cut-option-overcut").is_none());
+    assert!(cx.debug_bounds("cut-option-tabs").is_none());
+    click(cx, "cut-option-kerf");
+    settle(cx, &view, "score kerf on", |studio| {
+        score(studio).kerf_enabled
+    });
+    click(cx, "cut-option-kerf-mm-plus");
+    settle(cx, &view, "score kerf width", |studio| {
+        score(studio).kerf_distance_mm == 0.05
+    });
+    view.read_with(cx, |studio, _| {
+        assert_eq!(studio.message, "Cut options applied to selection");
+    });
+}
+
+#[gpui::test]
 fn engrave_panel_sets_fill_type_engraving_mode_angle_ramp_and_offset_direction(
     cx: &mut TestAppContext,
 ) {

@@ -6222,9 +6222,9 @@ impl Controller {
         patch: crate::model::ProcessSettingsPatch,
     ) -> Result<bool, CompositionError> {
         self.composition_edit()?;
-        if mode == ProcessingMode::Score && patch.edits_cut_options() {
+        if mode == ProcessingMode::Score && patch.edits_cut_only_options() {
             return Err(CompositionError::validation(
-                "Kerf offset, overcut and tabs apply to Cut only",
+                "Overcut and tabs apply to Cut only",
             ));
         }
         patch.apply(crate::model::DEFAULT_SCORE_PROCESS_SETTINGS)?;

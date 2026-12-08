@@ -453,8 +453,8 @@ impl VectorAssignment {
     }
     pub fn validate(&self) -> Result<(), DocumentError> {
         crate::layers::validate_layer_number(self.layer)?;
-        if !self.score.settings.cut_options.outline_off() {
-            return Err("Kerf offset, overcut and tabs apply to Cut only".into());
+        if !self.score.settings.cut_options.score_compatible() {
+            return Err("Overcut and tabs apply to Cut only".into());
         }
         self.score.settings.validate()?;
         self.cut.settings.validate()?;

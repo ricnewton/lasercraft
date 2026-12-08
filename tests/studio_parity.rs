@@ -71,6 +71,10 @@ fn studio_cut_options_carry_over_into_the_job() {
     // Cut focus drop, alone and mixed with plain cuts in one bucket.
     assert_matches_studio("g4-cut-drop");
     assert_matches_studio("g9-cut-drop-mixed");
+    // Stepwise focus descent: Z steps down before each pass.
+    assert_matches_studio("s5-cut-drop-step");
+    // Score defocus raises the focus; Score kerf offsets the outline.
+    assert_matches_studio("s3-score-defocus");
 }
 
 #[test]
