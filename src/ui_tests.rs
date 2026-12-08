@@ -1073,13 +1073,24 @@ fn framing_ends_on_its_own_and_returns_to_start_framing(cx: &mut TestAppContext)
                 .is_some_and(|progress| progress.phase == FramePhase::SimulatedWorking)
         })
     });
+    let primary = bounds(cx, "frame-primary");
     // The trace runs to its end; nobody presses Stop.
     simulator
         .operator(json!({"action":"advance","ms":120_000}))
         .unwrap();
+    // The button goes straight from Stop framing to Start framing: it never
+    // disappears or shows another label on the way.
+    let labels = std::cell::RefCell::new(Vec::<&'static str>::new());
     settle(cx, &view, "back to Start framing", |studio| {
+        let (label, _) = studio.frame_primary(studio.frame_presentation());
+        let mut labels = labels.borrow_mut();
+        if labels.last() != Some(&label) {
+            labels.push(label);
+        }
         studio.scene == Scene::Framing && studio.framing.attempt.is_none() && start_framing(studio)
     });
+    assert_eq!(*labels.borrow(), ["Stop framing", "Start framing"]);
+    assert_eq!(bounds(cx, "frame-primary"), primary);
     let handle = view.read_with(cx, |studio, _| studio.handle.clone());
     let receipt = handle.frame_status().unwrap().progress.unwrap();
     assert_eq!(
@@ -1091,6 +1102,107 @@ fn framing_ends_on_its_own_and_returns_to_start_framing(cx: &mut TestAppContext)
         simulator.operator(json!({"action":"query"})).unwrap()["state"]["status"],
         "WORK_STOPED"
     );
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
+/// Switching between One frame and Auto regions prepares the new frame by
+/// itself (there is no Prepare step) and moves none of the panel's controls.
+/// Start framing pressed while the new frame is still being got ready starts
+/// it as soon as it is.
+#[gpui::test]
+fn switching_frame_regions_prepares_by_itself_without_moving_the_panel(cx: &mut TestAppContext) {
+    use super::framing_ui::PrimaryAction;
+    use lasercraft::framing::FrameRegionMode;
+    let (simulator, owner, output) = connected_simulator(HarnessOptions::default());
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    draw_rectangle(cx, &view);
+    view.update(cx, |studio, cx| {
+        studio.open_framing();
+        cx.notify();
+    });
+    let ready = |mode: FrameRegionMode| {
+        move |studio: &Studio| {
+            let view = studio.frame_presentation();
+            studio.framing.region_mode == mode
+                && studio.framing.candidate.as_ref().is_some_and(|candidate| {
+                    candidate
+                        .regional_geometry
+                        .as_ref()
+                        .is_some_and(|geometry| geometry.mode == mode)
+                })
+                && view.action == PrimaryAction::ConfigureFrame
+                && view.action_enabled
+        }
+    };
+    settle(
+        cx,
+        &view,
+        "One frame ready",
+        ready(FrameRegionMode::OneFrame),
+    );
+    let selectors = [
+        "frame-preview",
+        "frame-one-frame",
+        "frame-auto-regions",
+        "frame-summary",
+        "frame-details-toggle",
+        "frame-back",
+        "frame-primary",
+    ];
+    let layout = |cx: &mut VisualTestContext| {
+        selectors
+            .iter()
+            .map(|selector| bounds(cx, selector))
+            .collect::<Vec<_>>()
+    };
+    let before = layout(cx);
+    for (button, mode) in [
+        ("frame-auto-regions", FrameRegionMode::AutoRegions),
+        ("frame-one-frame", FrameRegionMode::OneFrame),
+    ] {
+        click(cx, button);
+        let labels = std::cell::RefCell::new(Vec::<&'static str>::new());
+        settle(cx, &view, "new frame ready", |studio| {
+            let (label, _) = studio.frame_primary(studio.frame_presentation());
+            labels.borrow_mut().push(label);
+            ready(mode)(studio)
+        });
+        assert!(
+            labels
+                .borrow()
+                .iter()
+                .all(|label| *label == "Start framing"),
+            "{:?}",
+            labels.borrow()
+        );
+        assert_eq!(layout(cx), before, "{button} moved the panel");
+    }
+    // Start pressed while the new frame is still being got ready, even
+    // before the old frame is cleared, is kept until it is ready.
+    click(cx, "frame-auto-regions");
+    view.update(cx, |studio, cx| {
+        if studio.framing.region_change_pending {
+            studio.frame_start_requested = true;
+            studio.poll_frame_queue(cx);
+            assert!(
+                studio.frame_start_requested,
+                "Start dropped mid region change"
+            );
+        }
+    });
+    view.read_with(cx, |studio, _| {
+        assert_eq!(
+            studio.frame_primary(studio.frame_presentation()),
+            ("Start framing", true)
+        );
+    });
+    click(cx, "frame-primary");
+    settle(cx, &view, "framing set up", |studio| {
+        studio.framing.active_attempt() && studio.frame_presentation().action == PrimaryAction::Stop
+    });
+    assert_eq!(layout(cx), before);
     drop(view);
     drop(simulator);
     let _ = std::fs::remove_dir_all(output);
