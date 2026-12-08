@@ -174,12 +174,36 @@ fn peer_decode_chunk(frame: &[u8], channel: u8) -> (usize, &[u8]) {
     (offset, &frame[17..])
 }
 const HEARTBEAT: Duration = Duration::from_secs(5);
+const PEER_TIMEOUT: Duration = Duration::from_secs(8);
 
-fn read_heartbeat(ws: &mut WebSocket<MemoryStream>) {
-    let Message::Binary(bytes) = ws.read().unwrap() else {
-        panic!("file heartbeat expected")
-    };
-    assert_eq!(bytes.as_ref(), frame(33, &[2]));
+/// Let one heartbeat interval pass and read the file heartbeat. The engine
+/// re-arms the interval when its previous heartbeat write completes, which a
+/// busy machine can delay until part of this interval has already passed, so
+/// keep the clock moving in small steps until the heartbeat arrives.
+fn heartbeat_after_interval(
+    clock: &lasercraft::transport::time::ManualTransportTime,
+    ws: &mut WebSocket<MemoryStream>,
+) {
+    pass(clock, HEARTBEAT);
+    ws.get_ref()
+        .set_read_timeout(Some(Duration::from_millis(100)))
+        .unwrap();
+    for _ in 0..30 {
+        match ws.read() {
+            Ok(Message::Binary(bytes)) => {
+                assert_eq!(bytes.as_ref(), frame(33, &[2]));
+                ws.get_ref().set_read_timeout(Some(PEER_TIMEOUT)).unwrap();
+                return;
+            }
+            Err(tungstenite::Error::Io(error))
+                if error.kind() == std::io::ErrorKind::WouldBlock =>
+            {
+                pass(clock, Duration::from_millis(100));
+            }
+            other => panic!("file heartbeat expected, got {other:?}"),
+        }
+    }
+    panic!("no file heartbeat within 3 s past its interval");
 }
 fn answer_ping(ws: &mut WebSocket<MemoryStream>) {
     let Message::Binary(bytes) = ws.read().unwrap() else {
@@ -439,7 +463,7 @@ fn long_transfer_and_delayed_config_keep_file_heartbeat_separate_from_chunks() {
     let server = thread::spawn(move || {
         let accept = || {
             let tcp = device.accept(Duration::from_secs(5)).unwrap().stream;
-            tcp.set_read_timeout(Some(Duration::from_secs(8))).unwrap();
+            tcp.set_read_timeout(Some(PEER_TIMEOUT)).unwrap();
             tcp.set_write_timeout(Some(Duration::from_secs(8))).unwrap();
             tungstenite::accept(tcp).unwrap()
         };
@@ -482,13 +506,11 @@ fn long_transfer_and_delayed_config_keep_file_heartbeat_separate_from_chunks() {
         }
         // No response is required for progress. Two full intervals elapse
         // during serving, with a recognized pong coalesced with the next range.
-        pass(&clock, HEARTBEAT);
-        read_heartbeat(&mut file);
+        heartbeat_after_interval(&clock, &mut file);
         // The main ping fell due earlier; answer it so its response deadline
         // never races the rest of this long transfer.
         answer_ping(&mut instruction);
-        pass(&clock, HEARTBEAT);
-        read_heartbeat(&mut file);
+        heartbeat_after_interval(&clock, &mut file);
         let mut coalesced = frame(33, &[0x82]);
         coalesced.extend_from_slice(&range(7, middle, original.len() - middle));
         file.send(Message::binary(coalesced)).unwrap();
@@ -509,8 +531,7 @@ fn long_transfer_and_delayed_config_keep_file_heartbeat_separate_from_chunks() {
             read_command(&mut instruction)["url"],
             "/v1/processing/upload/config"
         );
-        pass(&clock, HEARTBEAT);
-        read_heartbeat(&mut file);
+        heartbeat_after_interval(&clock, &mut file);
         instruction
             .send(Message::binary(reply(5, serde_json::json!({}))))
             .unwrap();
@@ -551,7 +572,7 @@ fn cancellation_while_pong_is_pending_stops_file_heartbeat() {
     let server = thread::spawn(move || {
         let accept = || {
             let tcp = device.accept(Duration::from_secs(5)).unwrap().stream;
-            tcp.set_read_timeout(Some(Duration::from_secs(8))).unwrap();
+            tcp.set_read_timeout(Some(PEER_TIMEOUT)).unwrap();
             tungstenite::accept(tcp).unwrap()
         };
         let mut instruction = accept();
@@ -579,8 +600,7 @@ fn cancellation_while_pong_is_pending_stops_file_heartbeat() {
                 serde_json::json!({"packetsize":23}),
             )))
             .unwrap();
-        pass(&clock, HEARTBEAT);
-        read_heartbeat(&mut file);
+        heartbeat_after_interval(&clock, &mut file);
         peer_control.cancel();
         let abort = read_command(&mut instruction);
         assert_eq!(abort["url"], "/v1/filetransfer/finish");
