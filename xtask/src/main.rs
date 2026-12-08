@@ -106,14 +106,28 @@ fn install_desktop(root: &Path, data_home: Option<PathBuf>) -> Result<()> {
     ] {
         // hicolor does not declare a 1024x1024/apps directory. KDE ignores
         // icons installed only there, even when the desktop/app IDs match.
+        // Pre-rendered sizes (assets/icons/hicolor) win over downscaling: the
+        // app's small sizes use a simpler drawing that stays legible.
         let source =
             ImageReader::open(root.join(format!("assets/icons/{app_id}.png")))?.decode()?;
         for size in [16, 22, 24, 32, 48, 64, 128, 256, 512] {
             let icons = data_home.join(format!("icons/hicolor/{size}x{size}/apps"));
             fs::create_dir_all(&icons)?;
-            source
-                .resize_exact(size, size, FilterType::Lanczos3)
-                .save(icons.join(format!("{app_id}.png")))?;
+            let destination = icons.join(format!("{app_id}.png"));
+            let rendered = root.join(format!("assets/icons/hicolor/{size}x{size}/{app_id}.png"));
+            if rendered.exists() {
+                fs::copy(&rendered, &destination)?;
+            } else {
+                source
+                    .resize_exact(size, size, FilterType::Lanczos3)
+                    .save(&destination)?;
+            }
+        }
+        let scalable = root.join(format!("assets/icons/{app_id}.svg"));
+        if scalable.exists() {
+            let icons = data_home.join("icons/hicolor/scalable/apps");
+            fs::create_dir_all(&icons)?;
+            fs::copy(&scalable, icons.join(format!("{app_id}.svg")))?;
         }
         let command = [
             cargo.to_str().ok_or("non UTF-8 cargo path")?,
@@ -218,7 +232,8 @@ fn package_release(root: &Path, target: &str, version: &str) -> Result<()> {
         run_in(&dist, "tar", &["-a", "-cf", &format!("{name}.zip"), &name])?;
         dist.join(format!("{name}.zip"))
     } else if target.contains("apple") {
-        package_mac_app(&bin, &stage, &dist, &icon, version)?;
+        let icns = root.join("assets/icons/lasercraft.icns");
+        package_mac_app(&bin, &stage, &icns, version)?;
         let file = dist.join(format!("{name}.dmg"));
         let volume = format!("Lasercraft {version}");
         run_in(
@@ -259,13 +274,7 @@ fn run_in(dir: &Path, program: &str, args: &[&str]) -> Result<()> {
 
 /// Lasercraft.app (Info.plist with the Local Network prompt, icon, ad-hoc
 /// signature) plus a "Command line tools" folder and an Applications link.
-fn package_mac_app(
-    bin: &Path,
-    stage: &Path,
-    dist: &Path,
-    icon: &Path,
-    version: &str,
-) -> Result<()> {
+fn package_mac_app(bin: &Path, stage: &Path, icns: &Path, version: &str) -> Result<()> {
     let app = stage.join("Lasercraft.app");
     let contents = app.join("Contents");
     fs::create_dir_all(contents.join("MacOS"))?;
@@ -276,22 +285,9 @@ fn package_mac_app(
     for exe in RELEASE_TOOLS {
         fs::copy(bin.join(exe), tools.join(exe))?;
     }
-    let iconset = dist.join("lasercraft.iconset");
-    fs::create_dir_all(&iconset)?;
-    let source = ImageReader::open(icon)?.decode()?;
-    for size in [16u32, 32, 128, 256, 512] {
-        for (scale, suffix) in [(1, ""), (2, "@2x")] {
-            let pixels = size * scale;
-            source
-                .resize_exact(pixels, pixels, FilterType::Lanczos3)
-                .save(iconset.join(format!("icon_{size}x{size}{suffix}.png")))?;
-        }
-    }
-    let icns = contents.join("Resources/lasercraft.icns");
-    run(
-        Path::new("iconutil"),
-        &["-c", "icns", path_str(&iconset)?, "-o", path_str(&icns)?],
-    )?;
+    // Pre-built from assets/icons/lasercraft-macos.svg (Apple icon grid
+    // padding and shadow), so packaging needs no iconutil.
+    fs::copy(icns, contents.join("Resources/lasercraft.icns"))?;
     fs::write(contents.join("Info.plist"), info_plist(version))?;
     // Unsigned builds still need a consistent ad-hoc signature on Apple silicon.
     run(
