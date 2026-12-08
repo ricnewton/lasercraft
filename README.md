@@ -65,13 +65,17 @@ cargo run --release
 `cargo run --release -- --demo` opens a sample coaster box to explore. There are
 more projects to open, including boxes, ornaments, a sign and a jigsaw, in
 [examples/](examples/README.md).
+`cargo run --release --features camera` adds "From camera" to the bed photo
+panel, for a webcam above the bed (Linux).
 `cargo xtask install-desktop` adds Lasercraft and the simulator to your
 application menu.
 
 On Windows, install the Visual Studio C++ build tools; on macOS, the Xcode
 command line tools (`xcode-select --install`). Then `cargo run --release` as
 above. The first search for a laser asks for firewall (Windows) or local
-network (macOS) permission.
+network (macOS) permission. Release downloads, and the first-launch warnings
+on unsigned Windows and macOS builds, are covered in
+[docs/guides/install.md](docs/guides/install.md).
 
 ### Try it without a laser
 

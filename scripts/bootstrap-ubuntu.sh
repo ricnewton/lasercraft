@@ -10,6 +10,8 @@ packages=(
     build-essential pkg-config
     libxkbcommon-dev libxkbcommon-x11-0 libxcb1-dev libfontconfig-dev
     libfreetype-dev libwayland-dev libvulkan1
+    # The `camera` feature's V4L2 bindings (bindgen)
+    libclang-dev
     # Isolated tests (scripts/isolated.sh, ./check.sh)
     util-linux iproute2
     # File dialogs

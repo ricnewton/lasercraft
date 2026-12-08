@@ -81,7 +81,7 @@ impl PreparedFrameCandidate {
         })
     }
 
-    pub(crate) fn new_observed(
+    pub fn new_observed(
         candidate_id: String,
         plan: PreparedFramePlan,
         record: FramePositionRecord,
@@ -98,7 +98,7 @@ impl PreparedFrameCandidate {
         Ok(candidate)
     }
 
-    pub(crate) fn observed_position(&self) -> Option<&FramePositionRecord> {
+    pub fn observed_position(&self) -> Option<&FramePositionRecord> {
         self.observed_position.as_ref()
     }
 
@@ -132,11 +132,11 @@ impl PreparedFrameCandidate {
         }
     }
 
-    pub(crate) fn job(&self) -> &PreparedFrameJob {
+    pub fn job(&self) -> &PreparedFrameJob {
         &self.job
     }
 
-    pub(crate) fn job_clone(&self) -> PreparedFrameJob {
+    pub fn job_clone(&self) -> PreparedFrameJob {
         self.job.clone()
     }
 }
@@ -162,7 +162,7 @@ pub struct FrameAttemptSnapshot {
     pub error: Option<String>,
 }
 impl FrameAttemptSnapshot {
-    pub(crate) fn queued(
+    pub fn queued(
         attempt_id: u64,
         connection_epoch: u64,
         candidate: FrameCandidateSummary,

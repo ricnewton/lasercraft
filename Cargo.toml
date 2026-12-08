@@ -18,7 +18,12 @@ desktop = [
     "dep:dirs",
     "dep:raw-window-handle",
     "dep:url",
+    "dep:httparse",
 ]
+# "From camera" in the bed photo panel (Linux, V4L2). Off by default: its
+# V4L2 bindings are generated at build time and need libclang
+# (`scripts/bootstrap-ubuntu.sh` installs it). `cargo run --features camera`.
+camera = ["desktop", "dep:nokhwa"]
 # Private evidence collectors and the capture-arming entry points used by
 # qualification tools and tests. Never needed by the app, CLI or MCP.
 diagnostics = []
@@ -66,6 +71,8 @@ gpui-kit = { workspace = true, optional = true }
 dirs = { version = "=5.0.1", optional = true }
 raw-window-handle = { version = "=0.6.2", optional = true }
 url = { version = "=2.5.8", optional = true }
+# The bed photo phone upload page; already built for tungstenite.
+httparse = { version = "=1.10.1", optional = true }
 kurbo = { workspace = true }
 image = { workspace = true }
 png = { workspace = true }
@@ -94,6 +101,9 @@ zip = { workspace = true }
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui-pre-linux = { workspace = true, optional = true }
 ashpd = { version = "=0.13.13", default-features = false, features = ["async-io", "file_chooser", "raw_handle", "wayland"], optional = true }
+# The `camera` feature: the bed photo from a camera on this computer (V4L2
+# only; no MJPEG decoder: a motion-JPEG frame is passed on as the JPEG it is).
+nokhwa = { version = "=0.10.11", default-features = false, features = ["input-v4l"], optional = true }
 
 # AF_UNIX session sockets on Windows (std has them only on Unix).
 [target.'cfg(windows)'.dependencies]

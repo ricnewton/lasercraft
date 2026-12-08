@@ -44,6 +44,17 @@ pub(super) struct BedPhotoView {
     /// The corners last sent to be saved: a failed save is not retried on
     /// every render, only when the corners change again.
     save_attempted: Option<BedPhotoCorners>,
+    /// The phone upload page while it waits for a photo.
+    pub phone: Option<PhoneCode>,
+    /// A photo is being taken with this computer's camera.
+    pub camera_busy: bool,
+}
+
+/// A waiting phone upload page and its QR code's modules.
+pub(super) struct PhoneCode {
+    pub upload: phone_photo::PhoneUpload,
+    side: usize,
+    dark: Vec<bool>,
 }
 
 impl BedPhotoView {
@@ -296,6 +307,81 @@ impl Studio {
             this.file_request(FileAction::ImportBedPhoto, cx);
             cx.notify();
         }));
+        let sources = div()
+            .flex()
+            .flex_wrap()
+            .gap(px(4.))
+            .child(choose)
+            .child(
+                button(
+                    "bed-photo-phone",
+                    "From phone…".into(),
+                    self.bed_photo.phone.is_some(),
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    match phone_photo::lan_address() {
+                        Ok(ip) => this.start_phone_upload(ip, cx),
+                        Err(_) => {
+                            this.message = Notice::warning(
+                                "This computer isn't on a network, so a phone can't reach it",
+                            )
+                        }
+                    }
+                    cx.notify();
+                })),
+            )
+            .when(
+                cfg!(all(target_os = "linux", feature = "camera")),
+                |sources| {
+                    sources.child(
+                        button(
+                            "bed-photo-camera",
+                            if self.bed_photo.camera_busy {
+                                "Taking photo…"
+                            } else {
+                                "From camera"
+                            }
+                            .into(),
+                            self.bed_photo.camera_busy,
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            #[cfg(all(target_os = "linux", feature = "camera"))]
+                            this.take_camera_photo(crate::camera_photo::capture, cx);
+                            #[cfg(not(all(target_os = "linux", feature = "camera")))]
+                            let _ = this;
+                            cx.notify();
+                        })),
+                    )
+                },
+            )
+            .child(
+                button("bed-photo-paste", "Paste".into(), false).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.paste_bed_photo(cx);
+                        cx.notify();
+                    },
+                )),
+            )
+            .child(
+                button("bed-photo-markers", "Add corner markers".into(), false)
+                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
+                        this.hover_hint = (*on).then_some(
+                            "Engrave these on scrap laid at the bed's corners: a photo showing \
+                             all four places itself",
+                        );
+                        cx.notify();
+                    }))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.bed_photo_command(
+                            "add_bed_markers",
+                            json!({}),
+                            "Corner markers added at the bed's corners, set to engrave. Lay \
+                             scrap there and engrave them",
+                        );
+                        cx.notify();
+                    })),
+            );
+        let phone = self.phone_code(cx);
         let mut panel = div()
             .id("bed-photo-panel")
             .debug_selector(|| "bed-photo-panel".into())
@@ -314,13 +400,21 @@ impl Studio {
             .text_size(px(11.))
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .drag_over::<ExternalPaths>(|style, _, _, _| style.border_color(rgb(palette().accent)))
+            .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
+                if let Some(path) = paths.paths().first() {
+                    this.import_bed_photo_file(path.clone(), cx);
+                }
+                cx.notify();
+            }))
             .child("Bed photo")
             .child(div().text_color(rgb(palette().text_muted)).child(
                 "A photo of the bed shown under your design, to place it on scrap. \
-                 It is only a picture: it is never cut or sent to the laser.",
+                 It is only a picture: it is never cut or sent to the laser. \
+                 You can also drop a photo here.",
             ));
         let Some(photo) = photo else {
-            return panel.child(div().flex().child(choose));
+            return panel.child(sources).children(phone);
         };
         if photo.corners.is_none() {
             panel = panel.child(
@@ -394,17 +488,216 @@ impl Studio {
                     )),
             )
             .child(opacities)
-            .child(div().flex().child(choose))
+            .child(sources)
+            .children(phone)
     }
 
-    /// After a new photo is added: place it at the last marked corners when
-    /// it comes from the same spot, otherwise start marking. Returns the notice.
-    pub(super) fn place_new_bed_photo(&mut self) -> Notice {
+    /// Serve the phone upload page on `ip` and show its QR code; the photo
+    /// it receives is added as the bed photo.
+    pub(super) fn start_phone_upload(&mut self, ip: std::net::IpAddr, cx: &mut Context<Self>) {
+        let (upload, received) =
+            match phone_photo::start(ip, phone_photo::MAX_BYTES, phone_photo::LIFETIME) {
+                Ok(started) => started,
+                Err(error) => {
+                    self.message = Notice::error(format!("Couldn't open the phone page: {error}"));
+                    return;
+                }
+            };
+        let spec = lasercraft::code::CodeSpec {
+            kind: lasercraft::code::CodeKind::Qr,
+            data: upload.url.clone(),
+            ec_level: Default::default(),
+            invert: false,
+        };
+        let Ok((side, _, dark)) = spec.module_grid() else {
+            return;
+        };
+        let url = upload.url.clone();
+        self.bed_photo.phone = Some(PhoneCode { upload, side, dark });
+        self.message = Notice::info("Scan the code with your phone's camera to take the bed photo");
+        cx.spawn(async move |view, cx| {
+            let photo = received.await.ok();
+            let _ = view.update(cx, |studio, cx| {
+                // A stopped or restarted page's result is not wanted.
+                if studio.bed_photo.phone.as_ref().map(|p| &p.upload.url) != Some(&url) {
+                    return;
+                }
+                studio.bed_photo.phone = None;
+                match photo {
+                    Some(bytes) => studio.import_bed_photo_bytes(&bytes, cx),
+                    None => {
+                        studio.message = Notice::info(
+                            "The phone page closed after 5 minutes; open it again to send a photo",
+                        )
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// The phone page's QR code and address, while it waits.
+    fn phone_code(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let phone = self.bed_photo.phone.as_ref()?;
+        let (side, dark) = (phone.side, phone.dark.clone());
+        let quiet = 4;
+        let module = (200. / (side + 2 * quiet) as f32).floor().max(2.);
+        let extent = module * (side + 2 * quiet) as f32;
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .items_center()
+                .gap(px(4.))
+                .child(
+                    div()
+                        .debug_selector(|| "bed-photo-qr".into())
+                        .w(px(extent))
+                        .h(px(extent))
+                        .child(
+                            canvas(
+                                |_, _, _| {},
+                                move |bounds, _, window, _| {
+                                    window.paint_quad(fill(bounds, rgb(0xffffff)));
+                                    for (i, _) in dark.iter().enumerate().filter(|(_, d)| **d) {
+                                        let (x, y) =
+                                            ((i % side + quiet) as f32, (i / side + quiet) as f32);
+                                        window.paint_quad(fill(
+                                            Bounds::new(
+                                                point(
+                                                    bounds.origin.x + px(x * module),
+                                                    bounds.origin.y + px(y * module),
+                                                ),
+                                                size(px(module), px(module)),
+                                            ),
+                                            rgb(0x000000),
+                                        ));
+                                    }
+                                },
+                            )
+                            .size_full(),
+                        ),
+                )
+                .child(div().text_color(rgb(palette().text_muted)).child(
+                    "Scan with your phone's camera, then take the photo. \
+                     The phone must be on the same network.",
+                ))
+                .child(div().text_size(px(10.)).child(phone.upload.url.clone()))
+                .child(
+                    div()
+                        .id("bed-photo-phone-stop")
+                        .debug_selector(|| "bed-photo-phone-stop".into())
+                        .px(px(6.))
+                        .py(px(3.))
+                        .border_1()
+                        .border_color(rgb(palette().border))
+                        .rounded(px(4.))
+                        .cursor_pointer()
+                        .child("Stop")
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.bed_photo.phone = None;
+                            cx.notify();
+                        })),
+                ),
+        )
+    }
+
+    /// Add a photo from the clipboard: an image, or a copied file.
+    fn paste_bed_photo(&mut self, cx: &mut Context<Self>) {
+        for entry in cx.read_from_clipboard().iter().flat_map(|i| i.entries()) {
+            match entry {
+                ClipboardEntry::Image(image) => {
+                    let bytes = image.bytes.clone();
+                    return self.import_bed_photo_bytes(&bytes, cx);
+                }
+                ClipboardEntry::ExternalPaths(paths) if !paths.paths().is_empty() => {
+                    return self.import_bed_photo_file(paths.paths()[0].clone(), cx);
+                }
+                _ => {}
+            }
+        }
+        self.message = Notice::info("Copy a photo first, then paste it here");
+    }
+
+    /// Add a received photo through the same import as a chosen file.
+    /// Take a photo with `capture` off the UI thread and add it as the bed
+    /// photo; one at a time.
+    #[cfg_attr(
+        not(any(all(target_os = "linux", feature = "camera"), test)),
+        allow(dead_code)
+    )]
+    pub(super) fn take_camera_photo(
+        &mut self,
+        capture: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        if self.bed_photo.camera_busy {
+            return;
+        }
+        self.bed_photo.camera_busy = true;
+        self.message = Notice::progress("Taking a photo with the camera…");
+        let document = self.metadata.document_id.clone();
+        let task = cx.background_executor().spawn(async move { capture() });
+        cx.spawn(async move |view, cx| {
+            let photo = task.await;
+            let _ = view.update(cx, |studio, cx| {
+                studio.bed_photo.camera_busy = false;
+                // A photo taken for another project is not wanted here.
+                if studio.metadata.document_id != document {
+                    studio.message = Notice::warning("Project changed; camera photo not added");
+                } else {
+                    match photo {
+                        Ok(bytes) => studio.import_bed_photo_bytes(&bytes, cx),
+                        Err(reason) => studio.message = Notice::warning(reason),
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn import_bed_photo_bytes(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
+        let extension = match image::guess_format(bytes) {
+            Ok(image::ImageFormat::Png) => "png",
+            Ok(image::ImageFormat::Jpeg) => "jpg",
+            Ok(image::ImageFormat::WebP) => "webp",
+            _ => {
+                self.message = Notice::info("Use a PNG, JPEG or WebP photo");
+                return;
+            }
+        };
+        let path = std::env::temp_dir().join(format!(
+            "lasercraft-bed-photo-{}.{extension}",
+            std::process::id()
+        ));
+        if let Err(error) = std::fs::write(&path, bytes) {
+            self.message = Notice::error(format!("Couldn't keep the photo: {error}"));
+            return;
+        }
+        self.import_bed_photo_file(path, cx);
+    }
+
+    fn import_bed_photo_file(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+        let guard = self.guard();
+        self.accept_file_choice(FileAction::ImportBedPhoto, guard, Some(path), cx);
+    }
+
+    /// After a new photo is added (`reply` is the import's): it is placed by
+    /// its corner markers when they show, else at the last marked corners
+    /// when it comes from the same spot, else marking starts. Returns the notice.
+    pub(super) fn place_new_bed_photo(&mut self, reply: Option<&serde_json::Value>) -> Notice {
         const REUSED: &str =
             "Bed photo added at your last corners. If it looks off, use Mark corners";
         let Some(photo) = self.document.bed_photo.as_ref() else {
             return Notice::info("Bed photo added");
         };
+        if reply.is_some_and(|r| r["found_markers"] == true) {
+            return Notice::done(
+                "Bed photo placed by its corner markers. If it looks off, use Mark corners",
+            );
+        }
         if photo.corners.is_some() {
             return Notice::done(REUSED);
         }
@@ -429,7 +722,9 @@ impl Studio {
             }
             _ => {
                 self.bed_photo.marking = Some(Vec::new());
-                Notice::info("Bed photo added; click the bed's four corners on it")
+                Notice::info(
+                    "No corner markers found in the photo; click the bed's four corners on it",
+                )
             }
         }
     }

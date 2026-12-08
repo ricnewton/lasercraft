@@ -54,6 +54,7 @@ use crate::{
     composition::{SelectionTarget, TargetBounds},
     controller::{PositionAxis, Preview, SizeAxis, VectorState},
 };
+pub use lasercraft_model::session_reply::{LiveReply, SessionMetadata};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -179,37 +180,6 @@ pub struct OrdinaryProcessPrepared {
     pub candidate: UploadCandidateSummary,
     pub prepared_preview: crate::playback::PlaybackSnapshot,
     pub resolution: ResolvedProcessPreparation,
-}
-
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SessionMetadata {
-    pub protocol_version: u32,
-    pub session_id: String,
-    pub document_id: String,
-    #[serde(default = "initial_sheet_id")]
-    pub active_sheet_id: u64,
-    pub revision: u64,
-    pub dirty: bool,
-    pub can_undo: bool,
-    pub can_redo: bool,
-    pub units: String,
-    pub path: Option<String>,
-}
-
-fn initial_sheet_id() -> u64 {
-    1
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct LiveReply {
-    pub ok: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub result: Option<Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub code: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
-    pub session: SessionMetadata,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -476,6 +446,7 @@ impl SessionState {
                 | Command::SetSvgImportProfile(_)
                 | Command::SetDisplayUnits(_)
                 | Command::SetFontFavorite(_)
+                | Command::UseTemplate(_)
                 | Command::ListShortcuts(_)
                 | Command::SetShortcut(_)
                 | Command::ResetShortcuts(_)
@@ -510,6 +481,11 @@ impl SessionState {
                     .library
                     .preferences
                     .set_font_favorite(&args.family, args.favorite)
+                    .map(|value| json!(value)),
+                Command::UseTemplate(args) => self
+                    .library
+                    .preferences
+                    .use_template(&args.id)
                     .map(|value| json!(value)),
                 Command::SetSnapping(args) => self
                     .library
@@ -737,6 +713,7 @@ impl SessionState {
                     | Command::SetLayer(_)
                     | Command::MoveLayer(_)
                     | Command::ImportBedPhoto(_)
+                    | Command::AddBedMarkers(_)
                     | Command::SetBedPhoto(_)
                     | Command::ClearBedPhoto(_)
                     | Command::ReorderTargets(_)
@@ -893,6 +870,7 @@ impl SessionState {
                 | Command::SetLayer(_)
                 | Command::MoveLayer(_)
                 | Command::ImportBedPhoto(_)
+                | Command::AddBedMarkers(_)
                 | Command::SetBedPhoto(_)
                 | Command::ClearBedPhoto(_)
                 | Command::ApplyMaterialRecipe(_)

@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-167 tools (* marks a required argument), full list sha256 19c167a48b2ca87f4e1f9e8cbec31441fc3611a3bec7e4de4bfbbf99ee8b653d
+168 tools (* marks a required argument), full list sha256 ec6fbb6d5fc260dd5bdd9af2df84bccccfb7e6c49ae1f69c4cc4a76f58fd2809
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -587,10 +587,16 @@ annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false
 schema sha256: 9858430f9b7cf3fd
 
 ## import_bed_photo
-Put a photo of the machine bed (PNG, JPEG or WebP, up to 32 MB) under the artwork to place designs on scrap; replaces an earlier one. Large photos are scaled to 1600 px on the long side. Then mark its corners with set_bed_photo. A picture only: jobs never include it. One undoable edit.
+Put a photo of the machine bed (PNG, JPEG or WebP, up to 32 MB) under the artwork to place designs on scrap; replaces an earlier one. Large photos are scaled to 1600 px on the long side. A photo showing all four corner markers (add_bed_markers) places itself and replies found_markers: true; otherwise mark its corners with set_bed_photo. A picture only: jobs never include it. One undoable edit.
 arguments: path*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
 schema sha256: 5bb7620b687c561c
+
+## add_bed_markers
+Add four corner markers as artwork at the bed's corners: engrave them on scrap, or export and print them at 100 %. A bed photo showing all four places itself on import. One undoable edit.
+arguments: 
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: c06c6a266aedb0ff
 
 ## set_bed_photo
 Mark the bed photo: the stored photo's pixels of the area's four corners (top-left, top-right, bottom-right, bottom-left), the bed area they mark (mm; whole bed by default), opacity and whether it shows. The photo is straightened onto the bed. One undoable edit.
@@ -719,10 +725,10 @@ annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false
 schema sha256: cf0405dd6b5d566a
 
 ## generate
-Generate a finger-joint box (panels laid out flat), a jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters take their defaults; unusable ones are refused with what to change.
+Generate a finger-joint box (panels laid out flat; lid closed, open, sliding or hinged), a hexagon box, a joint fit test (finger-joint pairs at several kerfs, labels set to Score), a jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters take their defaults; unusable ones are refused with what to change.
 arguments: center, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 9333b1232c3389b8
+schema sha256: 1f04a824fc8e6193
 
 ## create_line
 Create and select one directed open Line from a start point and signed endpoint delta in one Undo step. A required selection epoch refuses changed selection; attached use also requires current document identity and revision.

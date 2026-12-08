@@ -4,6 +4,8 @@ mod array_ui;
 mod automatic_distance_ui;
 mod bed_photo_ui;
 mod bitmap_ui;
+#[cfg(all(target_os = "linux", feature = "camera"))]
+mod camera_photo;
 mod canvas_gesture_ui;
 mod canvas_pan_ui;
 mod clipboard_transport;
@@ -47,6 +49,7 @@ mod panels_ui;
 mod path_edit_ui;
 mod path_ops_ui;
 mod pen_ui;
+mod phone_photo;
 mod placement_ui;
 mod planning_ui;
 mod prepared_preview_ui;
@@ -124,7 +127,7 @@ use manual_setup_ui::{NumericField, TranslationChoice, accept_native_draft, acce
 use marking_ui::{MarkingUi, Modal as MarkingModal, Shape as MarkingShape};
 #[cfg(test)]
 use material_ui::attribution_lines;
-use material_ui::{MaterialUi, RequestKind, material_label};
+use material_ui::{MaterialUi, OriginRequest, RequestKind, material_label};
 use notice_ui::Notice;
 use ordinary_process_estimate_ui::{
     ViewBinding, matches_current_connection, matches_current_distance,
@@ -1677,7 +1680,9 @@ struct Studio {
     layer_menu_open: bool,
     recipe_form: Option<recipe_ui::RecipeForm>,
     templates_focus: Option<FocusHandle>,
-    template_controls: Vec<FocusHandle>,
+    template_browser: Option<templates_ui::TemplateBrowser>,
+    /// Template ids added or opened this session, newest first.
+    recent_templates: Vec<String>,
     editor_menu: Option<EditorMenu>,
     editor_menu_focus: Option<FocusHandle>,
     editor_menu_index: usize,
@@ -4556,7 +4561,8 @@ impl Studio {
             layer_menu_open: false,
             recipe_form: None,
             templates_focus: None,
-            template_controls: Vec::new(),
+            template_browser: None,
+            recent_templates: preferences.recent_templates,
             editor_menu: None,
             editor_menu_focus: None,
             editor_menu_index: 0,
@@ -4799,8 +4805,11 @@ impl Studio {
         if sheet_context_changed {
             // The node editor is bound to the shape in the sheet it was opened in.
             self.pen.edit = None;
-            // So is marking the bed photo.
+            // So is marking the bed photo, and a phone page waiting to send one.
             self.bed_photo.marking = None;
+            if self.bed_photo.phone.take().is_some() {
+                self.message = Notice::warning("Project changed; phone photo page closed");
+            }
             self.sheets.dismiss_stale(&metadata);
             self.hover_hint = None;
             self.project_views.insert(
@@ -6233,7 +6242,7 @@ impl Studio {
                 match action {
                     FileAction::Import => import_notice(reply.result.as_ref(), "Artwork"),
                     FileAction::ImportBitmap => Notice::done("Image imported"),
-                    FileAction::ImportBedPhoto => self.place_new_bed_photo(),
+                    FileAction::ImportBedPhoto => self.place_new_bed_photo(reply.result.as_ref()),
                     FileAction::Open if reply.result.as_ref().is_some_and(|r| r.is_object()) => {
                         import_notice(reply.result.as_ref(), "Studio project")
                     }
@@ -10672,7 +10681,12 @@ impl Studio {
                 } else {
                     self.message.clear();
                     self.preview_revision = Some((guard.document_id, guard.revision));
-                    self.preview_playback = Some(preview_ui::Playback::new(&geometry.outlines));
+                    self.preview_playback = Some(preview_ui::Playback::new(
+                        geometry
+                            .outlines
+                            .iter()
+                            .flat_map(|outline| &outline.contours),
+                    ));
                     self.preview_geometry = Some(geometry);
                     self.scene = Scene::Preview;
                 }
@@ -20217,7 +20231,7 @@ impl Studio {
                                 div().id("processing-progress").debug_selector(|| "processing-progress".into()).w(px(240.)).flex().flex_col().gap(px(6.))
                                     .child(div().h(px(8.)).w_full().rounded(px(4.)).bg(rgb(palette().raised)).overflow_hidden()
                                         .child(div().h_full().rounded(px(4.)).bg(rgb(PROCESSED)).w(relative(progress.fraction as f32))))
-                                    .child(div().text_center().text_color(rgb(palette().text_muted)).child(ordinary_process_ui::processing_progress_label(&progress)))))
+                                    .child(div().text_center().text_color(rgb(palette().text_muted)).child(ordinary_process_ui::processing_progress_label(progress.fraction)))))
                             .when_some(ordinary_process_ui::processing_remaining_label(status), |panel, elapsed| panel.child(div().id("processing-elapsed").text_center().child(elapsed))
                             .when(finished && self.processing_repeat == Some((status.attempt_id, status.connection_epoch)), |panel| {
                                 panel.child(div().id("process-repeat-feedback").text_center().text_color(rgb(palette().text_muted)).child(self.upload.message.clone()))
@@ -22586,11 +22600,12 @@ impl Render for Studio {
                     return;
                 }
                 if this.templates_open {
+                    // Other keys go on to the search and option fields as text.
                     if event.keystroke.key == "escape" {
                         this.templates_open = false;
+                        cx.stop_propagation();
                         cx.notify();
                     }
-                    cx.stop_propagation();
                     return;
                 }
                 if this.recovery_prompt.is_some() {
@@ -23253,7 +23268,6 @@ fn init_app(cx: &mut App) {
     }
     cx.bind_keys(upload_details_key_bindings());
     cx.bind_keys(framing_panel::key_bindings());
-    cx.bind_keys(templates_ui::key_bindings());
     cx.bind_keys(sheet_tabs_ui::key_bindings());
 }
 
@@ -23365,6 +23379,7 @@ fn main() -> std::process::ExitCode {
 
 #[cfg(test)]
 mod tests {
+    use crate::material_ui::OriginRequest;
     use crate::notice_ui::Notice;
     use lasercraft_ui_model::text::TextDrawer;
     #[test]
@@ -23788,7 +23803,7 @@ mod tests {
         assert!(studio.observe_processing_status(Some(status.clone())));
         assert_eq!(studio.processing_continue, Some((7, 9)));
         assert_eq!(
-            super::ordinary_process_ui::processing_elapsed_label(
+            lasercraft_ui_model::process::processing_elapsed_label(
                 studio.processing_status.as_ref().unwrap()
             )
             .as_deref(),
@@ -23801,7 +23816,7 @@ mod tests {
         assert!(studio.observe_processing_status(Some(status)));
         assert_eq!(studio.processing_continue, None);
         assert_eq!(
-            super::ordinary_process_ui::processing_elapsed_label(
+            lasercraft_ui_model::process::processing_elapsed_label(
                 studio.processing_status.as_ref().unwrap()
             ),
             None

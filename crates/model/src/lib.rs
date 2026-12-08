@@ -1,6 +1,7 @@
 //! Document model, geometry, text, import and project files shared by every layer.
 pub mod alignment;
 pub mod arrays;
+pub mod bed_markers;
 pub mod bed_photo;
 pub mod clip_mask;
 pub mod code;
@@ -42,6 +43,7 @@ pub mod raster;
 pub mod raster_preprocess;
 pub mod recipe_library;
 pub mod score;
+pub mod session_reply;
 pub mod snapping;
 pub mod svg_import;
 pub mod text;

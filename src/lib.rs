@@ -1,12 +1,12 @@
 //! Offline vector document model and operations shared by all front ends.
 pub use lasercraft_model::ErrorCode;
 pub use lasercraft_model::{
-    alignment, arrays, bed_photo, clip_mask, code, composition, compound, corners, curves, design,
-    dxf_import, engraving_geometry, flip, font_inventory, generators, handles, io, layer_ordering,
-    layers, material_catalogue, material_context, material_test, measure, model, native_spaced,
-    native_uniform, nesting, node_edit, object_state, output, path_edit, path_ops, pdf_import,
-    picture, primitives, project, raster, raster_preprocess, recipe_library, score, snapping,
-    svg_import, text, text_variables, trace, trim, vector_fill, warp, xs_import,
+    alignment, arrays, bed_markers, bed_photo, clip_mask, code, composition, compound, corners,
+    curves, design, dxf_import, engraving_geometry, flip, font_inventory, generators, handles, io,
+    layer_ordering, layers, material_catalogue, material_context, material_test, measure, model,
+    native_spaced, native_uniform, nesting, node_edit, object_state, output, path_edit, path_ops,
+    pdf_import, picture, primitives, project, raster, raster_preprocess, recipe_library, score,
+    snapping, svg_import, text, text_variables, trace, trim, vector_fill, warp, xs_import,
 };
 pub use lasercraft_plan::{
     accessory_policy, automatic_vector_mapping, automatic_vector_ordering, framing, job,
@@ -15,8 +15,9 @@ pub use lasercraft_plan::{
 };
 pub use lasercraft_xtool::{
     accessory_settings, checksum, device_diagnostics, device_error, device_settings, envelope,
-    file_transfer, firmware, firmware_update, frame_job, hardware_position, identity, marking,
-    parity, placement_reads, runtime, transport, upload, upload_io, upload_protocol,
+    file_transfer, firmware, firmware_update, frame_attempt, frame_job, frame_position,
+    hardware_position, identity, marking, parity, placement_reads, runtime, transport, upload,
+    upload_io, upload_protocol,
 };
 
 pub use lasercraft_xtool::{automatic_distance, evidence_sink};
@@ -59,10 +60,6 @@ pub mod private_frame_evidence;
 #[cfg(feature = "diagnostics")]
 pub mod private_upload_evidence;
 pub mod upload_attempt;
-
-pub mod frame_attempt;
-
-pub mod frame_position;
 
 pub mod app_preferences;
 pub mod keymap;

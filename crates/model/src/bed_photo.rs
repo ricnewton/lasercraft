@@ -236,7 +236,7 @@ const CORNERS_MESSAGE: &str = "The four corners must go round the bed in order â
 
 /// Whether `q` is a convex quadrilateral turning clockwise on screen (y
 /// down) with no corner nearly straight and no side nearly zero.
-fn well_formed(q: &[Point; 4]) -> bool {
+pub(crate) fn well_formed(q: &[Point; 4]) -> bool {
     let side = |a: Point, b: Point| ((b.x - a.x).powi(2) + (b.y - a.y).powi(2)).sqrt();
     let longest = (0..4)
         .map(|i| side(q[i], q[(i + 1) % 4]))

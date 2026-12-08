@@ -1,17 +1,8 @@
 //! The cut list in the Objects panel and the layer picker in the settings
 //! panel, thin over list/set/move layer commands.
 use super::*;
-use lasercraft::layers::{CutListRow, LAYER_COUNT, colour};
-
-/// Power and speed of a layer's active operation.
-fn power_speed(row: &CutListRow) -> (f64, f64) {
-    let s = &row.settings;
-    match s.active_operation {
-        VectorOperation::Score => (s.score.settings.power_percent, s.score.settings.speed_mm_s),
-        VectorOperation::Cut => (s.cut.settings.power_percent, s.cut.settings.speed_mm_s),
-        VectorOperation::Fill => (s.fill.settings.power_percent, s.fill.settings.speed_mm_s),
-    }
-}
+use lasercraft::layers::{LAYER_COUNT, colour};
+use lasercraft_ui_model::layers;
 
 fn swatch(layer: u8) -> Div {
     div()
@@ -72,19 +63,7 @@ impl Studio {
 
     /// The selection's layer when it is on one.
     fn selection_layer(&self) -> Option<u8> {
-        let ids = lasercraft::controller::resolve_target_leaf_ids(
-            &self.document,
-            &self.selection.observed.targets,
-        )
-        .unwrap_or_default();
-        let layers: std::collections::HashSet<_> = ids
-            .iter()
-            .filter_map(|id| self.document.vector_assignment(*id).ok())
-            .map(|a| a.layer)
-            .collect();
-        (layers.len() == 1)
-            .then(|| layers.into_iter().next())
-            .flatten()
+        layers::selection_layer(&self.document, &self.selection.observed.targets)
     }
 
     /// The selection's layer; a click shows the 16 colours.
@@ -140,59 +119,22 @@ impl Studio {
         div().px(px(16.)).py(px(6.)).child(grid)
     }
 
-    /// The objects that follow a layer's settings, as selection targets, so
-    /// editing them edits the layer and leaves objects with their own
-    /// settings alone. A layer of only such objects gives all of them.
-    fn layer_targets(&self, layer: u8) -> Vec<SelectionTarget> {
-        let on_layer = || {
-            self.document
-                .processing_settings
-                .iter()
-                .filter(move |a| a.layer == layer)
-        };
-        let followers: Vec<_> = on_layer()
-            .filter(|a| a.follow_layer)
-            .map(|a| SelectionTarget::Shape { id: a.shape_id })
-            .collect();
-        if followers.is_empty() {
-            on_layer()
-                .map(|a| SelectionTarget::Shape { id: a.shape_id })
-                .collect()
-        } else {
-            followers
-        }
-    }
-
     /// Select a layer, so the settings panel edits it.
     pub(super) fn select_layer(&mut self, layer: u8) {
-        let targets = self.layer_targets(layer);
+        let targets = layers::layer_targets(&self.document, layer);
         self.select_objects(targets);
     }
 
     /// The layer whose objects are exactly the selection.
     pub(super) fn selected_layer(&self) -> Option<u8> {
-        let layer = self.selection_layer()?;
-        let mut on_layer = self.layer_targets(layer);
-        let mut selected = lasercraft::controller::resolve_target_leaf_ids(
-            &self.document,
-            &self.selection.observed.targets,
-        )
-        .unwrap_or_default()
-        .into_iter()
-        .map(|id| SelectionTarget::Shape { id })
-        .collect::<Vec<_>>();
-        on_layer.sort_by_key(|t| format!("{t:?}"));
-        selected.sort_by_key(|t| format!("{t:?}"));
-        (on_layer == selected).then_some(layer)
+        layers::selected_layer(&self.document, &self.selection.observed.targets)
     }
 
     /// The cut list: layers in the order the job runs them. A click selects
     /// the layer's objects, so the settings panel edits the layer.
     pub(super) fn cut_list_panel(&self, cx: &mut Context<Self>) -> Div {
-        let rows = self.document.cut_list();
-        let count = rows.len();
-        let free = (1..=LAYER_COUNT).find(|layer| rows.iter().all(|row| row.layer != *layer));
-        let can_add = free.is_some() && !self.selection.observed.targets.is_empty();
+        let view = layers::view(&self.document, &self.selection.observed.targets);
+        let (free, can_add) = (view.free, view.can_add);
         let mut panel = div()
             .px(px(6.))
             .pb(px(6.))
@@ -244,11 +186,10 @@ impl Studio {
                             })),
                     ),
             );
-        let selected = self.selected_layer();
-        for (index, row) in rows.into_iter().enumerate() {
-            let layer = row.layer;
-            let (power, speed) = power_speed(&row);
-            let operation = row.settings.active_operation;
+        for row in view.rows {
+            let (layer, selected) = (row.layer, row.selected);
+            let (power, speed) = (row.power_percent, row.speed_mm_s);
+            let operation = row.operation;
             let id = format!("layer-row-{layer}");
             let arrow = |id: String, label: &'static str, position: Option<usize>| {
                 div()
@@ -287,12 +228,8 @@ impl Studio {
                     .gap(px(5.))
                     .rounded(px(4.))
                     .cursor_pointer()
-                    .when(selected == Some(layer), |el| {
-                        el.bg(rgb(palette().accent_soft))
-                    })
-                    .when(selected != Some(layer), |el| {
-                        el.hover(|s| s.bg(rgb(palette().window)))
-                    })
+                    .when(selected, |el| el.bg(rgb(palette().accent_soft)))
+                    .when(!selected, |el| el.hover(|s| s.bg(rgb(palette().window))))
                     .child(swatch(layer))
                     .child(
                         div()
@@ -315,17 +252,9 @@ impl Studio {
                             .child(format!("{power:.0}% · {speed:.0} mm/s")),
                     )
                     // Run order arrows appear on the selected layer only.
-                    .when(selected == Some(layer), |el| {
-                        el.child(arrow(
-                            format!("layer-up-{layer}"),
-                            "▲",
-                            index.checked_sub(1),
-                        ))
-                        .child(arrow(
-                            format!("layer-down-{layer}"),
-                            "▼",
-                            (index + 1 < count).then_some(index + 1),
-                        ))
+                    .when(selected, |el| {
+                        el.child(arrow(format!("layer-up-{layer}"), "▲", row.up))
+                            .child(arrow(format!("layer-down-{layer}"), "▼", row.down))
                     })
                     .child({
                         let id = format!("layer-output-{layer}");

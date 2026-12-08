@@ -1,5 +1,6 @@
-//! Generated boxes, puzzles and tags: one grouped, selected undo step through
-//! the CLI, refused parameters leave the document alone, and the shapes plan.
+//! Generated boxes, fit tests, puzzles and tags: one grouped, selected undo
+//! step through the CLI and MCP, each part set to Cut and each label to
+//! Score, refused parameters leave the document alone, and the shapes plan.
 use lasercraft::{
     composition::SelectionTarget,
     job::{MaterialCategory, PlanarJobContext, PlanarSetupProfile},
@@ -47,7 +48,7 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
 
     let reply = call(
         "generate",
-        json!({"kind":"box","open_top":true,"center":{"x":150,"y":150}}),
+        json!({"kind":"box","lid":"open","center":{"x":150,"y":150}}),
     );
     assert_eq!(reply["ok"], true, "{reply}");
     let ids = reply["result"]["ids"].as_array().unwrap();
@@ -72,7 +73,7 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
     // count of bedfuls the parts need.
     let reply = call(
         "generate",
-        json!({"kind":"box","width_mm":120,"depth_mm":90,"height_mm":50,"open_top":true,
+        json!({"kind":"box","width_mm":120,"depth_mm":90,"height_mm":50,"lid":"open",
             "inner":true,"kerf_mm":0.1,"width_dividers":2,"depth_dividers":1}),
     );
     assert_eq!(reply["ok"], true, "{reply}");
@@ -109,10 +110,102 @@ fn generate_adds_one_grouped_undo_step_and_refuses_bad_parameters() {
     );
     let big = call(
         "generate",
-        json!({"kind":"box","width_mm":250,"depth_mm":150,"height_mm":100,"open_top":true,"sheet":2}),
+        json!({"kind":"box","width_mm":250,"depth_mm":150,"height_mm":100,"lid":"open","sheet":2}),
     );
     assert_eq!(big["ok"], true, "{big}");
-    assert!(big["result"]["sheets"].as_u64().unwrap() >= 2, "{big}");
+    assert_eq!(
+        big["result"]["sheets"], 2,
+        "turned sides share a bed: {big}"
+    );
+
+    // Dividers stand in holes in the bottom as well as the walls.
+    call("undo", json!({}));
+    let reply = call(
+        "generate",
+        json!({"kind":"box","lid":"open","width_dividers":1}),
+    );
+    assert_eq!(reply["ok"], true, "{reply}");
+    let document = handle.document();
+    let bottom = document
+        .object_names
+        .iter()
+        .rev()
+        .find(|n| n.name == "Bottom")
+        .unwrap();
+    let lasercraft::model::GroupMember::Shape { id } = bottom.target else {
+        panic!("{bottom:?}")
+    };
+    let outline = document.shapes.iter().find_map(|shape| match shape {
+        lasercraft::model::Shape::Outline { id: i, outline, .. } if *i == id => Some(outline),
+        _ => None,
+    });
+    assert_eq!(
+        outline.unwrap().contours.len(),
+        2,
+        "a foot hole and the outline"
+    );
+}
+
+#[test]
+fn joint_fit_test_through_mcp_scores_labels_and_cuts_pieces() {
+    let messages = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"fit-test","version":"1"}}}),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"generate","arguments":
+            {"kind":"fit_test","thickness_mm":4,"kerf_from_mm":0.1,"kerf_step_mm":0.02,"pairs":3}}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"document","arguments":{}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"generate","arguments":
+            {"kind":"fit_test","kerf_from_mm":0.9,"kerf_step_mm":0.1}}}),
+    ];
+    let r = invoke(env!("CARGO_BIN_EXE_lasercraft-mcp"), &[], &messages);
+    let created = &r[1]["result"];
+    assert_eq!(created["isError"], false, "{created}");
+    assert_eq!(
+        created["structuredContent"]["ids"]
+            .as_array()
+            .unwrap()
+            .len(),
+        7
+    );
+    let document = &r[2]["result"]["structuredContent"]["document"];
+    let names = document["object_names"].as_array().unwrap();
+    let name = |id: &serde_json::Value| {
+        names
+            .iter()
+            .find(|n| n["target"]["id"] == *id && n["target"]["kind"] == "shape")
+            .map(|n| n["name"].as_str().unwrap().to_string())
+            .unwrap_or_else(|| panic!("{id} in {names:?}"))
+    };
+    let mut operations: Vec<_> = document["processing_settings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|b| {
+            (
+                name(&b["shape_id"]),
+                b["active_operation"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect();
+    operations.sort();
+    let expected: Vec<_> = [
+        ("Kerf 0.10 slots", "cut"),
+        ("Kerf 0.10 tabs", "cut"),
+        ("Kerf 0.12 slots", "cut"),
+        ("Kerf 0.12 tabs", "cut"),
+        ("Kerf 0.14 slots", "cut"),
+        ("Kerf 0.14 tabs", "cut"),
+        ("Kerf labels", "score"),
+    ]
+    .map(|(n, o)| (n.to_string(), o.to_string()))
+    .into();
+    assert_eq!(operations, expected);
+    let refused = &r[3]["result"];
+    assert_eq!(refused["isError"], true, "{refused}");
+    assert!(
+        refused.to_string().contains("outside 0 to 1 mm"),
+        "{refused}"
+    );
 }
 
 #[test]

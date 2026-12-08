@@ -339,6 +339,12 @@ const COMMANDS: &[(&str, &str, &str, &str)] = &[
     ),
     (
         "project",
+        "bed-markers",
+        "add_bed_markers",
+        "Add corner markers at the bed's corners for placing bed photos",
+    ),
+    (
+        "project",
         "mark-bed-photo",
         "set_bed_photo",
         "Mark the bed photo's corners, or change its opacity or visibility",
@@ -395,7 +401,7 @@ const COMMANDS: &[(&str, &str, &str, &str)] = &[
         "object",
         "generate",
         "generate",
-        "Add a finger-joint box, jigsaw puzzle or tag",
+        "Add a finger-joint box, joint fit test, jigsaw puzzle or tag",
     ),
     (
         "object",

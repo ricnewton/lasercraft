@@ -2004,6 +2004,14 @@ impl Controller {
             });
         }
         self.initialize_new_vector_bindings(&mut next);
+        // Paths marked with an operation (starter templates) start with it.
+        for (index, operation) in &candidate.leaf_operations {
+            if let Some(binding) = shape_ids.get(*index).and_then(|id| {
+                (next.processing_settings.iter_mut()).find(|binding| binding.shape_id == *id)
+            }) {
+                binding.active_operation = *operation;
+            }
+        }
         // A multicolour file puts each colour on its own layer.
         let colours: Vec<(u64, u32)> = candidate
             .leaf_colours
@@ -2245,10 +2253,11 @@ impl Controller {
         Ok(ids)
     }
 
-    /// Add a generated box, puzzle or tag as named compound paths set to
-    /// Cut, centred on `center` (or the canvas), grouped when there are
-    /// several, and select it; one undoable edit. Returns the new shape ids
-    /// and how many sheets the parts need (a box adds the sheet it asks for).
+    /// Add a generated box, fit test, puzzle or tag as named compound paths
+    /// set to Cut (labels to Score), centred on `center` (or the canvas),
+    /// grouped when there are several, and select it; one undoable edit.
+    /// Returns the new shape ids and how many sheets the parts need (a box
+    /// adds the sheet it asks for).
     pub fn generate(
         &mut self,
         generator: &crate::generators::Generator,
@@ -2301,6 +2310,7 @@ impl Controller {
         )))
         .map_err(invalid)?;
         let mut ids = Vec::with_capacity(parts.len());
+        let mut operations = Vec::with_capacity(parts.len());
         let name = |next: &mut Document, target, name: &str| {
             next.object_names.push(crate::model::ObjectName {
                 target,
@@ -2314,14 +2324,16 @@ impl Controller {
                 outline: part.outline,
                 transform,
             });
-            name(&mut next, GroupMember::Shape { id }, part.name);
+            name(&mut next, GroupMember::Shape { id }, &part.name);
             ids.push(id);
+            operations.push((id, part.operation));
         }
-        // Ready to run: every outline cuts, with the sheet's cut settings.
+        // Ready to run with the sheet's settings: parts cut, labels score.
         self.initialize_new_vector_bindings(&mut next);
         for binding in &mut next.processing_settings {
-            if ids.contains(&binding.shape_id) {
-                binding.active_operation = crate::material_context::VectorOperation::Cut;
+            if let Some(&(_, operation)) = operations.iter().find(|(id, _)| *id == binding.shape_id)
+            {
+                binding.active_operation = operation;
             }
         }
         let selection = if ids.len() > 1 {

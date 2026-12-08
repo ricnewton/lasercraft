@@ -11,7 +11,7 @@ const GAP: f64 = 4.;
 /// An open-top box's panels: front, back, left, right, bottom.
 fn open_box(b: &mut Builder, (w, d, h): (f64, f64, f64), name: &str) -> Result<[u64; 5]> {
     let panels = b.generate(json!({"kind":"box","width_mm":w,"depth_mm":d,"height_mm":h,
-        "thickness_mm":STOCK,"open_top":true,"center":{"x":150.,"y":150.}}))?;
+        "thickness_mm":STOCK,"lid":"open","center":{"x":150.,"y":150.}}))?;
     let panels: [u64; 5] = panels[..]
         .try_into()
         .map_err(|_| format!("{name}: an open box has five panels"))?;
