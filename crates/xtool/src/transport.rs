@@ -2456,7 +2456,15 @@ impl RetainedInstructionSession {
             .control
             .set_read_timeout(Some(wait))
             .map_err(|e| RetainedError::from_transport(phase, TransportError::Io(e)))?;
-        let message = match self.ws.read() {
+        let dbg_start = Instant::now();
+        let dbg_read = self.ws.read();
+        eprintln!(
+            "DBG109 poll_idle read after {:?} cancelled={} result={:?}",
+            dbg_start.elapsed(),
+            self.interrupt.is_cancelled(),
+            dbg_read.as_ref().map(|m| format!("{m:?}")).map_err(|e| format!("{e:?}"))
+        );
+        let message = match dbg_read {
             Ok(message) => message,
             Err(tungstenite::Error::Io(error))
                 if matches!(
@@ -3543,6 +3551,14 @@ fn io_error(error: io::Error, deadline: Instant) -> TransportError {
     io_error_at(error, deadline, Instant::now())
 }
 fn io_error_at(error: io::Error, deadline: Instant, now: Instant) -> TransportError {
+    eprintln!(
+        "DBG109 io_error_at kind={:?} raw={:?} past_deadline={} left={:?}\n{}",
+        error.kind(),
+        error.raw_os_error(),
+        now >= deadline,
+        deadline.checked_duration_since(now),
+        std::backtrace::Backtrace::force_capture()
+    );
     if now >= deadline
         || matches!(
             error.kind(),

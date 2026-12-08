@@ -28,9 +28,9 @@ jobs:
       - run: |
           F='test(/retained_idle_disconnect_interrupts|retained_idle_fragment_drip|runtime_preserves_admission_deadline|stages_share_event_budget/)'
           fails=0
-          for i in $(seq 1 40); do
+          for i in $(seq 1 2); do
             if ! cargo nextest run -p lasercraft-xtool --locked --lib --run-ignored all --no-fail-fast -E "$F" > run.log 2>&1; then
-              fails=$((fails+1)); echo "=== run $i failed"; grep -E 'FAIL|panicked|assert|left|right' -A3 run.log | head -60
+              fails=$((fails+1)); echo "=== run $i failed"; grep -v '^\s*$' run.log | grep -v 'PASS' | head -400
             fi
           done
-          echo "failed runs: $fails / 40"
+          echo "failed runs: $fails / 2"
