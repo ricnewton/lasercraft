@@ -201,3 +201,8 @@ test = false
 [[bin]]
 name = "file-dialogs"
 path = "src/journeys/file-dialogs.rs"
+
+[[bin]]
+name = "xs-gcode"
+path = "src/checks/xs-gcode.rs"
+test = false
