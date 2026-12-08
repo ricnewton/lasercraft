@@ -2383,7 +2383,7 @@ fn device_ip_dialog_refuses_an_invalid_address_and_escape_backs_out(cx: &mut Tes
     use super::device_connection_ui::Dialog;
     let (view, cx) = open(cx, Studio::new());
     let dialog = |cx: &mut VisualTestContext| {
-        view.read_with(cx, |studio, _| studio.device_connection.dialog)
+        view.read_with(cx, |studio, _| studio.device_connection.state.dialog)
     };
     click(cx, "device-select");
     assert!(matches!(dialog(cx), Some(Dialog::Devices)));
@@ -2394,7 +2394,11 @@ fn device_ip_dialog_refuses_an_invalid_address_and_escape_backs_out(cx: &mut Tes
     click(cx, "device-ip-connect");
     assert!(matches!(dialog(cx), Some(Dialog::Ip)));
     assert_eq!(
-        view.read_with(cx, |studio, _| studio.device_connection.message.clone()),
+        view.read_with(cx, |studio, _| studio
+            .device_connection
+            .state
+            .message
+            .clone()),
         Some("Enter a valid IPv4 address, for example 192.168.1.20.".into())
     );
     assert!(view.read_with(cx, |studio, _| {

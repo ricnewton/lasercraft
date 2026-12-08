@@ -2,53 +2,25 @@
 mod firmware;
 use super::*;
 use gpui_kit::base::FocusTrapElement;
-use lasercraft::accessory_settings::Observed;
-use lasercraft::device::{
-    ConnectionSnapshot, ConnectionState, DeviceSettingsSnapshot, IdentityState, RuntimeSnapshot,
+use lasercraft::device::{ConnectionSnapshot, ConnectionState, IdentityState, RuntimeSnapshot};
+use lasercraft::device_discovery::DiscoveryPhase;
+use lasercraft::device_settings::{DeviceSettingEdit, DeviceSettings, WorkingMode};
+use lasercraft_ui_model::device_connection::{
+    DeviceConnectionState, StatusTone, candidate_labels, device_ip_address, edit_outcome_message,
+    observed_value, settings_need_initial_read, settings_refresh_available, status_at,
+    timeout_draft, timeout_observation,
 };
-use lasercraft::device_discovery::{
-    DeviceTrust, DiscoveredDevice, DiscoveryPhase, DiscoverySnapshot,
-};
-use lasercraft::device_settings::{
-    DeviceSettingEdit, DeviceSettings, SettingsWriteOutcome, WorkingMode,
-};
+pub use lasercraft_ui_model::device_connection::{Dialog, IpSearch, SettingsTab};
 
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-enum SettingsTab {
-    #[default]
-    Basic,
-    Device,
-    Accessories,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Dialog {
-    Devices,
-    Settings,
-    Details,
-    Ip,
-    Firmware,
-}
-
+/// The connection dialog's GPUI handles; its workflow state and rules live
+/// in [`DeviceConnectionState`].
 #[derive(Default)]
 pub struct DeviceConnectionUi {
-    pub dialog: Option<Dialog>,
-    pub menu_open: bool,
-    generation: u64,
-    snapshot: Option<DiscoverySnapshot>,
-    discovery_epoch: Option<u64>,
-    selected: Option<String>,
-    connection_review: Option<lasercraft::device_discovery::ConnectionReview>,
-    pending: bool,
-    connecting: bool,
-    pub(super) message: Option<String>,
-    connected_name: Option<(u64, String)>,
-    runtime_request: Option<(u64, Instant)>,
+    pub state: DeviceConnectionState,
     focus: Option<[FocusHandle; 5]>,
     menu_focus: Option<[FocusHandle; 4]>,
     firmware: firmware::FirmwareUi,
     overlay_focus: Option<FocusHandle>,
-    settings_tab: SettingsTab,
     settings_focus: Option<[FocusHandle; 3]>,
     settings_retry_focus: Option<FocusHandle>,
     firmware_check_focus: Option<FocusHandle>,
@@ -57,20 +29,11 @@ pub struct DeviceConnectionUi {
     settings_tab_reveal: Option<[SettingsFocusReveal; 3]>,
     settings_radio_reveal: Option<[SettingsFocusReveal; 10]>,
     timeout_reveal: Option<SettingsFocusReveal>,
-    settings: Option<DeviceSettingsSnapshot>,
-    settings_epoch: Option<u64>,
-    settings_request_pending: bool,
-    settings_error: Option<String>,
-    settings_edit_error: Option<String>,
     settings_radio_focus: Option<[FocusHandle; 10]>,
     timeout_input: Option<Entity<InputState>>,
     timeout_subscription: Option<Subscription>,
-    timeout_binding: Option<(u64, u64, u64, u64)>,
-    timeout_dirty: bool,
     ip_input: Option<Entity<InputState>>,
     ip_subscription: Option<Subscription>,
-    ip_draft: String,
-    ip_search: Option<IpSearch>,
 }
 
 // Retain the subscription alongside its anchor so keyboard traversal reveals
@@ -102,36 +65,6 @@ impl SettingsFocusReveal {
     }
 }
 
-impl DeviceConnectionUi {
-    fn recover_busy_settings_refresh(&mut self, current: Option<DeviceSettingsSnapshot>) {
-        if let Some(snapshot) = current {
-            self.settings = Some(snapshot);
-        }
-        // Busy is an admission refusal, not a failure of the operation already
-        // owned by another adapter. Keep observing that operation's outcome.
-        self.settings_error = None;
-    }
-}
-
-struct IpSearch {
-    started: Instant,
-    generation: u64,
-    connection_epoch: u64,
-    discovery_generation: u64,
-    address: std::net::Ipv4Addr,
-}
-
-fn device_ip_address(value: &str) -> Result<std::net::Ipv4Addr, &'static str> {
-    let address: std::net::Ipv4Addr = value
-        .trim()
-        .parse()
-        .map_err(|_| "Enter a valid IPv4 address, for example 192.168.1.20.")?;
-    if address.is_unspecified() || address.is_multicast() || address.is_broadcast() {
-        return Err("Enter a device address, not an unspecified, multicast or broadcast address.");
-    }
-    Ok(address)
-}
-
 fn status(
     connection: &ConnectionSnapshot,
     runtime: Option<&(u64, RuntimeSnapshot)>,
@@ -140,98 +73,17 @@ fn status(
         .duration_since(std::time::UNIX_EPOCH)
         .ok()
         .map(|now| now.as_millis());
-    status_at(connection, runtime, now)
-}
-
-fn status_at(
-    connection: &ConnectionSnapshot,
-    runtime: Option<&(u64, RuntimeSnapshot)>,
-    now: Option<u128>,
-) -> (&'static str, u32) {
-    match connection.state {
-        ConnectionState::Connecting => ("Connecting…", palette().warning_text),
-        ConnectionState::Disconnecting => ("Disconnecting…", palette().warning_text),
-        ConnectionState::Connected => {
-            let current = runtime
-                .filter(|(epoch, _)| *epoch == connection.epoch)
-                .map(|(_, runtime)| runtime)
-                // Keep the last good reading while the next refresh runs; the
-                // label used to fall back to "Checking status…" on every poll.
-                .filter(|runtime| {
-                    matches!(
-                        runtime.state,
-                        IdentityState::Succeeded | IdentityState::Pending
-                    )
-                })
-                .and_then(|runtime| runtime.last_success.as_ref())
-                .filter(|observation| {
-                    connection
-                        .connected_at_ms
-                        .is_some_and(|connected| observation.observed_at_ms >= connected)
-                })
-                .filter(|observation| {
-                    now.is_some_and(|now| {
-                        now.checked_sub(observation.observed_at_ms as u128)
-                            .is_some_and(|age| age < 60_000)
-                    })
-                });
-            if connection.pending_operation.is_some_and(|operation| {
-                !matches!(
-                    operation,
-                    lasercraft::device::PendingOperation::Runtime
-                        | lasercraft::device::PendingOperation::HardwarePosition
-                )
-            }) {
-                return ("Busy", palette().warning_text);
-            }
-            match current.and_then(|observation| observation.runtime.mode.as_deref()) {
-                Some("P_IDLE") => ("Ready", palette().success),
-                Some("P_WORK" | "P_PROCESS") => ("Processing", palette().warning_text),
-                Some("P_PAUSE") => ("Paused", palette().warning_text),
-                Some(_) => ("Status unavailable", palette().text_muted),
-                None => ("Checking status…", palette().text_muted),
-            }
-        }
-        ConnectionState::Failed => ("Connection failed", palette().danger),
-        ConnectionState::Unconfigured | ConnectionState::Disconnected => {
-            ("Not connected", palette().text_muted)
-        }
-    }
+    let (label, tone) = status_at(connection, runtime, now);
+    let color = match tone {
+        StatusTone::Success => palette().success,
+        StatusTone::Warning => palette().warning_text,
+        StatusTone::Danger => palette().danger,
+        StatusTone::Muted => palette().text_muted,
+    };
+    (label, color)
 }
 
 /// Independently drawn miniature of the device: amber lid, white chassis, dark window.
-/// Text for one row of the device picker.
-#[derive(Debug, PartialEq)]
-struct CandidateLabels {
-    name: String,
-    /// How the device is reached.
-    place: String,
-    /// What kind of device it is.
-    kind: &'static str,
-}
-
-/// The simulator says so in the picker, so it is never mistaken for a
-/// real machine on the network.
-fn candidate_labels(candidate: &DiscoveredDevice) -> CandidateLabels {
-    if candidate.trust == DeviceTrust::KnownSimulator {
-        CandidateLabels {
-            name: "xTool M1 Ultra".into(),
-            place: format!("Simulator · {}", candidate.address),
-            kind: "Simulated device · no laser",
-        }
-    } else {
-        CandidateLabels {
-            name: candidate.name.clone(),
-            place: format!("Network · {}", candidate.address),
-            kind: if candidate.device_code == "ZH009" {
-                "M1 Ultra · secure connection"
-            } else {
-                "Unsupported device model"
-            },
-        }
-    }
-}
-
 fn machine_thumbnail() -> Div {
     machine_illustration(1.)
 }
@@ -314,13 +166,6 @@ fn control(id: &'static str, label: &'static str) -> Stateful<Div> {
             element.hover(|style| style.border_color(rgb(palette().border_strong)))
         })
         .child(label)
-}
-
-fn observed_value<T: Copy>(value: &Observed<T>) -> Option<T> {
-    match value {
-        Observed::Value(value) => Some(*value),
-        _ => None,
-    }
 }
 
 fn settings_row(label: &'static str, value: impl Into<SharedString>) -> Div {
@@ -433,71 +278,6 @@ fn settings_radios(label: &'static str, choices: &[&'static str], selected: Opti
         })
 }
 
-fn settings_refresh_available(connection: &ConnectionSnapshot, admission_pending: bool) -> bool {
-    connection.state == ConnectionState::Connected
-        && connection.pending_operation.is_none()
-        && !admission_pending
-}
-
-fn settings_need_initial_read(
-    connection: &ConnectionSnapshot,
-    snapshot: Option<&DeviceSettingsSnapshot>,
-    admission_pending: bool,
-    has_error: bool,
-) -> bool {
-    settings_refresh_available(connection, admission_pending)
-        && !has_error
-        && snapshot.is_some_and(|snapshot| {
-            snapshot.connection_epoch == connection.epoch
-                && snapshot.state == IdentityState::Idle
-                && snapshot.last_success.is_none()
-                && snapshot.last_edit.is_none()
-        })
-}
-
-fn timeout_draft(text: &str) -> Result<u16, &'static str> {
-    let text = text.trim();
-    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err("Enter a whole number from 1 to 600 seconds.");
-    }
-    text.parse::<u16>()
-        .ok()
-        .filter(|value| (1..=600).contains(value))
-        .ok_or("Enter a whole number from 1 to 600 seconds.")
-}
-
-fn timeout_observation(settings: &DeviceSettings) -> Option<u32> {
-    match &settings.purifier_timeout_seconds {
-        Observed::Value(value) if *value != 0 => Some(*value),
-        Observed::Value(_) | Observed::Absent | Observed::Missing => {
-            observed_value(&settings.ext_purifier_timeout_seconds)
-        }
-        Observed::Invalid => None,
-    }
-}
-
-fn edit_outcome_message(outcome: SettingsWriteOutcome) -> &'static str {
-    match outcome {
-        SettingsWriteOutcome::Pending => "Saving and checking device settings…",
-        SettingsWriteOutcome::NotSent => {
-            "Setting was not sent. Refresh settings before trying again."
-        }
-        SettingsWriteOutcome::Rejected => {
-            "Device rejected the setting. Refresh settings before trying again."
-        }
-        SettingsWriteOutcome::Unconfirmed => {
-            "The setting may have changed. Reconnect and refresh to check it."
-        }
-        SettingsWriteOutcome::Acknowledged => {
-            "Device acknowledged the setting, but its value could not be checked. Reconnect and refresh."
-        }
-        SettingsWriteOutcome::Confirmed => "Setting confirmed by device.",
-        SettingsWriteOutcome::Mismatch => {
-            "Device returned a different value. The observed value is shown."
-        }
-    }
-}
-
 fn device_settings_content(settings: &DeviceSettings) -> Div {
     let flame = observed_value(&settings.flame_level_hl_select);
     let fan = observed_value(&settings.purifier_speed).and_then(|value| {
@@ -565,30 +345,36 @@ fn device_settings_content(settings: &DeviceSettings) -> Div {
 impl Studio {
     fn bind_timeout_input(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let connection = self.handle.device().connection.clone();
-        let Some(snapshot) = self.device_connection.settings.as_ref().filter(|snapshot| {
-            snapshot.connection_epoch == connection.epoch
-                && snapshot.state == IdentityState::Succeeded
-                && connection.state == ConnectionState::Connected
-        }) else {
+        let Some(snapshot) = self
+            .device_connection
+            .state
+            .settings
+            .as_ref()
+            .filter(|snapshot| {
+                snapshot.connection_epoch == connection.epoch
+                    && snapshot.state == IdentityState::Succeeded
+                    && connection.state == ConnectionState::Connected
+            })
+        else {
             return;
         };
         let Some(observation) = snapshot.last_success.as_ref() else {
             return;
         };
         let binding = (
-            self.device_connection.generation,
+            self.device_connection.state.generation,
             connection.epoch,
             snapshot.attempt_id.unwrap_or(0),
             observation.observed_at_ms,
         );
-        if self.device_connection.timeout_binding == Some(binding) {
+        if self.device_connection.state.timeout_binding == Some(binding) {
             return;
         }
         let value = timeout_observation(&observation.settings)
             .map_or_else(String::new, |value| value.to_string());
-        self.device_connection.timeout_binding = Some(binding);
+        self.device_connection.state.timeout_binding = Some(binding);
         if let Some(input) = self.device_connection.timeout_input.as_ref() {
-            if !self.device_connection.timeout_dirty {
+            if !self.device_connection.state.timeout_dirty {
                 input.update(cx, |state, cx| state.set_value(value, window, cx));
             }
             return;
@@ -603,13 +389,13 @@ impl Studio {
             &input,
             window,
             |this, input, event, _, cx| {
-                if this.device_connection.dialog != Some(Dialog::Settings) {
+                if this.device_connection.state.dialog != Some(Dialog::Settings) {
                     return;
                 }
                 match event {
                     InputEvent::Change => {
-                        this.device_connection.timeout_dirty = true;
-                        this.device_connection.settings_edit_error = None;
+                        this.device_connection.state.timeout_dirty = true;
+                        this.device_connection.state.settings_edit_error = None;
                     }
                     InputEvent::PressEnter {
                         secondary: false,
@@ -618,7 +404,7 @@ impl Studio {
                         Ok(value) => this
                             .submit_device_setting(DeviceSettingEdit::PurifierTimeout(value), cx),
                         Err(error) => {
-                            this.device_connection.settings_edit_error = Some(error.into())
+                            this.device_connection.state.settings_edit_error = Some(error.into())
                         }
                     },
                     _ => {}
@@ -639,12 +425,13 @@ impl Studio {
         let connection = self.handle.device().connection.clone();
         if connection.state != ConnectionState::Connected
             || connection.pending_operation.is_some()
-            || self.device_connection.settings_request_pending
-            || self.device_connection.settings_error.is_some()
+            || self.device_connection.state.settings_request_pending
+            || self.device_connection.state.settings_error.is_some()
         {
             return false;
         }
         self.device_connection
+            .state
             .settings
             .as_ref()
             .is_some_and(|snapshot| {
@@ -659,13 +446,14 @@ impl Studio {
     }
 
     fn submit_device_setting(&mut self, edit: DeviceSettingEdit, cx: &mut Context<Self>) {
-        if self.device_connection.dialog != Some(Dialog::Settings)
+        if self.device_connection.state.dialog != Some(Dialog::Settings)
             || !self.setting_edit_enabled(edit)
         {
             return;
         }
         if self
             .device_connection
+            .state
             .settings
             .as_ref()
             .and_then(|snapshot| snapshot.last_success.as_ref())
@@ -674,11 +462,11 @@ impl Studio {
             return;
         }
         let epoch = self.handle.device().connection.epoch;
-        let generation = self.device_connection.generation;
-        self.device_connection.settings_request_pending = true;
-        self.device_connection.settings_edit_error = None;
+        let generation = self.device_connection.state.generation;
+        self.device_connection.state.settings_request_pending = true;
+        self.device_connection.state.settings_edit_error = None;
         if matches!(edit, DeviceSettingEdit::PurifierTimeout(_)) {
-            self.device_connection.timeout_dirty = false;
+            self.device_connection.state.timeout_dirty = false;
         }
         let handle = self.handle.clone();
         cx.spawn(async move |view, cx| {
@@ -686,33 +474,34 @@ impl Studio {
                 .background_executor()
                 .spawn(async move { handle.set_device_setting_connected(epoch, edit) })
                 .await;
-            let _ =
-                view.update(cx, |studio, cx| {
-                    if studio.device_connection.dialog != Some(Dialog::Settings)
-                        || studio.device_connection.generation != generation
-                        || studio.device_connection.settings_epoch != Some(epoch)
-                    {
-                        return;
-                    }
-                    studio.device_connection.settings_request_pending = false;
-                    let connection = studio.handle.device().connection.clone();
-                    if connection.epoch != epoch || connection.state != ConnectionState::Connected {
-                        studio.device_connection.settings = None;
-                        studio.device_connection.settings_error = Some(
+            let _ = view.update(cx, |studio, cx| {
+                if studio.device_connection.state.dialog != Some(Dialog::Settings)
+                    || studio.device_connection.state.generation != generation
+                    || studio.device_connection.state.settings_epoch != Some(epoch)
+                {
+                    return;
+                }
+                studio.device_connection.state.settings_request_pending = false;
+                let connection = studio.handle.device().connection.clone();
+                if connection.epoch != epoch || connection.state != ConnectionState::Connected {
+                    studio.device_connection.state.settings = None;
+                    studio.device_connection.state.settings_error = Some(
                         "Connection changed. Reconnect and refresh settings to check the value."
                             .into(),
                     );
-                    } else {
-                        match result {
-                            Ok(snapshot) => studio.device_connection.settings = Some(snapshot),
-                            Err(_) => studio.device_connection.settings_edit_error = Some(
+                } else {
+                    match result {
+                        Ok(snapshot) => studio.device_connection.state.settings = Some(snapshot),
+                        Err(_) => {
+                            studio.device_connection.state.settings_edit_error = Some(
                                 "The edit was not admitted. Refresh settings before trying again."
                                     .into(),
-                            ),
+                            )
                         }
                     }
-                    cx.notify();
-                });
+                }
+                cx.notify();
+            });
         })
         .detach();
         cx.notify();
@@ -853,7 +642,7 @@ impl Studio {
             div()
                 .text_size(px(12.))
                 .text_color(rgb(
-                    if self.device_connection.settings_edit_error.is_some() {
+                    if self.device_connection.state.settings_edit_error.is_some() {
                         palette().danger
                     } else {
                         palette().text_muted
@@ -861,6 +650,7 @@ impl Studio {
                 ))
                 .child(
                     self.device_connection
+                        .state
                         .settings_edit_error
                         .clone()
                         .unwrap_or_else(|| {
@@ -869,9 +659,10 @@ impl Studio {
                 ),
         );
         if !self.setting_edit_enabled(DeviceSettingEdit::CutLevel(0))
-            && !self.device_connection.settings_request_pending
+            && !self.device_connection.state.settings_request_pending
             && self
                 .device_connection
+                .state
                 .settings
                 .as_ref()
                 .is_some_and(|snapshot| snapshot.state == IdentityState::Succeeded)
@@ -897,22 +688,23 @@ impl Studio {
             cx.notify();
             return;
         }
-        self.device_connection.menu_open = false;
-        self.device_connection.dialog = Some(Dialog::Settings);
-        self.device_connection.generation = self.device_connection.generation.wrapping_add(1);
-        self.device_connection.settings_tab = SettingsTab::Basic;
-        self.device_connection.settings_request_pending = false;
+        self.device_connection.state.menu_open = false;
+        self.device_connection.state.dialog = Some(Dialog::Settings);
+        self.device_connection.state.generation =
+            self.device_connection.state.generation.wrapping_add(1);
+        self.device_connection.state.settings_tab = SettingsTab::Basic;
+        self.device_connection.state.settings_request_pending = false;
         // Opening during a retained write observes that operation instead of
         // attempting another read or mistaking an unset epoch for disconnect.
-        self.device_connection.settings_epoch = Some(connection.epoch);
-        self.device_connection.settings = Some(self.handle.device().settings.clone());
-        self.device_connection.settings_error = None;
-        self.device_connection.settings_edit_error = None;
+        self.device_connection.state.settings_epoch = Some(connection.epoch);
+        self.device_connection.state.settings = Some(self.handle.device().settings.clone());
+        self.device_connection.state.settings_error = None;
+        self.device_connection.state.settings_edit_error = None;
         self.device_connection.timeout_input = None;
         self.device_connection.timeout_subscription = None;
         self.device_connection.timeout_reveal = None;
-        self.device_connection.timeout_binding = None;
-        self.device_connection.timeout_dirty = false;
+        self.device_connection.state.timeout_binding = None;
+        self.device_connection.state.timeout_dirty = false;
         self.device_connection
             .settings_radio_focus
             .get_or_insert_with(|| {
@@ -970,33 +762,35 @@ impl Studio {
     }
 
     fn refresh_device_settings(&mut self, cx: &mut Context<Self>) {
-        if self.device_connection.dialog != Some(Dialog::Settings)
-            || self.device_connection.settings_request_pending
+        if self.device_connection.state.dialog != Some(Dialog::Settings)
+            || self.device_connection.state.settings_request_pending
         {
             return;
         }
         let connection = self.handle.device().connection.clone();
         if connection.state != ConnectionState::Connected {
-            self.device_connection.settings = None;
-            self.device_connection.settings_error =
+            self.device_connection.state.settings = None;
+            self.device_connection.state.settings_error =
                 Some("Device disconnected. Reconnect to read settings.".into());
             cx.notify();
             return;
         }
         // Admission completion is not operation completion. Preserve the active
         // observation/outcome until the shared owner releases its reservation.
-        if !settings_refresh_available(&connection, self.device_connection.settings_request_pending)
-        {
+        if !settings_refresh_available(
+            &connection,
+            self.device_connection.state.settings_request_pending,
+        ) {
             return;
         }
         let epoch = connection.epoch;
-        let generation = self.device_connection.generation;
-        self.device_connection.settings_error = None;
-        self.device_connection.settings_edit_error = None;
-        self.device_connection.timeout_dirty = false;
-        self.device_connection.timeout_binding = None;
-        self.device_connection.settings_epoch = Some(epoch);
-        self.device_connection.settings_request_pending = true;
+        let generation = self.device_connection.state.generation;
+        self.device_connection.state.settings_error = None;
+        self.device_connection.state.settings_edit_error = None;
+        self.device_connection.state.timeout_dirty = false;
+        self.device_connection.state.timeout_binding = None;
+        self.device_connection.state.settings_epoch = Some(epoch);
+        self.device_connection.state.settings_request_pending = true;
         let handle = self.handle.clone();
         cx.spawn(async move |view, cx| {
             let result = cx
@@ -1004,29 +798,30 @@ impl Studio {
                 .spawn(async move { handle.refresh_device_settings_connected(epoch) })
                 .await;
             let _ = view.update(cx, |studio, cx| {
-                if studio.device_connection.dialog != Some(Dialog::Settings)
-                    || studio.device_connection.generation != generation
-                    || studio.device_connection.settings_epoch != Some(epoch)
+                if studio.device_connection.state.dialog != Some(Dialog::Settings)
+                    || studio.device_connection.state.generation != generation
+                    || studio.device_connection.state.settings_epoch != Some(epoch)
                 {
                     return;
                 }
-                studio.device_connection.settings_request_pending = false;
+                studio.device_connection.state.settings_request_pending = false;
                 let current = studio.handle.device().connection.clone();
                 if current.epoch != epoch || current.state != ConnectionState::Connected {
-                    studio.device_connection.settings = None;
-                    studio.device_connection.settings_error =
+                    studio.device_connection.state.settings = None;
+                    studio.device_connection.state.settings_error =
                         Some("Connection changed. Reopen Device settings.".into());
                 } else {
                     match result {
-                        Ok(snapshot) => studio.device_connection.settings = Some(snapshot),
+                        Ok(snapshot) => studio.device_connection.state.settings = Some(snapshot),
                         Err(error) if error.code == "device_busy" => {
                             let snapshot = studio.handle.device().settings.clone();
                             studio
                                 .device_connection
+                                .state
                                 .recover_busy_settings_refresh(Some(snapshot));
                         }
                         Err(_) => {
-                            studio.device_connection.settings_error =
+                            studio.device_connection.state.settings_error =
                                 Some("Could not read device settings. Try again.".into())
                         }
                     }
@@ -1046,13 +841,14 @@ impl Studio {
         }
         self.cancel_clipboard();
         self.cancel_pending_delete();
-        self.device_connection.menu_open = false;
+        self.device_connection.state.menu_open = false;
         self.device_connection
             .overlay_focus
             .get_or_insert_with(|| cx.focus_handle().tab_stop(false));
-        self.device_connection.dialog = Some(Dialog::Devices);
-        self.device_connection.generation = self.device_connection.generation.wrapping_add(1);
-        self.device_connection.message = None;
+        self.device_connection.state.dialog = Some(Dialog::Devices);
+        self.device_connection.state.generation =
+            self.device_connection.state.generation.wrapping_add(1);
+        self.device_connection.state.message = None;
         let focus = self.device_connection.focus.get_or_insert_with(|| {
             std::array::from_fn(|index| cx.focus_handle().tab_stop(true).tab_index(index as isize))
         });
@@ -1062,18 +858,19 @@ impl Studio {
     }
 
     pub(super) fn close_devices(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.device_connection.dialog = None;
-        self.device_connection.connection_review = None;
-        self.device_connection.menu_open = false;
-        self.device_connection.generation = self.device_connection.generation.wrapping_add(1);
-        self.device_connection.pending = false;
-        self.device_connection.ip_search = None;
+        self.device_connection.state.dialog = None;
+        self.device_connection.state.connection_review = None;
+        self.device_connection.state.menu_open = false;
+        self.device_connection.state.generation =
+            self.device_connection.state.generation.wrapping_add(1);
+        self.device_connection.state.pending = false;
+        self.device_connection.state.ip_search = None;
         self.device_connection.ip_input = None;
         self.device_connection.ip_subscription = None;
-        self.device_connection.settings = None;
-        self.device_connection.settings_epoch = None;
-        self.device_connection.settings_request_pending = false;
-        self.device_connection.settings_error = None;
+        self.device_connection.state.settings = None;
+        self.device_connection.state.settings_epoch = None;
+        self.device_connection.state.settings_request_pending = false;
+        self.device_connection.state.settings_error = None;
         if let Some(focus) = &self.editor_root_focus {
             focus.focus(window, cx);
         }
@@ -1081,19 +878,19 @@ impl Studio {
     }
 
     fn refresh_devices(&mut self, cx: &mut Context<Self>) {
-        if self.device_connection.pending
+        if self.device_connection.state.pending
             || self.handle.device_discovery_snapshot().phase == DiscoveryPhase::Searching
         {
             return;
         }
-        self.device_connection.pending = true;
-        self.device_connection.connecting = false;
-        self.device_connection.message = None;
-        self.device_connection.selected = None;
-        self.device_connection.connection_review = None;
-        let generation = self.device_connection.generation;
+        self.device_connection.state.pending = true;
+        self.device_connection.state.connecting = false;
+        self.device_connection.state.message = None;
+        self.device_connection.state.selected = None;
+        self.device_connection.state.connection_review = None;
+        let generation = self.device_connection.state.generation;
         let epoch = self.handle.device().connection.epoch;
-        self.device_connection.discovery_epoch = Some(epoch);
+        self.device_connection.state.discovery_epoch = Some(epoch);
         let handle = self.handle.clone();
         cx.spawn(async move |view, cx| {
             let reply = cx
@@ -1107,15 +904,15 @@ impl Studio {
                 })
                 .await;
             let _ = view.update(cx, |studio, cx| {
-                if studio.device_connection.generation != generation {
+                if studio.device_connection.state.generation != generation {
                     return;
                 }
-                studio.device_connection.pending = false;
+                studio.device_connection.state.pending = false;
                 if studio.handle.device().connection.epoch != epoch {
-                    studio.device_connection.message =
+                    studio.device_connection.state.message =
                         Some("Connection changed. Refresh the device list.".into());
                 } else if !reply.ok {
-                    studio.device_connection.message = Some(
+                    studio.device_connection.state.message = Some(
                         reply
                             .error
                             .unwrap_or_else(|| "Device search failed. Refresh to retry.".into()),
@@ -1129,29 +926,27 @@ impl Studio {
     }
 
     fn select_device(&mut self, cx: &mut Context<Self>) {
-        if self.device_connection.pending {
+        if self.device_connection.state.pending {
             return;
         }
         if self.handle.device().connection.state == ConnectionState::Connected {
-            self.device_connection.message = Some(
+            self.device_connection.state.message = Some(
                 "Disconnect the current device from its menu before connecting another device."
                     .into(),
             );
             cx.notify();
             return;
         }
-        let Some(snapshot) = &self.device_connection.snapshot else {
+        let Some(snapshot) = &self.device_connection.state.snapshot else {
             return;
         };
-        let Some(candidate) = snapshot
-            .candidates
-            .iter()
-            .find(|candidate| Some(&candidate.id) == self.device_connection.selected.as_ref())
-        else {
+        let Some(candidate) = snapshot.candidates.iter().find(|candidate| {
+            Some(&candidate.id) == self.device_connection.state.selected.as_ref()
+        }) else {
             return;
         };
         if candidate.device_code != "ZH009" {
-            self.device_connection.message =
+            self.device_connection.state.message =
                 Some("Choose an M1 Ultra 20W; this device model is not supported.".into());
             cx.notify();
             return;
@@ -1160,12 +955,12 @@ impl Studio {
         let name = candidate.name.clone();
         let discovery_generation = snapshot.generation;
         let epoch = self.handle.device().connection.epoch;
-        let request = if let Some(review) = self.device_connection.connection_review.take() {
+        let request = if let Some(review) = self.device_connection.state.connection_review.take() {
             if review.address != candidate.address
                 || review.discovery_generation != discovery_generation
                 || review.connection_epoch != epoch
             {
-                self.device_connection.message =
+                self.device_connection.state.message =
                     Some("Device selection changed. Connect again to review it.".into());
                 cx.notify();
                 return;
@@ -1185,10 +980,10 @@ impl Studio {
         };
         self.invalidate_frame_candidate();
         self.invalidate_upload_candidate();
-        self.device_connection.pending = true;
-        self.device_connection.connecting = true;
-        self.device_connection.message = None;
-        let generation = self.device_connection.generation;
+        self.device_connection.state.pending = true;
+        self.device_connection.state.connecting = true;
+        self.device_connection.state.message = None;
+        let generation = self.device_connection.state.generation;
         let handle = self.handle.clone();
         cx.spawn(async move |view, cx| {
             let reply = cx
@@ -1196,10 +991,10 @@ impl Studio {
                 .spawn(async move { handle.action(request.0, request.1, false) })
                 .await;
             let _ = view.update(cx, |studio, cx| {
-                if studio.device_connection.generation != generation {
+                if studio.device_connection.state.generation != generation {
                     return;
                 }
-                studio.device_connection.pending = false;
+                studio.device_connection.state.pending = false;
                 if reply.ok {
                     if let Some(review) = reply
                         .result
@@ -1213,10 +1008,10 @@ impl Studio {
                         })
                     {
                         if studio.handle.device().connection.epoch == review.connection_epoch {
-                            studio.device_connection.connection_review = Some(review);
-                            studio.device_connection.dialog = Some(Dialog::Devices);
+                            studio.device_connection.state.connection_review = Some(review);
+                            studio.device_connection.state.dialog = Some(Dialog::Devices);
                         } else {
-                            studio.device_connection.message =
+                            studio.device_connection.state.message =
                                 Some("Connection changed. Select the device again.".into());
                         }
                         cx.notify();
@@ -1229,19 +1024,20 @@ impl Studio {
                         .and_then(|value| value.get("epoch"))
                         .and_then(|value| value.as_u64());
                     if accepted_epoch == Some(current.epoch) {
-                        studio.device_connection.connected_name = Some((current.epoch, name));
-                        studio.device_connection.dialog = None;
-                        studio.device_connection.ip_search = None;
+                        studio.device_connection.state.connected_name = Some((current.epoch, name));
+                        studio.device_connection.state.dialog = None;
+                        studio.device_connection.state.ip_search = None;
                         studio.device_connection.ip_input = None;
                         studio.device_connection.ip_subscription = None;
                     } else {
-                        studio.device_connection.message =
+                        studio.device_connection.state.message =
                             Some("Connection changed. Refresh the device list.".into());
                     }
                 } else {
-                    studio.device_connection.message = Some(reply.error.unwrap_or_else(|| {
-                        "Connection failed. Select a device and try again.".into()
-                    }));
+                    studio.device_connection.state.message =
+                        Some(reply.error.unwrap_or_else(|| {
+                            "Connection failed. Select a device and try again.".into()
+                        }));
                 }
                 cx.notify();
             });
@@ -1251,44 +1047,46 @@ impl Studio {
     }
 
     fn open_ip_connection(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.device_connection.generation = self.device_connection.generation.wrapping_add(1);
+        self.device_connection.state.generation =
+            self.device_connection.state.generation.wrapping_add(1);
         self.device_connection
             .overlay_focus
             .get_or_insert_with(|| cx.focus_handle().tab_stop(false));
-        self.device_connection.dialog = Some(Dialog::Ip);
-        self.device_connection.pending = false;
-        self.device_connection.ip_search = None;
-        self.device_connection.message = None;
-        self.device_connection.ip_draft.clear();
+        self.device_connection.state.dialog = Some(Dialog::Ip);
+        self.device_connection.state.pending = false;
+        self.device_connection.state.ip_search = None;
+        self.device_connection.state.message = None;
+        self.device_connection.state.ip_draft.clear();
         let input = cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder("Please enter the ip address")
                 .validate(|text, _| text.len() <= 64)
         });
-        self.device_connection.ip_subscription =
-            Some(
-                cx.subscribe_in(&input, window, |this, input, event, _, cx| {
-                    if this.device_connection.dialog != Some(Dialog::Ip) {
-                        return;
+        self.device_connection.ip_subscription = Some(cx.subscribe_in(
+            &input,
+            window,
+            |this, input, event, _, cx| {
+                if this.device_connection.state.dialog != Some(Dialog::Ip) {
+                    return;
+                }
+                match event {
+                    InputEvent::Change => {
+                        this.device_connection.state.ip_draft = input.read(cx).value().to_string();
+                        this.device_connection.state.generation =
+                            this.device_connection.state.generation.wrapping_add(1);
+                        this.device_connection.state.ip_search = None;
+                        this.device_connection.state.pending = false;
+                        this.device_connection.state.message = None;
                     }
-                    match event {
-                        InputEvent::Change => {
-                            this.device_connection.ip_draft = input.read(cx).value().to_string();
-                            this.device_connection.generation =
-                                this.device_connection.generation.wrapping_add(1);
-                            this.device_connection.ip_search = None;
-                            this.device_connection.pending = false;
-                            this.device_connection.message = None;
-                        }
-                        InputEvent::PressEnter {
-                            secondary: false,
-                            shift: false,
-                        } => this.connect_ip_address(cx),
-                        _ => {}
-                    }
-                    cx.notify();
-                }),
-            );
+                    InputEvent::PressEnter {
+                        secondary: false,
+                        shift: false,
+                    } => this.connect_ip_address(cx),
+                    _ => {}
+                }
+                cx.notify();
+            },
+        ));
         input.read(cx).focus_handle(cx).focus(window, cx);
         self.device_connection.ip_input = Some(input);
         self.observe_discovery(cx);
@@ -1296,13 +1094,14 @@ impl Studio {
     }
 
     pub(super) fn cancel_ip_connection(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.device_connection.generation = self.device_connection.generation.wrapping_add(1);
-        self.device_connection.dialog = Some(Dialog::Devices);
-        self.device_connection.pending = false;
-        self.device_connection.ip_search = None;
+        self.device_connection.state.generation =
+            self.device_connection.state.generation.wrapping_add(1);
+        self.device_connection.state.dialog = Some(Dialog::Devices);
+        self.device_connection.state.pending = false;
+        self.device_connection.state.ip_search = None;
         self.device_connection.ip_input = None;
         self.device_connection.ip_subscription = None;
-        self.device_connection.message = None;
+        self.device_connection.state.message = None;
         if let Some(focus) = &self.device_connection.focus {
             focus[2].focus(window, cx);
         }
@@ -1310,33 +1109,33 @@ impl Studio {
     }
 
     fn connect_ip_address(&mut self, cx: &mut Context<Self>) {
-        if self.device_connection.pending {
+        if self.device_connection.state.pending {
             return;
         }
-        let address = match device_ip_address(&self.device_connection.ip_draft) {
+        let address = match device_ip_address(&self.device_connection.state.ip_draft) {
             Ok(address) => address,
             Err(error) => {
-                self.device_connection.message = Some(error.into());
+                self.device_connection.state.message = Some(error.into());
                 cx.notify();
                 return;
             }
         };
         let connection = self.handle.device().connection.clone();
         if connection.state == ConnectionState::Connected {
-            self.device_connection.message = Some(
+            self.device_connection.state.message = Some(
                 "Disconnect the current device from its menu before connecting another device."
                     .into(),
             );
             cx.notify();
             return;
         }
-        self.device_connection.pending = true;
-        self.device_connection.connecting = false;
-        self.device_connection.message = None;
-        let generation = self.device_connection.generation;
+        self.device_connection.state.pending = true;
+        self.device_connection.state.connecting = false;
+        self.device_connection.state.message = None;
+        let generation = self.device_connection.state.generation;
         let epoch = connection.epoch;
         if self.handle.device_discovery_snapshot().phase == DiscoveryPhase::Searching {
-            self.device_connection.ip_search = Some(IpSearch {
+            self.device_connection.state.ip_search = Some(IpSearch {
                 started: Instant::now(),
                 generation,
                 connection_epoch: epoch,
@@ -1359,8 +1158,8 @@ impl Studio {
                 })
                 .await;
             let _ = view.update(cx, |studio, cx| {
-                if studio.device_connection.generation != generation
-                    || studio.device_connection.dialog != Some(Dialog::Ip)
+                if studio.device_connection.state.generation != generation
+                    || studio.device_connection.state.dialog != Some(Dialog::Ip)
                 {
                     return;
                 }
@@ -1370,13 +1169,13 @@ impl Studio {
                     .and_then(|value| value.get("generation"))
                     .and_then(|value| value.as_u64());
                 if studio.handle.device().connection.epoch != epoch {
-                    studio.device_connection.pending = false;
-                    studio.device_connection.message =
+                    studio.device_connection.state.pending = false;
+                    studio.device_connection.state.message =
                         Some("Connection changed. Check the address and try Connect again.".into());
                 } else if reply.ok
                     && let Some(discovery_generation) = discovered
                 {
-                    studio.device_connection.ip_search = Some(IpSearch {
+                    studio.device_connection.state.ip_search = Some(IpSearch {
                         started: Instant::now(),
                         generation,
                         connection_epoch: epoch,
@@ -1384,8 +1183,8 @@ impl Studio {
                         address,
                     });
                 } else {
-                    studio.device_connection.pending = false;
-                    studio.device_connection.message = Some(
+                    studio.device_connection.state.pending = false;
+                    studio.device_connection.state.message = Some(
                         reply
                             .error
                             .unwrap_or_else(|| "IP search failed. Try Connect again.".into()),
@@ -1399,27 +1198,27 @@ impl Studio {
     }
 
     fn poll_ip_search(&mut self, epoch: u64, cx: &mut Context<Self>) {
-        let Some(search) = &self.device_connection.ip_search else {
+        let Some(search) = &self.device_connection.state.ip_search else {
             return;
         };
-        if self.device_connection.dialog != Some(Dialog::Ip)
-            || self.device_connection.generation != search.generation
+        if self.device_connection.state.dialog != Some(Dialog::Ip)
+            || self.device_connection.state.generation != search.generation
         {
-            self.device_connection.ip_search = None;
+            self.device_connection.state.ip_search = None;
             return;
         }
-        let Some(snapshot) = &self.device_connection.snapshot else {
+        let Some(snapshot) = &self.device_connection.state.snapshot else {
             return;
         };
         if search.discovery_generation == 0 && epoch == search.connection_epoch {
             if search.started.elapsed() > Duration::from_secs(3) {
-                self.device_connection.ip_search = None;
-                self.device_connection.pending = false;
-                self.device_connection.message =
+                self.device_connection.state.ip_search = None;
+                self.device_connection.state.pending = false;
+                self.device_connection.state.message =
                     Some("Device search is still busy. Try Connect again.".into());
             } else if snapshot.phase != DiscoveryPhase::Searching {
-                self.device_connection.ip_search = None;
-                self.device_connection.pending = false;
+                self.device_connection.state.ip_search = None;
+                self.device_connection.state.pending = false;
                 self.connect_ip_address(cx);
             }
             return;
@@ -1451,21 +1250,21 @@ impl Studio {
                     .into(),
             )
         };
-        self.device_connection.ip_search = None;
-        self.device_connection.pending = false;
+        self.device_connection.state.ip_search = None;
+        self.device_connection.state.pending = false;
         match outcome {
             Ok(id) => {
-                self.device_connection.selected = Some(id);
+                self.device_connection.state.selected = Some(id);
                 self.select_device(cx);
             }
-            Err(error) => self.device_connection.message = Some(error),
+            Err(error) => self.device_connection.state.message = Some(error),
         }
         cx.notify();
     }
 
     fn ip_connection_dialog(&self, cx: &mut Context<Self>) -> AnyElement {
-        let connect_enabled =
-            !self.device_connection.pending && !self.device_connection.ip_draft.trim().is_empty();
+        let connect_enabled = !self.device_connection.state.pending
+            && !self.device_connection.state.ip_draft.trim().is_empty();
         let input = self
             .device_connection
             .ip_input
@@ -1507,7 +1306,7 @@ impl Studio {
                         }),
                     ),
             );
-        if let Some(message) = &self.device_connection.message {
+        if let Some(message) = &self.device_connection.state.message {
             body = body.child(
                 div()
                     .text_color(rgb(palette().danger))
@@ -1578,7 +1377,7 @@ impl Studio {
                             .child(
                                 control(
                                     "device-ip-connect",
-                                    if self.device_connection.pending {
+                                    if self.device_connection.state.pending {
                                         "Connecting…"
                                     } else {
                                         "Connect"
@@ -1626,22 +1425,22 @@ impl Studio {
         let device = self.handle.device();
         let connection = &device.connection;
         let ui = &mut self.device_connection;
-        if ui.dialog == Some(Dialog::Settings) {
+        if ui.state.dialog == Some(Dialog::Settings) {
             if connection.state != ConnectionState::Connected
-                || ui.settings_epoch != Some(connection.epoch)
+                || ui.state.settings_epoch != Some(connection.epoch)
             {
-                ui.settings = Some(device.settings.clone());
-                ui.settings_error = Some(
+                ui.state.settings = Some(device.settings.clone());
+                ui.state.settings_error = Some(
                     "Connection changed. Reconnect and refresh settings to check the value.".into(),
                 );
-            } else if !ui.settings_request_pending && ui.settings_error.is_none() {
-                ui.settings = Some(device.settings.clone());
+            } else if !ui.state.settings_request_pending && ui.state.settings_error.is_none() {
+                ui.state.settings = Some(device.settings.clone());
             }
             if settings_need_initial_read(
                 connection,
-                self.device_connection.settings.as_ref(),
-                self.device_connection.settings_request_pending,
-                self.device_connection.settings_error.is_some(),
+                self.device_connection.state.settings.as_ref(),
+                self.device_connection.state.settings_request_pending,
+                self.device_connection.state.settings_error.is_some(),
             ) {
                 self.refresh_device_settings(cx);
             }
@@ -1661,13 +1460,14 @@ impl Studio {
     pub(super) fn observe_discovery(&mut self, cx: &mut Context<Self>) {
         let connection = self.handle.device().connection.clone();
         if matches!(
-            self.device_connection.dialog,
+            self.device_connection.state.dialog,
             Some(Dialog::Devices | Dialog::Ip)
         ) {
             let snapshot = self.handle.device_discovery_snapshot();
-            let mut changed = self.device_connection.snapshot.as_ref() != Some(&snapshot);
+            let mut changed = self.device_connection.state.snapshot.as_ref() != Some(&snapshot);
             if self
                 .device_connection
+                .state
                 .connection_review
                 .as_ref()
                 .is_some_and(|review| {
@@ -1675,22 +1475,29 @@ impl Studio {
                         || review.connection_epoch != connection.epoch
                 })
             {
-                self.device_connection.connection_review = None;
+                self.device_connection.state.connection_review = None;
                 changed = true;
             }
-            if self.device_connection.selected.as_ref().is_some_and(|id| {
-                !snapshot
-                    .candidates
-                    .iter()
-                    .any(|candidate| &candidate.id == id)
-            }) {
-                self.device_connection.selected = None;
+            if self
+                .device_connection
+                .state
+                .selected
+                .as_ref()
+                .is_some_and(|id| {
+                    !snapshot
+                        .candidates
+                        .iter()
+                        .any(|candidate| &candidate.id == id)
+                })
+            {
+                self.device_connection.state.selected = None;
             }
-            if self.device_connection.dialog == Some(Dialog::Devices)
+            if self.device_connection.state.dialog == Some(Dialog::Devices)
                 && snapshot.phase == DiscoveryPhase::Complete
-                && self.device_connection.discovery_epoch == Some(connection.epoch)
+                && self.device_connection.state.discovery_epoch == Some(connection.epoch)
                 && self
                     .device_connection
+                    .state
                     .snapshot
                     .as_ref()
                     .is_some_and(|previous| {
@@ -1700,9 +1507,9 @@ impl Studio {
                 && snapshot.candidates.len() == 1
                 && snapshot.candidates[0].device_code == "ZH009"
             {
-                self.device_connection.selected = Some(snapshot.candidates[0].id.clone());
+                self.device_connection.state.selected = Some(snapshot.candidates[0].id.clone());
             }
-            self.device_connection.snapshot = Some(snapshot);
+            self.device_connection.state.snapshot = Some(snapshot);
             self.poll_ip_search(connection.epoch, cx);
             if changed {
                 cx.notify();
@@ -1714,8 +1521,8 @@ impl Studio {
     /// search deadline change with time.
     pub(super) fn device_clock_wanted(&self) -> bool {
         self.handle.device().connection.state == ConnectionState::Connected
-            || self.device_connection.dialog == Some(Dialog::Firmware)
-            || self.device_connection.ip_search.is_some()
+            || self.device_connection.state.dialog == Some(Dialog::Firmware)
+            || self.device_connection.state.ip_search.is_some()
     }
 
     /// Reads the connected device's position every 500 ms and runtime every
@@ -1723,29 +1530,30 @@ impl Studio {
     pub(super) fn device_clock_tick(&mut self, cx: &mut Context<Self>) {
         self.poll_firmware(cx);
         let connection = self.handle.device().connection.clone();
-        if self.device_connection.ip_search.is_some() {
+        if self.device_connection.state.ip_search.is_some() {
             self.poll_ip_search(connection.epoch, cx);
             cx.notify();
         }
         if connection.state == ConnectionState::Connected {
             self.request_hardware_position(cx);
         }
-        let refresh_due = self
-            .device_connection
-            .runtime_request
-            .is_none_or(|(epoch, started)| {
-                epoch != connection.epoch || started.elapsed() >= Duration::from_secs(10)
-            });
+        let refresh_due =
+            self.device_connection
+                .state
+                .runtime_request
+                .is_none_or(|(epoch, started)| {
+                    epoch != connection.epoch || started.elapsed() >= Duration::from_secs(10)
+                });
         if connection.state == ConnectionState::Connected
             && !matches!(
-                self.device_connection.dialog,
+                self.device_connection.state.dialog,
                 Some(Dialog::Settings | Dialog::Firmware)
             )
             && connection.pending_operation.is_none()
             && refresh_due
         {
             let epoch = connection.epoch;
-            self.device_connection.runtime_request = Some((epoch, Instant::now()));
+            self.device_connection.state.runtime_request = Some((epoch, Instant::now()));
             let handle = self.handle.clone();
             cx.background_executor()
                 .spawn(async move {
@@ -1757,6 +1565,7 @@ impl Studio {
 
     fn device_display_name(&self, connection: &ConnectionSnapshot) -> String {
         self.device_connection
+            .state
             .connected_name
             .as_ref()
             .filter(|(epoch, _)| *epoch == connection.epoch)
@@ -1901,7 +1710,7 @@ impl Studio {
     }
 
     fn toggle_device_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.device_connection.menu_open {
+        if self.device_connection.state.menu_open {
             self.close_devices(window, cx);
             return;
         }
@@ -1913,7 +1722,7 @@ impl Studio {
         self.device_connection
             .overlay_focus
             .get_or_insert_with(|| cx.focus_handle().tab_stop(false));
-        self.device_connection.menu_open = true;
+        self.device_connection.state.menu_open = true;
         let focus = self.device_connection.menu_focus.get_or_insert_with(|| {
             std::array::from_fn(|index| cx.focus_handle().tab_stop(true).tab_index(index as isize))
         });
@@ -1922,7 +1731,7 @@ impl Studio {
     }
 
     fn device_menu_action(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        self.device_connection.menu_open = false;
+        self.device_connection.state.menu_open = false;
         if index == 3 {
             self.open_firmware(window, cx);
             return;
@@ -1943,7 +1752,7 @@ impl Studio {
             self.device_connection
                 .overlay_focus
                 .get_or_insert_with(|| cx.focus_handle().tab_stop(false));
-            self.device_connection.dialog = Some(Dialog::Details);
+            self.device_connection.state.dialog = Some(Dialog::Details);
             let focus = self.device_connection.focus.get_or_insert_with(|| {
                 std::array::from_fn(|index| {
                     cx.focus_handle().tab_stop(true).tab_index(index as isize)
@@ -2106,7 +1915,7 @@ impl Studio {
                             .clone(),
                     ))
                     .cursor_pointer()
-                    .bg(rgb(if ui.settings_tab == tab {
+                    .bg(rgb(if ui.state.settings_tab == tab {
                         palette().window
                     } else {
                         palette().panel
@@ -2114,7 +1923,7 @@ impl Studio {
                     .focus_visible(|style| style.border_1().border_color(rgb(palette().accent)))
                     .child(div().truncate().child(label))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.device_connection.settings_tab = tab;
+                        this.device_connection.state.settings_tab = tab;
                         cx.notify();
                     }))
                     .into_any_element()
@@ -2133,7 +1942,7 @@ impl Studio {
             });
         }
         sidebar = sidebar.child(tabs);
-        let title = match ui.settings_tab {
+        let title = match ui.state.settings_tab {
             SettingsTab::Basic => "Basic info",
             SettingsTab::Device => "Device settings",
             SettingsTab::Accessories => "Accessory Information",
@@ -2156,13 +1965,13 @@ impl Studio {
                 div()
                     .text_size(px(12.))
                     .text_color(rgb(palette().text_muted))
-                    .child(if ui.settings_tab == SettingsTab::Accessories {
+                    .child(if ui.state.settings_tab == SettingsTab::Accessories {
                         "Device accessory settings"
                     } else {
                         "Settings are read-only"
                     }),
             );
-        if ui.settings_tab == SettingsTab::Basic {
+        if ui.state.settings_tab == SettingsTab::Basic {
             let identity = self.handle.device_identity_snapshot();
             let observed = identity
                 .last_success
@@ -2203,12 +2012,12 @@ impl Studio {
                 )
                 .child(settings_row("Wi-Fi setting", "Not available"));
         } else {
-            let snapshot = ui.settings.as_ref().filter(|snapshot| {
+            let snapshot = ui.state.settings.as_ref().filter(|snapshot| {
                 snapshot.connection_epoch == connection.epoch
                     && connection.state == ConnectionState::Connected
             });
-            if ui.settings_tab != SettingsTab::Accessories
-                && let Some(message) = ui.settings_edit_error.as_deref()
+            if ui.state.settings_tab != SettingsTab::Accessories
+                && let Some(message) = ui.state.settings_edit_error.as_deref()
             {
                 content = content.child(
                     div()
@@ -2216,13 +2025,14 @@ impl Studio {
                         .child(message.to_string()),
                 );
             }
-            if ui.settings_request_pending {
+            if ui.state.settings_request_pending {
                 content = content.child(
                     div()
                         .text_color(rgb(palette().text_muted))
                         .child("Checking device settings…"),
                 );
             } else if let Some(edit) = ui
+                .state
                 .settings
                 .as_ref()
                 .and_then(|snapshot| snapshot.last_edit.as_ref())
@@ -2241,15 +2051,15 @@ impl Studio {
                     )
                 })
                 .and_then(|snapshot| snapshot.last_success.as_ref());
-            if let Some(observation) = loaded.filter(|_| ui.settings_error.is_none()) {
-                content = content.child(match ui.settings_tab {
+            if let Some(observation) = loaded.filter(|_| ui.state.settings_error.is_none()) {
+                content = content.child(match ui.state.settings_tab {
                     SettingsTab::Accessories => {
                         self.accessory_editing_content(&observation.settings, cx)
                     }
                     _ => device_settings_content(&observation.settings),
                 });
-                if ui.settings_tab == SettingsTab::Accessories
-                    && settings_refresh_available(&connection, ui.settings_request_pending)
+                if ui.state.settings_tab == SettingsTab::Accessories
+                    && settings_refresh_available(&connection, ui.state.settings_request_pending)
                 {
                     recovery = Some(
                         control("device-settings-refresh", "Refresh settings")
@@ -2264,12 +2074,13 @@ impl Studio {
                             .into_any_element(),
                     );
                 }
-            } else if ui.settings_error.is_some()
+            } else if ui.state.settings_error.is_some()
                 || snapshot.is_some_and(|snapshot| snapshot.state == IdentityState::Failed)
             {
                 content = content.child(
                     div().text_color(rgb(palette().danger)).child(
-                        ui.settings_error
+                        ui.state
+                            .settings_error
                             .clone()
                             .unwrap_or_else(|| "Could not read device settings. Try again.".into()),
                     ),
@@ -2389,31 +2200,32 @@ impl Studio {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        if self.device_connection.dialog == Some(Dialog::Firmware) {
+        if self.device_connection.state.dialog == Some(Dialog::Firmware) {
             return self.firmware_dialog(cx);
         }
-        if self.device_connection.dialog == Some(Dialog::Ip) {
+        if self.device_connection.state.dialog == Some(Dialog::Ip) {
             return self.ip_connection_dialog(cx);
         }
-        if self.device_connection.dialog == Some(Dialog::Settings) {
+        if self.device_connection.state.dialog == Some(Dialog::Settings) {
             return self.device_settings_dialog(window, cx);
         }
-        let details = self.device_connection.dialog == Some(Dialog::Details);
+        let details = self.device_connection.state.dialog == Some(Dialog::Details);
         let focus = self
             .device_connection
             .focus
             .as_ref()
             .expect("device dialog focus");
-        let snapshot = self.device_connection.snapshot.as_ref();
-        let searching = (self.device_connection.pending && !self.device_connection.connecting)
+        let snapshot = self.device_connection.state.snapshot.as_ref();
+        let searching = (self.device_connection.state.pending
+            && !self.device_connection.state.connecting)
             || snapshot.is_some_and(|snapshot| snapshot.phase == DiscoveryPhase::Searching);
         let candidates = snapshot
             .map(|snapshot| snapshot.candidates.as_slice())
             .unwrap_or_default();
-        let connect_enabled = !self.device_connection.pending
+        let connect_enabled = !self.device_connection.state.pending
             && !searching
             && candidates.iter().any(|candidate| {
-                Some(&candidate.id) == self.device_connection.selected.as_ref()
+                Some(&candidate.id) == self.device_connection.state.selected.as_ref()
                     && candidate.device_code == "ZH009"
             });
         let mut content = div()
@@ -2557,7 +2369,8 @@ impl Studio {
             for candidate in candidates {
                 let id = candidate.id.clone();
                 let labels = candidate_labels(candidate);
-                let selected = self.device_connection.selected.as_ref() == Some(&candidate.id);
+                let selected =
+                    self.device_connection.state.selected.as_ref() == Some(&candidate.id);
                 list = list.child(
                     div()
                         .id(SharedString::from(format!("device-{}", candidate.id)))
@@ -2605,11 +2418,11 @@ impl Studio {
                             row.child(icon(Icon::Check, palette().accent))
                         })
                         .on_click(cx.listener(move |this, _, window, cx| {
-                            if !this.device_connection.pending {
-                                if this.device_connection.selected.as_ref() != Some(&id) {
-                                    this.device_connection.connection_review = None;
+                            if !this.device_connection.state.pending {
+                                if this.device_connection.state.selected.as_ref() != Some(&id) {
+                                    this.device_connection.state.connection_review = None;
                                 }
-                                this.device_connection.selected = Some(id.clone());
+                                this.device_connection.state.selected = Some(id.clone());
                             }
                             if let Some(focus) = &this.device_connection.focus {
                                 focus[2].focus(window, cx);
@@ -2619,7 +2432,7 @@ impl Studio {
                 );
             }
             content = content.child(list);
-            if let Some(review) = &self.device_connection.connection_review {
+            if let Some(review) = &self.device_connection.state.connection_review {
                 content = content.child(div().p(px(12.)).rounded(px(6.)).bg(rgb(palette().accent_soft))
                     .flex().flex_col().gap(px(8.))
                     .child("Trust and remember this device?")
@@ -2640,6 +2453,7 @@ impl Studio {
             }
             if let Some(error) = self
                 .device_connection
+                .state
                 .message
                 .as_ref()
                 .or_else(|| snapshot.and_then(|snapshot| snapshot.error.as_ref()))
@@ -2655,9 +2469,11 @@ impl Studio {
                 div().flex().justify_end().child(
                     control(
                         "device-connect",
-                        if self.device_connection.pending && self.device_connection.connecting {
+                        if self.device_connection.state.pending
+                            && self.device_connection.state.connecting
+                        {
                             "Connecting…"
-                        } else if self.device_connection.connection_review.is_some() {
+                        } else if self.device_connection.state.connection_review.is_some() {
                             "Trust and connect"
                         } else {
                             "Connect"
@@ -2690,21 +2506,22 @@ impl Studio {
                 };
                 match event.keystroke.key.as_str() {
                     "escape" => this.close_devices(window, cx),
-                    "up" | "down" if !details && !this.device_connection.pending => {
-                        if let Some(snapshot) = &this.device_connection.snapshot
+                    "up" | "down" if !details && !this.device_connection.state.pending => {
+                        if let Some(snapshot) = &this.device_connection.state.snapshot
                             && !snapshot.candidates.is_empty()
                         {
                             let count = snapshot.candidates.len();
                             let current = snapshot.candidates.iter().position(|candidate| {
-                                Some(&candidate.id) == this.device_connection.selected.as_ref()
+                                Some(&candidate.id)
+                                    == this.device_connection.state.selected.as_ref()
                             });
                             let next = match (current, event.keystroke.key.as_str()) {
                                 (Some(index), "up") => (index + count - 1) % count,
                                 (Some(index), _) => (index + 1) % count,
                                 _ => 0,
                             };
-                            this.device_connection.connection_review = None;
-                            this.device_connection.selected =
+                            this.device_connection.state.connection_review = None;
+                            this.device_connection.state.selected =
                                 Some(snapshot.candidates[next].id.clone());
                             cx.notify();
                         }
@@ -2804,305 +2621,5 @@ impl Studio {
                     .expect("device overlay focus"),
             )
             .into_any_element()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{
-        ConnectionSnapshot, ConnectionState, DeviceConnectionUi, DeviceSettingsSnapshot,
-        IdentityState, RuntimeSnapshot, candidate_labels, device_ip_address,
-        settings_need_initial_read, settings_refresh_available, status_at, timeout_draft,
-        timeout_observation,
-    };
-    use lasercraft::accessory_settings::Observed;
-    use lasercraft::device::{PendingOperation, ProfileMode, RuntimeObservation};
-    use serde_json::json;
-
-    fn connected() -> ConnectionSnapshot {
-        ConnectionSnapshot {
-            configured: true,
-            profile_mode: ProfileMode::Guest,
-            state: ConnectionState::Connected,
-            epoch: 7,
-            attempt_id: Some(1),
-            connected_at_ms: Some(10_000),
-            last_error: None,
-            pending_operation: None,
-        }
-    }
-
-    fn idle() -> (u64, RuntimeSnapshot) {
-        (
-            7,
-            RuntimeSnapshot {
-                configured: true,
-                state: IdentityState::Succeeded,
-                attempt_id: Some(2),
-                last_success: Some(RuntimeObservation {
-                    observed_at_ms: 10_100,
-                    identity: lasercraft::identity::PublicIdentity::default(),
-                    runtime: lasercraft::runtime::PublicRuntime {
-                        mode: Some("P_IDLE".into()),
-                        sub_mode: None,
-                        cpu_temperature_raw: None,
-                    },
-                }),
-                last_error: None,
-                pending_operation: None,
-            },
-        )
-    }
-
-    #[test]
-    fn device_picker_labels_the_simulator() {
-        use lasercraft::device_discovery::{DeviceTrust, DiscoveredDevice};
-        let mut candidate = DiscoveredDevice {
-            id: "1-127.0.0.1".into(),
-            address: std::net::Ipv4Addr::LOCALHOST,
-            name: "Lasercraft M1 Ultra simulator".into(),
-            device_code: "ZH009".into(),
-            device_id: "lasercraft-simulator".into(),
-            serial: "SIMULATOR-M1-ULTRA-0001".into(),
-            firmware: "40.51.012.2001.01".into(),
-            trust: DeviceTrust::KnownSimulator,
-        };
-        let simulator = candidate_labels(&candidate);
-        assert_eq!(simulator.name, "xTool M1 Ultra");
-        assert_eq!(simulator.place, "Simulator · 127.0.0.1");
-        assert_eq!(simulator.kind, "Simulated device · no laser");
-
-        // A device that only claims the simulator's name is not labelled one.
-        candidate.trust = DeviceTrust::Unverified;
-        let unverified = candidate_labels(&candidate);
-        assert_eq!(unverified.name, "Lasercraft M1 Ultra simulator");
-        assert_eq!(unverified.place, "Network · 127.0.0.1");
-        assert_eq!(unverified.kind, "M1 Ultra · secure connection");
-    }
-
-    #[test]
-    fn initial_settings_read_defers_until_unrelated_owner_finishes() {
-        let mut connection = connected();
-        let mut snapshot = DeviceSettingsSnapshot {
-            configured: true,
-            state: IdentityState::Idle,
-            attempt_id: None,
-            connection_epoch: connection.epoch,
-            last_success: None,
-            last_edit: None,
-            last_error: None,
-            pending_operation: None,
-        };
-        connection.pending_operation = Some(PendingOperation::Runtime);
-        assert!(!settings_need_initial_read(
-            &connection,
-            Some(&snapshot),
-            false,
-            false
-        ));
-        connection.pending_operation = None;
-        assert!(settings_need_initial_read(
-            &connection,
-            Some(&snapshot),
-            false,
-            false
-        ));
-        assert!(!settings_need_initial_read(
-            &connection,
-            Some(&snapshot),
-            true,
-            false
-        ));
-        assert!(!settings_need_initial_read(
-            &connection,
-            Some(&snapshot),
-            false,
-            true
-        ));
-        snapshot.state = IdentityState::Pending;
-        assert!(!settings_need_initial_read(
-            &connection,
-            Some(&snapshot),
-            false,
-            false
-        ));
-        snapshot.state = IdentityState::Failed;
-        assert!(!settings_need_initial_read(
-            &connection,
-            Some(&snapshot),
-            false,
-            false
-        ));
-    }
-
-    #[test]
-    fn busy_refresh_preserves_observation_and_does_not_latch_read_failure() {
-        let snapshot = DeviceSettingsSnapshot {
-            configured: true,
-            state: IdentityState::Pending,
-            attempt_id: Some(7),
-            connection_epoch: 3,
-            last_success: None,
-            last_edit: None,
-            last_error: None,
-            pending_operation: Some(PendingOperation::Settings),
-        };
-        let mut ui = DeviceConnectionUi {
-            settings: Some(snapshot.clone()),
-            settings_error: Some("previous read failure".into()),
-            ..Default::default()
-        };
-        // Lock contention must preserve the cached pending operation and permit
-        // the next poll, rather than hiding its eventual terminal outcome.
-        ui.recover_busy_settings_refresh(None);
-        assert_eq!(ui.settings, Some(snapshot.clone()));
-        assert!(ui.settings_error.is_none());
-        let mut terminal = snapshot;
-        terminal.state = IdentityState::Succeeded;
-        terminal.pending_operation = None;
-        ui.recover_busy_settings_refresh(Some(terminal.clone()));
-        assert_eq!(ui.settings, Some(terminal));
-        let mut newly_opened = DeviceConnectionUi::default();
-        newly_opened.recover_busy_settings_refresh(None);
-        assert!(newly_opened.settings_error.is_none());
-    }
-
-    #[test]
-    fn settings_refresh_waits_for_actual_owner_completion() {
-        let mut connection = connected();
-        assert!(settings_refresh_available(&connection, false));
-        assert!(!settings_refresh_available(&connection, true));
-        connection.pending_operation = Some(PendingOperation::Settings);
-        // The asynchronous admission callback has returned, but the wire write
-        // and readback are still owned. Refresh must not clear their presentation.
-        assert!(!settings_refresh_available(&connection, false));
-        connection.pending_operation = Some(PendingOperation::Upload);
-        assert!(!settings_refresh_available(&connection, false));
-        connection.pending_operation = None;
-        connection.state = ConnectionState::Failed;
-        assert!(!settings_refresh_available(&connection, false));
-    }
-
-    #[test]
-    fn timeout_text_requires_bounded_whole_seconds() {
-        for (text, expected) in [("1", 1), ("600", 600), (" 45 ", 45)] {
-            assert_eq!(timeout_draft(text), Ok(expected));
-        }
-        for text in ["", "0", "601", "-1", "+1", "1.0", "1e2", "abc", "65536"] {
-            assert!(timeout_draft(text).is_err(), "{text}");
-        }
-    }
-
-    #[test]
-    fn timeout_observation_preserves_source_fallback_without_defaulting_invalid() {
-        let mut settings = lasercraft::device_settings::project_device_settings(Some(
-            &json!({"purifierTimeout":0,"EXTPurifierTimeout":45}),
-        ));
-        assert_eq!(timeout_observation(&settings), Some(45));
-        settings.purifier_timeout_seconds = Observed::Invalid;
-        assert_eq!(timeout_observation(&settings), None);
-        settings.purifier_timeout_seconds = Observed::Value(30);
-        assert_eq!(timeout_observation(&settings), Some(30));
-    }
-
-    #[test]
-    fn direct_ip_requires_a_single_valid_device_address() {
-        assert_eq!(
-            device_ip_address("127.0.0.1").unwrap().octets(),
-            [127, 0, 0, 1]
-        );
-        assert_eq!(
-            device_ip_address(" 192.168.1.20 ").unwrap().octets(),
-            [192, 168, 1, 20]
-        );
-        for value in [
-            "",
-            "abc",
-            "192.168.1.999",
-            "127.0.0.1:28900",
-            "0.0.0.0",
-            "224.0.0.251",
-            "255.255.255.255",
-        ] {
-            assert!(device_ip_address(value).is_err(), "{value}");
-        }
-    }
-
-    #[test]
-    fn ready_requires_current_connection_and_recent_successful_idle() {
-        let connection = connected();
-        let mut runtime = idle();
-        assert_eq!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Ready"
-        );
-        runtime.0 = 6;
-        assert_ne!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Ready"
-        );
-        runtime.0 = 7;
-        runtime.1.last_success.as_mut().unwrap().observed_at_ms = 9_999;
-        assert_ne!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Ready"
-        );
-        runtime.1.last_success.as_mut().unwrap().observed_at_ms = 10_100;
-        assert_ne!(
-            status_at(&connection, Some(&runtime), Some(70_100)).0,
-            "Ready"
-        );
-        assert_ne!(
-            status_at(&connection, Some(&runtime), Some(10_099)).0,
-            "Ready"
-        );
-        assert_ne!(status_at(&connection, Some(&runtime), None).0, "Ready");
-        // A refresh in flight keeps the last good reading.
-        runtime.1.state = IdentityState::Pending;
-        assert_eq!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Ready"
-        );
-        runtime.1.state = IdentityState::Failed;
-        assert_ne!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Ready"
-        );
-    }
-
-    #[test]
-    fn disconnected_busy_and_unknown_states_never_inherit_ready() {
-        let mut connection = connected();
-        let mut runtime = idle();
-        for state in [
-            ConnectionState::Unconfigured,
-            ConnectionState::Disconnected,
-            ConnectionState::Connecting,
-            ConnectionState::Disconnecting,
-            ConnectionState::Failed,
-        ] {
-            connection.state = state;
-            assert_ne!(
-                status_at(&connection, Some(&runtime), Some(10_200)).0,
-                "Ready"
-            );
-        }
-        connection.state = ConnectionState::Connected;
-        connection.pending_operation = Some(PendingOperation::Upload);
-        assert_eq!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Busy"
-        );
-        connection.pending_operation = None;
-        runtime.1.last_success.as_mut().unwrap().runtime.mode = Some("UNKNOWN_MODE".into());
-        assert_eq!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Status unavailable"
-        );
-        runtime.1.last_success.as_mut().unwrap().runtime.mode = None;
-        assert_ne!(
-            status_at(&connection, Some(&runtime), Some(10_200)).0,
-            "Ready"
-        );
     }
 }

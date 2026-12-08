@@ -6030,7 +6030,7 @@ impl Studio {
         if self.object_tree.menu.is_some() {
             return Some("Close the object menu first");
         }
-        if self.device_connection.dialog.is_some() {
+        if self.device_connection.state.dialog.is_some() {
             return Some("Close the device dialog before continuing");
         }
         if self.sheets.dialog.is_some() {
@@ -15929,7 +15929,7 @@ impl Studio {
         if self.object_tree.menu.is_some() {
             return Some("Close the object menu first");
         }
-        if self.device_connection.dialog.is_some() {
+        if self.device_connection.state.dialog.is_some() {
             return Some("Close the device dialog before continuing");
         }
         if self.sheets.dialog.is_some() {
@@ -16347,7 +16347,7 @@ impl Studio {
         // rendering an enabled Read head position button and its click.
         !matches!(self.scene, Scene::Process | Scene::Framing)
             && !matches!(
-                self.device_connection.dialog,
+                self.device_connection.state.dialog,
                 Some(
                     device_connection_ui::Dialog::Settings | device_connection_ui::Dialog::Firmware
                 )
@@ -16519,7 +16519,7 @@ impl Studio {
                 if this.scene != Scene::Editor
                     || this.material.open
                     || this.marking.modal != MarkingModal::Closed
-                    || this.device_connection.dialog.is_some()
+                    || this.device_connection.state.dialog.is_some()
                     || this.process_tip_open.is_some()
                 {
                     return;
@@ -22272,8 +22272,8 @@ impl Render for Studio {
             && self.object_tree.input.is_none()
             && self.rename.is_none()
             && self.sheets.dialog.is_none()
-            && self.device_connection.dialog.is_none()
-            && !self.device_connection.menu_open
+            && self.device_connection.state.dialog.is_none()
+            && !self.device_connection.state.menu_open
             && self.editor_menu.is_none()
             && !self.templates_open
             && self.material_test.is_none()
@@ -22469,7 +22469,7 @@ impl Render for Studio {
                 std::array::from_fn(|index| cx.focus_handle().tab_stop(index != 0))
             });
             if !self.file_dialog_open
-                && self.device_connection.dialog.is_none()
+                && self.device_connection.state.dialog.is_none()
                 && self.rename.is_none()
                 && (!self.upload_focus_active || !focus[0].contains_focused(window, cx))
             {
@@ -22636,7 +22636,7 @@ impl Render for Studio {
                     cx.stop_propagation();
                     return;
                 }
-                if this.device_connection.dialog.is_some() {
+                if this.device_connection.state.dialog.is_some() {
                     return;
                 }
                 if this.rename.is_some() {
@@ -22772,8 +22772,9 @@ impl Render for Studio {
                     cx.stop_propagation();
                     return;
                 }
-                if this.device_connection.dialog.is_some() {
-                    if this.device_connection.dialog == Some(device_connection_ui::Dialog::Ip) {
+                if this.device_connection.state.dialog.is_some() {
+                    if this.device_connection.state.dialog == Some(device_connection_ui::Dialog::Ip)
+                    {
                         this.cancel_ip_connection(window, cx);
                     } else {
                         this.close_devices(window, cx);
@@ -22990,10 +22991,10 @@ impl Render for Studio {
             .when(self.recipe_form.is_some(), |root| {
                 root.child(self.recipe_form_overlay(cx))
             })
-            .when(self.device_connection.menu_open, |root| {
+            .when(self.device_connection.state.menu_open, |root| {
                 root.child(self.device_menu(cx))
             })
-            .when(self.device_connection.dialog.is_some(), |root| {
+            .when(self.device_connection.state.dialog.is_some(), |root| {
                 root.child(self.device_dialog(window, cx))
             })
             .children(self.hover_hint_tooltip(window.viewport_size()))
@@ -25719,9 +25720,9 @@ mod tests {
         let mut studio = Studio::new_with_fixture(true);
         studio.scene = Scene::Editor;
         assert!(studio.passive_position_poll_allowed());
-        studio.device_connection.dialog = Some(super::device_connection_ui::Dialog::Settings);
+        studio.device_connection.state.dialog = Some(super::device_connection_ui::Dialog::Settings);
         assert!(!studio.passive_position_poll_allowed());
-        studio.device_connection.dialog = None;
+        studio.device_connection.state.dialog = None;
         assert!(studio.passive_position_poll_allowed());
     }
 

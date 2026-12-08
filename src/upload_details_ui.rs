@@ -283,7 +283,7 @@ impl Studio {
     fn preparation_controls_active(&self) -> bool {
         self.scene == Scene::Upload
             && self.upload_section == Section::Preparation
-            && self.device_connection.dialog.is_none()
+            && self.device_connection.state.dialog.is_none()
     }
 
     // Also used on the Distance suffix, whose existing shared pointer callback

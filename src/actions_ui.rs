@@ -525,7 +525,7 @@ impl Studio {
             (self.trace_dialog.is_some(), "trace_image"),
             (self.crop_dialog.is_some(), "crop_image"),
             (self.rename.is_some(), "rename_project"),
-            (self.device_connection.dialog.is_some(), "device"),
+            (self.device_connection.state.dialog.is_some(), "device"),
             (self.sheets.dialog.is_some(), "sheet"),
             (self.text_creation.active, "text_draft"),
             (self.material.open, "material_library"),
