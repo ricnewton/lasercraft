@@ -37,34 +37,34 @@ pub struct FramePositionSnapshot {
     pub state: FramePositionState,
     pub attempt_id: Option<u64>,
     pub observation: Option<FramePositionSummary>,
-    pub last_error: Option<crate::device::PublicFailure>,
+    pub last_error: Option<crate::device_snapshot::PublicFailure>,
 }
 
 #[derive(Clone)]
-pub(crate) struct FramePositionRecord {
-    pub(crate) summary: FramePositionSummary,
-    pub(crate) generation: u64,
-    pub(crate) owner_token: u64,
-    pub(crate) expires_at: Instant,
+pub struct FramePositionRecord {
+    pub summary: FramePositionSummary,
+    pub generation: u64,
+    pub owner_token: u64,
+    pub expires_at: Instant,
 }
 
-pub(crate) struct FramePositionContext {
-    pub(crate) observation_id: String,
-    pub(crate) observed_at_ms: u64,
-    pub(crate) connection_epoch: u64,
-    pub(crate) generation: u64,
-    pub(crate) owner_token: u64,
-    pub(crate) started_at: Instant,
+pub struct FramePositionContext {
+    pub observation_id: String,
+    pub observed_at_ms: u64,
+    pub connection_epoch: u64,
+    pub generation: u64,
+    pub owner_token: u64,
+    pub started_at: Instant,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum FramePositionError {
+pub enum FramePositionError {
     InvalidPosition,
     OutsideWorkingArea,
     Expired,
 }
 impl FramePositionError {
-    pub(crate) fn kind(self) -> &'static str {
+    pub fn kind(self) -> &'static str {
         match self {
             Self::InvalidPosition => "invalid_position",
             Self::OutsideWorkingArea => "position_out_of_bed",
@@ -74,23 +74,17 @@ impl FramePositionError {
 }
 
 impl FramePositionRecord {
-    pub(crate) fn summary(&self) -> &FramePositionSummary {
+    pub fn summary(&self) -> &FramePositionSummary {
         &self.summary
     }
 
-    pub(crate) fn valid_for(
-        &self,
-        now: Instant,
-        generation: u64,
-        owner_token: u64,
-        epoch: u64,
-    ) -> bool {
+    pub fn valid_for(&self, now: Instant, generation: u64, owner_token: u64, epoch: u64) -> bool {
         now < self.expires_at
             && self.generation == generation
             && self.owner_token == owner_token
             && self.summary.connection_epoch == epoch
     }
-    pub(crate) fn from_reply(
+    pub fn from_reply(
         reply: &Value,
         context: FramePositionContext,
         now: Instant,
@@ -135,7 +129,7 @@ impl FramePositionRecord {
         })
     }
 
-    pub(crate) fn summary_at(
+    pub fn summary_at(
         &self,
         now: Instant,
         generation: u64,
