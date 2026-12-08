@@ -95,6 +95,11 @@ impl ByteStreamConnector for TcpTlsConnector {
             )
             .map_err(|error| io_error(error, deadline))?,
         );
+        // Requests and replies are small: send each at once rather than
+        // waiting for the peer's acknowledgement (Nagle), which on macOS
+        // stalls a write by up to the delayed-acknowledgement time.
+        tcp.set_nodelay(true)
+            .map_err(|error| io_error(error, deadline))?;
         let control = IoControlHandle::from_tcp(&tcp);
         Ok(Box::new(PendingTcp {
             endpoint: endpoint.clone(),
