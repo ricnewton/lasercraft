@@ -1,0 +1,36 @@
+name: mac-timing
+# Temporary: repeat the #109 transport timing tests on the macOS runner.
+on:
+  push:
+    branches: [claude/project-thread-439ic8]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+jobs:
+  repeat:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: platforms
+          save-if: false
+      - uses: taiki-e/install-action@nextest
+      - run: cargo nextest run -p lasercraft-xtool --locked --lib --no-run
+      - run: |
+          F='test(/retained_idle_disconnect_interrupts|retained_idle_fragment_drip|runtime_preserves_admission_deadline|stages_share_event_budget/)'
+          fails=0
+          for i in $(seq 1 40); do
+            if ! cargo nextest run -p lasercraft-xtool --locked --lib --run-ignored all --no-fail-fast -E "$F" > run.log 2>&1; then
+              fails=$((fails+1)); echo "=== run $i failed"; grep -E 'FAIL|panicked|assert|left|right' -A3 run.log | head -60
+            fi
+          done
+          echo "failed runs: $fails / 40"
