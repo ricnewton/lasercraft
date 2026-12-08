@@ -11,6 +11,7 @@ pub mod device_diagnostics;
 pub mod device_error;
 pub mod device_settings;
 pub mod device_snapshot;
+pub mod discovery_snapshot;
 pub mod envelope;
 pub mod evidence_sink;
 pub mod file_transfer;

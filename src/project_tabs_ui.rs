@@ -997,7 +997,7 @@ mod tests {
     #[test]
     fn refused_text_close_does_not_retain_window_close_intent() {
         let (mut studio, _) = registered_new_text();
-        studio.device_connection.dialog = Some(crate::device_connection_ui::Dialog::Settings);
+        studio.device_connection.state.dialog = Some(crate::device_connection_ui::Dialog::Settings);
         assert!(!studio.can_close_workspace());
         assert!(!studio.workspace_close_requested);
         assert!(!studio.close_project_prompt);

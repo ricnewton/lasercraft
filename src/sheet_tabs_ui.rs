@@ -466,7 +466,7 @@ impl Studio {
         if self.scene != Scene::Editor
             || self.sheet_blocker().is_some()
             || self.editor_menu.is_some()
-            || self.device_connection.menu_open
+            || self.device_connection.state.menu_open
             || request.generation != self.generation
             || request.dialog_generation != self.sheets.dialog_generation
         {
@@ -609,7 +609,7 @@ impl Studio {
             && self.scene == Scene::Editor
             && !self.workspace_close_requested
             && self.editor_menu.is_none()
-            && !self.device_connection.menu_open
+            && !self.device_connection.state.menu_open
             && match ticket.intent.owner {
                 Some(owner) => self.sheets.owns_dialog(&ticket.origin, owner),
                 None => self.sheets.dialog.is_none(),

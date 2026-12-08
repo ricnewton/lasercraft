@@ -42,8 +42,8 @@ impl Studio {
     }
 
     pub(super) fn open_firmware(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.device_connection.dialog = Some(Dialog::Firmware);
-        self.device_connection.menu_open = false;
+        self.device_connection.state.dialog = Some(Dialog::Firmware);
+        self.device_connection.state.menu_open = false;
         self.device_connection
             .overlay_focus
             .get_or_insert_with(|| cx.focus_handle().tab_stop(false));
@@ -59,7 +59,7 @@ impl Studio {
 
     pub(super) fn poll_firmware(&mut self, cx: &mut Context<Self>) {
         let ui = &mut self.device_connection.firmware;
-        if self.device_connection.dialog != Some(Dialog::Firmware)
+        if self.device_connection.state.dialog != Some(Dialog::Firmware)
             || ui.polling
             || ui
                 .polled_at

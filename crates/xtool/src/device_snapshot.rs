@@ -1,4 +1,6 @@
 //! What the device owner publishes about its connection, for every front end.
+use crate::identity::PublicIdentity;
+use crate::runtime::PublicRuntime;
 use serde::Serialize;
 
 #[derive(Clone, Copy, Debug, Default, Serialize, PartialEq, Eq)]
@@ -93,4 +95,90 @@ impl ConnectionSnapshot {
             None => UploadAdmissionReadiness::Ready,
         }
     }
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum IdentityState {
+    Unconfigured,
+    Idle,
+    Pending,
+    Succeeded,
+    Failed,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct IdentityObservation {
+    pub observed_at_ms: u64,
+    pub identity: PublicIdentity,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct IdentitySnapshot {
+    pub configured: bool,
+    pub state: IdentityState,
+    pub attempt_id: Option<u64>,
+    pub last_success: Option<IdentityObservation>,
+    pub last_error: Option<PublicFailure>,
+    pub pending_operation: Option<PendingOperation>,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct RuntimeObservation {
+    pub observed_at_ms: u64,
+    pub identity: PublicIdentity,
+    pub runtime: PublicRuntime,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct SettingsEditObservation {
+    pub edit: crate::device_settings::DeviceSettingEdit,
+    pub outcome: crate::device_settings::SettingsWriteOutcome,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct DeviceSettingsObservation {
+    pub observed_at_ms: u64,
+    pub settings: crate::device_settings::DeviceSettings,
+    pub accessories: Option<crate::accessory_settings::AccessorySettings>,
+}
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct DeviceSettingsSnapshot {
+    pub configured: bool,
+    pub state: IdentityState,
+    pub attempt_id: Option<u64>,
+    pub connection_epoch: u64,
+    pub last_success: Option<DeviceSettingsObservation>,
+    pub last_edit: Option<SettingsEditObservation>,
+    pub last_error: Option<PublicFailure>,
+    pub pending_operation: Option<PendingOperation>,
+}
+impl DeviceSettingsSnapshot {
+    /// Nothing read yet on connection `connection_epoch`.
+    pub fn empty(configured: bool, connection_epoch: u64) -> Self {
+        Self {
+            configured,
+            connection_epoch,
+            state: if configured {
+                IdentityState::Idle
+            } else {
+                IdentityState::Unconfigured
+            },
+            attempt_id: None,
+            last_success: None,
+            last_edit: None,
+            last_error: None,
+            pending_operation: None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct RuntimeSnapshot {
+    pub configured: bool,
+    pub state: IdentityState,
+    pub attempt_id: Option<u64>,
+    pub last_success: Option<RuntimeObservation>,
+    pub last_error: Option<PublicFailure>,
+    pub pending_operation: Option<PendingOperation>,
 }

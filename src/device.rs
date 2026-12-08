@@ -48,7 +48,9 @@ use crate::upload_attempt::{
     UploadCandidateSummary,
 };
 pub use lasercraft_xtool::device_snapshot::{
-    ConnectionSnapshot, ConnectionState, PendingOperation, ProfileMode, PublicFailure,
+    ConnectionSnapshot, ConnectionState, DeviceSettingsObservation, DeviceSettingsSnapshot,
+    IdentityObservation, IdentitySnapshot, IdentityState, PendingOperation, ProfileMode,
+    PublicFailure, RuntimeObservation, RuntimeSnapshot, SettingsEditObservation,
     UploadAdmissionReadiness,
 };
 use parking_lot::{Mutex, MutexGuard};
@@ -213,81 +215,6 @@ impl PrivateIdentityProfile {
     }
 }
 
-#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum IdentityState {
-    Unconfigured,
-    Idle,
-    Pending,
-    Succeeded,
-    Failed,
-}
-
-#[derive(Clone, Debug, Serialize, PartialEq)]
-pub struct IdentityObservation {
-    pub observed_at_ms: u64,
-    pub identity: PublicIdentity,
-}
-
-#[derive(Clone, Debug, Serialize, PartialEq)]
-pub struct IdentitySnapshot {
-    pub configured: bool,
-    pub state: IdentityState,
-    pub attempt_id: Option<u64>,
-    pub last_success: Option<IdentityObservation>,
-    pub last_error: Option<PublicFailure>,
-    pub pending_operation: Option<PendingOperation>,
-}
-
-#[derive(Clone, Debug, Serialize, PartialEq)]
-pub struct RuntimeObservation {
-    pub observed_at_ms: u64,
-    pub identity: PublicIdentity,
-    pub runtime: PublicRuntime,
-}
-
-#[derive(Clone, Debug, Serialize, PartialEq)]
-pub struct SettingsEditObservation {
-    pub edit: crate::device_settings::DeviceSettingEdit,
-    pub outcome: crate::device_settings::SettingsWriteOutcome,
-}
-
-#[derive(Clone, Debug, Serialize, PartialEq)]
-pub struct DeviceSettingsObservation {
-    pub observed_at_ms: u64,
-    pub settings: crate::device_settings::DeviceSettings,
-    pub accessories: Option<crate::accessory_settings::AccessorySettings>,
-}
-#[derive(Clone, Debug, Serialize, PartialEq)]
-pub struct DeviceSettingsSnapshot {
-    pub configured: bool,
-    pub state: IdentityState,
-    pub attempt_id: Option<u64>,
-    pub connection_epoch: u64,
-    pub last_success: Option<DeviceSettingsObservation>,
-    pub last_edit: Option<SettingsEditObservation>,
-    pub last_error: Option<PublicFailure>,
-    pub pending_operation: Option<PendingOperation>,
-}
-impl DeviceSettingsSnapshot {
-    fn empty(configured: bool, connection_epoch: u64) -> Self {
-        Self {
-            configured,
-            connection_epoch,
-            state: if configured {
-                IdentityState::Idle
-            } else {
-                IdentityState::Unconfigured
-            },
-            attempt_id: None,
-            last_success: None,
-            last_edit: None,
-            last_error: None,
-            pending_operation: None,
-        }
-    }
-}
-
 /// Private authority from one successful retained-owner read. Cached/public
 /// observations and disconnected reads cannot manufacture this membership.
 /// Local read-only projection. No serialized projection grants authority.
@@ -328,16 +255,6 @@ impl RetainedRuntimeRecord {
             && clock.monotonic < self.expires_at
             && self.runtime.mode.as_deref() == Some("P_IDLE")
     }
-}
-
-#[derive(Clone, Debug, Serialize, PartialEq)]
-pub struct RuntimeSnapshot {
-    pub configured: bool,
-    pub state: IdentityState,
-    pub attempt_id: Option<u64>,
-    pub last_success: Option<RuntimeObservation>,
-    pub last_error: Option<PublicFailure>,
-    pub pending_operation: Option<PendingOperation>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
