@@ -166,9 +166,12 @@ impl Studio {
 
     pub(super) fn poll_frame_queue(&mut self, cx: &mut Context<Self>) {
         let Some(queue) = self.frame_queue.as_ref() else {
+            // Only once nothing is still getting the frame ready (a region
+            // change clearing the old frame has no queue yet).
             if self.frame_start_requested
                 && self.scene == Scene::Framing
                 && self.framing.attempt.is_none()
+                && !self.frame_getting_ready()
                 && self.handle.device().connection.pending_operation.is_none()
             {
                 self.start_if_requested(cx);

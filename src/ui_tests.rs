@@ -1179,8 +1179,19 @@ fn switching_frame_regions_prepares_by_itself_without_moving_the_panel(cx: &mut 
         );
         assert_eq!(layout(cx), before, "{button} moved the panel");
     }
-    // Start pressed while the new frame is still being got ready.
+    // Start pressed while the new frame is still being got ready, even
+    // before the old frame is cleared, is kept until it is ready.
     click(cx, "frame-auto-regions");
+    view.update(cx, |studio, cx| {
+        if studio.framing.region_change_pending {
+            studio.frame_start_requested = true;
+            studio.poll_frame_queue(cx);
+            assert!(
+                studio.frame_start_requested,
+                "Start dropped mid region change"
+            );
+        }
+    });
     view.read_with(cx, |studio, _| {
         assert_eq!(
             studio.frame_primary(studio.frame_presentation()),
