@@ -44,9 +44,3 @@ jobs:
       - run: cargo clippy --workspace --locked --all-targets --all-features -- -D warnings
       - run: cargo check -p lasercraft --locked --lib --bins --no-default-features
       - run: cargo nextest run --workspace --locked --all-features --lib --bins --test it
-      # The tests skipped on Windows (#94, #95, #96), run for information.
-      - if: runner.os == 'Windows'
-        run: >-
-          cargo nextest run --workspace --locked --all-features --lib --bins --test it
-          --run-ignored only --no-fail-fast -E 'test(~a_subscription_fails_when_the_session_closes_or_stalls_before_its_snapshots) | test(~closed_before_admission_sends_nothing_and_close_between_pages_stops_next_page) | test(~restart_during_each_completion_step_keeps_confirmed_areas) | test(~subscriptions_resume_when_a_restarted_app_is_attached)'
-        continue-on-error: true

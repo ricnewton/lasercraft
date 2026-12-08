@@ -24,6 +24,8 @@ tokio = { version = "=1.53.2", features = ["test-util"] }
 roxmltree = "=0.20.0"
 
 [dependencies]
+# Canonical paths without the Windows `\\?\` prefix, as the app saves them.
+dunce = "=1.0.5"
 lasercraft = { path = "..", default-features = false, features = ["diagnostics"] }
 lasercraft-simulator = { path = "../simulator", default-features = false }
 flume = "=0.12.0"
