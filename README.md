@@ -71,7 +71,9 @@ application menu.
 On Windows, install the Visual Studio C++ build tools; on macOS, the Xcode
 command line tools (`xcode-select --install`). Then `cargo run --release` as
 above. The first search for a laser asks for firewall (Windows) or local
-network (macOS) permission.
+network (macOS) permission. Release downloads, and the first-launch warnings
+on unsigned Windows and macOS builds, are covered in
+[docs/guides/install.md](docs/guides/install.md).
 
 ### Try it without a laser
 

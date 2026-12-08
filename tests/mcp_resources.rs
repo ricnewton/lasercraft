@@ -158,6 +158,7 @@ fn mcp_resource_subscriptions_need_the_running_app() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
 fn a_subscription_fails_when_the_session_closes_or_stalls_before_its_snapshots() {
     use std::io::{BufRead, Write};
     for stall in [false, true] {

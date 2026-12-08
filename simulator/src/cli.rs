@@ -343,18 +343,22 @@ pub fn run() -> Result<(), String> {
             .exit()
     });
     let output = m.get_one::<PathBuf>("output").cloned().unwrap_or_else(|| {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .unwrap()
-            .join("target/simulator")
-            .join(format!(
-                "rust-{}-{}",
-                std::process::id(),
-                std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_secs()
-            ))
+        // A development checkout keeps runs in its target folder; a packaged
+        // build, whose checkout path doesn't exist here, uses the temp folder.
+        let checkout = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let base = if checkout.join("Cargo.toml").is_file() {
+            checkout.join("target/simulator")
+        } else {
+            std::env::temp_dir().join("lasercraft-simulator")
+        };
+        base.join(format!(
+            "rust-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs()
+        ))
     });
     let config = Config {
         output: std::path::absolute(output).map_err(|e| e.to_string())?,

@@ -125,7 +125,19 @@ fn expected(name: &str, e: &Expected) -> Value {
 fn check(h: &SessionHandle, e: &Expected) {
     assert_eq!(json!(h.editor_snapshot()), expected("editor_snapshot", e));
     for (name, read) in READERS {
-        assert_eq!(read(h), Some(expected(name, e)), "{name}");
+        // A try_ read returns None while the session lock is held, and a
+        // worker can still hold it for a moment after replying (seen on
+        // Windows). Retry briefly; a wrong value still fails at once.
+        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        let value = loop {
+            match read(h) {
+                None if std::time::Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(1))
+                }
+                value => break value,
+            }
+        };
+        assert_eq!(value, Some(expected(name, e)), "{name}");
     }
     // Typed blocking equality supplements JSON projection; fixture has no
     // Text/assets whose serde-skipped payload could be hidden by projection.
