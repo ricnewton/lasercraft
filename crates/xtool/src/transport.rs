@@ -531,7 +531,6 @@ pub fn exchange_parity_identity_local(
     credentials: Credentials<'_>,
     call: TwoStageCall,
 ) -> Result<TwoStageSuccess, TwoStageError> {
-    dbg109("exchange start");
     exchange_parity_identity_once(
         endpoint,
         credentials,
@@ -2457,18 +2456,7 @@ impl RetainedInstructionSession {
             .control
             .set_read_timeout(Some(wait))
             .map_err(|e| RetainedError::from_transport(phase, TransportError::Io(e)))?;
-        let dbg_start = Instant::now();
-        let dbg_read = self.ws.read();
-        eprintln!(
-            "DBG109 poll_idle read after {:?} cancelled={} result={:?}",
-            dbg_start.elapsed(),
-            self.interrupt.is_cancelled(),
-            dbg_read
-                .as_ref()
-                .map(|m| format!("{m:?}"))
-                .map_err(|e| format!("{e:?}"))
-        );
-        let message = match dbg_read {
+        let message = match self.ws.read() {
             Ok(message) => message,
             Err(tungstenite::Error::Io(error))
                 if matches!(
@@ -3071,12 +3059,6 @@ fn exchange_runtime_once(
     })
 }
 
-pub(crate) fn dbg109(what: &str) {
-    static EPOCH: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
-    let epoch = *EPOCH.get_or_init(Instant::now);
-    eprintln!("DBG109 t={:?} {what}", epoch.elapsed());
-}
-
 fn read_binary(
     ws: &mut SecureWebSocket,
     io_timeout: Duration,
@@ -3084,13 +3066,10 @@ fn read_binary(
     unsolicited: &mut usize,
 ) -> Result<Option<Vec<u8>>, TransportError> {
     set_socket_timeout_at(&ws.control, io_timeout, deadline, ws.time.as_ref())?;
-    dbg109(&format!(
-        "client read start io={io_timeout:?} left={:?}",
-        deadline.checked_duration_since(Instant::now())
-    ));
-    let dbg_result = ws.read();
-    dbg109(&format!("client read end ok={}", dbg_result.is_ok()));
-    match dbg_result.map_err(|error| ws_error_at(error, deadline, ws.time.now()))? {
+    match ws
+        .read()
+        .map_err(|error| ws_error_at(error, deadline, ws.time.now()))?
+    {
         Message::Binary(bytes) if bytes.len() <= MAX_BINARY_PAYLOAD => Ok(Some(bytes.to_vec())),
         Message::Binary(_) => Err(TransportError::OversizedMessage),
         Message::Ping(_) | Message::Pong(_) => {
@@ -3411,7 +3390,6 @@ fn open_websocket_role(
         time: time.clone(),
         turn: turn.clone(),
     });
-    dbg109("client ws handshake start");
     let (ws, _) = client_with_config(request, stream, Some(config))
         .map_err(|err| handshake_error_at(err, deadline, time.now()))?;
     Ok((
@@ -3565,14 +3543,6 @@ fn io_error(error: io::Error, deadline: Instant) -> TransportError {
     io_error_at(error, deadline, Instant::now())
 }
 fn io_error_at(error: io::Error, deadline: Instant, now: Instant) -> TransportError {
-    eprintln!(
-        "DBG109 io_error_at kind={:?} raw={:?} past_deadline={} left={:?}\n{}",
-        error.kind(),
-        error.raw_os_error(),
-        now >= deadline,
-        deadline.checked_duration_since(now),
-        std::backtrace::Backtrace::force_capture()
-    );
     if now >= deadline
         || matches!(
             error.kind(),
@@ -4213,6 +4183,16 @@ pub mod tests {
         }
     }
 
+    /// Waits `duration` without sleeping. A sleeping thread on a macOS CI
+    /// runner can wake 100 ms late, longer than the socket timeouts these
+    /// tests keep a peer inside.
+    fn pause(duration: Duration) {
+        let end = Instant::now() + duration;
+        while Instant::now() < end {
+            thread::yield_now();
+        }
+    }
+
     fn server_config(bad_signature: bool) -> Arc<rustls::ServerConfig> {
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let builder = rustls::ServerConfig::builder_with_provider(provider.clone())
@@ -4513,8 +4493,6 @@ pub mod tests {
         let (sender, receiver) = mpsc::channel();
         let server = thread::spawn(move || {
             let (tcp, _) = listener.accept().unwrap();
-            dbg109("server accepted");
-            tcp.set_nodelay(true).unwrap();
             tcp.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
             tcp.set_write_timeout(Some(Duration::from_secs(2))).unwrap();
             let connection = rustls::ServerConnection::new(server_config(bad_signature)).unwrap();
@@ -4522,7 +4500,6 @@ pub mod tests {
             let Ok(mut ws) = tungstenite::accept(stream) else {
                 return;
             };
-            dbg109("server ws accepted");
             let Ok(Message::Binary(first)) = ws.read() else {
                 return;
             };
@@ -4553,11 +4530,8 @@ pub mod tests {
                     if !matches!(behavior, TwoStageBehavior::IdentityDrip) {
                         let _ = ws.send(Message::binary(parity_reply(0)));
                     } else {
-                        dbg109("server got parity request");
-                        thread::sleep(Duration::from_millis(60));
-                        dbg109("server slept");
+                        pause(Duration::from_millis(60));
                         let _ = ws.send(Message::binary(parity_reply(0)));
-                        dbg109("server sent parity reply");
                     }
                     let Ok(Message::Binary(second)) = ws.read() else {
                         return;
@@ -4593,7 +4567,7 @@ pub mod tests {
                                 {
                                     break;
                                 }
-                                thread::sleep(Duration::from_millis(40));
+                                pause(Duration::from_millis(40));
                             }
                         }
                         _ => unreachable!(),
@@ -5842,7 +5816,6 @@ pub mod tests {
         let (sender, receiver) = mpsc::channel();
         let server = thread::spawn(move || {
             let (tcp, _) = listener.accept().unwrap();
-            tcp.set_nodelay(true).unwrap();
             tcp.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
             tcp.set_write_timeout(Some(Duration::from_secs(2))).unwrap();
             let connection = rustls::ServerConnection::new(server_config(false)).unwrap();
@@ -6138,7 +6111,7 @@ pub mod tests {
         .unwrap();
         let signal = interrupt.clone();
         let canceller = thread::spawn(move || {
-            thread::sleep(Duration::from_millis(20));
+            pause(Duration::from_millis(20));
             signal.cancel();
         });
         let started = Instant::now();
@@ -6157,7 +6130,6 @@ pub mod tests {
         let endpoint = qualification_endpoint(listener.local_addr().unwrap());
         let server = thread::spawn(move || {
             let (tcp, _) = listener.accept().unwrap();
-            tcp.set_nodelay(true).unwrap();
             tcp.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
             tcp.set_write_timeout(Some(Duration::from_secs(2))).unwrap();
             let connection = rustls::ServerConnection::new(server_config(false)).unwrap();
@@ -6173,7 +6145,7 @@ pub mod tests {
                 if ws.get_mut().write_all(&header).is_err() || ws.get_mut().flush().is_err() {
                     break;
                 }
-                thread::sleep(Duration::from_millis(20));
+                pause(Duration::from_millis(20));
             }
         });
         let interrupt = ConnectionInterrupt::new();
@@ -6341,7 +6313,6 @@ pub mod tests {
                     Err(e) => panic!("synthetic listener: {e}"),
                 }
             };
-            tcp.set_nodelay(true).unwrap();
             tcp.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
             tcp.set_write_timeout(Some(Duration::from_secs(2))).unwrap();
             let connection = rustls::ServerConnection::new(server_config(false)).unwrap();
@@ -6358,7 +6329,7 @@ pub mod tests {
                     }
                 }
                 if matches!(behavior, RuntimeBehavior::SharedDeadline) {
-                    thread::sleep(Duration::from_millis(90));
+                    pause(Duration::from_millis(90));
                 }
                 ws.send(Message::binary(reply)).unwrap();
             }

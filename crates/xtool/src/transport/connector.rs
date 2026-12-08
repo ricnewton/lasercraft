@@ -95,11 +95,6 @@ impl ByteStreamConnector for TcpTlsConnector {
             )
             .map_err(|error| io_error(error, deadline))?,
         );
-        // Requests and replies are small: send each at once rather than
-        // waiting for the peer's acknowledgement (Nagle), which on macOS
-        // stalls a write by up to the delayed-acknowledgement time.
-        tcp.set_nodelay(true)
-            .map_err(|error| io_error(error, deadline))?;
         let control = IoControlHandle::from_tcp(&tcp);
         Ok(Box::new(PendingTcp {
             endpoint: endpoint.clone(),
@@ -142,14 +137,12 @@ impl PendingByteStream for PendingTcp {
         let mut connection = ClientConnection::new(Arc::new(tls_config), server_name)
             .map_err(TransportError::Tls)?;
         let mut tcp = Tcp(tcp);
-        super::dbg109("client tls start");
         while connection.is_handshaking() {
             set_socket_timeout(&control, io_timeout, deadline)?;
             connection
                 .complete_io(&mut tcp)
                 .map_err(|error| io_error(error, deadline))?;
         }
-        super::dbg109("client tls done");
         Ok(Box::new(StreamOwned::new(connection, tcp)))
     }
 }
