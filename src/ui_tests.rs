@@ -7369,9 +7369,23 @@ fn recovery_copies(dir: &std::path::Path) -> Vec<lasercraft::recovery::SnapshotI
         .filter_map(|entry| {
             let path = entry.unwrap().path();
             (path.extension()? == "json")
-                .then(|| serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap())
+                .then(|| serde_json::from_slice(&read_while_replaced(&path)).unwrap())
         })
         .collect()
+}
+
+/// Windows refuses to open a file while an autosave is renaming over it, so
+/// try again briefly instead of failing on that moment.
+fn read_while_replaced(path: &std::path::Path) -> Vec<u8> {
+    for _ in 0..50 {
+        match std::fs::read(path) {
+            Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+                std::thread::sleep(std::time::Duration::from_millis(10))
+            }
+            result => return result.unwrap(),
+        }
+    }
+    std::fs::read(path).unwrap()
 }
 
 #[gpui::test]

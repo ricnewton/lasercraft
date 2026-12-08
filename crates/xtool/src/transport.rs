@@ -166,10 +166,11 @@ impl IoControlHandle {
         Self(control)
     }
 
-    fn from_tcp(socket: &TcpStream) -> Result<Self, TransportError> {
-        Ok(Self(Arc::new(TcpIoControl(
-            socket.try_clone().map_err(TransportError::Io)?,
-        ))))
+    /// The control shares the stream's socket handle. A `try_clone` would be
+    /// a second handle, and on Windows timeouts set on one handle do not
+    /// apply to reads and writes on the other.
+    fn from_tcp(socket: &Arc<TcpStream>) -> Self {
+        Self(Arc::new(TcpIoControl(Arc::clone(socket))))
     }
 
     pub fn interrupt(&self) -> io::Result<()> {
@@ -185,7 +186,7 @@ impl IoControlHandle {
     }
 }
 
-struct TcpIoControl(TcpStream);
+struct TcpIoControl(Arc<TcpStream>);
 
 impl IoControl for TcpIoControl {
     fn interrupt(&self) -> io::Result<()> {
@@ -450,9 +451,12 @@ fn observe_certificate_tls(address: SocketAddr) -> Result<[u8; 32], TransportErr
     const IO_TIMEOUT: Duration = Duration::from_secs(3);
     const OVERALL_TIMEOUT: Duration = Duration::from_secs(5);
     let deadline = Instant::now() + OVERALL_TIMEOUT;
-    let mut tcp = TcpStream::connect_timeout(&address, IO_TIMEOUT.min(remaining(deadline)?))
-        .map_err(|error| io_error(error, deadline))?;
-    let control = IoControlHandle::from_tcp(&tcp)?;
+    let tcp = Arc::new(
+        TcpStream::connect_timeout(&address, IO_TIMEOUT.min(remaining(deadline)?))
+            .map_err(|error| io_error(error, deadline))?,
+    );
+    let control = IoControlHandle::from_tcp(&tcp);
+    let mut tcp = connector::Tcp(tcp);
     let _guard = DeadlineGuard::new(&control, remaining(deadline)?)?;
     set_socket_timeout(&control, IO_TIMEOUT, deadline)?;
 
@@ -3993,31 +3997,31 @@ pub mod tests {
         let old_cancel = file.cancel.clone();
         old_cancel.cancel();
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let instruction_tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let instruction_tcp = Arc::new(TcpStream::connect(listener.local_addr().unwrap()).unwrap());
         let (mut instruction_peer, _) = listener.accept().unwrap();
         instruction
-            .attach(&IoControlHandle::from_tcp(&instruction_tcp).unwrap())
+            .attach(&IoControlHandle::from_tcp(&instruction_tcp))
             .unwrap();
         instruction_peer
             .set_read_timeout(Some(Duration::from_secs(1)))
             .unwrap();
-        let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let tcp = Arc::new(TcpStream::connect(listener.local_addr().unwrap()).unwrap());
         let (mut peer, _) = listener.accept().unwrap();
         assert!(matches!(
-            file.attach(&IoControlHandle::from_tcp(&tcp).unwrap()),
+            file.attach(&IoControlHandle::from_tcp(&tcp)),
             Err(TransportError::Cancelled)
         ));
         peer.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
         assert_eq!(peer.read(&mut [0]).unwrap(), 0);
         drop(file);
         let replacement = parent.reserve(ConnectionRole::File).unwrap();
-        let mut replacement_tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let replacement_tcp = Arc::new(TcpStream::connect(listener.local_addr().unwrap()).unwrap());
         let (mut replacement_peer, _) = listener.accept().unwrap();
         replacement
-            .attach(&IoControlHandle::from_tcp(&replacement_tcp).unwrap())
+            .attach(&IoControlHandle::from_tcp(&replacement_tcp))
             .unwrap();
         old_cancel.cancel();
-        replacement_tcp.write_all(b"x").unwrap();
+        (&*replacement_tcp).write_all(b"x").unwrap();
         replacement_peer
             .set_read_timeout(Some(Duration::from_secs(1)))
             .unwrap();
@@ -5221,7 +5225,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn vendor_marking_outside_points_keep_owner_for_end_done_cancel_and_reopen() {
         use super::vendor_marking::{
             VendorBoundaryKind, VendorCommand, VendorDecision, VendorDecisionAction,
@@ -5652,7 +5655,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn main_heartbeat_maintains_delayed_admission_idle_and_active_reads() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = qualification_endpoint(listener.local_addr().unwrap());
@@ -6000,7 +6002,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn retained_instruction_socket_serves_only_five_fixed_requests() {
         let (endpoint, observed, server) = spawn_retained_server(5);
         let interrupt = ConnectionInterrupt::new();
@@ -6449,10 +6450,7 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(
-        any(windows, target_os = "macos"),
-        ignore = "Windows and macOS socket timeouts, see #72"
-    )]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
     fn runtime_preserves_admission_deadline() {
         let (endpoint, observed, server) = spawn_runtime_server(RuntimeBehavior::SharedDeadline);
         let mut call = runtime_call();
@@ -6655,7 +6653,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn parity_failure_or_disconnect_sends_zero_identity_requests() {
         for (behavior, failure) in [
             (
@@ -6980,7 +6977,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(windows, ignore = "Windows socket timeouts, see #72")]
     fn timeout_and_disconnect_end_one_shot_exchange() {
         for behavior in [Behavior::Stall, Behavior::Disconnect] {
             let (endpoint, observed, server) = spawn_server(behavior);
