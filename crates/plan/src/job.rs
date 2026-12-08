@@ -559,6 +559,11 @@ fn prepare_planar_job_with_context(
         }
         None => processing.items.iter().collect(),
     };
+    // Studio starts each Offset Fill loop nearest the head, and after an
+    // Offset Fill leaves Z where it is when the next section works at the
+    // same height.
+    let mut at = crate::model::Point { x: 0., y: 0. };
+    let mut after_offset_fill = false;
     for item in items {
         match item {
             crate::prepared_processing::PreparedItem::Vector(item) => {
@@ -567,6 +572,8 @@ fn prepare_planar_job_with_context(
                     motion_outlines(item, &next_paths()?, context.manual_distance_mm, true)?;
                 motion_lines.append(&mut gcode, &body, &metadata)?;
                 append_job(&mut gcode, ELEMENT_TAIL)?;
+                after_offset_fill = false;
+                last_position(&body, &mut at);
             }
             crate::prepared_processing::PreparedItem::Fill(item) => {
                 let head = element_head(
@@ -587,8 +594,22 @@ fn prepare_planar_job_with_context(
                     )?;
                     append_job(&mut gcode, "\n\n")?;
                 }
-                let (body, metadata) = fill_motion(item, context.manual_distance_mm.unwrap())?;
+                let (body, metadata) = if offset {
+                    let item = crate::vector_fill::FillItem {
+                        moves: loops_from(&item.moves, at),
+                        ..(*item).clone()
+                    };
+                    fill_motion(
+                        &item,
+                        context.manual_distance_mm.unwrap(),
+                        !after_offset_fill,
+                    )?
+                } else {
+                    fill_motion(item, context.manual_distance_mm.unwrap(), true)?
+                };
                 motion_lines.append(&mut gcode, &body, &metadata)?;
+                after_offset_fill = offset;
+                last_position(&body, &mut at);
                 append_job(
                     &mut gcode,
                     if offset {
@@ -617,6 +638,8 @@ fn prepare_planar_job_with_context(
                         &mut gcode,
                         "# motion_end\n# M1 LITE BITMAP END\n# blockConfig={\"useOffset\":false}\nM4021 S1\n\n",
                     )?;
+                    after_offset_fill = false;
+                    last_position(&body, &mut at);
                 }
             }
         }
@@ -646,7 +669,10 @@ fn prepare_planar_job_with_context(
             if same.is_none_or(|(_, previous, _)| *previous != head) {
                 append_job(&mut gcode, &head)?;
             }
-            let move_z = same.is_none_or(|(.., z)| *z != focus);
+            let move_z = match same {
+                Some((.., z)) => *z != focus,
+                None => !(std::mem::take(&mut after_offset_fill) && focus == 0.),
+            };
             let (body, metadata) =
                 motion_outlines(item, &next_paths()?, context.manual_distance_mm, move_z)?;
             motion_lines.append(&mut gcode, &body, &metadata)?;
@@ -831,6 +857,7 @@ impl MotionLines {
 fn fill_motion(
     item: &crate::vector_fill::FillItem,
     distance: f64,
+    move_z: bool,
 ) -> Result<(String, Vec<MotionLineMetadata>), PlanarJobError> {
     use crate::vector_fill::FillPhase;
     // Offset Fill is a vector job: closed loops with S and F on each loop's first cut.
@@ -850,6 +877,10 @@ fn fill_motion(
     let mut previous_x = None;
     let mut previous_phase = None;
     for record in &item.moves {
+        // Without a Z move the approach is the travel to the first loop.
+        if !move_z && record.phase == FillPhase::Approach {
+            continue;
+        }
         let point = record.destination_mm;
         let (x, y) = (plain_decimal(point.x), plain_decimal(point.y));
         // Horizontal rows keep Y; angled rows move along both axes.
@@ -904,6 +935,82 @@ fn fill_motion(
         }
     }
     Ok((text, metadata))
+}
+
+/// Offset Fill moves with each closed loop rotated to start at the corner
+/// nearest the head, as Studio does; the loop keeps its direction.
+fn loops_from(
+    moves: &[crate::vector_fill::FillMove],
+    mut at: crate::model::Point,
+) -> Vec<crate::vector_fill::FillMove> {
+    use crate::vector_fill::FillPhase;
+    let mut out = Vec::with_capacity(moves.len());
+    let mut rest = moves;
+    while !rest.is_empty() {
+        let lead = rest
+            .iter()
+            .take_while(|m| m.phase != FillPhase::Powered)
+            .count();
+        let body = rest[lead..]
+            .iter()
+            .take_while(|m| m.phase == FillPhase::Powered)
+            .count();
+        let (lead, after) = rest.split_at(lead);
+        let (body, after) = after.split_at(body);
+        rest = after;
+        let start = lead.last().map(|m| m.destination_mm);
+        // Vertex 0 is the start; body[j] ends at vertex j + 1.
+        let vertex = |j: usize| {
+            if j == 0 {
+                start
+            } else {
+                Some(body[j - 1].destination_mm)
+            }
+        };
+        let closed = body.len() >= 3 && body.last().map(|m| m.destination_mm) == start;
+        let k = if closed {
+            (0..body.len())
+                .min_by(|&a, &b| {
+                    let distance = |p: crate::model::Point| (p.x - at.x).hypot(p.y - at.y);
+                    distance(vertex(a).unwrap()).total_cmp(&distance(vertex(b).unwrap()))
+                })
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        let begin = vertex(k);
+        out.extend(lead.iter().map(|m| crate::vector_fill::FillMove {
+            destination_mm: begin.unwrap_or(m.destination_mm),
+            ..m.clone()
+        }));
+        out.extend(body[k..].iter().chain(&body[..k]).cloned());
+        if let Some(last) = out.last() {
+            at = last.destination_mm;
+        }
+    }
+    out
+}
+
+/// The last X and Y a motion body moves to, if it moves.
+fn last_position(body: &str, at: &mut crate::model::Point) {
+    for line in body
+        .lines()
+        .filter(|l| l.starts_with("G0") || l.starts_with("G1"))
+    {
+        let value = |axis: char| {
+            let rest = &line[line.find(axis)? + 1..];
+            let end = rest
+                .find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+                .unwrap_or(rest.len());
+            rest[..end].parse().ok()
+        };
+        if let Some(x) = value('X') {
+            at.x = x;
+        }
+        if let Some(y) = value('Y') {
+            at.y = y;
+        }
+    }
 }
 
 fn raster_motion(
