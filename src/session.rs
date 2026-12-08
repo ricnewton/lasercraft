@@ -460,6 +460,7 @@ impl SessionState {
                 | Command::SetGuides(_)
                 | Command::SetAutosave(_)
                 | Command::SetAppearance(_)
+                | Command::SetBedPhotoCorners(_)
         ) {
             if request.expected_document_id.is_some()
                 || request.expected_revision.is_some()
@@ -505,6 +506,11 @@ impl SessionState {
                     .library
                     .preferences
                     .set_appearance(args.appearance)
+                    .map(|value| json!(value)),
+                Command::SetBedPhotoCorners(args) => self
+                    .library
+                    .preferences
+                    .set_bed_photo_corners(args.bed_photo_corners)
                     .map(|value| json!(value)),
                 Command::SetSvgImportProfile(args) => self
                     .library
