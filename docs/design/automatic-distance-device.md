@@ -97,3 +97,21 @@ Standalone test-device success establishes interoperability with that independen
 model, not physical sensor accuracy or firmware qualification. Strict source
 field representations may refuse an unobserved firmware variation; investigate
 its actual reply rather than weakening guards speculatively.
+
+## What the measured Distance is relative to
+
+The planar correction is the only adjustment. Riser and baseplate state feed
+the support check (baseplate present, or riser present with its door closed)
+and never change the number, as in xTool Studio's laser-plane mode. The
+firmware's `workhead_ZHeight` zero follows the fitted support, so the same
+material reads differently on different setups. Attended readings:
+
+| Date | Setup | Material | Raw | Distance |
+| --- | --- | --- | --- | --- |
+| 7 Dec 2026 | Riser read on, baseplate not detected | 3 mm scrap | — | 26.2, 26.0 mm |
+| 8 Dec 2026 | Riser with honeycomb, baseplate not detected | 3 mm birch ply | 329, 321 | 26.1, 25.3 mm |
+
+Rich confirmed 26.1 mm is right for the riser and honeycomb setup, and the
+3 mm joint fit test cut cleanly through at 25.3 mm
+([#38](https://github.com/ricnewton/lasercraft/issues/38)). A reading of about
+26 mm on that setup is expected, not a fault.
