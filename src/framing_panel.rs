@@ -4,6 +4,8 @@ use framing_ui::{FramePresentation, PrimaryAction};
 
 gpui::actions!(framing_panel_keys, [FramingNext, FramingPrevious]);
 const KEY_CONTEXT: &str = "Framing";
+/// Width of the footer's primary button, whatever its label.
+const PRIMARY_WIDTH: f32 = 150.;
 
 pub(super) fn key_bindings() -> [KeyBinding; 2] {
     [
@@ -19,6 +21,8 @@ pub(super) struct FrameQueue {
     last_action: Option<PrimaryAction>,
     dismiss_attempt: Option<u64>,
     deadline: std::time::Instant,
+    /// Wait before the next step (the machine was briefly busy).
+    retry_at: Option<std::time::Instant>,
 }
 
 #[derive(Clone, Copy)]
@@ -111,6 +115,9 @@ impl Studio {
     }
 
     pub(super) fn open_framing(&mut self) {
+        // The design may have changed since the last preview.
+        self.frame_last_preview.clear();
+        self.frame_last_summary.clear();
         self.observe_frame();
         let epoch = self.handle.device().connection.epoch;
         self.framing.reopen_after_reconnect(epoch);
@@ -152,12 +159,21 @@ impl Studio {
                 last_action: None,
                 dismiss_attempt,
                 deadline: std::time::Instant::now() + std::time::Duration::from_secs(30),
+                retry_at: None,
             });
         }
     }
 
     pub(super) fn poll_frame_queue(&mut self, cx: &mut Context<Self>) {
         let Some(queue) = self.frame_queue.as_ref() else {
+            if self.frame_start_requested
+                && self.scene == Scene::Framing
+                && self.framing.attempt.is_none()
+                && self.handle.device().connection.pending_operation.is_none()
+            {
+                self.start_if_requested(cx);
+                cx.notify();
+            }
             return;
         };
         if self.scene != Scene::Framing
@@ -175,9 +191,16 @@ impl Studio {
         }
         if std::time::Instant::now() >= queue.deadline {
             self.frame_queue = None;
+            self.frame_start_requested = false;
             self.framing.message =
                 "Preparing framing timed out. Check the connection and try again.".into();
             cx.notify();
+            return;
+        }
+        if queue
+            .retry_at
+            .is_some_and(|at| std::time::Instant::now() < at)
+        {
             return;
         }
         if self
@@ -202,9 +225,10 @@ impl Studio {
         }
         let queue = self.frame_queue.as_ref().unwrap();
         if queue.last_action == Some(PrimaryAction::Prepare) && self.framing.candidate.is_some() {
-            // Preparation is read-only device work. Require an explicit review
-            // action before the first potentially moving upload/configuration.
+            // Preparation is read-only device work. Only a press of Start framing
+            // (now or while preparing) sends anything that can move the head.
             self.frame_queue = None;
+            self.start_if_requested(cx);
             cx.notify();
             return;
         }
@@ -226,7 +250,10 @@ impl Studio {
             return;
         }
         if queue.last_action == Some(view.action) {
+            // The step did not move framing forward (for example preparation
+            // failed); its guidance or message says why.
             self.frame_queue = None;
+            self.frame_start_requested = false;
             cx.notify();
             return;
         }
@@ -236,12 +263,117 @@ impl Studio {
             PrimaryAction::Prepare => self.prepare_frame(cx),
             PrimaryAction::ConfigureFrame => {
                 self.frame_queue = None;
+                self.start_if_requested(cx);
             }
             _ => {
                 self.frame_queue = None;
+                self.frame_start_requested = false;
             }
         }
         cx.notify();
+    }
+
+    /// The position read found the machine briefly busy (for example just
+    /// after a frame ended, or during the status bar's own position read):
+    /// read again shortly instead of stopping. Returns whether it will.
+    pub(super) fn retry_frame_queue_when_busy(&mut self) -> bool {
+        let Some(queue) = self.frame_queue.as_mut() else {
+            return false;
+        };
+        if queue.last_action != Some(PrimaryAction::ReadPosition) {
+            return false;
+        }
+        queue.last_action = None;
+        queue.retry_at = Some(std::time::Instant::now() + std::time::Duration::from_millis(250));
+        true
+    }
+
+    /// Keeps the last frame preview so the panel can show it while the next
+    /// frame is being got ready, instead of flashing back to the machine
+    /// picture.
+    pub(super) fn remember_frame_preview(&mut self) {
+        let regions = self.framing.preview_regions();
+        if !regions.is_empty() {
+            self.frame_last_preview = regions;
+            self.frame_last_summary = self.frame_summary();
+        }
+    }
+
+    /// One line under the region choice: regions, overall size and speed of
+    /// the prepared (or running) frame.
+    fn frame_summary(&self) -> String {
+        let candidate = if self.framing.active_attempt() {
+            self.framing
+                .attempt
+                .as_ref()
+                .map(|attempt| &attempt.candidate)
+        } else {
+            self.framing.candidate.as_ref()
+        };
+        let regions = self.framing.preview_regions().len();
+        match candidate {
+            Some(candidate) if regions > 0 => format!(
+                "{regions} region{} · {:.1} × {:.1} mm overall · {:.0} mm/s · one cycle",
+                if regions == 1 { "" } else { "s" },
+                candidate.bounds.max_x - candidate.bounds.min_x,
+                candidate.bounds.max_y - candidate.bounds.min_y,
+                candidate.speed_mm_s
+            ),
+            _ => String::new(),
+        }
+    }
+
+    fn start_if_requested(&mut self, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.frame_start_requested)
+            && self.frame_presentation().action == PrimaryAction::ConfigureFrame
+        {
+            self.begin_frame(cx);
+        }
+    }
+
+    /// Read-only work that gets the frame ready (position read, preparation,
+    /// clearing an old frame after a settings change) with no frame running.
+    /// The panel keeps its controls looking as they will once it is done.
+    fn frame_getting_ready(&self) -> bool {
+        // Once the machine reports the outline traced, the attempt is only
+        // being closed: the panel already shows the next Start framing.
+        if self.framing.device_finishing() {
+            return true;
+        }
+        (self.frame_queue.is_some()
+            || self.framing.region_change_pending
+            || self.framing.pending_prepare.is_some()
+            || self.framing.position_read_pending)
+            && !self.framing.active_attempt()
+            && self.framing.pending_control.is_none()
+            && !self.frame_simulated_pending
+    }
+
+    /// Label and enabled state of the footer's primary button.
+    pub(super) fn frame_primary(&self, view: FramePresentation) -> (&'static str, bool) {
+        let getting_ready = self.frame_getting_ready();
+        // One primary button stays in place for the whole flow; only its
+        // label and state change. Reading the position and preparing the
+        // frame are part of Start framing, not steps of their own.
+        let label = match view.action {
+            PrimaryAction::ReadPosition
+            | PrimaryAction::Prepare
+            | PrimaryAction::ConfigureFrame => "Start framing",
+            PrimaryAction::Stop => "Stop framing",
+            PrimaryAction::CancelTransfer => "Cancel transfer",
+            PrimaryAction::Home => "Home the laser",
+            PrimaryAction::None
+                if self.framing.pending_control.is_some()
+                    || (self.framing.active_attempt() && !self.framing.device_finishing()) =>
+            {
+                "Stop framing"
+            }
+            PrimaryAction::None => "Start framing",
+        };
+        // While the frame is only being got ready, Start can already be
+        // pressed: framing begins as soon as the frame is ready.
+        let enabled = view.action_enabled || (getting_ready && view.action == PrimaryAction::None);
+        (label, enabled)
     }
 
     fn frame_reconnect_available(&self) -> bool {
@@ -265,7 +397,7 @@ impl Studio {
         {
             return FramePresentation {
                 title: "Framing",
-                guidance: "Preparing framing…",
+                guidance: "Getting the frame ready (laser off).",
                 action: PrimaryAction::None,
                 action_enabled: false,
                 can_back: !self.frame_simulated_pending,
@@ -304,7 +436,10 @@ impl Studio {
         }
         self.local_frame.withdraw(&self.handle);
         let Some(candidate) = self.framing.candidate.clone() else {
-            self.framing.set_region_options(mode, gap);
+            if self.framing.set_region_options(mode, gap) {
+                self.framing.message.clear();
+                self.start_frame_queue();
+            }
             cx.notify();
             return;
         };
@@ -328,12 +463,18 @@ impl Studio {
                     .framing
                     .finish_region_change(ticket, mode, gap, result.is_ok())
                 {
-                    studio.framing.message = match result {
+                    match result {
+                        // Prepare the new frame straight away; no separate step.
                         Ok(_) => {
-                            "Frame settings changed; prepare the numbered preview again".into()
+                            studio.framing.message.clear();
+                            studio.start_frame_queue();
                         }
-                        Err(error) => format!("Frame settings were not changed: {error}"),
-                    };
+                        Err(error) => {
+                            studio.frame_start_requested = false;
+                            studio.framing.message =
+                                format!("Frame settings were not changed: {error}");
+                        }
+                    }
                     cx.notify();
                 }
             });
@@ -341,8 +482,7 @@ impl Studio {
         .detach();
         cx.notify();
     }
-    fn frame_region_preview(&self) -> Div {
-        let regions = self.framing.preview_regions();
+    fn frame_region_preview(&self, regions: &[lasercraft::framing::FrameBounds]) -> Div {
         let mut bed = div()
             .id("frame-region-preview")
             .relative()
@@ -366,6 +506,10 @@ impl Studio {
                     .text_color(rgb(palette().success_text))
                     .child(
                         div()
+                            .absolute()
+                            .left(px(1.))
+                            .top(px(1.))
+                            .px(px(2.))
                             .bg(rgb(palette().panel))
                             .text_size(px(11.))
                             .child((index + 1).to_string()),
@@ -392,18 +536,35 @@ impl Studio {
             }
             Action::Back if presentation.can_back => {
                 self.frame_queue = None;
+                self.frame_start_requested = false;
                 self.local_frame.withdraw(&self.handle);
                 self.scene = self.frame_return_scene;
             }
             Action::Reconnect if self.frame_reconnect_available() => {
                 self.connection_action(true, cx);
             }
+            // Start framing pressed while the frame is still being got ready:
+            // set it up as soon as it is.
+            Action::Primary(PrimaryAction::None) if self.frame_getting_ready() => {
+                self.frame_start_requested = true;
+            }
             Action::Primary(primary)
                 if presentation.action == primary && presentation.action_enabled =>
             {
                 match primary {
+                    // Reading the position and preparing are part of Start framing.
                     PrimaryAction::ReadPosition | PrimaryAction::Prepare => {
-                        self.start_frame_queue()
+                        self.frame_start_requested = true;
+                        self.start_frame_queue();
+                        if self.frame_queue.is_none() {
+                            self.frame_start_requested = false;
+                        }
+                    }
+                    // A background status read is finishing: start right after it.
+                    PrimaryAction::ConfigureFrame
+                        if self.handle.device().connection.pending_operation.is_some() =>
+                    {
+                        self.frame_start_requested = true;
                     }
                     PrimaryAction::ConfigureFrame => self.begin_frame(cx),
                     PrimaryAction::Stop => self.frame_control(FrameControlKind::Stop, cx),
@@ -419,11 +580,13 @@ impl Studio {
         cx.notify();
     }
 
+    #[allow(clippy::too_many_arguments)] // Enabled and faded are separate on purpose.
     fn frame_panel_button(
         &self,
         id: &'static str,
         label: &'static str,
         enabled: bool,
+        dim: bool,
         primary: bool,
         action: Action,
         cx: &mut Context<Self>,
@@ -455,7 +618,7 @@ impl Studio {
                 palette().text
             }))
             .child(label)
-            .when(!enabled, |el| el.opacity(0.45))
+            .when(dim, |el| el.opacity(0.45))
             .when(enabled, |el| {
                 el.cursor_pointer()
                     .track_focus(
@@ -499,16 +662,61 @@ impl Studio {
         let connection = self.framing.connection.as_ref();
         let epoch = connection.map_or(0, |snapshot| snapshot.epoch);
         let selected_ids = self.selected_frame_ids();
-        let primary_label = match view.action {
-            PrimaryAction::ReadPosition => "Read head position",
-            PrimaryAction::Prepare => "Prepare framing",
-            PrimaryAction::ConfigureFrame => "Start framing",
-            PrimaryAction::Stop => "Stop framing",
-            PrimaryAction::CancelTransfer => "Cancel transfer",
-            PrimaryAction::Home => "Home the laser",
-            PrimaryAction::None => "Please wait",
-        };
-        let preview_regions = self.framing.preview_regions();
+        let getting_ready = self.frame_getting_ready();
+        let (primary_label, primary_enabled) = self.frame_primary(view);
+        let mut preview_regions = self.framing.preview_regions();
+        let stale_preview = preview_regions.is_empty() && getting_ready;
+        if stale_preview {
+            preview_regions = self.frame_last_preview.clone();
+        }
+        let mut status = div()
+            .id("frame-status")
+            .flex_1()
+            .min_w(px(0.))
+            .h_full()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .child(view.guidance);
+        if view.button_guidance && !preview_regions.is_empty() {
+            status = status.child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .child(device_connection_ui::machine_illustration(1.5))
+                    .child("▷ Use the physical Start button"),
+            );
+        }
+        if self.framing.attempt.as_ref().is_some_and(|attempt| {
+            attempt.stage == lasercraft::frame_attempt::FrameAttemptStage::Terminal
+        }) && !self.framing.device_finished()
+            && !getting_ready
+        {
+            status = status.child(div().text_color(rgb(palette().text_muted)).child(
+                if connection.is_some_and(|state| {
+                    state.state == lasercraft::device::ConnectionState::Connected
+                }) {
+                    "To frame again, go back and reopen Framing."
+                } else {
+                    "To frame again, reconnect the device, go back, and reopen Framing."
+                },
+            ));
+        }
+        if !self.framing.message.is_empty()
+            && (self.frame_details_open
+                || (self.frame_queue.is_none() && self.framing.attempt.is_none()))
+        {
+            status = status.child(
+                div()
+                    .text_color(rgb(palette().text_muted))
+                    .child(self.framing.message.clone()),
+            );
+        }
+        if let Some(error) = self.framing.attempt.as_ref().and_then(|a| a.error.as_ref()) {
+            status = status.child(div().text_color(rgb(palette().danger)).child(error.clone()));
+        }
         let mut body = div()
             .id("framing-review-body")
             .flex_1()
@@ -519,20 +727,20 @@ impl Studio {
             .flex_col()
             .gap(px(16.))
             .child(
+                // Fixed size: the preview and the status text beside it never
+                // move the controls below.
                 div()
-                    .min_h(px(205.))
+                    .h(px(220.))
                     .flex_shrink_0()
                     .flex()
-                    .items_center()
+                    .items_start()
                     .gap(px(32.))
                     .child(
                         div()
+                            .id("frame-preview")
+                            .debug_selector(|| "frame-preview".into())
                             .w(px(220.))
-                            .h(px(if preview_regions.is_empty() {
-                                150.
-                            } else {
-                                220.
-                            }))
+                            .h(px(220.))
                             .flex_shrink_0()
                             .relative()
                             .flex()
@@ -541,7 +749,7 @@ impl Studio {
                             .child(if preview_regions.is_empty() {
                                 device_connection_ui::machine_illustration(4.5)
                             } else {
-                                self.frame_region_preview()
+                                self.frame_region_preview(&preview_regions)
                             })
                             .when(view.button_guidance && preview_regions.is_empty(), |el| {
                                 el.child(
@@ -563,29 +771,58 @@ impl Studio {
                                 )
                             }),
                     )
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w(px(0.))
-                            .flex()
-                            .flex_col()
-                            .gap(px(12.))
-                            .child(view.guidance),
-                    ),
+                    .child(status),
             );
         let editable = self.frame_region_controls_editable();
+        // Getting the frame ready is quick read-only work: the choices keep
+        // their look meanwhile instead of greying out for a moment.
+        let choice_dim = !editable && !getting_ready;
         use lasercraft::framing::FrameRegionMode;
+        let auto_regions = self.framing.region_mode == FrameRegionMode::AutoRegions;
+        // The gap controls keep their place in One frame mode, hidden, so
+        // switching modes never moves anything.
+        let gap_controls = div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .when(!auto_regions, |el| el.invisible())
+            .child(self.frame_panel_button(
+                "frame-gap-minus",
+                "Gap −",
+                auto_regions && editable && self.framing.region_gap_mm > 0.,
+                choice_dim || self.framing.region_gap_mm <= 0.,
+                false,
+                Action::RegionGap(-1.),
+                cx,
+            ))
+            .child(
+                div()
+                    .w(px(96.))
+                    .flex()
+                    .justify_center()
+                    .child(format!("Join gap {:.0} mm", self.framing.region_gap_mm)),
+            )
+            .child(self.frame_panel_button(
+                "frame-gap-plus",
+                "Gap +",
+                auto_regions && editable && self.framing.region_gap_mm < 300.,
+                choice_dim || self.framing.region_gap_mm >= 300.,
+                false,
+                Action::RegionGap(1.),
+                cx,
+            ));
         body = body.child(
             div()
                 .flex()
-                .flex_wrap()
+                .flex_shrink_0()
                 .items_center()
                 .gap(px(8.))
                 .child(self.frame_panel_button(
                     "frame-one-frame",
                     "One frame",
                     editable,
-                    self.framing.region_mode == FrameRegionMode::OneFrame,
+                    choice_dim,
+                    !auto_regions,
                     Action::RegionMode(FrameRegionMode::OneFrame),
                     cx,
                 ))
@@ -593,99 +830,32 @@ impl Studio {
                     "frame-auto-regions",
                     "Auto regions",
                     editable,
-                    self.framing.region_mode == FrameRegionMode::AutoRegions,
+                    choice_dim,
+                    auto_regions,
                     Action::RegionMode(FrameRegionMode::AutoRegions),
                     cx,
                 ))
-                .when(
-                    self.framing.region_mode == FrameRegionMode::AutoRegions,
-                    |el| {
-                        el.child(self.frame_panel_button(
-                            "frame-gap-minus",
-                            "Gap −",
-                            editable && self.framing.region_gap_mm > 0.,
-                            false,
-                            Action::RegionGap(-1.),
-                            cx,
-                        ))
-                        .child(format!("Join gap {:.0} mm", self.framing.region_gap_mm))
-                        .child(self.frame_panel_button(
-                            "frame-gap-plus",
-                            "Gap +",
-                            editable && self.framing.region_gap_mm < 300.,
-                            false,
-                            Action::RegionGap(1.),
-                            cx,
-                        ))
-                    },
-                ),
+                .child(gap_controls),
         );
-        if !preview_regions.is_empty() {
-            body = body.child(div().text_color(rgb(palette().text_muted)).child(format!(
-                "{} numbered region{} · 300 × 300 mm view · one cycle",
-                preview_regions.len(),
-                if preview_regions.len() == 1 { "" } else { "s" }
-            )));
-        }
-        if view.button_guidance && !preview_regions.is_empty() {
-            body = body.child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .child(device_connection_ui::machine_illustration(1.5))
-                    .child("▷ Use the physical Start button"),
-            );
-        }
-        if let Some(candidate) = &self.framing.candidate {
-            body = body.child(div().text_color(rgb(palette().text_muted)).child(format!(
-                "Overall bounds: {:.3} × {:.3} mm · {:.0} mm/s",
-                candidate.bounds.max_x - candidate.bounds.min_x,
-                candidate.bounds.max_y - candidate.bounds.min_y,
-                candidate.speed_mm_s
-            )));
-        }
-        if !self.synthetic_simulator
-            && self.framing.can_review(
-                &self.metadata.document_id,
-                self.metadata.revision,
-                &selected_ids,
-                epoch,
-            )
-        {
-            // Physical declarations are mandatory review content, never diagnostics.
-            body = body.child(self.local_frame_controls(cx));
-        }
-        if self.framing.attempt.as_ref().is_some_and(|attempt| {
-            attempt.stage == lasercraft::frame_attempt::FrameAttemptStage::Terminal
-        }) && !self.framing.device_finished()
-        {
-            body = body.child(div().text_color(rgb(palette().text_muted)).child(
-                if connection.is_some_and(|state| {
-                    state.state == lasercraft::device::ConnectionState::Connected
-                }) {
-                    "To frame again, go back and reopen Framing."
-                } else {
-                    "To frame again, reconnect the device, go back, and reopen Framing."
-                },
-            ));
-        }
-        if !self.framing.message.is_empty()
-            && (self.frame_details_open
-                || (self.frame_queue.is_none() && self.framing.attempt.is_none()))
-        {
-            body = body.child(
-                div()
-                    .text_color(rgb(palette().text_muted))
-                    .child(self.framing.message.clone()),
-            );
-        }
-        if let Some(error) = self.framing.attempt.as_ref().and_then(|a| a.error.as_ref()) {
-            body = body.child(div().text_color(rgb(palette().danger)).child(error.clone()));
-        }
+        // One line, always present, so the rows below never move.
+        let summary = if stale_preview {
+            self.frame_last_summary.clone()
+        } else {
+            self.frame_summary()
+        };
+        body = body.child(
+            div()
+                .id("frame-summary")
+                .debug_selector(|| "frame-summary".into())
+                .h(px(18.))
+                .flex_shrink_0()
+                .text_color(rgb(palette().text_muted))
+                .child(summary),
+        );
         body = body.child(
             div()
                 .id("frame-details-toggle")
+                .debug_selector(|| "frame-details-toggle".into())
                 .cursor_pointer()
                 .track_focus(
                     &self
@@ -705,6 +875,18 @@ impl Studio {
                 })),
         );
         if self.frame_details_open {
+            if !self.synthetic_simulator
+                && self.framing.can_review(
+                    &self.metadata.document_id,
+                    self.metadata.revision,
+                    &selected_ids,
+                    epoch,
+                )
+            {
+                // The attended physical review only applies with Details open
+                // (see begin_frame), so it lives here, not in the main view.
+                body = body.child(self.local_frame_controls(cx));
+            }
             body = body.child(self.frame_panel_details(epoch, &selected_ids, cx));
         }
         let mut footer = div()
@@ -725,29 +907,35 @@ impl Studio {
                     "Back to editor"
                 },
                 view.can_back,
+                !view.can_back && !getting_ready,
                 false,
                 Action::Back,
                 cx,
             ));
-        if self.frame_reconnect_available() {
-            footer = footer.child(self.frame_panel_button(
+        // The primary slot has a fixed width so the footer never shifts.
+        footer = footer.child(if self.frame_reconnect_available() {
+            self.frame_panel_button(
                 "frame-reconnect",
                 "Reconnect",
                 true,
+                false,
                 true,
                 Action::Reconnect,
                 cx,
-            ));
-        } else if view.action != PrimaryAction::None {
-            footer = footer.child(self.frame_panel_button(
+            )
+            .w(px(PRIMARY_WIDTH))
+        } else {
+            self.frame_panel_button(
                 "frame-primary",
                 primary_label,
-                view.action_enabled,
+                primary_enabled,
+                !primary_enabled,
                 true,
                 Action::Primary(view.action),
                 cx,
-            ));
-        }
+            )
+            .w(px(PRIMARY_WIDTH))
+        });
         div()
             .absolute()
             .inset_0()
@@ -777,7 +965,7 @@ impl Studio {
                 div()
                     .id("framing-review-panel")
                     .w(px(720.))
-                    .h(px(480.))
+                    .h(px(510.))
                     .max_h_full()
                     .flex()
                     .flex_col()

@@ -1434,6 +1434,12 @@ struct Studio {
     frame_details_open: bool,
     frame_return_scene: Scene,
     frame_queue: Option<framing_panel::FrameQueue>,
+    /// Start framing was pressed while the frame was still being prepared:
+    /// set it up on the machine as soon as it is ready.
+    frame_start_requested: bool,
+    /// Last frame preview, shown faded while the next one is got ready.
+    frame_last_preview: Vec<lasercraft::framing::FrameBounds>,
+    frame_last_summary: String,
     local_frame: LocalFrameUi,
     placement: PlacementUi,
     setup_inputs: Option<[Entity<InputState>; 5]>,
@@ -4332,6 +4338,9 @@ impl Studio {
             frame_details_open: false,
             frame_return_scene: Scene::Editor,
             frame_queue: None,
+            frame_start_requested: false,
+            frame_last_preview: Vec::new(),
+            frame_last_summary: String::new(),
             local_frame: LocalFrameUi::default(),
             placement: PlacementUi::default(),
             setup_inputs: None,
@@ -11404,6 +11413,11 @@ impl Studio {
                     // Pending/failed/ready guidance comes from the observed state.
                     // Do not leave a queued message under a completed refusal.
                     Ok(_) => String::new(),
+                    Err(error)
+                        if error.code == "device_busy" && studio.retry_frame_queue_when_busy() =>
+                    {
+                        String::new()
+                    }
                     Err(error) => format!("Position read: {error}"),
                 };
                 cx.notify();
@@ -11456,7 +11470,7 @@ impl Studio {
         let document_id = current.document_id;
         let revision = current.revision;
         let handle = self.handle.clone();
-        self.framing.message = "Preparing the frame…".into();
+        self.framing.message.clear();
         cx.spawn(async move |view, cx| {
             let result = cx.background_executor().spawn(async move {
                 let candidate = handle.prepare_observed_regional_frame_candidate(&document_id, revision,
@@ -11470,18 +11484,16 @@ impl Studio {
                 if !studio.framing.pending_preparation_is(&ticket) { return; }
                 match result {
                     Ok(program) => {
-                        studio.framing.message = if studio.framing.accept_prepared(&ticket, program.candidate,
+                        // Ready needs no message: the guidance and preview say so.
+                        if studio.framing.accept_prepared(&ticket, program.candidate,
                             &studio.metadata.document_id, studio.metadata.revision,
                             &studio.selected_frame_ids(), studio.handle.device().connection.epoch) {
                             studio.framing.program = Some(program.gcode);
-                            if studio.synthetic_simulator {
-                                "Frame regions ready; review the numbered rectangles"
-                            } else {
-                                "Frame regions ready; review exact travel before local physical review"
-                            }
+                            studio.framing.message.clear();
+                            studio.remember_frame_preview();
                         } else {
-                            "The design, frame area, connection or head position changed; prepare again"
-                        }.into();
+                            studio.framing.message = "The design, frame area, connection or head position changed. Press Start framing to try again.".into();
+                        }
                     }
                     Err(error) => {
                         studio.framing.fail_prepared(&ticket);
@@ -11666,7 +11678,8 @@ impl Studio {
                 .local_frame
                 .reserve_begin(&candidate, epoch, self.framing.generation());
         self.frame_simulated_pending = true;
-        self.framing.message = "Preparing framing on the device…".into();
+        self.frame_start_requested = false;
+        self.framing.message.clear();
         let simulated = self.synthetic_simulator;
         let handle = self.handle.clone();
         cx.spawn(async move |view, cx| {
@@ -11698,7 +11711,7 @@ impl Studio {
                             studio.local_frame.observe_attempt(&attempt);
                         }
                         studio.framing.observe_shared_attempt(attempt);
-                        studio.framing.message = "Framing setup started.".into();
+                        studio.framing.message.clear();
                     }
                     Err(error) => {
                         studio.observe_frame();

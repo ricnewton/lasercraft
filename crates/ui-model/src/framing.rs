@@ -235,6 +235,16 @@ impl FrameUi {
                     false,
                 );
             }
+            if self.device_finishing() {
+                return view(
+                    "Framing",
+                    "Framing finished. Getting ready to frame again.",
+                    PrimaryAction::None,
+                    false,
+                    false,
+                    false,
+                );
+            }
             if attempt
                 .progress
                 .as_ref()
@@ -335,10 +345,23 @@ impl FrameUi {
                 false,
             );
         }
+        // The app reads the machine's position and status in the background
+        // every half second. Those short reads must not flash this view to
+        // "not idle"; the guarded actions wait for them to finish.
         let connected_idle = self.connection.as_ref().is_some_and(|connection| {
+            use lasercraft_xtool::device_snapshot::PendingOperation;
             connection.state == ConnectionState::Connected
                 && connection.epoch == epoch
-                && connection.pending_operation.is_none()
+                && connection.pending_operation.is_none_or(|operation| {
+                    matches!(
+                        operation,
+                        PendingOperation::Identity
+                            | PendingOperation::Runtime
+                            | PendingOperation::Settings
+                            | PendingOperation::FramePosition
+                            | PendingOperation::HardwarePosition
+                    )
+                })
         });
         if document_id.is_empty() || leaf_ids.is_empty() {
             return view(
@@ -396,7 +419,7 @@ impl FrameUi {
         if self.program.is_some() && self.can_review(document_id, revision, leaf_ids, epoch) {
             return view(
                 "Framing",
-                "The frame for the whole design is ready (laser off). Continue to set it up.",
+                "The frame for the whole design is ready (laser off). Press Start framing to send it to the machine.",
                 PrimaryAction::ConfigureFrame,
                 true,
                 true,
@@ -558,7 +581,19 @@ impl FrameUi {
             .then_some(position)
     }
 
-    fn active_attempt(&self) -> bool {
+    /// The machine reported the outline traced; the attempt is only being
+    /// closed (Stop and an idle check) before it ends.
+    pub fn device_finishing(&self) -> bool {
+        self.active_attempt()
+            && self
+                .attempt
+                .as_ref()
+                .and_then(|attempt| attempt.progress.as_ref())
+                .is_some_and(|progress| progress.device_finished)
+    }
+
+    /// A frame attempt is in progress (not yet ended).
+    pub fn active_attempt(&self) -> bool {
         self.attempt
             .as_ref()
             .is_some_and(|attempt| attempt.stage != FrameAttemptStage::Terminal)
