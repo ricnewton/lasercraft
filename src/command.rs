@@ -914,11 +914,12 @@ commands! {
     /// each cell's Z is the Distance plus its offset, and Process refuses a Z outside 0–33 mm. Without a position the grid is centred on the canvas; without a grid it
     /// is a Score test of power 10–100 % in 5 columns by speed 10–300 mm/s in 5 rows.
     CreateMaterialTestGrid(CreateMaterialTestGridArgs) = EDIT.guarded(),
-    /// Generate a finger-joint box (panels laid out flat), a joint fit test (finger-joint pairs at
-    /// several kerfs, labels set to Score), a jigsaw puzzle (border and cut lines) or a tag (rounded
-    /// rectangle with a hole) as compound paths, centred on `center` or the
-    /// canvas, grouped and selected. One undoable edit; returns the new ids. Omitted parameters
-    /// take their defaults; unusable ones are refused with what to change.
+    /// Generate a finger-joint box (panels laid out flat; lid closed, open, sliding or hinged), a
+    /// hexagon box, a joint fit test (finger-joint pairs at several kerfs, labels set to Score), a
+    /// jigsaw puzzle (border and cut lines) or a tag (rounded rectangle with a hole) as compound
+    /// paths, centred on `center` or the canvas, grouped and selected. One undoable edit; returns
+    /// the new ids. Omitted parameters take their defaults; unusable ones are refused with what to
+    /// change.
     Generate(GenerateArgs) = EDIT.guarded(),
     /// Create and select one directed open Line from a start point and signed endpoint delta in one
     /// Undo step. A required selection epoch refuses changed selection; attached use also requires

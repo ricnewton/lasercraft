@@ -1,9 +1,28 @@
-//! Applications menu (left rail) and the box, joint fit test, puzzle and tag
-//! dialogs. Each dialog edits a `Generator` and adds it with the shared
-//! `generate` command; checks and geometry live in the engine.
+//! Applications menu (left rail) and the box, hexagon box, joint fit test,
+//! puzzle and tag dialogs. Each dialog edits a `Generator` and adds it with
+//! the shared `generate` command; checks and geometry live in the engine.
 use super::*;
-use lasercraft::generators::{BoxParams, FitTestParams, Generator, PuzzleParams, TagParams};
+use lasercraft::generators::{
+    BoxParams, FitTestParams, Generator, HexagonParams, Lid, PuzzleParams, TagParams,
+};
 use serde_json::Value;
+
+/// The lid choices: the lid, its switch's id and label.
+const LIDS: [(Lid, &str, &str); 4] = [
+    (Lid::Closed, "lid-closed", "Lid"),
+    (Lid::Open, "lid-open", "Open top"),
+    (Lid::Sliding, "lid-sliding", "Sliding lid"),
+    (Lid::Hinged, "lid-hinged", "Hinged lid"),
+];
+
+/// The lid of a box or hexagon box.
+fn lid_mut(generator: &mut Generator) -> Option<&mut Lid> {
+    match generator {
+        Generator::Box(p) => Some(&mut p.lid),
+        Generator::Hexagon(p) => Some(&mut p.lid),
+        _ => None,
+    }
+}
 
 /// Typed fields per kind: the parameter's JSON name and its label.
 fn fields(generator: &Generator) -> &'static [(&'static str, &'static str)] {
@@ -17,6 +36,14 @@ fn fields(generator: &Generator) -> &'static [(&'static str, &'static str)] {
             ("kerf_mm", "Kerf (mm)"),
             ("width_dividers", "Dividers across the width"),
             ("depth_dividers", "Dividers across the depth"),
+            ("sheet", "Sheet (when parts need several)"),
+        ],
+        Generator::Hexagon(_) => &[
+            ("side_mm", "Side length (mm)"),
+            ("height_mm", "Height (mm)"),
+            ("thickness_mm", "Material thickness (mm)"),
+            ("finger_mm", "Finger width (mm, blank: auto)"),
+            ("kerf_mm", "Kerf (mm)"),
             ("sheet", "Sheet (when parts need several)"),
         ],
         Generator::FitTest(_) => &[
@@ -219,6 +246,11 @@ impl Studio {
                 Some(Generator::Box(self.last_box.clone().unwrap_or_default())),
             ),
             (
+                "applications-hexagon",
+                "Hexagon box",
+                Some(Generator::Hexagon(HexagonParams::default())),
+            ),
+            (
                 "applications-fit-test",
                 "Joint fit test",
                 Some(Generator::FitTest(FitTestParams::default())),
@@ -273,11 +305,14 @@ impl Studio {
             .child(menu)
     }
 
+    /// A switch on the box dialog, `generator-{key}`, and what a click does
+    /// to the generator.
     fn generator_switch(
         &self,
         key: &'static str,
         label: &'static str,
         on: bool,
+        change: impl Fn(&mut Generator) + 'static,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let id = format!("generator-{key}");
@@ -296,11 +331,8 @@ impl Studio {
             .cursor_pointer()
             .child(label)
             .on_click(cx.listener(move |this, _, _, cx| {
-                if let Some(Generator::Box(p)) = this.generator.as_mut().map(|d| &mut d.generator) {
-                    match key {
-                        "inner" => p.inner = !p.inner,
-                        _ => p.open_top = !p.open_top,
-                    }
+                if let Some(dialog) = this.generator.as_mut() {
+                    change(&mut dialog.generator);
                 }
                 cx.notify();
             }))
@@ -364,18 +396,43 @@ impl Studio {
             .child(div().text_size(px(14.)).child(dialog.generator.title()))
             .child(grid)
             .when_some(
-                match &dialog.generator {
-                    Generator::Box(p) => Some((p.inner, p.open_top)),
-                    _ => None,
-                },
-                |panel, (inner, open_top)| {
-                    panel.child(
-                        div()
-                            .flex()
-                            .gap(px(6.))
-                            .child(self.generator_switch("inner", "Inside dimensions", inner, cx))
-                            .child(self.generator_switch("open_top", "Open top", open_top, cx)),
-                    )
+                lid_mut(&mut dialog.generator.clone()).copied(),
+                |panel, current| {
+                    let mut row = div().flex().flex_wrap().gap(px(6.));
+                    if let Generator::Box(p) = &dialog.generator {
+                        let inner = |g: &mut Generator| {
+                            if let Generator::Box(p) = g {
+                                p.inner = !p.inner;
+                            }
+                        };
+                        row = row.child(self.generator_switch(
+                            "inner",
+                            "Inside dimensions",
+                            p.inner,
+                            inner,
+                            cx,
+                        ));
+                    }
+                    // A hexagon box has a lid or an open top.
+                    let choices = match &dialog.generator {
+                        Generator::Box(_) => &LIDS[..],
+                        _ => &LIDS[..2],
+                    };
+                    for &(lid, key, label) in choices {
+                        let choose = move |g: &mut Generator| {
+                            if let Some(choice) = lid_mut(g) {
+                                *choice = lid;
+                            }
+                        };
+                        row = row.child(self.generator_switch(
+                            key,
+                            label,
+                            current == lid,
+                            choose,
+                            cx,
+                        ));
+                    }
+                    panel.child(row)
                 },
             )
             .when_some(dialog.error.clone(), |panel, error| {

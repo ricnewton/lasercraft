@@ -1298,7 +1298,7 @@ fn processes_a_generated_box_to_the_simulator(cx: &mut TestAppContext) {
     action(
         &handle,
         "generate",
-        json!({"kind":"box","width_mm":40,"depth_mm":30,"height_mm":20,"open_top":true}),
+        json!({"kind":"box","width_mm":40,"depth_mm":30,"height_mm":20,"lid":"open"}),
     );
     let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
     settle(cx, &view, "Distance accepted", |studio| {
@@ -4652,7 +4652,7 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
     // Blank is automatic; an open box has five panels.
     click(cx, "generator-field-4");
     cx.simulate_keystrokes("ctrl-a backspace");
-    click(cx, "generator-open_top");
+    click(cx, "generator-lid-open");
     click(cx, "generator-create");
     settle(cx, &view, "box added", |studio| {
         studio.generator.is_none() && studio.document.shapes.len() == 5
@@ -4673,7 +4673,7 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext) {
-    use lasercraft::generators::{BoxParams, Generator};
+    use lasercraft::generators::{BoxParams, Generator, Lid};
     let (view, cx) = open(cx, Studio::new());
     let type_into = |cx: &mut VisualTestContext, field: usize, text: &str| {
         click(cx, &format!("generator-field-{field}"));
@@ -4687,12 +4687,12 @@ fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext)
     for (field, text) in [(0, "250"), (1, "150"), (2, "100"), (6, "1"), (7, "1")] {
         type_into(cx, field, text);
     }
-    click(cx, "generator-open_top");
+    click(cx, "generator-lid-open");
     let params = BoxParams {
         width_mm: 250.,
         depth_mm: 150.,
         height_mm: 100.,
-        open_top: true,
+        lid: Lid::Open,
         width_dividers: 1,
         depth_dividers: 1,
         ..BoxParams::default()
@@ -4743,6 +4743,88 @@ fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext)
         let error = studio.generator.as_ref().unwrap().error.clone().unwrap();
         assert!(error.contains("dividers leave compartments"), "{error}");
     });
+}
+
+#[gpui::test]
+fn box_dialog_adds_sliding_hinged_and_hexagon_boxes(cx: &mut TestAppContext) {
+    use lasercraft::generators::{BoxParams, Generator, HexagonParams, Lid};
+    let (view, cx) = open(cx, Studio::new());
+    let names = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |studio, _| {
+            let names = studio.handle.document().object_names;
+            names.into_iter().map(|n| n.name).collect::<Vec<_>>()
+        })
+    };
+    let mut shapes = 0;
+    for (menu, lid, generator, parts, lid_part) in [
+        (
+            "applications-box",
+            "generator-lid-sliding",
+            Generator::Box(BoxParams {
+                lid: Lid::Sliding,
+                ..BoxParams::default()
+            }),
+            6,
+            "Lid",
+        ),
+        (
+            "applications-box",
+            "generator-lid-hinged",
+            Generator::Box(BoxParams {
+                lid: Lid::Hinged,
+                ..BoxParams::default()
+            }),
+            8,
+            "Lid side",
+        ),
+        (
+            "applications-hexagon",
+            "generator-lid-closed",
+            Generator::Hexagon(HexagonParams::default()),
+            8,
+            "Side",
+        ),
+    ] {
+        click(cx, "rail-9");
+        click(cx, menu);
+        click(cx, lid);
+        view.read_with(cx, |studio, _| {
+            assert_eq!(studio.generator.as_ref().unwrap().generator, generator);
+        });
+        click(cx, "generator-create");
+        shapes += parts;
+        settle(cx, &view, "box added", |studio| {
+            studio.generator.is_none() && studio.document.shapes.len() == shapes
+        });
+        let title = generator.title();
+        view.read_with(cx, |studio, _| {
+            assert_eq!(
+                studio.message,
+                format!("{title} added, set to Cut; Undo removes it")
+            );
+            assert!(
+                studio
+                    .handle
+                    .document()
+                    .processing_settings
+                    .iter()
+                    .all(|b| {
+                        b.active_operation == lasercraft::material_context::VectorOperation::Cut
+                    })
+            );
+        });
+        let names = names(cx);
+        assert!(names.iter().any(|n| n == lid_part) && names.iter().any(|n| n == title));
+    }
+    // A hexagon box offers only a lid or an open top.
+    click(cx, "rail-9");
+    click(cx, "applications-hexagon");
+    click(cx, "generator-lid-open");
+    view.read_with(cx, |studio, _| {
+        let generator = &studio.generator.as_ref().unwrap().generator;
+        assert!(matches!(generator, Generator::Hexagon(p) if p.lid == Lid::Open));
+    });
+    assert!(cx.debug_bounds("generator-lid-sliding").is_none());
 }
 
 #[gpui::test]

@@ -5,7 +5,9 @@
 use crate::job::MACHINE_BED_MM;
 use lasercraft_model::code::{CodeKind, CodeSpec};
 use lasercraft_model::curves::CurveTransform;
-use lasercraft_model::generators::{BoxParams, Generator, PuzzleParams, TagParams};
+use lasercraft_model::generators::{
+    BoxParams, Generator, HexagonParams, Lid, PuzzleParams, TagParams,
+};
 use std::f64::consts::{PI, TAU};
 use std::fmt::Write;
 
@@ -1461,7 +1463,7 @@ pub const TEMPLATES: &[Template] = &[
                 width_mm: 70.,
                 depth_mm: 70.,
                 height_mm: 100.,
-                open_top: true,
+                lid: Lid::Open,
                 ..Default::default()
             })
         },
@@ -1485,7 +1487,7 @@ pub const TEMPLATES: &[Template] = &[
                 depth_mm: 30.,
                 height_mm: 40.,
                 inner: true,
-                open_top: true,
+                lid: Lid::Open,
                 ..Default::default()
             })
         },
@@ -1532,10 +1534,41 @@ pub const TEMPLATES: &[Template] = &[
                 width_mm: 150.,
                 depth_mm: 100.,
                 height_mm: 30.,
-                open_top: true,
+                lid: Lid::Open,
                 ..Default::default()
             })
         },
+    ),
+    generator(
+        "sliding-lid-box",
+        "Sliding-lid box",
+        Boxes,
+        "Finger-joint box whose flat lid slides in through slots in the sides.",
+        || {
+            Generator::Box(BoxParams {
+                lid: Lid::Sliding,
+                ..Default::default()
+            })
+        },
+    ),
+    generator(
+        "hinged-box",
+        "Hinged box",
+        Boxes,
+        "Finger-joint box with a lid that turns on two 3 mm pins.",
+        || {
+            Generator::Box(BoxParams {
+                lid: Lid::Hinged,
+                ..Default::default()
+            })
+        },
+    ),
+    generator(
+        "hexagon-box",
+        "Hexagon box",
+        Boxes,
+        "Six-sided box: the sides finger-joint into the bottom and lid and butt at the corners.",
+        || Generator::Hexagon(HexagonParams::default()),
     ),
     drawing(
         "glue-up-box",
