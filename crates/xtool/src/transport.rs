@@ -531,6 +531,7 @@ pub fn exchange_parity_identity_local(
     credentials: Credentials<'_>,
     call: TwoStageCall,
 ) -> Result<TwoStageSuccess, TwoStageError> {
+    dbg109("exchange start");
     exchange_parity_identity_once(
         endpoint,
         credentials,
@@ -2462,7 +2463,10 @@ impl RetainedInstructionSession {
             "DBG109 poll_idle read after {:?} cancelled={} result={:?}",
             dbg_start.elapsed(),
             self.interrupt.is_cancelled(),
-            dbg_read.as_ref().map(|m| format!("{m:?}")).map_err(|e| format!("{e:?}"))
+            dbg_read
+                .as_ref()
+                .map(|m| format!("{m:?}"))
+                .map_err(|e| format!("{e:?}"))
         );
         let message = match dbg_read {
             Ok(message) => message,
@@ -3067,6 +3071,12 @@ fn exchange_runtime_once(
     })
 }
 
+pub(crate) fn dbg109(what: &str) {
+    static EPOCH: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    let epoch = *EPOCH.get_or_init(Instant::now);
+    eprintln!("DBG109 t={:?} {what}", epoch.elapsed());
+}
+
 fn read_binary(
     ws: &mut SecureWebSocket,
     io_timeout: Duration,
@@ -3074,10 +3084,13 @@ fn read_binary(
     unsolicited: &mut usize,
 ) -> Result<Option<Vec<u8>>, TransportError> {
     set_socket_timeout_at(&ws.control, io_timeout, deadline, ws.time.as_ref())?;
-    match ws
-        .read()
-        .map_err(|error| ws_error_at(error, deadline, ws.time.now()))?
-    {
+    dbg109(&format!(
+        "client read start io={io_timeout:?} left={:?}",
+        deadline.checked_duration_since(Instant::now())
+    ));
+    let dbg_result = ws.read();
+    dbg109(&format!("client read end ok={}", dbg_result.is_ok()));
+    match dbg_result.map_err(|error| ws_error_at(error, deadline, ws.time.now()))? {
         Message::Binary(bytes) if bytes.len() <= MAX_BINARY_PAYLOAD => Ok(Some(bytes.to_vec())),
         Message::Binary(_) => Err(TransportError::OversizedMessage),
         Message::Ping(_) | Message::Pong(_) => {
@@ -3398,6 +3411,7 @@ fn open_websocket_role(
         time: time.clone(),
         turn: turn.clone(),
     });
+    dbg109("client ws handshake start");
     let (ws, _) = client_with_config(request, stream, Some(config))
         .map_err(|err| handshake_error_at(err, deadline, time.now()))?;
     Ok((
@@ -4499,6 +4513,7 @@ pub mod tests {
         let (sender, receiver) = mpsc::channel();
         let server = thread::spawn(move || {
             let (tcp, _) = listener.accept().unwrap();
+            dbg109("server accepted");
             tcp.set_nodelay(true).unwrap();
             tcp.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
             tcp.set_write_timeout(Some(Duration::from_secs(2))).unwrap();
@@ -4507,6 +4522,7 @@ pub mod tests {
             let Ok(mut ws) = tungstenite::accept(stream) else {
                 return;
             };
+            dbg109("server ws accepted");
             let Ok(Message::Binary(first)) = ws.read() else {
                 return;
             };
@@ -4537,8 +4553,11 @@ pub mod tests {
                     if !matches!(behavior, TwoStageBehavior::IdentityDrip) {
                         let _ = ws.send(Message::binary(parity_reply(0)));
                     } else {
+                        dbg109("server got parity request");
                         thread::sleep(Duration::from_millis(60));
+                        dbg109("server slept");
                         let _ = ws.send(Message::binary(parity_reply(0)));
+                        dbg109("server sent parity reply");
                     }
                     let Ok(Message::Binary(second)) = ws.read() else {
                         return;

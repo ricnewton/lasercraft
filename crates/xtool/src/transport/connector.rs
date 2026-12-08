@@ -142,12 +142,14 @@ impl PendingByteStream for PendingTcp {
         let mut connection = ClientConnection::new(Arc::new(tls_config), server_name)
             .map_err(TransportError::Tls)?;
         let mut tcp = Tcp(tcp);
+        super::dbg109("client tls start");
         while connection.is_handshaking() {
             set_socket_timeout(&control, io_timeout, deadline)?;
             connection
                 .complete_io(&mut tcp)
                 .map_err(|error| io_error(error, deadline))?;
         }
+        super::dbg109("client tls done");
         Ok(Box::new(StreamOwned::new(connection, tcp)))
     }
 }
