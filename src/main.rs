@@ -4,6 +4,8 @@ mod array_ui;
 mod automatic_distance_ui;
 mod bed_photo_ui;
 mod bitmap_ui;
+#[cfg(all(target_os = "linux", feature = "camera"))]
+mod camera_photo;
 mod canvas_gesture_ui;
 mod canvas_pan_ui;
 mod clipboard_transport;

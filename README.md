@@ -65,6 +65,8 @@ cargo run --release
 `cargo run --release -- --demo` opens a sample coaster box to explore. There are
 more projects to open, including boxes, ornaments, a sign and a jigsaw, in
 [examples/](examples/README.md).
+`cargo run --release --features camera` adds "From camera" to the bed photo
+panel, for a webcam above the bed (Linux).
 `cargo xtask install-desktop` adds Lasercraft and the simulator to your
 application menu.
 
