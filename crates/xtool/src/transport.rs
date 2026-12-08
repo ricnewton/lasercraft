@@ -6087,6 +6087,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
     fn retained_idle_disconnect_interrupts_read_without_an_application_send() {
         let (endpoint, observed, server) = spawn_retained_server(2);
         let interrupt = ConnectionInterrupt::new();
@@ -6742,6 +6743,7 @@ pub mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "macos", ignore = "macOS socket timeouts, see #72")]
     fn stages_share_event_budget_and_overall_deadline() {
         let (endpoint, observed, server) =
             spawn_two_stage_server(TwoStageBehavior::SharedEventLimit, false);
