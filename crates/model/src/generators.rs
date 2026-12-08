@@ -257,10 +257,21 @@ impl Generator {
     /// bedfuls ("sheets") the parts need; a box adds the sheet its
     /// parameters ask for. Or a plain refusal of the parameters.
     pub fn parts(&self, bed: (f64, f64)) -> Result<(Vec<Part>, usize), DocumentError> {
+        self.parts_within(bed, None)
+    }
+
+    /// [`Self::parts`], laid out to fit an `area` (width, height) mm when
+    /// one is given: a joint fit test arranges its pieces to fit, or says
+    /// it can't. Other generators keep their layout.
+    pub fn parts_within(
+        &self,
+        bed: (f64, f64),
+        area: Option<(f64, f64)>,
+    ) -> Result<(Vec<Part>, usize), DocumentError> {
         match self {
             Self::Box(p) => sheet(box_parts(p)?, p.sheet, p.kerf_mm, bed),
             Self::Hexagon(p) => sheet(hexagon_parts(p)?, p.sheet, p.kerf_mm, bed),
-            Self::FitTest(p) => Ok((fit_test(p)?, 1)),
+            Self::FitTest(p) => Ok((fit_test(p, area)?, 1)),
             Self::Puzzle(p) => {
                 let names = ["Puzzle border", "Puzzle cuts"];
                 let parts = names.into_iter().zip(puzzle(p)?);
@@ -319,18 +330,23 @@ fn sheet(
 /// A part's contours (outline first) moved so its outline's top-left is at
 /// `at`, turned a quarter first when `turned`. Holes come first, so a job
 /// in drawing order cuts them before the outline frees the part.
-fn place(contours: &[Vec<Point>], (x, y): (f64, f64), turned: bool) -> CompoundOutline {
-    let (left, top, _, bottom) = extent(&contours[0]);
-    let to = |q: &Point| match turned {
-        true => point(x + bottom - q.y, y + q.x - left),
-        false => point(x + q.x - left, y + q.y - top),
-    };
+fn place(contours: &[Vec<Point>], at: (f64, f64), turned: bool) -> CompoundOutline {
+    let to = placement(&contours[0], at, turned);
     let contours = contours[1..].iter().chain(&contours[..1]).map(|contour| {
-        let at: Vec<_> = contour.iter().map(to).collect();
+        let at: Vec<_> = contour.iter().map(&to).collect();
         polygon(&at).contours.remove(0)
     });
     CompoundOutline {
         contours: contours.collect(),
+    }
+}
+
+/// Where [`place`] moves each point of a part whose outline is `outline`.
+fn placement(outline: &[Point], (x, y): (f64, f64), turned: bool) -> impl Fn(&Point) -> Point {
+    let (left, top, _, bottom) = extent(outline);
+    move |q: &Point| match turned {
+        true => point(x + bottom - q.y, y + q.x - left),
+        false => point(x + q.x - left, y + q.y - top),
     }
 }
 
@@ -434,8 +450,9 @@ fn take(free: &mut Vec<Rect>, used: Rect) {
 
 /// The joint fit test: per kerf, a piece with tabs and one with slots that
 /// mate as a box corner, side by side, then the next kerf below; the labels
-/// come first as one scored shape.
-fn fit_test(p: &FitTestParams) -> Result<Vec<Part>, DocumentError> {
+/// come first as one scored shape. Given an `area`, the pieces are laid out
+/// to fit it instead (see [`fit_test_layout`]).
+fn fit_test(p: &FitTestParams, area: Option<(f64, f64)>) -> Result<Vec<Part>, DocumentError> {
     let t = p.thickness_mm;
     check_material(t, p.finger_mm, 0.)?;
     if !(2..=MAX_FIT_PAIRS).contains(&p.pairs) {
@@ -474,26 +491,22 @@ fn fit_test(p: &FitTestParams) -> Result<Vec<Part>, DocumentError> {
                 ),
             )
         });
-    let gap = PANEL_GAP_MM + kerfs[kerfs.len() - 1];
+    let largest = kerfs[kerfs.len() - 1];
+    let gap = PANEL_GAP_MM + largest;
+    let cell = (length + largest, height + largest);
+    let layout = fit_test_layout(kerfs.len() * 2, cell, gap, area)?;
     let (mut labels, mut parts) = (Vec::new(), Vec::new());
-    for (row, &kerf) in kerfs.iter().enumerate() {
+    for (pair, &kerf) in kerfs.iter().enumerate() {
         let text = format!("{kerf:.2}");
         let (strokes, width) = crate::text::single_line_strokes(&text, LABEL_EM_MM);
-        let y = row as f64 * (height + gap);
-        for (column, (name, piece)) in pieces.iter().enumerate() {
-            let x = column as f64 * (length + gap);
+        for (side, (name, piece)) in pieces.iter().enumerate() {
+            let (at, turned) = layout[2 * pair + side];
             let piece = grown(piece, kerf / 2.);
-            parts.push(Part::cut(
-                format!("Kerf {text} {name}"),
-                place(&[piece], (x, y), false),
-            ));
+            let to = placement(&piece, at, turned);
             // Centred, its baseline 5 mm above the piece's bottom edge.
-            let (lx, ly) = (
-                x + kerf / 2. + (length - width) / 2.,
-                y + kerf / 2. + height - 5.,
-            );
+            let (lx, ly) = ((length - width) / 2., height - 5.);
             labels.extend(strokes.iter().map(|stroke| {
-                let at = |q: &Point| point(lx + q.x, ly + q.y);
+                let at = |q: &Point| to(&point(lx + q.x, ly + q.y));
                 OutlineContour {
                     start: at(&stroke[0]),
                     segments: stroke[1..]
@@ -503,6 +516,10 @@ fn fit_test(p: &FitTestParams) -> Result<Vec<Part>, DocumentError> {
                     closed: false,
                 }
             }));
+            parts.push(Part::cut(
+                format!("Kerf {text} {name}"),
+                place(std::slice::from_ref(&piece), at, turned),
+            ));
         }
     }
     let labels = Part {
@@ -511,6 +528,99 @@ fn fit_test(p: &FitTestParams) -> Result<Vec<Part>, DocumentError> {
         operation: VectorOperation::Score,
     };
     Ok([labels].into_iter().chain(parts).collect())
+}
+
+/// A fit test piece's top-left and whether it is turned a quarter.
+type PieceSpot = ((f64, f64), bool);
+
+/// Where each of `pieces` fit test pieces (tabs, slots, next kerf's tabs,
+/// ...) goes: its top-left and whether it is turned a quarter, each in a
+/// `cell` (width, height) mm, `gap` apart: two columns, each pair side by
+/// side, unless that doesn't fit an `area`; then the smallest layout that does,
+/// preferring one that keeps each pair next to each other; or a plain
+/// refusal naming the smallest layout.
+fn fit_test_layout(
+    pieces: usize,
+    cell: (f64, f64),
+    gap: f64,
+    area: Option<(f64, f64)>,
+) -> Result<Vec<PieceSpot>, DocumentError> {
+    // (columns, rows, turned, column by column) and its outer size.
+    let size = |columns: usize, rows: usize, turned: bool| {
+        let (w, h) = if turned { (cell.1, cell.0) } else { cell };
+        (
+            columns as f64 * w + (columns - 1) as f64 * gap,
+            rows as f64 * h + (rows - 1) as f64 * gap,
+        )
+    };
+    let usual = (2, pieces.div_ceil(2), false, false);
+    let chosen = match area {
+        None => usual,
+        Some((width, height))
+            if {
+                let (w, h) = size(usual.0, usual.1, false);
+                w <= width + EPS && h <= height + EPS
+            } =>
+        {
+            usual
+        }
+        Some((width, height)) => {
+            let mut options = Vec::new();
+            for turned in [false, true] {
+                for columns in 1..=pieces {
+                    let rows = pieces.div_ceil(columns);
+                    // Row by row keeps pairs together with an even column
+                    // count; column by column with an even row count.
+                    let by_column = columns % 2 == 1 && columns > 1 && rows % 2 == 0;
+                    let together = columns == 1 || columns % 2 == 0 || by_column;
+                    let (w, h) = size(columns, rows, turned);
+                    options.push(((columns, rows, turned, by_column), together, w, h));
+                }
+            }
+            let fits =
+                |&&(_, _, w, h): &&(_, bool, f64, f64)| w <= width + EPS && h <= height + EPS;
+            let area_of = |&(_, _, w, h): &(_, bool, f64, f64)| w * h;
+            let best = |together: bool| {
+                options
+                    .iter()
+                    .filter(fits)
+                    .filter(|o| !together || o.1)
+                    .min_by(|a, b| area_of(a).total_cmp(&area_of(b)))
+            };
+            match best(true).or_else(|| best(false)) {
+                Some(&(layout, ..)) => layout,
+                None => {
+                    let smallest = options
+                        .iter()
+                        .min_by(|a, b| {
+                            let over = |o: &(_, bool, f64, f64)| {
+                                (o.2 - width).max(0.) + (o.3 - height).max(0.)
+                            };
+                            over(a).total_cmp(&over(b))
+                        })
+                        .expect("at least one layout");
+                    return Err(format!(
+                        "The joint fit test doesn't fit the {width:.0} × {height:.0} mm area; \
+                         its closest layout is {:.0} × {:.0} mm. Use fewer pairs or narrower fingers",
+                        smallest.2, smallest.3
+                    )
+                    .into());
+                }
+            }
+        }
+    };
+    let (columns, rows, turned, by_column) = chosen;
+    let (w, h) = if turned { (cell.1, cell.0) } else { cell };
+    Ok((0..pieces)
+        .map(|i| {
+            let (column, row) = if by_column {
+                (i / rows, i % rows)
+            } else {
+                (i % columns, i / columns)
+            };
+            ((column as f64 * (w + gap), row as f64 * (h + gap)), turned)
+        })
+        .collect())
 }
 
 fn point(x: f64, y: f64) -> Point {
@@ -1610,6 +1720,69 @@ mod tests {
             ..p
         };
         assert!(error(thin).contains("at least the material thickness"));
+    }
+
+    #[test]
+    fn fit_test_lays_out_to_fit_a_narrow_marked_area_or_says_it_cannot() {
+        let p = Generator::FitTest(FitTestParams::default());
+        let bounds = |parts: &[Part]| -> Vec<_> {
+            parts
+                .iter()
+                .map(|p| p.outline.analytic_bounds(Default::default()).unwrap())
+                .collect()
+        };
+        let extent = |b: &[crate::curves::CurveBounds]| {
+            b.iter().fold((0f64, 0f64), |(w, h), b| {
+                (w.max(b.x + b.width), h.max(b.y + b.height))
+            })
+        };
+        // The 8 Dec scrap: 81 × 202 mm. Side by side the test is 92 mm wide.
+        let (wide, _) = p.parts(BED).unwrap();
+        assert!(extent(&bounds(&wide)).0 > 81.);
+        let (parts, _) = p.parts_within(BED, Some((81., 202.))).unwrap();
+        assert_eq!(parts.len(), 11);
+        let b = bounds(&parts);
+        let (w, h) = extent(&b);
+        assert!(w <= 81. && h <= 202., "{w} × {h}");
+        assert!(b.iter().all(|b| b.x >= -1e-9 && b.y >= -1e-9));
+        // Turned a quarter, default 7.5 mm fingers kept: 43.5 mm long.
+        assert!(b[1..].iter().all(|b| (b.height - 43.5).abs() < 0.3));
+        // Each pair's two pieces sit next to each other, in one column.
+        for pair in 0..5 {
+            let (tabs, slots) = (&b[1 + 2 * pair], &b[2 + 2 * pair]);
+            assert!((tabs.x - slots.x).abs() < 0.3, "pair {pair}");
+            assert!((slots.y - tabs.y - tabs.height).abs() < 5., "pair {pair}");
+        }
+        // No two pieces overlap, and every label lies on a piece.
+        for (i, a) in b[1..].iter().enumerate() {
+            for c in &b[2 + i..] {
+                let apart = a.x + a.width <= c.x
+                    || c.x + c.width <= a.x
+                    || a.y + a.height <= c.y
+                    || c.y + c.height <= a.y;
+                assert!(apart, "{a:?} {c:?}");
+            }
+        }
+        for label in &parts[0].outline.contours {
+            let q = label.start;
+            assert!(
+                b[1..]
+                    .iter()
+                    .any(|b| q.x > b.x && q.x < b.x + b.width && q.y > b.y && q.y < b.y + b.height),
+                "{q:?}"
+            );
+        }
+        // A wide area keeps the usual side by side layout.
+        let (roomy, _) = p.parts_within(BED, Some((200., 200.))).unwrap();
+        assert_eq!(bounds(&roomy), bounds(&wide));
+        let error = p
+            .parts_within(BED, Some((40., 40.)))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.starts_with("The joint fit test doesn't fit the 40 × 40 mm area"),
+            "{error}"
+        );
     }
 
     fn names(parts: &[NamedContours]) -> Vec<&str> {

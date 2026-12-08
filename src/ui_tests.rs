@@ -4671,6 +4671,60 @@ fn applications_menu_generates_a_selected_box(cx: &mut TestAppContext) {
     );
 }
 
+/// With a narrow marked area selected, the joint fit test is placed inside
+/// it, laid out to fit at the default finger width; one too small for it
+/// keeps the dialog open with the reason.
+#[gpui::test]
+fn joint_fit_test_fits_the_selected_marked_area(cx: &mut TestAppContext) {
+    use crate::marking_ui::{Area, Point, Shape};
+    use lasercraft::composition::SelectionTarget as T;
+    let (view, cx) = open(cx, Studio::new());
+    let mark = |cx: &mut VisualTestContext, to: (f64, f64)| {
+        view.update(cx, |studio, cx| {
+            studio.marking.areas = vec![Area {
+                id: "scrap".into(),
+                shape: Shape::Rectangle,
+                points: vec![Point { x: 150., y: 40. }, Point { x: to.0, y: to.1 }],
+                circle: None,
+            }];
+            studio.marking.selected_area = Some("scrap".into());
+            cx.notify();
+        });
+    };
+    // Too small: 40 × 40 mm.
+    mark(cx, (190., 80.));
+    click(cx, "rail-9");
+    click(cx, "applications-fit-test");
+    bounds(cx, "generator-marked-area");
+    click(cx, "generator-create");
+    view.read_with(cx, |studio, _| {
+        let dialog = studio.generator.as_ref().expect("dialog stays open");
+        let error = dialog.error.as_deref().unwrap_or_default();
+        assert!(
+            error.starts_with("The joint fit test doesn't fit the 40 × 40 mm area"),
+            "{error}"
+        );
+        assert!(studio.document.shapes.is_empty());
+    });
+    // The 8 Dec scrap: 81 × 202 mm, too narrow for the pairs side by side.
+    mark(cx, (231., 242.));
+    click(cx, "generator-create");
+    settle(cx, &view, "fit test added", |studio| {
+        studio.generator.is_none() && studio.document.shapes.len() == 11
+    });
+    view.read_with(cx, |studio, _| {
+        let targets: Vec<_> = studio
+            .document
+            .shapes
+            .iter()
+            .map(|shape| T::Shape { id: shape.id() })
+            .collect();
+        let b = lasercraft::composition::targets_bounds(&studio.document, &targets).unwrap();
+        assert!(b.x >= 150. - 1e-6 && b.x + b.width <= 231. + 1e-6, "{b:?}");
+        assert!(b.y >= 40. - 1e-6 && b.y + b.height <= 242. + 1e-6, "{b:?}");
+    });
+}
+
 #[gpui::test]
 fn box_dialog_adds_dividers_sheet_by_sheet_ready_to_cut(cx: &mut TestAppContext) {
     use lasercraft::generators::{BoxParams, Generator, Lid};

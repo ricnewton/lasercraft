@@ -2257,15 +2257,26 @@ impl Controller {
     /// set to Cut (labels to Score), centred on `center` (or the canvas),
     /// grouped when there are several, and select it; one undoable edit.
     /// Returns the new shape ids and how many sheets the parts need (a box
-    /// adds the sheet it asks for).
+    /// adds the sheet it asks for). With an `area` (width, height) mm, it
+    /// must fit inside that area around `center`; a joint fit test lays its
+    /// pieces out to fit.
     pub fn generate(
         &mut self,
         generator: &crate::generators::Generator,
         center: Option<Point>,
+        area: Option<[f64; 2]>,
     ) -> Result<(Vec<u64>, usize), CompositionError> {
         self.composition_edit()?;
         let (canvas_width, canvas_height) = (self.document.width_mm, self.document.height_mm);
-        let (parts, sheets) = generator.parts((canvas_width, canvas_height))?;
+        if let Some(area) = area
+            && !area.iter().all(|side| side.is_finite() && *side > 0.)
+        {
+            return Err(CompositionError::validation(
+                "The area must have a positive width and height",
+            ));
+        }
+        let area = area.map(|[width, height]| (width, height));
+        let (parts, sheets) = generator.parts_within((canvas_width, canvas_height), area)?;
         let outlines: Vec<_> = parts.iter().map(|part| &part.outline).collect();
         let invalid = |e: curves::CurveError| CompositionError::validation(e.to_string());
         if self.document.shapes.len() + outlines.len() > MAX_SHAPES {
@@ -2286,6 +2297,14 @@ impl Controller {
             );
             (bounds.x, bounds.y) = (bounds.x.min(b.x), bounds.y.min(b.y));
             (bounds.width, bounds.height) = (right - bounds.x, bottom - bounds.y);
+        }
+        if let Some((width, height)) = area
+            && (bounds.width > width + 1e-6 || bounds.height > height + 1e-6)
+        {
+            return Err(CompositionError::validation(format!(
+                "It is {:.0} × {:.0} mm and doesn't fit the {width:.0} × {height:.0} mm area",
+                bounds.width, bounds.height
+            )));
         }
         let mut next = self.document().clone();
         let center = center.unwrap_or(Point {

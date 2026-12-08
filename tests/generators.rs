@@ -212,13 +212,17 @@ fn joint_fit_test_through_mcp_scores_labels_and_cuts_pieces() {
 fn generated_puzzles_and_tags_plan_as_cuts() {
     let mut c = lasercraft::Controller::new();
     let puzzle = serde_json::from_value(json!({"kind":"puzzle","rows":2,"columns":3})).unwrap();
-    let (ids, sheets) = c.generate(&puzzle, None).unwrap();
+    let (ids, sheets) = c.generate(&puzzle, None, None).unwrap();
     assert_eq!((ids.len(), sheets), (2, 1), "border and cut lines");
     let tag = serde_json::from_value(json!({"kind":"tag"})).unwrap();
-    let tag = c.generate(&tag, Some(lasercraft::model::Point { x: 40., y: 40. }));
+    let tag = c.generate(
+        &tag,
+        Some(lasercraft::model::Point { x: 40., y: 40. }),
+        None,
+    );
     assert_eq!(tag.unwrap().0.len(), 1);
     let too_big = serde_json::from_value(json!({"kind":"tag","width_mm":400})).unwrap();
-    let error = c.generate(&too_big, None).unwrap_err().to_string();
+    let error = c.generate(&too_big, None, None).unwrap_err().to_string();
     assert!(
         error.contains("doesn't fit on the 300 × 300 mm canvas"),
         "{error}"
