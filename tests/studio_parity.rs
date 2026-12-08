@@ -72,3 +72,10 @@ fn studio_cut_options_carry_over_into_the_job() {
     assert_matches_studio("g4-cut-drop");
     assert_matches_studio("g9-cut-drop-mixed");
 }
+
+#[test]
+fn offset_fill_loops_start_nearest_the_head() {
+    // Offset Fills in a row, then a Score: each loop starts at the corner
+    // nearest the head, and Z moves only once at the shared height.
+    assert_matches_studio("s7-offset-fills");
+}

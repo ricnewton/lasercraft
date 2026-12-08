@@ -1009,6 +1009,18 @@ mod tests {
             }
         }
         loops.retain(|l| l.len() > 1);
+        // The job starts each loop nearest the head; compare loops from their
+        // lowest corner.
+        for l in &mut loops {
+            if l.len() > 2 && l.first() == l.last() {
+                l.pop();
+                let k = (0..l.len())
+                    .min_by(|&a, &b| (l[a].x, l[a].y).partial_cmp(&(l[b].x, l[b].y)).unwrap())
+                    .unwrap();
+                l.rotate_left(k);
+                l.push(l[0]);
+            }
+        }
         loops
     }
 
