@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-168 tools (* marks a required argument), full list sha256 bcb38c80b4a17b5fb4de161b92e781293cfbea9fd8203bf774b00caa01a72928
+168 tools (* marks a required argument), full list sha256 888b2dc8457edb82f78ec8aec5223efb77e81a206f56417cf9fc5c2cdba833d3
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -212,7 +212,7 @@ schema sha256: f4e8cccd416be632
 Prepare an offline planar job from the current document and explicit fixture context; return bounded counts, size and SHA-256 only. No file write or device operation; machine qualification remains false.
 arguments: context*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: fd142e526667a7ad
+schema sha256: ac15944747b75e81
 
 ## prepare_frame_plan
 Inspect an offline rectangular frame plan for explicit selected shapes and caller-declared position metadata. Returns corners, speed, zero commanded power, one cycle and digest; authenticates no device observation and generates no firmware commands or device traffic.
@@ -230,7 +230,7 @@ schema sha256: 04627bc268f7eab4
 Prepare and open the shared offline viewer with explicit manual setup. Replaces its transient playback state without changing the document or enabling hardware.
 arguments: context*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}
-schema sha256: 4cc9de325dca7b2f
+schema sha256: b3828a6efa8bbe8f
 
 ## get_prepared_preview
 Read the shared viewer's bounded playback state, or null when closed. Progress follows its visual clock, not machine execution time.
@@ -248,7 +248,7 @@ schema sha256: 1aa3205dfad496aa
 Compile the current document with explicit fixture context and atomically replace the named local file with G-code or a single-task ZIP. Returns bounded hashes and sizes; never uploads or starts a device job.
 arguments: context*, format*, path*
 annotations: {"readOnlyHint":false,"destructiveHint":true,"openWorldHint":false}
-schema sha256: bf7af0c8ab303ea2
+schema sha256: 365f0c3586e082ac
 
 ## import_svg
 Import one supported SVG rectangle into the current document as one undoable edit.

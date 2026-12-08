@@ -280,6 +280,37 @@ fn identical_value_replacement_retires_candidate_and_same_bytes_reprepare_succee
 }
 
 #[test]
+fn a_v2_air_pump_gets_studio_flow_beside_the_original_level() {
+    let (harness, handle, output, owner) = fixture("cut");
+    harness
+        .operator(json!({"action":"air_assist","state":"on","cut":4,"score":1}))
+        .unwrap();
+    harness
+        .operator(json!({"action":"air_pump_v2","firmware":"V1.0.4"}))
+        .unwrap();
+    refresh(&handle);
+    let prepared = prepare(&handle);
+    let binding = prepared
+        .candidate
+        .ordinary_process_binding
+        .as_ref()
+        .unwrap()
+        .observed_head_air
+        .as_ref()
+        .unwrap();
+    assert!(binding.air_pump_v2);
+    let preview = upload_preview(&handle, &output, &prepared);
+    assert!(!preview.air_assist_blocks.is_empty());
+    assert!(
+        preview
+            .air_assist_blocks
+            .iter()
+            .all(|b| { b.requested_legacy_level == Some(4) && b.requested_v2_flow == Some(3900) })
+    );
+    finish(harness, &owner);
+}
+
+#[test]
 fn observed_off_and_explicit_zero_stay_distinct_through_public_prepare_and_upload() {
     let (harness, handle, output, owner) = fixture("cut");
     harness
@@ -434,9 +465,10 @@ fn public_snapshot_contract_matrix_refuses_unknown_and_preserves_full_observatio
             .unwrap();
         accessories.state = Observed::Value(state);
         accessories.v2_source_predicate = Some(true);
-        assert_eq!(
-            ObservedHeadAirBinding::from_snapshot(&changed, epoch),
-            Err(Refused("process_air_v2_unsupported"))
+        assert!(
+            ObservedHeadAirBinding::from_snapshot(&changed, epoch)
+                .unwrap()
+                .air_pump_v2
         );
         changed
             .last_success

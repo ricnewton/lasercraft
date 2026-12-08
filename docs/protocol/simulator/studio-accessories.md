@@ -42,6 +42,18 @@ any model state. `query` exposes the tuple under `air_assist`; reset restores th
 fixture and retires prior protocol owners. This operator action is not a vendor
 setter. Device reads cannot change the tuple or processing state.
 
+A V2 air pump is attached by giving its firmware version, which machineInfo
+then reports as `firmware.accessories.airassistV2_app` (`""` detaches it):
+
+```sh
+cargo run -p lasercraft-simulator -- operator --ready target/my-simulator/ready.json \
+ request '{"action":"air_pump_v2","firmware":"V1.0.4"}'
+```
+
+The toolpath preview reads the pump's flow from the `M15` that Studio writes
+after `M204` in each laser block head (`requested_v2_flow`, 1–3900), apart from
+the original pump's level before `M4010`.
+
 The task-label getter executes the original descriptor/transform and returns
 exactly the existing runtime label: empty before configuration and
 `SIMULATOR-TASK` for a legacy configured transfer, or the exact caller ID from the

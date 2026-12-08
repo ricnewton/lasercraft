@@ -32,6 +32,7 @@ fn explicit_accessory_changes_replace_the_shared_prepared_candidate() {
         purifier: 4,
         purifier_later: 50,
         head_air_assist: HeadAirAssist::Levels(HeadAirAssistLevels { cut: 4, score: 1 }),
+        air_pump_v2: false,
     };
     setup.profile = PlanarSetupProfile::M1Ultra20WExplicitPlanar(accessories);
     let snapshot = handle

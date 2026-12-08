@@ -39,6 +39,18 @@ pub enum LaserBlockKind {
 pub struct AirAssistBlock {
     pub kind: LaserBlockKind,
     pub requested_legacy_level: Option<u8>,
+    /// Flow asked of a V2 air pump in the later slot, after `M204`.
+    pub requested_v2_flow: Option<u16>,
+}
+
+/// Where an `M15` air request may stand in a laser block head.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AirSlot {
+    Closed,
+    /// Before the laser is enabled: the original pump's level.
+    Legacy,
+    /// After `M204` and before the block's motion: the V2 pump's flow.
+    V2,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -195,7 +207,7 @@ struct Parser {
     laser_enabled: bool,
     power: f64,
     block_index: Option<usize>,
-    legacy_slot_open: bool,
+    air_slot: AirSlot,
 }
 impl Default for Parser {
     fn default() -> Self {
@@ -217,7 +229,7 @@ impl Default for Parser {
             laser_enabled: false,
             power: 0.0,
             block_index: None,
-            legacy_slot_open: false,
+            air_slot: AirSlot::Closed,
         }
     }
 }
@@ -234,13 +246,14 @@ impl Parser {
             self.preview.air_assist_blocks.push(AirAssistBlock {
                 kind,
                 requested_legacy_level: None,
+                requested_v2_flow: None,
             });
-            self.legacy_slot_open = true;
+            self.air_slot = AirSlot::Legacy;
             return Ok(());
         }
         if matches!(line, "# M1 LITE LASER VECTOR END" | "# M1 LITE BITMAP END") {
             self.block_index = None;
-            self.legacy_slot_open = false;
+            self.air_slot = AirSlot::Closed;
             return Ok(());
         }
         if let Some(config) = line.strip_prefix("# blockConfig=") {
@@ -259,7 +272,7 @@ impl Parser {
                 }
                 None => return Err("missing useOffset".into()),
             }
-            self.legacy_slot_open = false;
+            self.air_slot = AirSlot::Closed;
             return Ok(());
         }
         let code = line.split(['#', ';']).next().unwrap_or_default().trim();
@@ -307,34 +320,40 @@ impl Parser {
         if parameters.iter().any(|(k, _)| *k == 'G' || *k == 'M') {
             return Err("multiple commands per line are unsupported".into());
         }
-        // Source-derived early legacy slot only. The later V2 slot and
-        // arbitrary M15 commands remain unsupported, rather than borrowing
-        // legacy semantics for another pump generation.
+        // Source-derived head slots only: the original pump's level before
+        // the laser is enabled, the V2 pump's flow after M204. Any other M15
+        // stays unsupported rather than borrowing one pump's semantics.
         if kind == 'M' && command == 15.0 {
-            let [('S', level)] = parameters else {
-                return Err("legacy air requires exactly one S level".into());
+            let [('S', value)] = parameters else {
+                return Err("air requires exactly one S value".into());
             };
-            if self.preview.frame
-                || !self.legacy_slot_open
-                || !(0.0..=4.0).contains(level)
-                || level.fract() != 0.0
-            {
-                return Err("unsupported legacy air level or slot".into());
+            let range = match self.air_slot {
+                AirSlot::Legacy => 0.0..=4.0,
+                AirSlot::V2 => 1.0..=3900.0,
+                AirSlot::Closed => return Err("air request outside a head slot".into()),
+            };
+            if self.preview.frame || !range.contains(value) || value.fract() != 0.0 {
+                return Err("unsupported air value".into());
             }
             let block = self
                 .block_index
                 .and_then(|index| self.preview.air_assist_blocks.get_mut(index))
-                .ok_or("legacy air requires a laser block")?;
-            if block.requested_legacy_level.is_some() {
-                return Err("duplicate legacy air request".into());
+                .ok_or("air requires a laser block")?;
+            let duplicate = match self.air_slot {
+                AirSlot::Legacy => block.requested_legacy_level.replace(*value as u8),
+                _ => block.requested_v2_flow.replace(*value as u16).map(|_| 0),
+            };
+            if duplicate.is_some() {
+                return Err("duplicate air request".into());
             }
-            block.requested_legacy_level = Some(*level as u8);
             return Ok(());
         }
-        if (kind == 'M' && matches!(command, 4010.0 | 204.0 | 3.0 | 4.0 | 5.0))
+        if kind == 'M' && command == 204.0 && self.block_index.is_some() {
+            self.air_slot = AirSlot::V2;
+        } else if (kind == 'M' && matches!(command, 4010.0 | 204.0 | 3.0 | 4.0 | 5.0))
             || (kind == 'G' && matches!(command, 0.0 | 1.0 | 4.0))
         {
-            self.legacy_slot_open = false;
+            self.air_slot = AirSlot::Closed;
         }
         match (kind, command) {
             ('G', 0.0 | 1.0) => self.motion(command == 0.0, parameters),

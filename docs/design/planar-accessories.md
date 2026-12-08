@@ -21,8 +21,7 @@ The characterized resolved tuples currently admitted are
 75/500/3/2/50, 100/500/3/4/50 and 75/500/3/4/50. The third tuple covers
 Unknown after Birch: cleared current detail gives backpack/AP2 fallbacks while
 retained mode fields preserve purifier gear4. This is staged implementation coverage,
-not the complete range of Studio accessory settings. V2 and simultaneous
-head/V2 air requests are unsupported. Explicit preparation accepts vector
+not the complete range of Studio accessory settings. Explicit preparation accepts vector
 Score/Cut; raster retains the neutral branch until separately characterized.
 
 An explicit context serializes as an externally tagged object, for example:
@@ -42,7 +41,16 @@ An explicit context serializes as an externally tagged object, for example:
 
 This is the `profile` field of `PlanarJobContext`; material category,
 translation and optional manual Distance remain separate fields. The head-air
-M15 command occurs before M4010/M204. The distinct later V2 slot is empty.
+M15 command occurs before M4010/M204.
+
+`air_pump_v2` (default false) is set when the laser reports Studio's V2 air pump
+(`firmware.accessories.airassistV2_app` is truthy). Each head then also fills the
+later V2 slot, after `M204 V0`: `M15 S3900` for Cut and `M15 S500` for Score, Fill
+and images. These are Studio 1.9.11's values for its default V2 settings (cut flow
+100% × 3900, score flow 500), read from the M1 Ultra extension 1.9.36. Studio
+keeps the cut flow in client-local storage and lets the user lower it; Lasercraft
+has no setting for that yet. The original level line is independent of the V2
+slot and is still written when head air is on.
 The shared serializer alone owns command composition.
 
 ## Material policy and current state

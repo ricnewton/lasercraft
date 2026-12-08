@@ -113,7 +113,7 @@ fn prepare(handle: &SessionHandle) -> Result<OrdinaryProcessPrepared, ActionErro
         status.preparation_distance.revision,
     )
 }
-fn requests(handle: &SessionHandle) -> Vec<u8> {
+fn requests(handle: &SessionHandle) -> Vec<u16> {
     let state = handle.state.lock();
     std::str::from_utf8(state.job.upload_candidate.as_ref().unwrap().gcode())
         .unwrap()
@@ -171,7 +171,33 @@ fn observed_air_all_operations_bind_replace_and_reprepare() {
 }
 
 #[test]
-fn observed_air_off_zero_unknown_v2_and_reconnect_are_distinct() {
+fn observed_v2_air_pump_sets_studio_flow_in_every_head() {
+    // Studio asks a V2 pump for 3900 on Cut and 500 otherwise, beside the
+    // original air level when that is on.
+    for (kind, expected) in [
+        ("cut", [4, 3900]),
+        ("score", [1, 500]),
+        ("fill", [1, 500]),
+        ("raster", [1, 500]),
+    ] {
+        let (handle, receiver, _fixture_owner) = fixture(kind);
+        observe(&handle, &receiver, 4, 1, "on", true);
+        let prepared = prepare(&handle).unwrap();
+        assert_eq!(requests(&handle), expected, "{kind}");
+        assert!(current(&handle, &prepared));
+        observe(&handle, &receiver, 4, 1, "off", true);
+        prepare(&handle).unwrap();
+        assert_eq!(requests(&handle), [expected[1]], "{kind}");
+        // Losing the pump retires the candidate and drops its flow.
+        observe(&handle, &receiver, 4, 1, "off", false);
+        assert!(!current(&handle, &prepared));
+        prepare(&handle).unwrap();
+        assert!(requests(&handle).is_empty(), "{kind}");
+    }
+}
+
+#[test]
+fn observed_air_off_zero_unknown_and_reconnect_are_distinct() {
     let (handle, receiver, _fixture_owner) = fixture("fill");
     observe(&handle, &receiver, 0, 0, "on", false);
     let zero = prepare(&handle).unwrap();
@@ -199,14 +225,12 @@ fn observed_air_off_zero_unknown_v2_and_reconnect_are_distinct() {
             .requested,
         HeadAirAssist::Off
     );
-    for (state, v2, code) in [
-        ("unknown", false, "process_air_unavailable"),
-        ("on", true, "process_air_v2_unsupported"),
-    ] {
-        observe(&handle, &receiver, 4, 1, state, v2);
-        assert!(!current(&handle, &off));
-        assert_eq!(prepare(&handle).unwrap_err().code, code);
-    }
+    observe(&handle, &receiver, 4, 1, "unknown", false);
+    assert!(!current(&handle, &off));
+    assert_eq!(
+        prepare(&handle).unwrap_err().code,
+        "process_air_unavailable"
+    );
     observe(&handle, &receiver, 4, 1, "on", false);
     let recovered = prepare(&handle).unwrap();
     handle
@@ -604,7 +628,7 @@ fn observed_air_exact_ticket_refuses_replacement_without_cancelling_new_read() {
 
 #[test]
 fn observed_air_automatic_read_refusals_and_source_epoch_changes_never_publish() {
-    for scenario in ["v2", "unknown", "source", "epoch", "cancel_before"] {
+    for scenario in ["unknown", "source", "epoch", "cancel_before"] {
         let (handle, receiver, _fixture_owner) = fixture("cut");
         let token = Arc::new(ProcessPreparationCancellation::default());
         if scenario == "cancel_before" {
@@ -615,10 +639,6 @@ fn observed_air_automatic_read_refusals_and_source_epoch_changes_never_publish()
             wait_settings_pending(&handle);
         }
         let code = match scenario {
-            "v2" => {
-                observe(&handle, &receiver, 4, 1, "on", true);
-                "process_air_v2_unsupported"
-            }
             "unknown" => {
                 observe(&handle, &receiver, 4, 1, "unknown", false);
                 "process_air_unavailable"
