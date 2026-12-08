@@ -275,6 +275,8 @@ mod star_literal;
 mod startup_errors;
 #[path = "storage_schema_admission.rs"]
 mod storage_schema_admission;
+#[path = "studio_parity.rs"]
+mod studio_parity;
 mod support;
 #[path = "svg_affine.rs"]
 mod svg_affine;

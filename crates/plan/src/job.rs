@@ -283,6 +283,7 @@ fn motion_outlines(
     item: &ProcessingItem,
     paths: &BlockPaths,
     distance: Option<f64>,
+    move_z: bool,
 ) -> Result<(String, Vec<MotionLineMetadata>), PlanarJobError> {
     let mut text = String::new();
     let mut metadata = Vec::new();
@@ -319,16 +320,18 @@ fn motion_outlines(
             });
         }
         let distance = if distance == 0.0 { 0.0 } else { distance };
-        append(
-            &format!(
-                "G0X{}Y{}\n",
-                plain_decimal(path.start.x),
-                plain_decimal(path.start.y)
-            ),
-            *contour,
-            0,
-        )?;
-        append(&format!("G0Z{distance:.3}\n"), *contour, 0)?;
+        if move_z {
+            append(
+                &format!(
+                    "G0X{}Y{}\n",
+                    plain_decimal(path.start.x),
+                    plain_decimal(path.start.y)
+                ),
+                *contour,
+                0,
+            )?;
+            append(&format!("G0Z{distance:.3}\n"), *contour, 0)?;
+        }
     }
     let xy = |p: crate::model::Point| format!("X{}Y{}", plain_decimal(p.x), plain_decimal(p.y));
     let tab_power_s = item.settings.cut_options.tab_power_percent * 10.0;
@@ -511,65 +514,67 @@ fn prepare_planar_job_with_context(
             *out = (*out).max(value);
         }
     }
+    let vector_head = |item: &ProcessingItem| {
+        element_head(
+            item.normalized_power_s,
+            offset,
+            vector,
+            accessories,
+            match accessories.head_air_assist {
+                HeadAirAssist::Off => None,
+                HeadAirAssist::Levels(levels) => Some(if item.mode == ProcessingMode::Cut {
+                    levels.cut
+                } else {
+                    levels.score
+                }),
+            },
+        )
+    };
     let mut gcode = String::new();
     let mut motion_lines = MotionLines::default();
     append_job(&mut gcode, GENERAL_HEAD)?;
     append_job(&mut gcode, "\n")?;
     if let Some(plan) = &processing.vector_execution_plan {
+        // Like Studio, each planned bucket is one section. Inside it a new
+        // head is written only when the head changes (power or air), without
+        // a tail, and Z only when the focus offset changes.
+        let mut open: Option<(_, String, f64)> = None;
         for run in &plan.runs {
             let record = &plan.records[run.record_index];
             let Some(item) = processing.items[record.source_item_index].as_vector() else {
                 return Err(PlanarJobError::Processing(ProcessingError::InvalidDocument));
             };
-            append_job(
-                &mut gcode,
-                &element_head(
-                    item.normalized_power_s,
-                    offset,
-                    vector,
-                    accessories,
-                    match accessories.head_air_assist {
-                        HeadAirAssist::Off => None,
-                        HeadAirAssist::Levels(levels) => {
-                            Some(if item.mode == ProcessingMode::Cut {
-                                levels.cut
-                            } else {
-                                levels.score
-                            })
-                        }
-                    },
-                ),
-            )?;
+            let bucket = (
+                record.effective_layer,
+                record.effective_priority,
+                record.planning_mode,
+            );
+            let head = vector_head(item);
+            let focus = item.settings.cut_options.focus_offset_mm;
+            let previous = open.take();
+            let same = previous.as_ref().filter(|(open, ..)| *open == bucket);
+            if previous.is_some() && same.is_none() {
+                append_job(&mut gcode, ELEMENT_TAIL)?;
+            }
+            if same.is_none_or(|(_, previous, _)| *previous != head) {
+                append_job(&mut gcode, &head)?;
+            }
+            let move_z = same.is_none_or(|(.., z)| *z != focus);
             let (body, metadata) =
-                motion_outlines(item, &next_paths()?, context.manual_distance_mm)?;
+                motion_outlines(item, &next_paths()?, context.manual_distance_mm, move_z)?;
             motion_lines.append(&mut gcode, &body, &metadata)?;
+            open = Some((bucket, head, focus));
+        }
+        if open.is_some() {
             append_job(&mut gcode, ELEMENT_TAIL)?;
         }
     } else {
         for item in &processing.items {
             match item {
                 crate::prepared_processing::PreparedItem::Vector(item) => {
-                    append_job(
-                        &mut gcode,
-                        &element_head(
-                            item.normalized_power_s,
-                            offset,
-                            vector,
-                            accessories,
-                            match accessories.head_air_assist {
-                                HeadAirAssist::Off => None,
-                                HeadAirAssist::Levels(levels) => {
-                                    Some(if item.mode == ProcessingMode::Cut {
-                                        levels.cut
-                                    } else {
-                                        levels.score
-                                    })
-                                }
-                            },
-                        ),
-                    )?;
+                    append_job(&mut gcode, &vector_head(item))?;
                     let (body, metadata) =
-                        motion_outlines(item, &next_paths()?, context.manual_distance_mm)?;
+                        motion_outlines(item, &next_paths()?, context.manual_distance_mm, true)?;
                     motion_lines.append(&mut gcode, &body, &metadata)?;
                     append_job(&mut gcode, ELEMENT_TAIL)?;
                 }

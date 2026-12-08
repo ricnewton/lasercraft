@@ -535,8 +535,27 @@ pub(crate) fn plan_ordinary_vectors(
     {
         return Err(VectorPlanPreservation::SourceAssociation);
     }
+    // Studio's settings group: power, speed and passes (not the cut options).
+    let settings = |index: usize| match &prepared.items[records[index].source_item_index] {
+        PreparedItem::Vector(item) => Some((
+            item.settings.power_percent.to_bits(),
+            item.settings.speed_mm_s.to_bits(),
+            item.settings.passes,
+        )),
+        _ => None,
+    };
     let mut visits = Vec::with_capacity(records.len());
-    for indices in buckets.values() {
+    for indices in buckets.values_mut() {
+        // Studio routes a bucket from its settings groups, in the order each
+        // group first appears, so equally near contours go in that order.
+        let mut groups = Vec::new();
+        for &index in indices.iter() {
+            if !groups.contains(&settings(index)) {
+                groups.push(settings(index));
+            }
+        }
+        indices.sort_by_key(|&index| groups.iter().position(|g| *g == settings(index)));
+        let indices = &*indices;
         let mode = records[indices[0]].planning_mode;
         let inputs: Vec<_> = indices
             .iter()
