@@ -86,9 +86,11 @@ impl Shape {
 
 fn failure_message(error: Option<&str>) -> &'static str {
     match error {
-        Some("DeviceNotIdle") => "The device is busy. Wait for it to finish before marking an area",
+        Some("DeviceNotIdle") => {
+            "The laser is busy, so nothing was sent. Wait until it is idle, then mark the area again."
+        }
         Some("HomingInterrupted") => {
-            "The device has not finished homing. Complete homing before marking an area"
+            "The laser needs homing before it can mark an area, so nothing was sent. Home it, then mark the area again."
         }
         Some("Timeout" | "CommandTimeout") => {
             "The device did not respond in time. Marking stopped before completion"
@@ -1292,13 +1294,36 @@ impl MarkingUi {
     }
 
     pub fn interruption_recovery(&self) -> &'static str {
-        if self.draft.as_ref().is_some_and(|draft| {
-            !draft.temporary.is_empty() || draft.review.is_some() || !draft.regions.is_empty()
-        }) {
+        // With no draft left there is nothing to discard. A refusal before
+        // marking started is already explained and needs no reconnection.
+        if self.draft.is_none() {
+            return "";
+        }
+        if self.has_captured_points() {
             "Captured points are retained. Discard the failed draft and reconnect from the device menu before starting again."
         } else {
             "No captured points are retained. Discard the failed draft and reconnect from the device menu before starting again."
         }
+    }
+
+    pub fn has_captured_points(&self) -> bool {
+        self.draft.as_ref().is_some_and(|draft| {
+            !draft.temporary.is_empty() || draft.review.is_some() || !draft.regions.is_empty()
+        })
+    }
+
+    /// The machine refused Mark area because it has not homed, and nothing
+    /// is left to discard, so the dialog can offer Home directly.
+    pub fn offers_home(&self) -> bool {
+        self.modal == Modal::Interrupted
+            && self.draft.is_none()
+            && self.pending.is_none()
+            && self
+                .wire
+                .as_ref()
+                .filter(|wire| self.active_id.as_deref() == Some(wire.id.as_str()))
+                .and_then(|wire| wire.error.as_deref())
+                == Some("HomingInterrupted")
     }
 
     pub fn failure_details(&self) -> String {
@@ -2365,6 +2390,39 @@ mod tests {
         assert_eq!(ui.wire.as_ref().unwrap().phase, "failed");
         assert!(ui.message.contains("discarded locally"));
     }
+    #[test]
+    fn homing_refusal_offers_home_and_no_reconnection() {
+        let handle_owner = lasercraft::session::SessionOwner::new().unwrap();
+        let handle = handle_owner.client();
+        let mut ui = MarkingUi::default();
+        let metadata = handle.metadata();
+        ui.observe_document(&metadata.document_id, metadata.revision);
+        ui.modal = Modal::Capture;
+        ui.active_id = Some("vendor-1".into());
+        // The session discarded the refused draft: nothing was sent or captured.
+        let refused = snapshot(
+            &handle,
+            Value::Null,
+            json!([]),
+            json!({"id":"vendor-1","phase":"failed","error":"HomingInterrupted"}),
+            2,
+            0,
+        );
+        ui.accept_status(ui.generation, &refused);
+        assert_eq!(ui.modal, Modal::Interrupted);
+        assert!(ui.message.contains("Home it"), "{}", ui.message);
+        assert!(ui.offers_home());
+        assert_eq!(ui.interruption_recovery(), "");
+        assert!(!ui.has_captured_points());
+        // A busy refusal has nothing to home.
+        ui.wire.as_mut().unwrap().error = Some("DeviceNotIdle".into());
+        assert!(!ui.offers_home());
+        // Nor does a refusal from another attempt.
+        ui.wire.as_mut().unwrap().error = Some("HomingInterrupted".into());
+        ui.active_id = Some("another-attempt".into());
+        assert!(!ui.offers_home());
+    }
+
     #[test]
     fn normal_success_notices_follow_authoritative_stage_and_preserve_errors() {
         let handle_owner = lasercraft::session::SessionOwner::new().unwrap();

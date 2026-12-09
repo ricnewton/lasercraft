@@ -16329,7 +16329,14 @@ impl Studio {
             MarkingModal::Interrupted => {
                 // Closing presentation does not claim that a failed vendor exit succeeded.
                 self.marking.modal = MarkingModal::Closed;
-                self.marking.message = "Captured points retained. Use the device menu to reconnect before starting again.".into();
+                self.marking.message = if self.marking.has_captured_points() {
+                    "Captured points retained. Use the device menu to reconnect before starting again."
+                } else if self.marking.draft.is_some() {
+                    "Discard the failed Mark area draft before marking again."
+                } else {
+                    ""
+                }
+                .into();
             }
             MarkingModal::Capture
                 if self.marking.pending.is_some()
@@ -17940,7 +17947,15 @@ impl Studio {
             MarkingModal::Capture if self.marking.help_open => &[14, 13, 9, 10],
             MarkingModal::Capture if self.marking.mode_menu_open => &[13, 1, 2, 3, 4],
             MarkingModal::Capture => &[14, 13, 6, 7, 5, 8, 9, 10],
-            MarkingModal::Interrupted => &[11, 12, 9, 10],
+            MarkingModal::Interrupted => {
+                // Home (5) and Discard (12) are shown only when they apply.
+                match (self.marking.offers_home(), self.marking.draft.is_some()) {
+                    (true, true) => &[5, 11, 12, 9, 10],
+                    (true, false) => &[5, 11, 9, 10],
+                    (false, true) => &[11, 12, 9, 10],
+                    (false, false) => &[11, 9, 10],
+                }
+            }
             _ => &[9, 12, 10],
         };
         let capture = self.marking.modal == MarkingModal::Capture;
@@ -18047,6 +18062,12 @@ impl Studio {
                 self.marking_draft_action("mark_area_done", false, cx)
             }
             "details" => self.marking.show_error_details = !self.marking.show_error_details,
+            "home" if self.marking.offers_home() => {
+                self.close_marking(cx);
+                // The Move head panel shows Home's progress and any refusal.
+                self.jog_open = true;
+                self.begin_head_action(HeadAction::Home, cx);
+            }
             "cancel" => self.close_marking(cx),
             "no" => self.marking.dismiss_discard_confirmation(),
             "retire" if self.marking.draft.as_ref().is_some_and(|d| d.can_retire) => {
@@ -18923,8 +18944,20 @@ impl Studio {
                         .p(px(24.))
                         .child("Marking needs attention")
                         .child(self.marking.message.clone())
-                        .child(self.marking.interruption_recovery()),
+                        .when(!self.marking.interruption_recovery().is_empty(), |body| {
+                            body.child(self.marking.interruption_recovery())
+                        }),
                 )
+                .when(self.marking.offers_home(), |card| {
+                    card.child(div().px(px(20.)).pb(px(12.)).child(self.marking_button(
+                        "marking-home",
+                        "Home the laser",
+                        "home",
+                        !busy,
+                        5,
+                        cx,
+                    )))
+                })
                 .child(div().px(px(20.)).pb(px(12.)).child(self.marking_button(
                     "marking-error-details",
                     if self.marking.show_error_details {
@@ -18947,14 +18980,16 @@ impl Studio {
                             .child(self.marking.failure_details()),
                     )
                 })
-                .child(div().px(px(20.)).child(self.marking_button(
-                    "marking-retire",
-                    "Discard failed draft",
-                    "retire",
-                    draft.is_some_and(|d| d.can_retire) && !busy,
-                    12,
-                    cx,
-                )))
+                .when(draft.is_some(), |card| {
+                    card.child(div().px(px(20.)).child(self.marking_button(
+                        "marking-retire",
+                        "Discard failed draft",
+                        "retire",
+                        draft.is_some_and(|d| d.can_retire) && !busy,
+                        12,
+                        cx,
+                    )))
+                })
                 .child(div().p(px(20.)).child(self.marking_button(
                     "marking-interrupted-close",
                     "Back to editor",

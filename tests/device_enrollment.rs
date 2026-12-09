@@ -273,22 +273,15 @@ fn physical_enrollment_requires_review_and_never_grants_simulator_authority() {
     wait(|| status()["wire"]["phase"] == "failed");
     let failed = status();
     assert_eq!(failed["wire"]["error"], "HomingInterrupted");
-    assert_eq!(failed["marking"]["draft"]["can_retire"], true);
+    // Nothing was sent or captured, so the refused draft is gone and cannot
+    // keep Home from running.
+    assert!(failed["marking"]["draft"].is_null(), "{failed}");
     assert_eq!(
         h.device_connection_snapshot().state,
         ConnectionState::Connected
     );
     let trace = std::fs::read_to_string(out.join("trace.jsonl")).unwrap();
     assert!(!trace[trace_before..].contains("calibrate_area"));
-    let discarded = h.action(
-        "mark_area_cancel",
-        json!({
-            "marking_id":failed["marking"]["draft"]["id"],
-            "expected_marking_revision":failed["marking"]["marking_revision"], "discard":true
-        }),
-        false,
-    );
-    assert!(discarded.ok, "{discarded:?}");
     assert_eq!(status()["marking"]["overlays"].as_array().unwrap().len(), 1);
     operator(
         port,
