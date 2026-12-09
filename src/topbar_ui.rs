@@ -588,16 +588,15 @@ impl Studio {
                         lasercraft::application_storage::forget_projects(&database, path.as_deref())
                     })
                     .await;
-                let _ = view.update(cx, |studio, cx| {
-                    match result {
-                        Ok(paths) => studio.set_recent_projects(paths),
-                        Err(error) => {
-                            studio.message =
-                                Notice::error(format!("Could not update Recents: {error}"))
-                        }
-                    }
-                    cx.notify();
-                });
+                // The in-memory list is already right, and removals that
+                // finish out of order must not bring entries back.
+                if let Err(error) = result {
+                    let _ = view.update(cx, |studio, cx| {
+                        studio.message =
+                            Notice::error(format!("Could not update Recents: {error}"));
+                        cx.notify();
+                    });
+                }
             })
             .detach();
         }
