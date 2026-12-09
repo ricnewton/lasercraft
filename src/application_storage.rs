@@ -345,6 +345,29 @@ pub fn remember_project(database: &Path, project: &str) -> Result<Vec<String>, S
     Ok(paths)
 }
 
+/// Drops `project` from Recents, or every entry when it is `None`.
+pub fn forget_projects(
+    database: &Path,
+    project: Option<&str>,
+) -> Result<Vec<String>, StorageError> {
+    let mut connection = open(database)?;
+    let transaction =
+        connection.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let mut paths = read_recent_projects(&transaction)?;
+    paths.retain(|old| project.is_some_and(|p| old.as_str() != p));
+    let bytes = serde_json::to_vec(&paths)?;
+    transaction.execute("INSERT INTO settings(key,value) VALUES('recent_projects',?1) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [bytes])?;
+    transaction.commit()?;
+    Ok(paths)
+}
+/// A file inside a Cargo `target/` folder (test fixtures and run output),
+/// which Recents leaves out.
+pub fn is_build_output(project: &str) -> bool {
+    Path::new(project)
+        .ancestors()
+        .any(|dir| dir.ends_with("target") && dir.with_file_name("Cargo.toml").is_file())
+}
+
 /// Saved file references only; never unsaved content or device authority.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -894,6 +917,14 @@ mod tests {
         assert_eq!(recent_projects(&db).unwrap(), updated);
         assert!(remember_project(&db, directory.join("missing.lcraft").to_str().unwrap()).is_err());
         assert_eq!(recent_projects(&db).unwrap(), updated);
+        assert!(is_build_output(&updated[0]));
+        assert!(!is_build_output(env!("CARGO_MANIFEST_DIR")));
+        let forgotten = forget_projects(&db, Some(&updated[1])).unwrap();
+        assert_eq!(forgotten.len(), 9);
+        assert!(!forgotten.contains(&updated[1]));
+        assert_eq!(recent_projects(&db).unwrap(), forgotten);
+        assert!(forget_projects(&db, None).unwrap().is_empty());
+        assert!(recent_projects(&db).unwrap().is_empty());
         std::fs::remove_dir_all(directory).unwrap();
     }
     fn fixture() -> Catalogue {

@@ -4536,6 +4536,9 @@ impl Studio {
                 lasercraft::application_storage::application_path()
                     .and_then(|p| lasercraft::application_storage::recent_projects(&p).ok())
                     .unwrap_or_default()
+                    .into_iter()
+                    .filter(|p| !lasercraft::application_storage::is_build_output(p))
+                    .collect()
             },
             recent_database: if startup != Startup::Empty || cfg!(test) {
                 None
@@ -6159,7 +6162,9 @@ impl Studio {
     ) {
         let action_name = request.command.name();
         let recent_path = match &request.command {
-            cmd::Command::OpenProject(args) | cmd::Command::SaveFile(args) => {
+            cmd::Command::OpenProject(args) | cmd::Command::SaveFile(args)
+                if !lasercraft::application_storage::is_build_output(&args.path) =>
+            {
                 Some(args.path.clone())
             }
             _ => None,
@@ -6208,7 +6213,7 @@ impl Studio {
                 }
                 if let Some(result) = recents {
                     match result {
-                        Ok(paths) => studio.recent_projects = paths,
+                        Ok(paths) => studio.set_recent_projects(paths),
                         Err(error) => {
                             studio.message = Notice::error(format!(
                                 "Project operation completed; could not update Recents: {error}"

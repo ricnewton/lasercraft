@@ -93,6 +93,11 @@ fn scroll_into_view(cx: &mut VisualTestContext, list: &str, item: &str) {
     }
     panic!("{item} never scrolled into {list}");
 }
+fn hover(cx: &mut VisualTestContext, selector: &str) {
+    let at = center(cx, selector);
+    cx.simulate_mouse_move(at, None, Modifiers::none());
+    cx.run_until_parked();
+}
 fn click(cx: &mut VisualTestContext, selector: &str) {
     let at = center(cx, selector);
     cx.simulate_click(at, Modifiers::none());
@@ -238,6 +243,58 @@ fn toolbars_dock_at_the_top_float_and_move_by_their_grips(cx: &mut TestAppContex
             "{field}: {input:?} {strip:?}"
         );
     }
+}
+
+#[gpui::test]
+fn open_recent_entries_are_removed_by_their_button_delete_and_clear(cx: &mut TestAppContext) {
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("target/ui-recents-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let db = dir.join("library.sqlite3");
+    let mut paths = Vec::new();
+    for name in ["c", "b", "a"] {
+        let file = dir.join(format!("{name}.lcraft"));
+        std::fs::write(&file, b"test").unwrap();
+        paths =
+            lasercraft::application_storage::remember_project(&db, file.to_str().unwrap()).unwrap();
+    }
+    let mut studio = Studio::new();
+    studio.recent_projects = paths.clone();
+    studio.recent_database = Some(db.clone());
+    let (view, cx) = open(cx, studio);
+    let stored = |cx: &mut VisualTestContext| {
+        cx.executor().advance_clock(Duration::from_millis(100));
+        cx.run_until_parked();
+        lasercraft::application_storage::recent_projects(&db).unwrap()
+    };
+
+    // The × on the hovered entry removes it and leaves the menu open.
+    click(cx, "menubar-file");
+    hover(cx, "editor-menu-submenu-recents");
+    hover(cx, "editor-menu-recent-1");
+    click(cx, "recent-remove-1");
+    let left = vec![paths[0].clone(), paths[2].clone()];
+    assert_eq!(view.read_with(cx, |s, _| s.recent_projects.clone()), left);
+    assert!(view.read_with(cx, |s, _| s.editor_menu.is_some()));
+    settle(cx, &view, "removal saved", |_| {
+        lasercraft::application_storage::recent_projects(&db).unwrap() == left
+    });
+
+    // Delete removes the highlighted entry.
+    hover(cx, "editor-menu-recent-0");
+    cx.simulate_keystrokes("delete");
+    assert_eq!(
+        view.read_with(cx, |s, _| s.recent_projects.clone()),
+        [paths[2].clone()]
+    );
+    assert_eq!(stored(cx), [paths[2].clone()]);
+
+    // Clear recent empties the list and closes the menu.
+    click(cx, "editor-menu-recent-clear");
+    assert!(view.read_with(cx, |s, _| s.recent_projects.is_empty()));
+    assert!(view.read_with(cx, |s, _| s.editor_menu.is_none()));
+    assert!(stored(cx).is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[gpui::test]
