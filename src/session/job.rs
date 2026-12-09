@@ -3498,6 +3498,13 @@ impl SessionHandle {
             && connection.pending_operation.is_none()
         {
             state.job.mark_area.enable_retire(&id);
+            // Nothing was sent and nothing was captured, so the failed draft
+            // holds no work. Keeping it would block Home, the one action that
+            // clears a homing refusal, until someone discards it by hand.
+            if state.job.mark_area.retire_failed(&id, false).is_ok() {
+                state.job.mark_area_cancel = None;
+                state.job.mark_area_rx = None;
+            }
         }
         if let Some(current) = self.refresh_mark_area_mode_capability(state) {
             wire = Some(current);
@@ -3934,6 +3941,8 @@ impl SessionHandle {
     ) -> Result<Value, ActionError> {
         let mut state = self.state();
         self.sync_distance_setup(&mut state);
+        // Settle a refused Mark area first: one that never started holds no work.
+        self.reconcile_mark_area_locked(&mut state);
         if request.expected_document_id.as_deref() != Some(state.document.document_id.as_str())
             || request.expected_revision != Some(state.document.revision)
         {
