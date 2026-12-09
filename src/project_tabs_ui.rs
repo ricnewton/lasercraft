@@ -446,8 +446,15 @@ impl Studio {
     }
 
     pub(super) fn project_tabs(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        // The active tab stands out from the row it sits on.
+        let active_bg = if self.panels.toolbars.tabs_beside_menus {
+            0x282e38
+        } else {
+            0x343b48
+        };
         div()
             .id("project-tabs")
+            .debug_selector(|| "project-tabs".into())
             .flex()
             .items_center()
             .min_w_0()
@@ -470,16 +477,20 @@ impl Studio {
                         div()
                             .id(SharedString::from(format!("project-tab-{id}")))
                             .h_full()
-                            .w(px(200.))
+                            .max_w(px(220.))
                             .flex_shrink_0()
                             .flex()
                             .items_center()
                             .gap(px(8.))
                             .px(px(12.))
                             .cursor_pointer()
-                            .bg(rgb(if tab.active { 0x282e38 } else { 0x1c212b }))
+                            .when(tab.active, |el| el.bg(rgb(active_bg)))
                             .border_b_2()
-                            .border_color(rgb(if tab.active { 0x78b9df } else { 0x1c212b }))
+                            .border_color(if tab.active {
+                                rgb(0x78b9df).into()
+                            } else {
+                                gpui::transparent_black()
+                            })
                             .hover(|s| s.bg(rgb(0x303641)))
                             .focusable()
                             .tab_stop(true)
@@ -540,18 +551,7 @@ impl Studio {
                                 cx.notify();
                             }))
                             .child(
-                                div()
-                                    .h(px(16.))
-                                    .px(px(4.))
-                                    .flex_shrink_0()
-                                    .rounded(px(2.))
-                                    .bg(rgb(0x3a4350))
-                                    .text_color(rgb(0xcbd5df))
-                                    .line_height(px(16.))
-                                    .child("M1 Ultra"),
-                            )
-                            .child(
-                                div().flex_1().min_w_0().truncate().child(format!(
+                                div().min_w_0().truncate().child(format!(
                                     "{caption}{}",
                                     if tab.dirty { " •" } else { "" }
                                 )),

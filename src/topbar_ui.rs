@@ -1,6 +1,10 @@
 //! Studio-style local chrome, menus and guarded logical project names.
 use super::*;
 
+/// The menu row when the project tabs have a row of their own below it.
+const MENU_ROW_HEIGHT: f32 = 32.;
+const TAB_ROW_HEIGHT: f32 = 34.;
+
 impl Studio {
     fn reflect_menu_hover(&mut self, action: &str, entered: bool) {
         let hint = if action == "flip-horizontal" {
@@ -71,9 +75,41 @@ impl Studio {
         }
         cx.notify();
     }
+    /// Height of the row holding the menus: taller when the project tabs
+    /// share it.
+    pub(super) fn menu_bar_height(&self) -> f32 {
+        if self.panels.toolbars.tabs_beside_menus {
+            48.
+        } else {
+            MENU_ROW_HEIGHT
+        }
+    }
+    /// Height of everything above the workspace: the menus and the tabs.
+    pub(super) fn topbar_height(&self) -> f32 {
+        if self.panels.toolbars.tabs_beside_menus {
+            48.
+        } else {
+            MENU_ROW_HEIGHT + TAB_ROW_HEIGHT
+        }
+    }
+    /// The menu bar with the project tabs on a row below it, or beside the
+    /// menus when the layout asks for that.
     pub(super) fn topbar(&self, _window: &Window, cx: &mut Context<Self>) -> Div {
-        div()
-            .h(px(48.))
+        let beside = self.panels.toolbars.tabs_beside_menus;
+        let drag_area = || {
+            div()
+                .flex_1()
+                .h_full()
+                .on_mouse_down(MouseButton::Left, |event, window, _| {
+                    if event.click_count == 2 {
+                        window.zoom_window();
+                    } else {
+                        window.start_window_move();
+                    }
+                })
+        };
+        let menus = div()
+            .h(px(self.menu_bar_height()))
             .flex_shrink_0()
             .w_full()
             .flex()
@@ -82,26 +118,46 @@ impl Studio {
             .text_color(rgb(palette().on_accent))
             .text_size(px(12.))
             .child(self.menu_bar(false, cx))
-            .child(self.project_tabs(cx))
-            .child(
-                div()
-                    .flex_1()
-                    .h_full()
-                    .on_mouse_down(MouseButton::Left, |event, window, _| {
-                        if event.click_count == 2 {
-                            window.zoom_window();
-                        } else {
-                            window.start_window_move();
-                        }
-                    }),
-            )
+            .when(beside, |row| {
+                row.child(
+                    div()
+                        .w(px(1.))
+                        .h(px(22.))
+                        .mx(px(6.))
+                        .flex_shrink_0()
+                        .bg(rgb(0x3a4350)),
+                )
+                .child(self.project_tabs(cx))
+            })
+            .child(drag_area())
             .child(self.chrome_button(
                 "application-settings",
                 Icon::Gear,
                 "Settings",
                 "settings",
                 cx,
-            ))
+            ));
+        if beside {
+            return menus;
+        }
+        div()
+            .flex_shrink_0()
+            .w_full()
+            .flex()
+            .flex_col()
+            .child(menus)
+            .child(
+                div()
+                    .h(px(TAB_ROW_HEIGHT))
+                    .w_full()
+                    .flex()
+                    .items_center()
+                    .bg(rgb(0x232934))
+                    .text_color(rgb(palette().on_accent))
+                    .text_size(px(12.))
+                    .child(self.project_tabs(cx))
+                    .child(drag_area()),
+            )
     }
     pub(super) fn open_editor_menu(
         &mut self,
@@ -140,7 +196,10 @@ impl Studio {
         let size = window.viewport_size();
         self.editor_menu_position = (
             (f32::from(position.x) - 20.).clamp(4., (f32::from(size.width) - 236.).max(4.)),
-            (f32::from(position.y) + 18.).clamp(48., (f32::from(size.height) - 420.).max(48.)),
+            (f32::from(position.y) + 18.).clamp(
+                self.menu_bar_height(),
+                (f32::from(size.height) - 420.).max(self.menu_bar_height()),
+            ),
         );
         if let Some(focus) = &self.editor_menu_focus {
             focus.focus(window, cx);
@@ -1308,7 +1367,7 @@ impl Studio {
         let draft = self.rename.as_ref().unwrap();
         div()
             .absolute()
-            .top(px(48.))
+            .top(px(self.topbar_height()))
             .bottom_0()
             .left_0()
             .right_0()
@@ -1491,6 +1550,23 @@ impl Studio {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn project_tabs_sit_below_the_menus_unless_moved_beside_them() {
+        let mut studio = Studio::new_with_fixture(true);
+        assert!(!studio.panels.toolbars.tabs_beside_menus);
+        assert_eq!(
+            (studio.menu_bar_height(), studio.topbar_height()),
+            (32., 66.)
+        );
+        let tabs = lasercraft::keymap::Action::TabsBesideMenus;
+        assert_eq!(studio.action_status(tabs).checked, Some(false));
+        studio.panels.toolbars.tabs_beside_menus = true;
+        assert_eq!(
+            (studio.menu_bar_height(), studio.topbar_height()),
+            (48., 48.)
+        );
+        assert_eq!(studio.action_status(tabs).checked, Some(true));
+    }
     #[test]
     fn recents_entries_can_be_removed_one_at_a_time_or_cleared() {
         let mut studio = Studio::new_with_fixture(true);

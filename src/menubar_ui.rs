@@ -30,7 +30,6 @@ const BAR: [(EditorMenu, &str, &str); 8] = [
 ];
 /// Where the bar starts.
 const BAR_LEFT: f32 = 6.;
-const BAR_HEIGHT: f32 = 48.;
 
 fn items(menu: EditorMenu) -> Option<&'static [Item]> {
     use Action as X;
@@ -118,6 +117,7 @@ fn items(menu: EditorMenu) -> Option<&'static [Item]> {
             A(X::PropertiesPanel),
             A(X::HistoryPanel),
             A(X::DockSelectionToolbar),
+            A(X::TabsBesideMenus),
             A(X::SwapPanels),
             A(X::ResetLayout),
             A(X::CompactLayout),
@@ -324,7 +324,8 @@ impl Studio {
     ) {
         if let Some((.., x, _)) = bar_layout().find(|(m, ..)| *m == menu) {
             // open_editor_menu places the panel 20 px left and 18 px below.
-            self.open_editor_menu(menu, point(px(x + 20.), px(BAR_HEIGHT - 18.)), window, cx);
+            let below = self.menu_bar_height() - 18.;
+            self.open_editor_menu(menu, point(px(x + 20.), px(below)), window, cx);
         }
     }
 
@@ -347,7 +348,7 @@ impl Studio {
     /// of the backdrop, so hovering switches menus and clicking toggles.
     pub(super) fn menu_bar(&self, in_overlay: bool, cx: &mut Context<Self>) -> Div {
         let open = self.editor_menu.filter(|m| is_bar_menu(*m));
-        let mut bar = div().flex().h(px(BAR_HEIGHT)).flex_shrink_0();
+        let mut bar = div().flex().h(px(self.menu_bar_height())).flex_shrink_0();
         bar = if in_overlay {
             bar.absolute().top_0().left(px(BAR_LEFT))
         } else {

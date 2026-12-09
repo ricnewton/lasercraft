@@ -93,6 +93,7 @@ pub(super) fn menu_id(action: Action) -> Option<&'static str> {
         | A::PropertiesPanel
         | A::HistoryPanel
         | A::DockSelectionToolbar
+        | A::TabsBesideMenus
         | A::SwapPanels
         | A::ResetLayout
         | A::CompactLayout
@@ -180,6 +181,7 @@ impl Studio {
             A::DockSelectionToolbar => {
                 Some(self.panels.toolbars.selection == lasercraft::panels::ToolbarPlace::Top)
             }
+            A::TabsBesideMenus => Some(self.panels.toolbars.tabs_beside_menus),
             _ => None,
         };
         let disabled = self.action_disabled(action, menus);
@@ -206,6 +208,7 @@ impl Studio {
             | A::PropertiesPanel
             | A::HistoryPanel
             | A::DockSelectionToolbar
+            | A::TabsBesideMenus
             | A::SwapPanels => true,
             A::ResetLayout => self.panels != Default::default(),
             A::CompactLayout => self.panels != Preset::Compact.layout(),
@@ -442,6 +445,11 @@ impl Studio {
                     _ => ToolbarPlace::Top,
                 };
                 self.move_toolbar(Toolbar::Selection, place, cx);
+            }
+            A::TabsBesideMenus => {
+                let mut layout = self.panels.clone();
+                layout.toolbars.tabs_beside_menus = !layout.toolbars.tabs_beside_menus;
+                self.set_panel_layout(layout, cx);
             }
             A::SwapPanels => {
                 let mut layout = self.panels.clone();
