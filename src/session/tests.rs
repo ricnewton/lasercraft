@@ -6107,7 +6107,6 @@ fn toolkit_neutral_notifier_observes_committed_state_without_document_lock() {
     assert_eq!(handle.metadata().revision, 1);
 }
 
-#[cfg(unix)]
 #[test]
 fn discovery_reports_stale_entry_without_hiding_live_session() {
     let handle_owner = crate::session::SessionOwner::new().unwrap();
