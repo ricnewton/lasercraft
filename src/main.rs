@@ -4090,7 +4090,7 @@ impl Studio {
         }
         div()
             .absolute()
-            .top(px(48.))
+            .top(px(self.topbar_height()))
             .bottom(px(0.))
             .left(px(52.))
             .w(px(300.))
@@ -16428,11 +16428,12 @@ impl Studio {
         // A docked selection toolbar leaves the floating one's room to the bed.
         let extent = bed_extent(
             available_width,
-            f32::from(viewport.height) + CANVAS_BED_TOP - self.bed_top(),
+            f32::from(viewport.height) + 48. - self.topbar_height() + CANVAS_BED_TOP
+                - self.bed_top(),
         );
         let camera = Viewport::new(&self.document, extent, self.zoom);
         let width = (available_width - 52.).max(1.);
-        let height = (f32::from(viewport.height) - 48.).max(1.);
+        let height = (f32::from(viewport.height) - self.topbar_height()).max(1.);
         let bed_x = (width - camera.width) / 2. + self.pan_x as f32;
         let units = (1. / self.display_units.mm_per_unit()) as f32;
         let ruler = |orientation| {
@@ -20301,7 +20302,7 @@ impl Studio {
     fn process_page(&self, window_size: Size<Pixels>, cx: &mut Context<Self>) -> Div {
         let recovery = self.process_connection_recovery();
         let side = (f32::from(window_size.width) - 288. - 190.)
-            .min(f32::from(window_size.height) - 48. - 70.)
+            .min(f32::from(window_size.height) - self.topbar_height() - 70.)
             .max(240.);
         let preview_only = self.offline_process_preview.is_some();
         let retained_picture = self.retained_attempt_picture().is_some();

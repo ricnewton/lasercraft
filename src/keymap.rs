@@ -184,6 +184,7 @@ actions! {
     PropertiesPanel "view.properties_panel" [] "Properties panel" View Editor ["ctrl-alt-b"],
     HistoryPanel "view.history_panel" [] "History panel" View Editor [],
     DockSelectionToolbar "view.dock_selection_toolbar" [] "Dock selection toolbar at the top" View Editor [],
+    TabsBesideMenus "view.tabs_beside_menus" [] "Project tabs beside the menus" View Editor [],
     SwapPanels "view.swap_panels" [] "Swap side panels" View Editor [],
     ResetLayout "view.reset_layout" [] "Reset panel layout" View Editor [],
     CompactLayout "view.compact_layout" [] "Compact layout for small windows" View Editor [],

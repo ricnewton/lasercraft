@@ -298,6 +298,31 @@ fn open_recent_entries_are_removed_by_their_button_delete_and_clear(cx: &mut Tes
 }
 
 #[gpui::test]
+fn project_tabs_get_their_own_row_or_share_the_menu_bar(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, Studio::new());
+    let strip = bounds(cx, "top-strip").top();
+    let menus = bounds(cx, "menubar-file");
+    let tabs = bounds(cx, "project-tabs");
+    assert!(tabs.top() >= menus.bottom(), "{tabs:?} {menus:?}");
+    assert!(tabs.bottom() <= strip);
+
+    view.update_in(cx, |s, window, cx| {
+        s.perform_action(lasercraft::keymap::Action::TabsBesideMenus, window, cx);
+    });
+    settle(cx, &view, "tabs beside the menus", |s| {
+        s.panels.toolbars.tabs_beside_menus
+    });
+    view.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    let menus = bounds(cx, "menubar-file");
+    let tabs = bounds(cx, "project-tabs");
+    assert_eq!(tabs.top(), menus.top());
+    assert!(tabs.left() >= menus.right());
+    // The workspace moves up into the row the tabs gave back.
+    assert!(bounds(cx, "top-strip").top() < strip);
+}
+
+#[gpui::test]
 fn objects_rows_switch_output_without_changing_the_selection(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Studio::new());
     draw_rectangle(cx, &view);

@@ -382,7 +382,7 @@ impl Studio {
     /// right, below tools in the top strip.
     pub(super) fn place_tool_menu(&self, menu: Div, slot: usize, width: f32) -> Div {
         let Some(button) = self.tool_bounds.0.borrow().get(&slot).copied() else {
-            return menu.left(px(53.)).top(px(48.));
+            return menu.left(px(53.)).top(px(self.topbar_height()));
         };
         match self.place(Toolbar::Tools) {
             ToolbarPlace::Top => menu.left(button.left()).top(button.bottom() + px(1.)),

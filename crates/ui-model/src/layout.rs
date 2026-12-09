@@ -159,6 +159,9 @@ pub struct Toolbars {
     pub tools: ToolbarPlace,
     #[serde(default = "selection_default")]
     pub selection: ToolbarPlace,
+    /// Project tabs share the menu bar's row instead of a row of their own.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub tabs_beside_menus: bool,
 }
 
 fn tools_default() -> ToolbarPlace {
@@ -174,6 +177,7 @@ impl Default for Toolbars {
         Self {
             tools: tools_default(),
             selection: selection_default(),
+            tabs_beside_menus: false,
         }
     }
 }
@@ -275,7 +279,8 @@ pub enum Preset {
     /// selection toolbar docked at the top: close to xTool Studio.
     Default,
     /// For small windows such as 1100×740: Objects and History share one
-    /// narrow tab group and Properties is narrower.
+    /// narrow tab group, Properties is narrower and the project tabs sit
+    /// beside the menus.
     Compact,
     /// For big screens: wider docks, and the tools in the top strip beside
     /// the selection toolbar.
@@ -291,6 +296,7 @@ impl Preset {
             Preset::Compact => {
                 layout.left = DockLayout::new(190., [Group::new([Panel::Objects, Panel::History])]);
                 layout.right.size = 260.;
+                layout.toolbars.tabs_beside_menus = true;
             }
             Preset::Wide => {
                 layout.left.size = 280.;
@@ -999,6 +1005,16 @@ mod tests {
             serde_json::from_str(r#"{"toolbars":{"selection":"float"}}"#).unwrap();
         assert_eq!(partial.toolbars.tools, ToolbarPlace::Left);
         assert_eq!(partial.toolbars.selection, ToolbarPlace::Float);
+        assert!(!partial.toolbars.tabs_beside_menus);
+        assert!(
+            !serde_json::to_string(&partial)
+                .unwrap()
+                .contains("tabs_beside_menus")
+        );
+        let beside: PanelLayout =
+            serde_json::from_str(r#"{"toolbars":{"tabs_beside_menus":true}}"#).unwrap();
+        assert!(beside.toolbars.tabs_beside_menus);
+        assert!(Preset::Compact.layout().toolbars.tabs_beside_menus);
     }
 
     #[test]
