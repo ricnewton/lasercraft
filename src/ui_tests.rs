@@ -2389,6 +2389,40 @@ fn mark_area_panel_reaches_a_long_list_of_regions_from_the_keyboard(cx: &mut Tes
     let _ = std::fs::remove_dir_all(output);
 }
 
+#[gpui::test]
+fn mark_area_refused_for_homing_offers_home_and_home_runs(cx: &mut TestAppContext) {
+    let (simulator, owner, output) = connected_simulator(HarnessOptions {
+        studio_events: true,
+    });
+    simulator
+        .operator(json!({"action":"startup_homing","interrupted":true,"active":false}))
+        .unwrap();
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    view.update(cx, |studio, cx| studio.open_mark_area(cx));
+    settle(cx, &view, "homing refusal shown", |studio| {
+        studio.marking.modal == super::MarkingModal::Interrupted && studio.marking.offers_home()
+    });
+    // Nothing was captured, so no draft is left to block Home or to discard.
+    assert!(view.read_with(cx, |studio, _| studio.marking.draft.is_none()));
+    assert!(cx.debug_bounds("marking-retire").is_none());
+    click(cx, "marking-home");
+    settle(cx, &view, "dialog closed and Move head open", |studio| {
+        studio.marking.modal == super::MarkingModal::Closed && studio.jog_open
+    });
+    // The simulated machine homes on its own clock.
+    let homed = || {
+        simulator
+            .operator(json!({"action":"advance","ms":500}))
+            .unwrap();
+        simulator.operator(json!({"action":"query"})).unwrap()["state"]["startup_homing"]["interrupted"]
+            == false
+    };
+    settle(cx, &view, "Home admitted and finished", |_| homed());
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
 /// Runs ready work only: GPUI's clock never advances, so the 100 ms poll loop
 /// never ticks and only publications can change the window.
 fn follow(

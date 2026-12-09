@@ -11,10 +11,14 @@ pub fn wait_for_passive_position(
     epoch: u64,
     elapsed: std::time::Duration,
 ) -> bool {
-    use lasercraft::device::{ConnectionState, PendingOperation};
+    use lasercraft::device::ConnectionState;
+    // A passive position or runtime read finishes on its own; a click that
+    // lands during one waits for it instead of being refused as busy.
     connection.state == ConnectionState::Connected
         && connection.epoch == epoch
-        && connection.pending_operation == Some(PendingOperation::HardwarePosition)
+        && connection
+            .pending_operation
+            .is_some_and(|operation| operation.is_passive_telemetry())
         && elapsed < std::time::Duration::from_secs(9)
 }
 
@@ -767,6 +771,9 @@ mod tests {
         ));
         connection.pending_operation = Some(PendingOperation::Upload);
         assert!(!wait_for_passive_position(&connection, 3, Duration::ZERO));
+        // A passive runtime read is waited out too, not refused as busy.
+        connection.pending_operation = Some(PendingOperation::Runtime);
+        assert!(wait_for_passive_position(&connection, 3, Duration::ZERO));
     }
 
     #[test]

@@ -18097,6 +18097,7 @@ impl Studio {
         div().child(
             div()
                 .id(id)
+                .debug_selector(move || id.into())
                 .track_focus(
                     &self
                         .marking_focus
