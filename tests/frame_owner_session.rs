@@ -1353,13 +1353,18 @@ fn ordinary_physical_frame_stop_requires_readback_after_clean_file_close() {
                 epoch,
             )
             .unwrap();
-        wait_until(|| {
-            handle
-                .frame_status()
-                .and_then(|s| s.progress)
-                .is_some_and(|p| p.phase == FramePhase::ConfigurationAcknowledgedExecutionUnknown)
-        });
+        // With "finish" the engine moves straight on to its own Stop, so the
+        // acknowledged phase can come and go between two polls on a slow
+        // runner; the pending readback below is the milestone for that case.
         if fault != "finish" {
+            wait_until(|| {
+                handle
+                    .frame_status()
+                    .and_then(|s| s.progress)
+                    .is_some_and(|p| {
+                        p.phase == FramePhase::ConfigurationAcknowledgedExecutionUnknown
+                    })
+            });
             handle.stop_frame(attempt.attempt_id, epoch).unwrap();
         }
         pending_rx.recv_timeout(Duration::from_secs(7)).unwrap();

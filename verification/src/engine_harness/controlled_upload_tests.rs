@@ -314,6 +314,9 @@ fn controlled_unmigrated_upload_policies_refuse_before_candidate_consumption_or_
     f.finish(1);
 }
 
+/// Real time allowed for one controlled-clock step of [`Fixture::drive_until`].
+const STEP_WATCHDOG: Duration = Duration::from_secs(10);
+
 impl Fixture {
     fn drive_until(
         &self,
@@ -321,7 +324,15 @@ impl Fixture {
         stop_at: Option<Instant>,
         mut ready: impl FnMut() -> bool,
     ) {
-        let limit = Instant::now() + Duration::from_secs(45);
+        // A hold reaches its bound in thousands of 2 ms steps, which takes
+        // far longer on a slow runner, so the watchdog guards each step
+        // rather than the whole drive.
+        let mut log = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(self.output.join("read-driven-advances.jsonl"))
+            .unwrap();
+        let mut limit = Instant::now() + STEP_WATCHDOG;
         while !ready() {
             assert!(
                 Instant::now() < limit,
@@ -351,12 +362,8 @@ impl Fixture {
             if !ready() {
                 let next = stop_at.map_or(r.deadline, |t| t.min(r.deadline));
                 self.h.advance(next - now).unwrap();
-                let mut log = OpenOptions::new()
-                    .create(true)
-                    .append(true)
-                    .open(self.output.join("read-driven-advances.jsonl"))
-                    .unwrap();
-                writeln!(log,"{}",json!({"timer_id":r.id,"step_us":(next-now).as_micros(),"state":self.session.upload_status(),"semantics":"receipt-driven controlled time; real45s driver watchdog"})).unwrap();
+                limit = Instant::now() + STEP_WATCHDOG;
+                writeln!(log,"{}",json!({"timer_id":r.id,"step_us":(next-now).as_micros(),"state":self.session.upload_status(),"semantics":"receipt-driven controlled time; real-time per-step driver watchdog"})).unwrap();
             }
         }
     }

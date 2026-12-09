@@ -275,6 +275,11 @@ impl Simulator {
 
     pub(crate) async fn admitted(&mut self) {
         self.ws = Some(self.role("instruction").await);
+        self.admitted_on_current().await;
+    }
+
+    /// Admit the instruction socket already in `ws`.
+    pub(crate) async fn admitted_on_current(&mut self) {
         let reply = self
             .instruction(
                 "GET",

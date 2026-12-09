@@ -205,7 +205,21 @@ impl Vendor {
         if let Some(mut ws) = self.sim.file_ws.take() {
             let _ = ws.close(None).await;
         }
-        self.sim.admitted().await;
+        // Sending Close does not wait for the simulator to retire the old
+        // instruction owner, so a new upgrade can still meet it (409) on a
+        // slow runner. Wait for the old owner to go before admitting again.
+        let end = Instant::now() + HANG_GUARD;
+        let ws = loop {
+            match self.sim.try_role_typed("instruction").await {
+                Ok(ws) => break ws,
+                Err(framing_client::RoleError::Http(409)) if Instant::now() < end => {
+                    sleep(Duration::from_millis(10)).await;
+                }
+                Err(error) => panic!("simulator role upgrade: {error:?}"),
+            }
+        };
+        self.sim.ws = Some(ws);
+        self.sim.admitted_on_current().await;
     }
     async fn reset(&mut self) {
         assert_eq!(self.sim.operator("reset", json!({})).await["ok"], true);

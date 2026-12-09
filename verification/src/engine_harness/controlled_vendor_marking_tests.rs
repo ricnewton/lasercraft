@@ -454,14 +454,24 @@ fn controlled_vendor_cancel_discards_held_point_and_next_stage_has_no_old_points
 fn controlled_vendor_point_during_done_and_failed_exit_keep_confirmed_areas() {
     let mut f = F::new();
     // The point is held in the peer's output until Done has been pressed.
+    // Releasing the hold only wakes the peer's writer thread, so wait for the
+    // engine to read the point before the clock moves: advancing first could
+    // end the engine's read, and the Done drain after it, before the point
+    // arrives on a slow runner.
     let point_racing_done = |f: &F, x: f64, y: f64| {
         f.read_wait(100);
+        let sequence = f.status()["marking"]["draft"]["last_sequence"]
+            .as_u64()
+            .unwrap();
         let activation = f.h.hold_output(true).unwrap();
         f.h.operator(json!({"action":"vendor_mark_point","reported_x":x,"reported_y":y}))
             .unwrap();
         f.h.held_output_receipt(activation).unwrap();
         f.issue("mark_area_done", json!({}));
         f.h.hold_output(false).unwrap();
+        until("racing point read", || {
+            f.status()["marking"]["draft"]["last_sequence"] == json!(sequence + 1)
+        });
     };
     // Steps the clock to each retained read's deadline, so the next read
     // starts exactly at the current instant as the other helpers expect.
