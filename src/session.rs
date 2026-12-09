@@ -204,6 +204,7 @@ mod project_reload;
 mod sheets;
 mod ui_bridge;
 pub use sheets::{SheetNavigationSnapshot, SheetOverviewSnapshot};
+pub use ui_bridge::UiRequest;
 mod recovery;
 mod workspace;
 pub use material_sync::MaterialDownloadStatus;
@@ -430,7 +431,10 @@ impl SessionState {
         }
         if matches!(
             request.command,
-            Command::ListActions(_) | Command::RunAction(_) | Command::UiState(_)
+            Command::ListActions(_)
+                | Command::RunAction(_)
+                | Command::SendToLaser(_)
+                | Command::UiState(_)
         ) {
             return self.ui_action(request.command);
         }

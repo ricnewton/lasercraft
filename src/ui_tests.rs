@@ -921,6 +921,83 @@ fn rectangle_job_ready(
     (simulator, view, cx, output)
 }
 
+/// An attached session (CLI or MCP) sends the open design to the laser in one
+/// step: the window runs Process and Start for it, shows the job, and the
+/// laser waits for its own button before anything runs.
+#[gpui::test]
+fn send_to_laser_processes_and_starts_the_job_for_an_attached_session(cx: &mut TestAppContext) {
+    let (simulator, owner, _output) = connected_simulator(HarnessOptions {
+        studio_events: true,
+    });
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let stage = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        let state = action(&handle, "ui_state", json!({}));
+        state["send_to_laser"].clone()
+    };
+    // Nothing to process yet: the window refuses and says why.
+    action(&handle, "send_to_laser", json!({}));
+    let refused = stage(cx);
+    assert_eq!(refused["stage"], "refused", "{refused}");
+    assert!(
+        !refused["message"].as_str().unwrap().is_empty(),
+        "{refused}"
+    );
+    action(
+        &handle,
+        "set_preparation_distance",
+        json!({"value_mm":10.,"expected_preparation_revision":0}),
+    );
+    draw_rectangle(cx, &view);
+    settle(cx, &view, "Distance accepted", |studio| {
+        studio
+            .automatic_distance
+            .ready(studio.upload.setup.distance_mm().ok())
+    });
+    let queued = action(&handle, "send_to_laser", json!({}));
+    assert_eq!(queued["queued"], true);
+    // A second send while the first is under way is refused without
+    // disturbing the first.
+    let second = action(&handle, "send_to_laser", json!({}));
+    settle(cx, &view, "job waits on the simulator", |studio| {
+        studio
+            .processing_status
+            .as_ref()
+            .is_some_and(|status| status.state == "prepared")
+    });
+    let waiting = stage(cx);
+    assert_eq!(waiting["stage"], "waiting_for_button", "{waiting}");
+    assert_eq!(waiting["request"], queued["request"]);
+    let last = action(&handle, "ui_state", json!({}))["last_action"].clone();
+    assert_eq!(last["request"], second["request"], "{last}");
+    assert_eq!(last["ok"], false, "{last}");
+    view.read_with(cx, |studio, _| assert_eq!(studio.scene, Scene::Process));
+    // The laser's own Start button runs it.
+    simulator.operator(json!({"action":"start"})).unwrap();
+    simulator
+        .operator(json!({"action":"advance","ms":3_600_000}))
+        .unwrap();
+    settle(cx, &view, "job finished", |studio| {
+        studio
+            .processing_status
+            .as_ref()
+            .is_some_and(|status| status.state == "finished")
+    });
+    assert_eq!(stage(cx)["stage"], "finished");
+    // A second send closes the finished job's page and sends again.
+    action(&handle, "send_to_laser", json!({}));
+    settle(cx, &view, "second job waits on the simulator", |studio| {
+        studio.processing_status.as_ref().is_some_and(|status| {
+            status.state == "prepared"
+                && studio
+                    .send_to_laser
+                    .as_ref()
+                    .is_some_and(|send| send.attempt == Some(status.attempt_id))
+        })
+    });
+}
+
 /// While the simulator runs a job, the processed part of the toolpath is drawn
 /// over the artwork and a progress bar fills; the device's finish completes it.
 #[gpui::test]
