@@ -631,7 +631,7 @@ impl Studio {
         if self.handle.has_ui_requests() {
             cx.defer_in(window, |this, window, cx| this.run_ui_requests(window, cx));
         }
-        if self.send_to_laser.as_ref().is_some_and(SendToLaser::active) {
+        if self.send_to_laser_followed() {
             cx.defer_in(window, |this, _, cx| this.advance_send_to_laser(cx));
         }
         let state = self.ui_state_json(window, cx);
@@ -731,6 +731,23 @@ impl Studio {
         }
         self.continue_process(cx);
         self.advance_send_to_laser(cx);
+    }
+
+    /// Whether the send still needs following: while it is under way, and
+    /// once sent until its job ends, since a configured upload can still turn
+    /// out unknown if the connection fails while the job waits or runs.
+    fn send_to_laser_followed(&self) -> bool {
+        let Some(send) = &self.send_to_laser else {
+            return false;
+        };
+        if send.active() {
+            return true;
+        }
+        send.stage == SendStage::Sent
+            && !self.processing_status.as_ref().is_some_and(|status| {
+                send.attempt == Some(status.attempt_id)
+                    && !matches!(status.state.as_str(), "prepared" | "working" | "paused")
+            })
     }
 
     fn refuse_send_to_laser(&mut self, reason: String) {
