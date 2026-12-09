@@ -251,17 +251,13 @@ fn open_recent_entries_are_removed_by_their_button_delete_and_clear(cx: &mut Tes
         .join(format!("target/ui-recents-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let db = dir.join("library.sqlite3");
-    let paths: Vec<String> = ["a", "b", "c"]
-        .iter()
-        .map(|name| {
-            let file = dir.join(format!("{name}.lcraft"));
-            std::fs::write(&file, b"test").unwrap();
-            file.to_str().unwrap().to_owned()
-        })
-        .rev()
-        .map(|path| lasercraft::application_storage::remember_project(&db, &path).unwrap())
-        .last()
-        .unwrap();
+    let mut paths = Vec::new();
+    for name in ["c", "b", "a"] {
+        let file = dir.join(format!("{name}.lcraft"));
+        std::fs::write(&file, b"test").unwrap();
+        paths =
+            lasercraft::application_storage::remember_project(&db, file.to_str().unwrap()).unwrap();
+    }
     let mut studio = Studio::new();
     studio.recent_projects = paths.clone();
     studio.recent_database = Some(db.clone());
