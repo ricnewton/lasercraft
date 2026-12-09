@@ -78,13 +78,15 @@ fn modified_click(j: &mut Journey, p: Point, modifier: &str, label: &str) -> Res
 }
 fn artwork_transform(im: &image::DynamicImage) -> Result<(Point, f64, [u32; 4])> {
     // Measure the artwork envelope, whose fixture extremes are (30,30)..(170,130),
-    // below the rulers and the sheet tabs. Layer 1 draws dark strokes; the bed
-    // grid is light grey.
+    // inside the canvas: right of the left ruler's labels and below the top
+    // ruler. Layer 1 draws dark grey strokes; the bed grid is light grey and
+    // the "Project opened" notice is tinted, so only dark neutral pixels count.
     let mut pixels = Vec::new();
-    for y in 240..im.height() - 80 {
-        for x in 280..im.width() - 285 {
+    for y in 150..im.height() - 80 {
+        for x in 300..im.width() - 285 {
             let p = im.get_pixel(x, y).0;
-            if p[..3].iter().all(|channel| *channel < 90) {
+            let (low, high) = (p[..3].iter().min(), p[..3].iter().max());
+            if high < Some(&90) && high.zip(low).is_some_and(|(h, l)| h - l < 24) {
                 pixels.push((x, y));
             }
         }
