@@ -1583,6 +1583,8 @@ struct Studio {
     recent_actions: Vec<lasercraft::keymap::Action>,
     /// Outcome of the last action an attached session ran (`ui_state`).
     last_ui_action: serde_json::Value,
+    /// The latest send_to_laser an attached session asked for (`ui_state`).
+    send_to_laser: Option<actions_ui::SendToLaser>,
     /// The `ui_state` last published to the session.
     published_ui_state: serde_json::Value,
     snap_aids: snapping_ui::SnapAids,
@@ -4453,6 +4455,7 @@ impl Studio {
             pending_chord: None,
             recent_actions: Vec::new(),
             last_ui_action: serde_json::Value::Null,
+            send_to_laser: None,
             published_ui_state: serde_json::Value::Null,
             trim_hover: None,
             snap_aids: snapping_ui::SnapAids {
@@ -20299,35 +20302,11 @@ impl Studio {
                                     this.confirm_processing_cancel(cx);
                                 })))))))
     }
-    fn process_page(&self, window_size: Size<Pixels>, cx: &mut Context<Self>) -> Div {
-        let recovery = self.process_connection_recovery();
-        let side = (f32::from(window_size.width) - 288. - 190.)
-            .min(f32::from(window_size.height) - self.topbar_height() - 70.)
-            .max(240.);
+    /// Whether the Process page's Start can send the reviewed job now, and
+    /// what Start's hint says. `phase` is the shown processing state.
+    fn process_start_readiness(&self, phase: Option<&str>) -> (bool, &'static str) {
         let preview_only = self.offline_process_preview.is_some();
-        let retained_picture = self.retained_attempt_picture().is_some();
-        let has_preview = retained_picture
-            || self.upload.preview.is_some()
-            || self.process_preview.is_some()
-            || self.offline_process_preview.is_some();
-        let processing = self.current_processing_status();
-        if let Some(status) = processing {
-            return self.processing_page(window_size, status, cx);
-        }
-        let phase = processing.map(|value| value.state.as_str());
-        let command_pending = self.processing_command_pending.is_some();
-        let can_pause = phase == Some("working") && !command_pending;
-        let can_stop = matches!(phase, Some("working" | "paused" | "prepared")) && !command_pending;
-        let can_frame = !preview_only && self.process_framing_available();
-        let framing_hint = process_framing_hint(
-            preview_only,
-            self.handle.device().connection.state == lasercraft::device::ConnectionState::Connected,
-            self.processing_status
-                .as_ref()
-                .map(|status| status.state.as_str()),
-            command_pending,
-            self.upload.busy || self.upload.begin_pending,
-        );
+        let recovery = self.process_connection_recovery();
         let simulator_ready = self.synthetic_simulator
             && self.handle.device().connection.state
                 == lasercraft::device::ConnectionState::Connected;
@@ -20384,6 +20363,39 @@ impl Studio {
         } else {
             "Send the reviewed job; execution still waits for the device button"
         };
+        (can_start, start_hint)
+    }
+    fn process_page(&self, window_size: Size<Pixels>, cx: &mut Context<Self>) -> Div {
+        let recovery = self.process_connection_recovery();
+        let side = (f32::from(window_size.width) - 288. - 190.)
+            .min(f32::from(window_size.height) - self.topbar_height() - 70.)
+            .max(240.);
+        let preview_only = self.offline_process_preview.is_some();
+        let retained_picture = self.retained_attempt_picture().is_some();
+        let has_preview = retained_picture
+            || self.upload.preview.is_some()
+            || self.process_preview.is_some()
+            || self.offline_process_preview.is_some();
+        let processing = self.current_processing_status();
+        if let Some(status) = processing {
+            return self.processing_page(window_size, status, cx);
+        }
+        let phase = processing.map(|value| value.state.as_str());
+        let command_pending = self.processing_command_pending.is_some();
+        let can_pause = phase == Some("working") && !command_pending;
+        let can_stop = matches!(phase, Some("working" | "paused" | "prepared")) && !command_pending;
+        let can_frame = !preview_only && self.process_framing_available();
+        let framing_hint = process_framing_hint(
+            preview_only,
+            self.handle.device().connection.state == lasercraft::device::ConnectionState::Connected,
+            self.processing_status
+                .as_ref()
+                .map(|status| status.state.as_str()),
+            command_pending,
+            self.upload.busy || self.upload.begin_pending,
+        );
+        let admission = self.upload_admission_readiness;
+        let (can_start, start_hint) = self.process_start_readiness(phase);
         let status = if let Some(snapshot) = processing {
             format!(
                 "Machine state: {}{}",

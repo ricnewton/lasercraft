@@ -5,6 +5,39 @@ use super::*;
 use lasercraft::keymap::{Action, Category, Chord, KeyContext};
 use lasercraft::panels::Preset;
 use lasercraft::path_ops::BooleanOperation;
+use lasercraft::session::UiRequest;
+
+/// A send_to_laser an attached session asked for, followed until the job
+/// reaches the laser or is refused.
+pub(super) struct SendToLaser {
+    pub(super) request: u64,
+    pub(super) stage: SendStage,
+    pub(super) message: String,
+    /// The upload attempt Start made.
+    pub(super) attempt: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum SendStage {
+    /// Process is preparing the job.
+    Preparing,
+    /// Start is uploading the job.
+    Sending,
+    /// The laser has the job; it waits for its own Start button.
+    Sent,
+    Refused,
+}
+
+impl SendToLaser {
+    fn refused(request: u64, message: String) -> Self {
+        Self {
+            request,
+            stage: SendStage::Refused,
+            message,
+            attempt: None,
+        }
+    }
+}
 
 /// The menu entry id that runs `action`, for actions the menus already
 /// carry. Running it through the menu keeps one code path per action.
@@ -556,6 +589,7 @@ impl Studio {
             "selected_objects": self.selection.observed.targets.len(),
             "message": self.message.as_str(),
             "last_action": self.last_ui_action,
+            "send_to_laser": self.send_to_laser_json(),
             "actions": actions,
         })
     }
@@ -566,6 +600,13 @@ impl Studio {
     pub(super) fn publish_ui_state(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.handle.has_ui_requests() {
             cx.defer_in(window, |this, window, cx| this.run_ui_requests(window, cx));
+        }
+        if self
+            .send_to_laser
+            .as_ref()
+            .is_some_and(|send| matches!(send.stage, SendStage::Preparing | SendStage::Sending))
+        {
+            cx.defer_in(window, |this, _, cx| this.advance_send_to_laser(cx));
         }
         let state = self.ui_state_json(window, cx);
         if state == self.published_ui_state {
@@ -586,7 +627,14 @@ impl Studio {
 
     /// Runs the actions attached sessions queued, oldest first.
     pub(super) fn run_ui_requests(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        for (request, action) in self.handle.take_ui_requests() {
+        for (request, item) in self.handle.take_ui_requests() {
+            let action = match item {
+                UiRequest::Action(action) => action,
+                UiRequest::SendToLaser => {
+                    self.begin_send_to_laser(request, cx);
+                    continue;
+                }
+            };
             let refused = self.action_status(action).disabled;
             let ok = refused.is_none() && self.perform_action(action, window, cx);
             self.last_ui_action = json!({
@@ -597,6 +645,185 @@ impl Studio {
             });
         }
         cx.notify();
+    }
+
+    /// An attached session asked to send the open design to the laser: Process
+    /// it as if the person pressed Process, then Start it once its review is
+    /// ready (`advance_send_to_laser`). Every check Process and Start make
+    /// for a person still applies, and the laser waits for its own button.
+    fn begin_send_to_laser(&mut self, request: u64, cx: &mut Context<Self>) {
+        if self
+            .send_to_laser
+            .as_ref()
+            .is_some_and(|send| matches!(send.stage, SendStage::Preparing | SendStage::Sending))
+        {
+            self.send_to_laser = Some(SendToLaser::refused(
+                request,
+                "An earlier send_to_laser is still preparing".into(),
+            ));
+            return;
+        }
+        // A finished job's Process page closes first, as Back would.
+        if matches!(self.scene, Scene::Process | Scene::Upload) {
+            let busy = self.upload.busy
+                || self.upload.begin_pending
+                || self.active_process_intent.is_some()
+                || self.processing_status.as_ref().is_some_and(|status| {
+                    matches!(status.state.as_str(), "prepared" | "working" | "paused")
+                });
+            if busy {
+                self.send_to_laser = Some(SendToLaser::refused(
+                    request,
+                    "A job is already on the laser or being prepared; let it finish or Stop it first"
+                        .into(),
+                ));
+                return;
+            }
+            self.request_upload_back(cx);
+        }
+        if let Some(reason) = self.action_status(Action::Process).disabled {
+            self.send_to_laser = Some(SendToLaser::refused(request, reason));
+            return;
+        }
+        self.send_to_laser = Some(SendToLaser {
+            request,
+            stage: SendStage::Preparing,
+            message: String::new(),
+            attempt: None,
+        });
+        self.process_tip_open = None;
+        if !self.process_preflight() {
+            if self.automatic_distance.status_uncertain {
+                self.observe_distance(cx);
+            }
+            let reason = self.message.to_string();
+            self.refuse_send_to_laser(reason);
+            return;
+        }
+        self.continue_process(cx);
+        self.advance_send_to_laser(cx);
+    }
+
+    fn refuse_send_to_laser(&mut self, reason: String) {
+        if let Some(send) = self.send_to_laser.as_mut() {
+            send.stage = SendStage::Refused;
+            send.message = if reason.is_empty() {
+                "Process stopped before the job was ready".into()
+            } else {
+                reason
+            };
+        }
+    }
+
+    /// Follows a send_to_laser: Starts the job once Process has prepared it,
+    /// and notes the attempt Start made. Called each frame.
+    pub(super) fn advance_send_to_laser(&mut self, cx: &mut Context<Self>) {
+        let Some(stage) = self.send_to_laser.as_ref().map(|send| send.stage) else {
+            return;
+        };
+        self.step_send_to_laser(stage, cx);
+        if self.send_to_laser.as_ref().map(|send| send.stage) != Some(stage) {
+            cx.notify();
+        }
+    }
+
+    fn step_send_to_laser(&mut self, stage: SendStage, cx: &mut Context<Self>) {
+        match stage {
+            SendStage::Preparing => {
+                if !matches!(self.scene, Scene::Process | Scene::Upload) {
+                    let reason = if self.upload.message.is_empty() {
+                        self.message.to_string()
+                    } else {
+                        self.upload.message.clone()
+                    };
+                    self.refuse_send_to_laser(reason);
+                    return;
+                }
+                if self.upload.busy || self.offline_preview_pending {
+                    return;
+                }
+                let phase = self
+                    .processing_status
+                    .as_ref()
+                    .map(|status| status.state.as_str());
+                let (ready, hint) = self.process_start_readiness(phase);
+                if !ready {
+                    let reason = if self.upload.message.is_empty() {
+                        hint.to_owned()
+                    } else {
+                        self.upload.message.clone()
+                    };
+                    self.refuse_send_to_laser(reason);
+                    return;
+                }
+                self.begin_upload(cx);
+                if self.upload.begin_pending {
+                    if let Some(send) = self.send_to_laser.as_mut() {
+                        send.stage = SendStage::Sending;
+                    }
+                } else {
+                    let reason = self.upload.message.clone();
+                    self.refuse_send_to_laser(reason);
+                }
+            }
+            SendStage::Sending => {
+                if self.upload.begin_pending {
+                    return;
+                }
+                let attempt = self
+                    .upload
+                    .attempt
+                    .as_ref()
+                    .map(|a| (a.attempt_id, a.error.clone()));
+                let message = self.upload.message.clone();
+                let send = self.send_to_laser.as_mut().unwrap();
+                match attempt {
+                    Some((id, None)) => {
+                        send.stage = SendStage::Sent;
+                        send.attempt = Some(id);
+                        send.message = message;
+                    }
+                    Some((id, Some(error))) => {
+                        send.stage = SendStage::Refused;
+                        send.attempt = Some(id);
+                        send.message = error;
+                    }
+                    None => {
+                        send.stage = SendStage::Refused;
+                        send.message = message;
+                    }
+                }
+            }
+            SendStage::Sent | SendStage::Refused => {}
+        }
+    }
+
+    /// `ui_state`'s `send_to_laser`: the latest request's stage. Once sent,
+    /// the stage follows the laser: waiting_for_button, working, paused,
+    /// finished.
+    fn send_to_laser_json(&self) -> serde_json::Value {
+        let Some(send) = &self.send_to_laser else {
+            return serde_json::Value::Null;
+        };
+        let machine = self
+            .processing_status
+            .as_ref()
+            .filter(|status| send.attempt == Some(status.attempt_id));
+        let stage = match (send.stage, machine.map(|status| status.state.as_str())) {
+            (SendStage::Sent, Some("prepared")) => "waiting_for_button",
+            (SendStage::Sent, Some(state)) => state,
+            (SendStage::Sent, None) => "sent",
+            (SendStage::Preparing, _) => "preparing",
+            (SendStage::Sending, _) => "sending",
+            (SendStage::Refused, _) => "refused",
+        };
+        json!({
+            "request": send.request,
+            "stage": stage,
+            "message": send.message,
+            "attempt_id": send.attempt,
+            "machine_error": machine.and_then(|status| status.error.clone()),
+        })
     }
 
     fn note_recent_action(&mut self, action: Action) {

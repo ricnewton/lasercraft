@@ -1153,10 +1153,18 @@ commands! {
     /// on/off state for toggles, and current keys. Refused when no editor window is open.
     ListActions(NoArgs) = READ.attached(),
     /// Run one editor action in the attached window, as if chosen from its menu. Queued for the
-    /// window; read ui_state's last_action for the outcome. Device actions that lead to laser
-    /// output (device.process, device.framing, device.mark_area) are refused: a person starts
-    /// those. No document guards; the action uses the window's own guards.
+    /// window; read ui_state's last_action for the outcome. device.framing and device.mark_area
+    /// are refused: a person starts those; use send_to_laser instead of device.process. No
+    /// document guards; the action uses the window's own guards.
     RunAction(RunActionArgs) = SET.attached(),
+    /// Send the open design to the laser through the attached window, as if the person pressed
+    /// Process and then Start: the window prepares the job with its current material, Distance and
+    /// settings, runs every check it runs for a person (interlocks, Distance, bed bounds), shows
+    /// the job on its Process page and uploads it. The laser then waits for its own Start button:
+    /// nothing is cut until a person presses it. Queued for the window; read ui_state's
+    /// send_to_laser for the stage (preparing, sent, waiting_for_button, working, finished,
+    /// refused with a reason), and job_progress while it runs.
+    SendToLaser(NoArgs) = DEVICE_DESTRUCTIVE.attached(),
     /// What the attached editor window shows: scene, current tool, zoom and pan, the panels in
     /// view (`panels`) and the whole `panel_layout` with its docks and toolbars, open menus and
     /// dialogs, which part has keyboard focus, and the last action run through run_action.

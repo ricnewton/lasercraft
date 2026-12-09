@@ -701,6 +701,12 @@ const COMMANDS: &[(&str, &str, &str, &str)] = &[
     ),
     (
         "process",
+        "send",
+        "send_to_laser",
+        "Process the open design in the window and send it; the laser waits for its Start button",
+    ),
+    (
+        "process",
         "prepare",
         "prepare_ordinary_process",
         "Prepare the ordinary Process candidate",

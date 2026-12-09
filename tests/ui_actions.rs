@@ -1,6 +1,9 @@
 //! Attached sessions list and run editor-window actions through the session
 //! (`list_actions`, `run_action`, `ui_state`).
-use lasercraft::{keymap::Action, session::SessionOwner};
+use lasercraft::{
+    keymap::Action,
+    session::{SessionOwner, UiRequest},
+};
 use serde_json::json;
 
 #[test]
@@ -40,11 +43,18 @@ fn ui_actions_need_a_window_refuse_person_only_and_queue_for_it() {
         .unwrap();
     assert_eq!(listed["actions"][1]["id"], "edit.select_all");
 
-    // Physical output stays with a person; disabled actions say why.
+    // Framing and Mark Area stay with a person; Process goes through
+    // send_to_laser. Disabled actions say why.
     for id in ["device.process", "device.framing", "device.mark_area"] {
         let reply = run(id);
         assert_eq!(reply.code.as_deref(), Some("person_only"), "{id}");
     }
+    assert!(
+        run("device.process")
+            .error
+            .unwrap()
+            .contains("send_to_laser")
+    );
     let reply = run("edit.undo");
     assert_eq!(reply.code.as_deref(), Some("action_unavailable"));
     assert_eq!(reply.error.as_deref(), Some("Nothing to undo"));
@@ -59,6 +69,48 @@ fn ui_actions_need_a_window_refuse_person_only_and_queue_for_it() {
     assert!(handle.has_ui_requests());
     let taken = handle.take_ui_requests();
     assert_eq!(taken.len(), 1);
-    assert_eq!(taken[0].1, Action::SelectAll);
+    assert_eq!(taken[0].1, UiRequest::Action(Action::SelectAll));
     assert!(handle.take_ui_requests().is_empty());
+}
+
+#[test]
+fn send_to_laser_needs_a_window_and_process_then_queues_for_it() {
+    let owner = SessionOwner::new().unwrap();
+    let handle = owner.client();
+    let send = || handle.action("send_to_laser", json!({}), false);
+    assert_eq!(send().code.as_deref(), Some("no_editor_window"));
+
+    // The window's own Process guard refuses it with the window's reason.
+    assert!(handle.publish_ui_state(json!({
+        "scene": "editor",
+        "actions": [
+            {"id": "device.process", "enabled": false, "disabled": "Return to the editor first"},
+        ],
+    })));
+    let reply = send();
+    assert_eq!(reply.code.as_deref(), Some("action_unavailable"));
+    assert_eq!(reply.error.as_deref(), Some("Return to the editor first"));
+    assert!(!handle.has_ui_requests());
+
+    assert!(handle.publish_ui_state(json!({
+        "scene": "editor",
+        "actions": [{"id": "device.process", "enabled": true, "disabled": null}],
+    })));
+    let reply = send();
+    assert!(reply.ok, "{reply:?}");
+    assert_eq!(reply.result.unwrap()["queued"], true);
+    let taken = handle.take_ui_requests();
+    assert_eq!(taken.len(), 1);
+    assert_eq!(taken[0].1, UiRequest::SendToLaser);
+
+    // On the Process page the window decides: it closes a finished job's page
+    // first, or reports why not in ui_state.
+    assert!(handle.publish_ui_state(json!({
+        "scene": "process",
+        "actions": [
+            {"id": "device.process", "enabled": false, "disabled": "Return to the editor first"},
+        ],
+    })));
+    assert!(send().ok);
+    assert_eq!(handle.take_ui_requests()[0].1, UiRequest::SendToLaser);
 }
