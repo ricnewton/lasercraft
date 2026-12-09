@@ -4183,6 +4183,16 @@ pub mod tests {
         }
     }
 
+    /// Waits `duration` without sleeping. A sleeping thread on a macOS CI
+    /// runner can wake 100 ms late, longer than the socket timeouts these
+    /// tests keep a peer inside.
+    fn pause(duration: Duration) {
+        let end = Instant::now() + duration;
+        while Instant::now() < end {
+            thread::yield_now();
+        }
+    }
+
     fn server_config(bad_signature: bool) -> Arc<rustls::ServerConfig> {
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let builder = rustls::ServerConfig::builder_with_provider(provider.clone())
@@ -4520,7 +4530,7 @@ pub mod tests {
                     if !matches!(behavior, TwoStageBehavior::IdentityDrip) {
                         let _ = ws.send(Message::binary(parity_reply(0)));
                     } else {
-                        thread::sleep(Duration::from_millis(60));
+                        pause(Duration::from_millis(60));
                         let _ = ws.send(Message::binary(parity_reply(0)));
                     }
                     let Ok(Message::Binary(second)) = ws.read() else {
@@ -4557,7 +4567,7 @@ pub mod tests {
                                 {
                                     break;
                                 }
-                                thread::sleep(Duration::from_millis(40));
+                                pause(Duration::from_millis(40));
                             }
                         }
                         _ => unreachable!(),
@@ -6088,7 +6098,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn retained_idle_disconnect_interrupts_read_without_an_application_send() {
         let (endpoint, observed, server) = spawn_retained_server(2);
         let interrupt = ConnectionInterrupt::new();
@@ -6102,7 +6111,7 @@ pub mod tests {
         .unwrap();
         let signal = interrupt.clone();
         let canceller = thread::spawn(move || {
-            thread::sleep(Duration::from_millis(20));
+            pause(Duration::from_millis(20));
             signal.cancel();
         });
         let started = Instant::now();
@@ -6116,7 +6125,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn retained_idle_fragment_drip_has_independent_assembly_limit() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = qualification_endpoint(listener.local_addr().unwrap());
@@ -6137,7 +6145,7 @@ pub mod tests {
                 if ws.get_mut().write_all(&header).is_err() || ws.get_mut().flush().is_err() {
                     break;
                 }
-                thread::sleep(Duration::from_millis(20));
+                pause(Duration::from_millis(20));
             }
         });
         let interrupt = ConnectionInterrupt::new();
@@ -6321,7 +6329,7 @@ pub mod tests {
                     }
                 }
                 if matches!(behavior, RuntimeBehavior::SharedDeadline) {
-                    thread::sleep(Duration::from_millis(90));
+                    pause(Duration::from_millis(90));
                 }
                 ws.send(Message::binary(reply)).unwrap();
             }
@@ -6450,7 +6458,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn runtime_preserves_admission_deadline() {
         let (endpoint, observed, server) = spawn_runtime_server(RuntimeBehavior::SharedDeadline);
         let mut call = runtime_call();
@@ -6740,7 +6747,6 @@ pub mod tests {
     }
 
     #[test]
-    #[cfg_attr(target_os = "macos", ignore = "macOS socket timing, see #109")]
     fn stages_share_event_budget_and_overall_deadline() {
         let (endpoint, observed, server) =
             spawn_two_stage_server(TwoStageBehavior::SharedEventLimit, false);
