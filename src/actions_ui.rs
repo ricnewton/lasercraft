@@ -43,6 +43,21 @@ impl SendToLaser {
             upload: None,
         }
     }
+    /// Notes this send's upload attempt: an unknown outcome (the laser may
+    /// have the job) before any error, then a failure or refusal.
+    fn observe_upload(&mut self, latest: &lasercraft::upload_attempt::UploadAttemptSnapshot) {
+        use lasercraft::upload_attempt::UploadAttemptPhase as P;
+        self.upload = Some(latest.phase);
+        if latest.phase == P::RemoteOutcomeUnknown {
+            self.stage = SendStage::Unknown;
+            self.message =
+                "The laser's answer to the upload is unknown; check the laser before sending again"
+                    .into();
+        } else if latest.error.is_some() || matches!(latest.phase, P::Cancelled | P::Failed) {
+            self.stage = SendStage::Refused;
+            self.message = upload_request_feedback(latest.outcome, latest.error.as_deref());
+        }
+    }
     /// Still preparing, sending, or uploading to the laser.
     pub(super) fn active(&self) -> bool {
         use lasercraft::upload_attempt::UploadAttemptPhase as P;
@@ -770,10 +785,13 @@ impl Studio {
                     self.refuse_send_to_laser(reason);
                     return;
                 }
+                let prior = self.upload.attempt.as_ref().map(|a| a.attempt_id);
                 self.begin_upload(cx);
                 if self.upload.begin_pending {
                     if let Some(send) = self.send_to_laser.as_mut() {
                         send.stage = SendStage::Sending;
+                        // An attempt left from an earlier job is not this one.
+                        send.attempt = prior;
                     }
                 } else {
                     let reason = self.upload.message.clone();
@@ -784,26 +802,25 @@ impl Studio {
                 if self.upload.begin_pending {
                     return;
                 }
-                let attempt = self
+                let prior = self.send_to_laser.as_ref().unwrap().attempt;
+                let latest = self
                     .upload
                     .attempt
-                    .as_ref()
-                    .map(|a| (a.attempt_id, a.error.clone()));
+                    .clone()
+                    .filter(|attempt| Some(attempt.attempt_id) != prior);
                 let message = self.upload.message.clone();
                 let send = self.send_to_laser.as_mut().unwrap();
-                match attempt {
-                    Some((id, None)) => {
+                match latest {
+                    Some(attempt) => {
                         send.stage = SendStage::Sent;
-                        send.attempt = Some(id);
+                        send.attempt = Some(attempt.attempt_id);
                         send.message = message;
+                        send.observe_upload(&attempt);
                     }
-                    Some((id, Some(error))) => {
-                        send.stage = SendStage::Refused;
-                        send.attempt = Some(id);
-                        send.message = error;
-                    }
+                    // Start made no attempt of its own.
                     None => {
                         send.stage = SendStage::Refused;
+                        send.attempt = None;
                         send.message = message;
                     }
                 }
@@ -811,7 +828,6 @@ impl Studio {
             SendStage::Sent => {
                 // Start returns once the device worker queues the upload; the
                 // shared attempt says whether the laser took it.
-                use lasercraft::upload_attempt::UploadAttemptPhase as P;
                 let Some(latest) = self.handle.upload_status() else {
                     return;
                 };
@@ -819,16 +835,7 @@ impl Studio {
                 if send.attempt != Some(latest.attempt_id) {
                     return;
                 }
-                send.upload = Some(latest.phase);
-                if latest.error.is_some() || matches!(latest.phase, P::Cancelled | P::Failed) {
-                    send.stage = SendStage::Refused;
-                    send.message = upload_request_feedback(latest.outcome, latest.error.as_deref());
-                } else if latest.phase == P::RemoteOutcomeUnknown {
-                    send.stage = SendStage::Unknown;
-                    send.message =
-                        "The laser's answer to the upload is unknown; check the laser before sending again"
-                            .into();
-                }
+                send.observe_upload(&latest);
             }
             SendStage::Refused | SendStage::Unknown => {}
         }
