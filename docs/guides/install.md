@@ -19,9 +19,11 @@ libraries as a source build (`scripts/bootstrap-ubuntu.sh` lists them).
 1. Unzip the folder and open `lasercraft.exe`.
 2. SmartScreen says "Windows protected your PC". Choose **More info**, then
    **Run anyway**. This only happens once per download.
-3. The first search for a laser shows a Windows Defender Firewall prompt.
-   Allow **Private networks**, or discovery finds nothing. You can still
-   connect by typing the laser's address.
+3. Lasercraft only makes outgoing connections, so Windows Defender Firewall
+   does not ask about it, and searching for a laser works straight away. The
+   simulator does accept connections: the first time it starts, Windows asks
+   whether to allow it on public and private networks. Choose **Allow** to
+   reach it from another computer; on the same PC it works either way.
 
 ## macOS
 

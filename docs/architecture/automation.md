@@ -75,7 +75,7 @@ Interactive Vector editing has a separate shared lifecycle from atomic `add_path
 
 Run `target/debug/lasercraft-mcp` as the MCP server command. It implements newline-delimited UTF-8 JSON-RPC over stdin/stdout for MCP protocol `2025-11-25` (and the compatible `2025-06-18` and `2025-03-26` versions). Without `--socket`, one process is one standalone document session. Its tools have the same names, arguments, and results as the CLI actions. Call `initialize`, send `notifications/initialized`, then call `tools/list` and `tools/call`. For example:
 
-The GUI owns a live session and publishes a user-private Unix socket. `lasercraft-cli sessions` lists running session descriptors as JSON, including each `socket_path` and metadata; the GUI also shows its socket path. To control that open document, pass its exact socket path with `--socket PATH` to either adapter. A missing or stale socket returns a transport error; neither adapter creates a standalone document after an attachment failure. The app exposes no network listener or general laser hardware command interface.
+The GUI owns a live session and publishes a user-private Unix socket. `lasercraft-cli session list` lists running session descriptors as JSON, including each `socket_path` and metadata; the GUI also shows its socket path. To control that open document, pass its exact socket path with `--socket PATH` to either adapter. A missing or stale socket returns a transport error; neither adapter creates a standalone document after an attachment failure. The app exposes no network listener or general laser hardware command interface.
 
 Query identity before writing:
 
@@ -102,7 +102,7 @@ command = "/path/to/lasercraft/target/debug/lasercraft-mcp"
 cwd = "/path/to/lasercraft"
 ```
 
-To attach this MCP server to a specific running GUI session, add `args = ["--socket", "/path/to/session.sock"]` to that stanza, using a path returned by `lasercraft-cli sessions`. Select a fresh socket after restarting the GUI.
+To attach this MCP server to a specific running GUI session, add `args = ["--socket", "/path/to/session.sock"]` to that stanza, using a path returned by `lasercraft-cli session list`. Select a fresh socket after restarting the GUI.
 
 The [official Codex MCP configuration guide](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) documents the `mcp_servers` command setup.
 
