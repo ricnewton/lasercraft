@@ -72,8 +72,8 @@ pub fn create_private_dir(path: &Path) -> io::Result<()> {
     std::fs::create_dir(path)
 }
 
-/// True for a local socket file. Windows AF_UNIX sockets are reparse points
-/// that std reports as neither file nor directory.
+/// True for a local socket file. Windows AF_UNIX sockets are reparse points,
+/// which std reports as plain files.
 #[cfg(unix)]
 pub fn is_socket(metadata: &Metadata) -> bool {
     use std::os::unix::fs::FileTypeExt;
@@ -81,7 +81,14 @@ pub fn is_socket(metadata: &Metadata) -> bool {
 }
 #[cfg(windows)]
 pub fn is_socket(metadata: &Metadata) -> bool {
-    !metadata.is_file() && !metadata.is_dir()
+    // An AF_UNIX socket is a reparse point (IO_REPARSE_TAG_AF_UNIX) that is
+    // neither a directory nor a symbolic link; std reports it as a plain file,
+    // so test the attribute. Connecting afterwards proves it is a live socket.
+    use std::os::windows::fs::MetadataExt;
+    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+    metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+        && !metadata.is_dir()
+        && !metadata.file_type().is_symlink()
 }
 
 /// True when the file has more than one name.
@@ -227,4 +234,38 @@ pub fn utc_offset_seconds(unix_seconds: i64) -> Option<i64> {
             .local_minus_utc()
             .into(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn is_socket_accepts_a_bound_socket_and_rejects_files_and_folders() {
+        // Socket paths are limited to about 100 bytes, so keep the folder short.
+        let base = if cfg!(unix) {
+            std::path::PathBuf::from("/tmp")
+        } else {
+            std::env::temp_dir()
+        };
+        let dir = base.join(format!(
+            "lc-sock-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        let socket = dir.join("s.sock");
+        let file = dir.join("plain");
+        let listener = UnixListener::bind(&socket).unwrap();
+        std::fs::write(&file, b"x").unwrap();
+        let kind = |path: &Path| is_socket(&std::fs::symlink_metadata(path).unwrap());
+        assert!(kind(&socket));
+        assert!(!kind(&file));
+        assert!(!kind(&dir));
+        drop(listener);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
