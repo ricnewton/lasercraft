@@ -177,6 +177,10 @@ impl Studio {
                         self.file_action_blocker(FileAction::Open).is_none(),
                     )
                 })
+                .chain([
+                    (String::new(), "separator-recents", false),
+                    ("Clear recent".into(), "recent-clear", true),
+                ])
                 .collect();
         }
         self.static_editor_menu_entries(menu)
@@ -545,6 +549,60 @@ impl Studio {
         self.editor_child_menu = None;
         self.run_menu_command(action, window, cx);
     }
+    /// Recents as stored, less files under a Cargo `target/` folder.
+    pub(super) fn set_recent_projects(&mut self, paths: Vec<String>) {
+        self.recent_projects = paths
+            .into_iter()
+            .filter(|p| !lasercraft::application_storage::is_build_output(p))
+            .collect();
+    }
+    /// Drops the entry from the in-memory list and returns what to forget in
+    /// storage: one path, or `None` for all. `None` when `index` is stale.
+    fn drop_recent(&mut self, index: Option<usize>) -> Option<Option<String>> {
+        let path = match index {
+            Some(index) => Some(self.recent_projects.get(index)?.clone()),
+            None => None,
+        };
+        self.recent_projects
+            .retain(|old| path.as_ref().is_some_and(|p| p != old));
+        let last = self.recent_projects.len().saturating_sub(1);
+        if self.editor_submenu == Some(EditorMenu::Recents) {
+            self.editor_submenu_index = self.editor_submenu_index.min(last);
+        }
+        if self.editor_child_menu == Some(EditorMenu::Recents) {
+            self.editor_child_index = self.editor_child_index.min(last);
+        }
+        Some(path)
+    }
+    /// Drops Recents entry `index`, or every entry with `None`, and saves the
+    /// list. The menu stays open so several entries can go in a row.
+    pub(super) fn forget_recent(&mut self, index: Option<usize>, cx: &mut Context<Self>) {
+        let Some(path) = self.drop_recent(index) else {
+            return;
+        };
+        if let Some(database) = self.recent_database.clone() {
+            cx.spawn(async move |view, cx| {
+                let result = cx
+                    .background_executor()
+                    .spawn(async move {
+                        lasercraft::application_storage::forget_projects(&database, path.as_deref())
+                    })
+                    .await;
+                let _ = view.update(cx, |studio, cx| {
+                    match result {
+                        Ok(paths) => studio.set_recent_projects(paths),
+                        Err(error) => {
+                            studio.message =
+                                Notice::error(format!("Could not update Recents: {error}"))
+                        }
+                    }
+                    cx.notify();
+                });
+            })
+            .detach();
+        }
+        cx.notify();
+    }
     /// Runs a menu entry by its id, after the caller checked it is enabled.
     pub(super) fn run_menu_command(
         &mut self,
@@ -552,6 +610,10 @@ impl Studio {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if action == "recent-clear" {
+            self.forget_recent(None, cx);
+            return;
+        }
         if let Some(index) = action
             .strip_prefix("recent-")
             .and_then(|n| n.parse::<usize>().ok())
@@ -729,15 +791,14 @@ impl Studio {
                 panel = panel.child(div().h(px(1.)).my(px(5.)).bg(rgb(palette().raised)));
                 continue;
             }
+            let recent = (menu == EditorMenu::Recents)
+                .then(|| self.recent_projects.get(index))
+                .flatten();
             panel = panel.child(
                 div()
                     .id(SharedString::from(format!("editor-menu-{action}")))
                     .debug_selector(move || format!("editor-menu-{action}"))
-                    .h(px(if menu == EditorMenu::Recents {
-                        44.
-                    } else {
-                        30.
-                    }))
+                    .h(px(if recent.is_some() { 44. } else { 30. }))
                     .px(px(10.))
                     .flex()
                     .items_center()
@@ -758,11 +819,9 @@ impl Studio {
                             .flex_1()
                             .min_w_0()
                             .child(div().truncate().child(label))
-                            .when(menu == EditorMenu::Recents, |entry| {
-                                let directory = self
-                                    .recent_projects
-                                    .get(index)
-                                    .and_then(|p| std::path::Path::new(p).parent())
+                            .when_some(recent, |entry, path| {
+                                let directory = std::path::Path::new(path)
+                                    .parent()
                                     .map(|p| p.display().to_string())
                                     .unwrap_or_default();
                                 entry.child(
@@ -774,15 +833,44 @@ impl Studio {
                                 )
                             }),
                     )
-                    .child(div().text_color(rgb(palette().text_muted)).child(
-                        if menu == EditorMenu::Tab {
-                            String::new()
-                        } else if submenu_for(action).is_some() {
-                            "›".into()
-                        } else {
-                            self.shortcut_label(action)
-                        },
-                    ))
+                    .when(recent.is_some() && index == selected, |row| {
+                        row.child(
+                            div()
+                                .id(SharedString::from(format!("recent-remove-{index}")))
+                                .debug_selector(move || format!("recent-remove-{index}"))
+                                .flex_shrink_0()
+                                .size(px(22.))
+                                .ml(px(6.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(3.))
+                                .text_size(px(14.))
+                                .text_color(rgb(palette().text_muted))
+                                .hover(|s| {
+                                    s.bg(rgb(palette().panel)).text_color(rgb(palette().text))
+                                })
+                                .child("×")
+                                .on_mouse_down(
+                                    MouseButton::Left,
+                                    cx.listener(move |this, _, _, cx| {
+                                        this.forget_recent(Some(index), cx);
+                                        cx.stop_propagation();
+                                    }),
+                                ),
+                        )
+                    })
+                    .when(recent.is_none(), |row| {
+                        row.child(div().text_color(rgb(palette().text_muted)).child(
+                            if menu == EditorMenu::Tab {
+                                String::new()
+                            } else if submenu_for(action).is_some() {
+                                "›".into()
+                            } else {
+                                self.shortcut_label(action)
+                            },
+                        ))
+                    })
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| {
                         if menu == EditorMenu::Reflect {
                             this.reflect_menu_hover(action, *on);
@@ -844,6 +932,11 @@ impl Studio {
                 match event.keystroke.key.as_str() {
                     "escape" => {
                         this.dismiss_editor_menu(window, cx);
+                    }
+                    "delete" | "backspace"
+                        if menu == EditorMenu::Recents && index < this.recent_projects.len() =>
+                    {
+                        this.forget_recent(Some(index), cx);
                     }
                     "left" => {
                         if this.editor_child_menu.take().is_none()
@@ -1400,6 +1493,33 @@ impl Studio {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn recents_entries_can_be_removed_one_at_a_time_or_cleared() {
+        let mut studio = Studio::new_with_fixture(true);
+        studio.recent_projects = vec!["/a/one.lcraft".into(), "/b/two.lcraft".into()];
+        let entries = studio.editor_menu_entries(EditorMenu::Recents);
+        let ids: Vec<_> = entries.iter().map(|(_, id, _)| *id).collect();
+        assert_eq!(
+            ids,
+            ["recent-0", "recent-1", "separator-recents", "recent-clear"]
+        );
+        assert_eq!(entries[3], ("Clear recent".into(), "recent-clear", true));
+        studio.editor_submenu = Some(EditorMenu::Recents);
+        studio.editor_submenu_index = 1;
+        assert_eq!(
+            studio.drop_recent(Some(1)),
+            Some(Some("/b/two.lcraft".into()))
+        );
+        assert_eq!(studio.recent_projects, ["/a/one.lcraft"]);
+        assert_eq!(studio.editor_submenu_index, 0);
+        assert_eq!(studio.drop_recent(Some(4)), None);
+        assert_eq!(studio.drop_recent(None), Some(None));
+        assert!(studio.recent_projects.is_empty());
+        assert_eq!(
+            studio.editor_menu_entries(EditorMenu::Recents),
+            vec![("No recent projects".into(), "no-recents", false)]
+        );
+    }
+    #[test]
     fn reflect_hint_survives_sibling_leave_in_either_event_order() {
         for (old, new, expected) in [
             (
@@ -1430,7 +1550,7 @@ mod tests {
         }
     }
 
-    use super::{RenameDraft, Studio, suggested_filename, tab_caption};
+    use super::{EditorMenu, RenameDraft, Studio, suggested_filename, tab_caption};
     #[test]
     fn captions_and_suggested_names_preserve_logical_title_without_path_escape() {
         assert_eq!(
