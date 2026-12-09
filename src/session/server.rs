@@ -46,12 +46,19 @@ impl SessionClient {
         check_peer(&stream)?;
         Ok(Self { path })
     }
-    /// Send one request line on a new connection.
-    fn send(&self, request: impl Serialize) -> Result<UnixStream, SessionClientError> {
+    /// Send one request line on a new connection. The read timeout is set
+    /// before the request goes out: once the session has replied it may close
+    /// its end, and macOS then refuses socket options with EINVAL.
+    fn send(
+        &self,
+        request: impl Serialize,
+        read_timeout: Option<Duration>,
+    ) -> Result<UnixStream, SessionClientError> {
         let mut stream =
             UnixStream::connect(&self.path).map_err(|e| format!("Session disconnected: {e}"))?;
         check_peer(&stream)?;
         stream.set_write_timeout(Some(Duration::from_secs(5)))?;
+        stream.set_read_timeout(read_timeout)?;
         let mut bytes = serde_json::to_vec(&request).map_err(|e| e.to_string())?;
         if bytes.len() + 1 > automation::MAX_LINE_BYTES {
             return Err("Session request exceeds message limit".to_string().into());
@@ -62,15 +69,12 @@ impl SessionClient {
     }
     /// Send a [`CommandRequest`], or a raw [`LiveRequest`] the session types itself.
     pub fn request(&mut self, request: impl Serialize) -> Result<LiveReply, SessionClientError> {
-        let stream = self.send(request)?;
+        let stream = self.send(request, Some(Duration::from_secs(30)))?;
         // The request is out: without a reply it may still run.
         let lost = |message: String| SessionClientError::Session {
             failure: SessionTransportFailure::OutcomeUnknown,
             message,
         };
-        stream
-            .set_read_timeout(Some(Duration::from_secs(30)))
-            .map_err(|e| lost(e.to_string()))?;
         let mut reader = BufReader::new(stream);
         let bytes = read_bounded_record(&mut reader, MAX_REPLY_BYTES)
             .map_err(|e| lost(format!("Session reply lost: {e}")))?
@@ -82,10 +86,13 @@ impl SessionClient {
     /// then one [`SnapshotChange`] per republication. The session never
     /// queues them: a burst arrives as its latest sequence.
     pub fn watch(&self) -> Result<SnapshotWatch, SessionClientError> {
-        let stream = self.send(LiveRequest {
-            action: WATCH_ACTION.into(),
-            ..Default::default()
-        })?;
+        let stream = self.send(
+            LiveRequest {
+                action: WATCH_ACTION.into(),
+                ..Default::default()
+            },
+            None,
+        )?;
         Ok(SnapshotWatch(BufReader::new(stream)))
     }
     /// A compact JSON summary of one published snapshot, with its sequence.
