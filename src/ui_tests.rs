@@ -952,6 +952,9 @@ fn send_to_laser_processes_and_starts_the_job_for_an_attached_session(cx: &mut T
     });
     let queued = action(&handle, "send_to_laser", json!({}));
     assert_eq!(queued["queued"], true);
+    // A second send while the first is under way is refused without
+    // disturbing the first.
+    let second = action(&handle, "send_to_laser", json!({}));
     settle(cx, &view, "job waits on the simulator", |studio| {
         studio
             .processing_status
@@ -961,6 +964,9 @@ fn send_to_laser_processes_and_starts_the_job_for_an_attached_session(cx: &mut T
     let waiting = stage(cx);
     assert_eq!(waiting["stage"], "waiting_for_button", "{waiting}");
     assert_eq!(waiting["request"], queued["request"]);
+    let last = action(&handle, "ui_state", json!({}))["last_action"].clone();
+    assert_eq!(last["request"], second["request"], "{last}");
+    assert_eq!(last["ok"], false, "{last}");
     view.read_with(cx, |studio, _| assert_eq!(studio.scene, Scene::Process));
     // The laser's own Start button runs it.
     simulator.operator(json!({"action":"start"})).unwrap();

@@ -1162,8 +1162,9 @@ commands! {
     /// settings, runs every check it runs for a person (interlocks, Distance, bed bounds), shows
     /// the job on its Process page and uploads it. The laser then waits for its own Start button:
     /// nothing is cut until a person presses it. Queued for the window; read ui_state's
-    /// send_to_laser for the stage (preparing, sent, waiting_for_button, working, finished,
-    /// refused with a reason), and job_progress while it runs.
+    /// send_to_laser for the stage (preparing, sending, uploading, waiting_for_button, working,
+    /// finished, refused with a reason, or outcome_unknown), and job_progress while it runs. A
+    /// send refused because another job is still under way is reported in last_action instead.
     SendToLaser(NoArgs) = DEVICE_DESTRUCTIVE.attached(),
     /// What the attached editor window shows: scene, current tool, zoom and pan, the panels in
     /// view (`panels`) and the whole `panel_layout` with its docks and toolbars, open menus and

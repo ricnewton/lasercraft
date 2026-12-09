@@ -15,6 +15,8 @@ pub(super) struct SendToLaser {
     pub(super) message: String,
     /// The upload attempt Start made.
     pub(super) attempt: Option<u64>,
+    /// That attempt's latest shared phase.
+    pub(super) upload: Option<lasercraft::upload_attempt::UploadAttemptPhase>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,9 +25,12 @@ pub(super) enum SendStage {
     Preparing,
     /// Start is uploading the job.
     Sending,
-    /// The laser has the job; it waits for its own Start button.
+    /// Start queued the upload; it is uploading, or the laser has the job and
+    /// waits for its own Start button.
     Sent,
     Refused,
+    /// The upload's outcome on the laser is unknown.
+    Unknown,
 }
 
 impl SendToLaser {
@@ -35,6 +40,16 @@ impl SendToLaser {
             stage: SendStage::Refused,
             message,
             attempt: None,
+            upload: None,
+        }
+    }
+    /// Still preparing, sending, or uploading to the laser.
+    pub(super) fn active(&self) -> bool {
+        use lasercraft::upload_attempt::UploadAttemptPhase as P;
+        match self.stage {
+            SendStage::Preparing | SendStage::Sending => true,
+            SendStage::Sent => !matches!(self.upload, Some(P::Transferred | P::Configured)),
+            SendStage::Refused | SendStage::Unknown => false,
         }
     }
 }
@@ -601,11 +616,7 @@ impl Studio {
         if self.handle.has_ui_requests() {
             cx.defer_in(window, |this, window, cx| this.run_ui_requests(window, cx));
         }
-        if self
-            .send_to_laser
-            .as_ref()
-            .is_some_and(|send| matches!(send.stage, SendStage::Preparing | SendStage::Sending))
-        {
+        if self.send_to_laser.as_ref().is_some_and(SendToLaser::active) {
             cx.defer_in(window, |this, _, cx| this.advance_send_to_laser(cx));
         }
         let state = self.ui_state_json(window, cx);
@@ -652,15 +663,18 @@ impl Studio {
     /// ready (`advance_send_to_laser`). Every check Process and Start make
     /// for a person still applies, and the laser waits for its own button.
     fn begin_send_to_laser(&mut self, request: u64, cx: &mut Context<Self>) {
-        if self
-            .send_to_laser
-            .as_ref()
-            .is_some_and(|send| matches!(send.stage, SendStage::Preparing | SendStage::Sending))
-        {
-            self.send_to_laser = Some(SendToLaser::refused(
-                request,
-                "An earlier send_to_laser is still preparing".into(),
-            ));
+        // A send refused because another is still under way leaves that
+        // one's state in place and reports in last_action instead.
+        let refuse_busy = |this: &mut Self, message: &str| {
+            this.last_ui_action = json!({
+                "request": request,
+                "action": "send_to_laser",
+                "ok": false,
+                "message": message,
+            });
+        };
+        if self.send_to_laser.as_ref().is_some_and(SendToLaser::active) {
+            refuse_busy(self, "An earlier send_to_laser is still under way");
             return;
         }
         // A finished job's Process page closes first, as Back would.
@@ -672,11 +686,10 @@ impl Studio {
                     matches!(status.state.as_str(), "prepared" | "working" | "paused")
                 });
             if busy {
-                self.send_to_laser = Some(SendToLaser::refused(
-                    request,
-                    "A job is already on the laser or being prepared; let it finish or Stop it first"
-                        .into(),
-                ));
+                refuse_busy(
+                    self,
+                    "A job is already on the laser or being prepared; let it finish or Stop it first",
+                );
                 return;
             }
             self.request_upload_back(cx);
@@ -690,6 +703,7 @@ impl Studio {
             stage: SendStage::Preparing,
             message: String::new(),
             attempt: None,
+            upload: None,
         });
         self.process_tip_open = None;
         if !self.process_preflight() {
@@ -794,7 +808,29 @@ impl Studio {
                     }
                 }
             }
-            SendStage::Sent | SendStage::Refused => {}
+            SendStage::Sent => {
+                // Start returns once the device worker queues the upload; the
+                // shared attempt says whether the laser took it.
+                use lasercraft::upload_attempt::UploadAttemptPhase as P;
+                let Some(latest) = self.handle.upload_status() else {
+                    return;
+                };
+                let send = self.send_to_laser.as_mut().unwrap();
+                if send.attempt != Some(latest.attempt_id) {
+                    return;
+                }
+                send.upload = Some(latest.phase);
+                if latest.error.is_some() || matches!(latest.phase, P::Cancelled | P::Failed) {
+                    send.stage = SendStage::Refused;
+                    send.message = upload_request_feedback(latest.outcome, latest.error.as_deref());
+                } else if latest.phase == P::RemoteOutcomeUnknown {
+                    send.stage = SendStage::Unknown;
+                    send.message =
+                        "The laser's answer to the upload is unknown; check the laser before sending again"
+                            .into();
+                }
+            }
+            SendStage::Refused | SendStage::Unknown => {}
         }
     }
 
@@ -812,7 +848,9 @@ impl Studio {
         let stage = match (send.stage, machine.map(|status| status.state.as_str())) {
             (SendStage::Sent, Some("prepared")) => "waiting_for_button",
             (SendStage::Sent, Some(state)) => state,
+            (SendStage::Sent, None) if send.active() => "uploading",
             (SendStage::Sent, None) => "sent",
+            (SendStage::Unknown, _) => "outcome_unknown",
             (SendStage::Preparing, _) => "preparing",
             (SendStage::Sending, _) => "sending",
             (SendStage::Refused, _) => "refused",

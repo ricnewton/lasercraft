@@ -77,5 +77,5 @@ Distance, the design fitting on the bed), shows the job on its Process page and
 sends it. The laser then waits: nothing moves or fires until you press the
 Start button on the machine. If something is wrong, such as no Distance yet,
 nothing is sent and the assistant gets the window's reason; `ui_state` shows
-the send's stage (`preparing`, `sending`, `waiting_for_button`, `working`,
-`finished` or `refused`), and `job_progress` follows the running job.
+the send's stage (`preparing`, `sending`, `uploading`, `waiting_for_button`,
+`working`, `finished`, `refused` or `outcome_unknown`), and `job_progress` follows the running job.
