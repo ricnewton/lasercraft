@@ -16677,6 +16677,8 @@ impl Studio {
                     .bg(rgb(palette().panel))
                     .rounded(px(7.))
                     .occlude()
+                    .child(self.jog_button(cx))
+                    .child(separator())
                     .child(self.bed_photo_button(cx))
                     .child(separator())
                     .child(self.snap_toggle(cx))
