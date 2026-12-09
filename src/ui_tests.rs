@@ -387,6 +387,11 @@ fn jog_controls_stay_folded_until_move_head_is_opened(cx: &mut TestAppContext) {
     assert_eq!(bounds(cx, "jog-panel"), before);
     click(cx, "jog-toggle");
     assert!(cx.debug_bounds("jog-left").is_none());
+    // The canvas control bar's button opens and closes it too.
+    click(cx, "jog-button");
+    assert_eq!(bounds(cx, "jog-panel"), before);
+    click(cx, "jog-button");
+    assert!(cx.debug_bounds("jog-left").is_none());
 }
 
 #[gpui::test]

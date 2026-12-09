@@ -28,6 +28,31 @@ impl Studio {
         self.jog_drag_from = None;
     }
 
+    /// The control bar's Move head button: one click away instead of the
+    /// Device menu, lit while the panel is open.
+    pub(super) fn jog_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = palette();
+        icon_button(
+            Icon::MoveHead,
+            if self.jog_open { p.accent } else { p.text },
+        )
+        .id("jog-button")
+        .debug_selector(|| "jog-button".into())
+        .when(self.jog_open, |button| button.bg(rgb(p.accent_soft)))
+        .focusable()
+        .tab_stop(true)
+        .focus_visible(|style| style.bg(rgb(p.accent_soft)))
+        .cursor_pointer()
+        .on_hover(cx.listener(|this, on: &bool, _, cx| {
+            this.hover_hint = (*on).then_some("Move head: jog the laser head and home it");
+            cx.notify();
+        }))
+        .on_click(cx.listener(|this, _, _, cx| {
+            this.toggle_jog_panel();
+            cx.notify();
+        }))
+    }
+
     pub(super) fn jog_panel(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         if !self.jog_open {
             return None;
