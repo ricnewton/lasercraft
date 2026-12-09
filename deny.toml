@@ -37,6 +37,10 @@ ignore = [
     # libsqlite3-sys 0.30.1 via rusqlite 0.32: needs a crafted database and
     # -wal pair; we only open our own database in the application data folder.
     { id = "RUSTSEC-2026-0459", reason = "rusqlite pinned; only our own database is opened" },
+    # chrono (all versions): unmaintained notice only, no known
+    # vulnerability. It comes in through dxf (DXF import) and gpui, so it
+    # cannot be dropped from here. Revisit if either moves to jiff or time.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; transitive via dxf and gpui, no vulnerability" },
 ]
 
 [licenses]

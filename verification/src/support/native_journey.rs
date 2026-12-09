@@ -174,6 +174,19 @@ impl Journey {
             }
             self.xdo(&["key", "Return"])?;
         }
+        // Keys sent while the chooser is still closing can reach it instead
+        // of the app, so return only once it has gone.
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while self
+            .xdo(&["search", "--onlyvisible", "--name", ".*"])?
+            .lines()
+            .any(|window| window == chooser)
+        {
+            if Instant::now() > deadline {
+                return Err("chooser did not close".into());
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
         Ok(())
     }
 }
