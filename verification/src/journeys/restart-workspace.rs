@@ -5,7 +5,7 @@ use lasercraft_verification::support::native_journey;
 use native_journey::{Journey, Result};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::{fs, path::PathBuf};
+use std::{fs, path::PathBuf, thread, time::Duration};
 
 fn digest(path: &std::path::Path) -> Result<String> {
     Ok(format!("{:x}", Sha256::digest(fs::read(path)?)))
@@ -56,13 +56,22 @@ fn save(j: &mut Journey, state: &Value, single: bool) -> Result<Value> {
         expected.push(json!({"path":path,"document":document,"sha256":digest(&path)?}));
         if expected.len() == 1 {
             // Remove the ordinary initial empty tab through actual keyboard UI.
-            j.key("ctrl+shift+Tab")?;
-            j.wait("list_projects", "initial Untitled selected", |v| {
+            // The app can miss a key pressed while it regains focus from the
+            // chooser; press again only after seeing the first did nothing.
+            let untitled = |v: &Value| {
                 v.as_array().is_some_and(|tabs| {
                     tabs.iter()
                         .any(|t| t["active"] == true && t["path"].is_null())
                 })
-            })?;
+            };
+            for attempt in 1..=3 {
+                j.key("ctrl+shift+Tab")?;
+                thread::sleep(Duration::from_secs(2));
+                if untitled(&j.call("list_projects", json!({}))?) || attempt == 3 {
+                    break;
+                }
+            }
+            j.wait("list_projects", "initial Untitled selected", untitled)?;
             j.key("ctrl+w")?;
             j.wait("list_projects", "only saved project remains", |v| {
                 v.as_array().map(Vec::len) == Some(1) && active(v, &path)

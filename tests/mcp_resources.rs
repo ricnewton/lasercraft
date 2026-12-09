@@ -161,10 +161,14 @@ fn mcp_resource_subscriptions_need_the_running_app() {
 fn a_subscription_fails_when_the_session_closes_or_stalls_before_its_snapshots() {
     use std::io::{BufRead, Write};
     for stall in [false, true] {
-        let folder = std::env::temp_dir().join(format!(
-            "lasercraft-mcp-follow-{}-{stall}",
-            std::process::id()
-        ));
+        // A short base: under scripts/isolated.sh the temp folder is deep
+        // enough that `session.sock` passes the Unix socket path limit.
+        let base = if cfg!(unix) {
+            std::path::PathBuf::from("/tmp")
+        } else {
+            std::env::temp_dir()
+        };
+        let folder = base.join(format!("lc-mcp-{}-{stall}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir(&folder).unwrap();
         let path = folder.join("session.sock");
