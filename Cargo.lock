@@ -2410,6 +2410,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "0.7.1"
+source = "git+https://github.com/ricnewton/gpui-pre-linux?rev=0fabb1edfc78cb0fb9802307e67697c13daf5d0e#0fabb1edfc78cb0fb9802307e67697c13daf5d0e"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2434,7 +2435,6 @@ dependencies = [
  "raw-window-handle",
  "regex",
  "ropey",
- "rust_decimal",
  "schemars",
  "serde",
  "serde_json",
@@ -2450,6 +2450,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit"
 version = "0.7.1"
+source = "git+https://github.com/ricnewton/gpui-pre-linux?rev=0fabb1edfc78cb0fb9802307e67697c13daf5d0e#0fabb1edfc78cb0fb9802307e67697c13daf5d0e"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -2524,7 +2525,6 @@ dependencies = [
  "gpui_platform_macos",
  "gpui_platform_web",
  "gpui_platform_windows",
- "gpui_renderer_wgpu",
 ]
 
 [[package]]
@@ -2753,7 +2753,6 @@ dependencies = [
  "find-msvc-tools",
  "gpui",
  "gpui_util",
- "image",
  "itertools 0.14.0",
  "log",
  "parking_lot",
@@ -2772,7 +2771,6 @@ dependencies = [
  "etagere",
  "gpui",
  "gpui_util",
- "image",
  "itertools 0.14.0",
  "js-sys",
  "log",
@@ -5908,23 +5906,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rust_decimal"
-version = "1.43.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7653272e75dcac41dc199fbea6f5797633994fafd339943c06c9af16bf29cd3a"
-dependencies = [
- "arrayvec",
- "borsh",
- "bytes",
- "num-traits 0.2.19",
- "rand 0.8.8",
- "rand 0.9.5",
- "serde",
- "serde_json",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "rustc-demangle"
 version = "0.1.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7367,7 +7348,6 @@ dependencies = [
  "cfg-if",
  "once_cell",
  "rustversion",
- "serde",
  "wasm-bindgen-macro",
  "wasm-bindgen-shared",
 ]

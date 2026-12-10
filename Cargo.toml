@@ -155,9 +155,10 @@ cbc = { version = "=0.1.2", features = ["alloc"] }
 rand = "=0.9.5"
 clap = { version = "=4.6.6", features = ["string"] }
 base64 = "=0.22.1"
-# PROTOTYPE (#135): gpui-kit 0.7.1 and gpui-base 0.7.1 vendored and re-pointed
-# at the official gpui 0.3.0 crates; the lasercraft-gpui-linux fork is gone.
-gpui-kit = { path = "vendor/gpui-kit", default-features = false }
+# PROTOTYPE (#135): gpui-kit 0.7.1 and gpui-base 0.7.1 ported to the official
+# gpui 0.3.0 crates (kit/ on the gpui-pre-linux prototype branch); the
+# lasercraft-gpui-linux fork is gone.
+gpui-kit = { git = "https://github.com/ricnewton/gpui-pre-linux", rev = "0fabb1edfc78cb0fb9802307e67697c13daf5d0e", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 rustls = { version = "=0.23.45", default-features = false, features = ["ring", "std", "tls12"] }
