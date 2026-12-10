@@ -202,7 +202,7 @@ impl Simulator {
         assert_eq!(profile["ip"], "127.0.0.1");
         assert_eq!(profile["port"], ready["port"]);
         let cert =
-            std::fs::read(Path::new(ROOT).join("tests/fixtures/localhost-cert.der")).unwrap();
+            std::fs::read(Path::new(ROOT).join("simulator/certs/localhost-cert.der")).unwrap();
         assert_eq!(
             profile["leaf_sha256"],
             format!("{:x}", Sha256::digest(cert))
@@ -232,7 +232,7 @@ impl Simulator {
 
     pub(crate) async fn try_role_typed(&self, role: &str) -> Result<Socket, RoleError> {
         let cert =
-            std::fs::read(Path::new(ROOT).join("tests/fixtures/localhost-cert.der")).unwrap();
+            std::fs::read(Path::new(ROOT).join("simulator/certs/localhost-cert.der")).unwrap();
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let verifier = Arc::new(PinnedCertificate {
             der: cert,

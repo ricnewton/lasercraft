@@ -51,7 +51,7 @@ fn configure(handle: &SessionHandle) {
         "configure_guest_device",
         json!({
             "expected_connection_epoch":epoch,"ip":"127.0.0.1","port":28900,
-            "leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))),
+            "leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/certs/localhost-cert.der"))),
             "timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}
         }),
     );

@@ -2,7 +2,7 @@
 
 These three DER files are synthetic credentials generated for the loopback transport tests on 9 October 2026. They contain no xTool or user credentials. The private keys are intentionally public test data and must never be used outside tests.
 
-`localhost-cert.der` is a self-signed EC certificate with subject/issuer CN=localhost, valid from 9 October 2026 21:37:38 UTC to 6 October 2036 21:37:38 UTC. `localhost-key.der` is its matching key. `localhost-wrong-key.der` is a different key used to prove that certificate pin matching alone cannot satisfy TLS handshake signature verification.
+`localhost-cert.der` (now in `simulator/certs/`, since the simulator ships it) is a self-signed EC certificate with subject/issuer CN=localhost, valid from 9 October 2026 21:37:38 UTC to 6 October 2036 21:37:38 UTC. `localhost-key.der` is its matching key. `localhost-wrong-key.der` is a different key used to prove that certificate pin matching alone cannot satisfy TLS handshake signature verification.
 
 The fake server binds only to loopback. The exact-pin test policy does not use certificate date validation, so these fixed fixtures are not time-dependent trust-store certificates. No real device certificate is checked into this directory.
 

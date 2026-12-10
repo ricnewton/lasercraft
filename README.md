@@ -50,16 +50,19 @@ an AI assistant can work on the same project you see on screen.
 
 ## Install with cargo
 
-With a recent Rust (1.97 or later, from [rustup](https://rustup.rs)) and, on
-Linux, the system libraries listed in `scripts/bootstrap-ubuntu.sh`:
+You need a recent Rust (1.97 or later, from [rustup](https://rustup.rs)). On
+Linux you also need the development packages GPUI links against. On Debian or
+Ubuntu:
 
 ```sh
+sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev \
+    libxcb1-dev libfontconfig-dev libfreetype-dev libwayland-dev libvulkan1
 cargo install lasercraft --locked
 ```
 
-This installs `lasercraft`, `lasercraft-cli` and `lasercraft-mcp`. The
-simulator is not on crates.io; build it from a clone as below, or use a
-[release download](docs/guides/install.md).
+This installs `lasercraft`, `lasercraft-cli` and `lasercraft-mcp`.
+`cargo install lasercraft-simulator --locked` adds the simulator, for trying
+Lasercraft without a laser.
 
 ## Build and run
 

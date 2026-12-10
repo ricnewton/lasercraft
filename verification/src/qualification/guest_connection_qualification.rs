@@ -243,8 +243,8 @@ mod unix {
             time::{SystemTime, UNIX_EPOCH},
         };
         use tungstenite::Message;
-        const CERT: &[u8] = include_bytes!("../../../tests/fixtures/localhost-cert.der");
-        const KEY: &[u8] = include_bytes!("../../../tests/fixtures/localhost-key.der");
+        const CERT: &[u8] = include_bytes!("../../../simulator/certs/localhost-cert.der");
+        const KEY: &[u8] = include_bytes!("../../../simulator/certs/localhost-key.der");
         struct Directory(PathBuf);
         impl Directory {
             fn new() -> Self {
