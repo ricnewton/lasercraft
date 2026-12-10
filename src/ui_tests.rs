@@ -20,7 +20,7 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::time::{Duration, Instant};
 
-const CERT: &[u8] = include_bytes!("../tests/fixtures/localhost-cert.der");
+const CERT: &[u8] = include_bytes!("../simulator/certs/localhost-cert.der");
 
 /// Opens `studio` in a 1100×740 test window with the app's key bindings,
 /// editor subscription and poll loop, as `main` does.

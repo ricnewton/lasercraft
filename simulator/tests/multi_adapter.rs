@@ -255,7 +255,7 @@ async fn child() {
             .unwrap()
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(PinnedCertificate {
-                der: std::fs::read(Path::new(ROOT).join("tests/fixtures/localhost-cert.der"))
+                der: std::fs::read(Path::new(ROOT).join("simulator/certs/localhost-cert.der"))
                     .unwrap(),
                 provider,
             }))

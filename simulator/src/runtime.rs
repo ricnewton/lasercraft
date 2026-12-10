@@ -196,8 +196,8 @@ async fn run_inner(
     operator_reply_hold: bool,
     memory: Option<MemoryListeners>,
 ) -> Result<(), String> {
-    let cert = include_bytes!("../../tests/fixtures/localhost-cert.der");
-    let key = include_bytes!("../../tests/fixtures/localhost-key.der");
+    let cert = include_bytes!("../certs/localhost-cert.der");
+    let key = include_bytes!("../certs/localhost-key.der");
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let server = rustls::ServerConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS12])

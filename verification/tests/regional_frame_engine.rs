@@ -123,7 +123,7 @@ impl Fixture {
             },
         )
         .unwrap();
-        let pin = Sha256::digest(include_bytes!("../../tests/fixtures/localhost-cert.der"));
+        let pin = Sha256::digest(include_bytes!("../../simulator/certs/localhost-cert.der"));
         let handle_owner =
             lasercraft::session::SessionOwner::new_with_dependencies(SessionDependencies {
                 device: lasercraft::device::DeviceOwner::new_with_connector_and_synthetic_loopback(

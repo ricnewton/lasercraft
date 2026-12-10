@@ -59,7 +59,9 @@ impl Fixture {
                 port: 28900,
                 leaf_sha256: format!(
                     "{:x}",
-                    Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))
+                    Sha256::digest(include_bytes!(
+                        "../../../simulator/certs/localhost-cert.der"
+                    ))
                 ),
                 timezone: "UTC".into(),
                 expected_identity: expected(),

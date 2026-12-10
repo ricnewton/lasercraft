@@ -32,7 +32,7 @@ fn actual_runtime_cache_survives_owner_drop_without_live_admission() {
             leaf_sha256: format!(
                 "{:x}",
                 Sha256::digest(include_bytes!(
-                    "../../../../tests/fixtures/localhost-cert.der"
+                    "../../../../simulator/certs/localhost-cert.der"
                 ))
             ),
             timezone: "UTC".into(),

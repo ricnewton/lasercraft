@@ -2,12 +2,17 @@
 name = "lasercraft-simulator"
 version.workspace = true
 edition = "2024"
-publish = false
+rust-version = "1.97"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/ricnewton/lasercraft"
+keywords = ["laser", "xtool", "simulator", "gpui"]
+categories = ["simulation", "development-tools::testing"]
+# What `cargo publish` uploads: sources and the simulator's TLS identity.
+include = ["/src/**/*.rs", "/certs/*.der"]
 default-run = "lasercraft-simulator"
 # Integration tests are listed explicitly below.
 autotests = false
-description = "Independent M1 Ultra simulator with GPUI and headless operator control"
+description = "Simulator of an xTool M1 Ultra laser for testing Lasercraft without a machine, with a window or headless"
 
 [dev-dependencies]
 tokio = { version = "=1.53.2", features = ["test-util"] }

@@ -4150,8 +4150,8 @@ pub mod tests {
         let registry = interrupt.inner.registry.lock();
         assert!(registry.slots.iter().all(Option::is_none));
     }
-    const CERT: &[u8] = include_bytes!("../../../tests/fixtures/localhost-cert.der");
-    const KEY: &[u8] = include_bytes!("../../../tests/fixtures/localhost-key.der");
+    const CERT: &[u8] = include_bytes!("../../../simulator/certs/localhost-cert.der");
+    const KEY: &[u8] = include_bytes!("../../../simulator/certs/localhost-key.der");
     const WRONG_KEY: &[u8] = include_bytes!("../../../tests/fixtures/localhost-wrong-key.der");
     type Observation = (String, String, Vec<u8>);
     type FakeServer = (

@@ -24,7 +24,10 @@ fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 fn pin() -> [u8; 32] {
-    Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der")).into()
+    Sha256::digest(include_bytes!(
+        "../../../simulator/certs/localhost-cert.der"
+    ))
+    .into()
 }
 fn wait(label: &str, mut ready: impl FnMut() -> bool) {
     let end = Instant::now() + JOIN_TIMEOUT;
@@ -71,7 +74,7 @@ fn configure(s: &SessionHandle) {
     action(
         s,
         "configure_guest_device",
-        json!({"expected_connection_epoch":s.device_connection_snapshot().epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../tests/fixtures/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),
+        json!({"expected_connection_epoch":s.device_connection_snapshot().epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../simulator/certs/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),
     );
 }
 fn connect(s: &SessionHandle) {
@@ -420,7 +423,7 @@ fn guest_scope_table_requires_live_matching_authority_and_never_invents_discover
     ] {
         let profile = if private {
             let path = out.join("synthetic-private-profile.json");
-            fs::write(&path,serde_json::to_vec(&json!({"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../tests/fixtures/localhost-cert.der")),"origin":"atomm://renderer","user_id":"mk-guest","user_key":"bWFrZWJsb2NrLXh0b29s","timezone":"UTC","token":""})).unwrap()).unwrap();
+            fs::write(&path,serde_json::to_vec(&json!({"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../simulator/certs/localhost-cert.der")),"origin":"atomm://renderer","user_id":"mk-guest","user_key":"bWFrZWJsb2NrLXh0b29s","timezone":"UTC","token":""})).unwrap()).unwrap();
             lasercraft::platform::restrict_to_owner(&path).unwrap();
             Some(PrivateIdentityProfile::load(&path).unwrap())
         } else {

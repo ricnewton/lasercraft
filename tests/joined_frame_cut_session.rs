@@ -27,7 +27,7 @@ use tungstenite::{Message, WebSocket};
 const SVG: &[u8] = include_bytes!(
     "../tests/fixtures/evidence/studio-discovery/inkscape-origin-20261011/inkscape-plain.svg"
 );
-const CERT: &[u8] = include_bytes!("fixtures/localhost-cert.der");
+const CERT: &[u8] = include_bytes!("../simulator/certs/localhost-cert.der");
 type Peer = WebSocket<MemoryStream>;
 
 fn sha(bytes: &[u8]) -> String {

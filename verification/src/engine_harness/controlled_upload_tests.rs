@@ -205,7 +205,7 @@ impl Fixture {
                 SyntheticLoopbackCapability {
                     address: "127.0.0.1:28900".parse().unwrap(),
                     leaf_sha256: Sha256::digest(include_bytes!(
-                        "../../../tests/fixtures/localhost-cert.der"
+                        "../../../simulator/certs/localhost-cert.der"
                     ))
                     .into(),
                 },
@@ -228,7 +228,7 @@ impl Fixture {
             output,
             gate,
         };
-        f.ok("configure_guest_device",json!({"expected_connection_epoch":f.epoch(),"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))),"timezone":"UTC","expected_identity":expected()}));
+        f.ok("configure_guest_device",json!({"expected_connection_epoch":f.epoch(),"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/certs/localhost-cert.der"))),"timezone":"UTC","expected_identity":expected()}));
         f.connect();
         std::fs::write(f.output.join("pins.json"),serde_json::to_vec_pretty(&json!({"test_sha256":format!("{:x}",Sha256::digest(include_bytes!("controlled_upload_tests.rs"))),"device_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../src/device.rs"))),"session_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../src/session.rs"))),"upload_state_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../crates/xtool/src/upload.rs"))),"upload_transport_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../crates/xtool/src/transport/upload_session.rs"))),"host_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/src/host.rs"))),"simulator_authority":simulator,"clock":"controlled transport/Tokio host; real protocol wall metadata and infrastructurewatchdog","limits":"dedicated synthetic TransferOnly; no Configure/execution/vendor/physical admission"})).unwrap()).unwrap();
         eprintln!("Controlled Upload evidence: {}", f.output.display());

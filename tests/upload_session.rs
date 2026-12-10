@@ -25,7 +25,7 @@ use std::{
 };
 use tungstenite::{Message, WebSocket};
 
-const CERT: &[u8] = include_bytes!("fixtures/localhost-cert.der");
+const CERT: &[u8] = include_bytes!("../simulator/certs/localhost-cert.der");
 fn crc16_arc(bytes: &[u8]) -> u16 {
     let mut crc = 0u16;
     for &byte in bytes {

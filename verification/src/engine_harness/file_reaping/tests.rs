@@ -25,7 +25,7 @@ fn endpoint() -> QualificationEndpoint {
         session_id: "550e8400-e29b-41d4-a716-446655440000".into(),
         origin: "atomm://renderer".into(),
         leaf_sha256: Sha256::digest(include_bytes!(
-            "../../../../tests/fixtures/localhost-cert.der"
+            "../../../../simulator/certs/localhost-cert.der"
         ))
         .into(),
     }
