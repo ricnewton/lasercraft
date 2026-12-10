@@ -1185,7 +1185,7 @@ pub fn single_line_strokes(text: &str, em_mm: f64) -> (Vec<Vec<Point>>, f64) {
 }
 fn bundled_lato() -> FontFaceInput {
     FontFaceInput {
-        bytes: include_bytes!("../../../assets/fonts/Lato-Regular.ttf").to_vec(),
+        bytes: include_bytes!("../assets/fonts/Lato-Regular.ttf").to_vec(),
         face_index: 0,
     }
 }
@@ -1201,28 +1201,28 @@ pub fn bundled_faces() -> Vec<FontFaceInput> {
     };
     vec![
         bundled_lato(),
-        face(include_bytes!("../../../assets/fonts/NotoSans-Regular.ttf")),
+        face(include_bytes!("../assets/fonts/NotoSans-Regular.ttf")),
         face(include_bytes!(
-            "../../../assets/fonts/NotoSansHebrew-Regular.ttf"
+            "../assets/fonts/NotoSansHebrew-Regular.ttf"
         )),
         face(include_bytes!(
-            "../../../assets/fonts/NotoSansArabic-Regular.ttf"
+            "../assets/fonts/NotoSansArabic-Regular.ttf"
         )),
         face(include_bytes!(
-            "../../../assets/fonts/AlexBrush-Regular.ttf"
+            "../assets/fonts/AlexBrush-Regular.ttf"
         )),
-        face(include_bytes!("../../../assets/fonts/Arvo-Regular.ttf")),
+        face(include_bytes!("../assets/fonts/Arvo-Regular.ttf")),
         face(include_bytes!(
-            "../../../assets/fonts/SpaceMono-Regular.ttf"
+            "../assets/fonts/SpaceMono-Regular.ttf"
         )),
         face(include_bytes!(
-            "../../../assets/fonts/AllertaStencil-Regular.ttf"
+            "../assets/fonts/AllertaStencil-Regular.ttf"
         )),
         face(
             &[
                 STROKE_HEADER,
                 b"Hershey Sans\n",
-                include_bytes!("../../../assets/fonts/HersheySans-Regular.jhf"),
+                include_bytes!("../assets/fonts/HersheySans-Regular.jhf"),
             ]
             .concat(),
         ),

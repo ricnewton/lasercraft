@@ -338,7 +338,7 @@ mod tests {
     use super::*;
     fn bundled() -> Face {
         Face::new(FontFaceInput {
-            bytes: include_bytes!("../../../assets/fonts/Lato-Regular.ttf").to_vec(),
+            bytes: include_bytes!("../assets/fonts/Lato-Regular.ttf").to_vec(),
             face_index: 0,
         })
         .unwrap()

@@ -19,7 +19,7 @@ const CACHE_FORMAT: u32 = 1;
 const STARTER_CHANNEL: &str = "lasercraft";
 /// Starter set for a fresh install. `provenance.request.sources` in the file
 /// records where each material's recipe values came from.
-const STARTER_MATERIALS: &str = include_str!("../../../assets/materials/starter-m1-ultra-20w.json");
+const STARTER_MATERIALS: &str = include_str!("../assets/materials/starter-m1-ultra-20w.json");
 
 pub fn is_public_material_url(url: &str) -> bool {
     if url.len() > 4096 {

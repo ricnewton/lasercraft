@@ -2,18 +2,26 @@
 name = "lasercraft"
 version = "0.1.0"
 edition = "2024"
-publish = false
+rust-version = "1.97"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/ricnewton/lasercraft"
+homepage = "https://github.com/ricnewton/lasercraft"
+readme = "README.md"
+keywords = ["laser", "laser-cutter", "xtool", "cnc", "gpui"]
+categories = ["command-line-utilities", "graphics", "hardware-support"]
+# What `cargo publish` uploads: the app's sources, its icons and licences.
+# Tests, fixtures, docs and examples stay in the repository.
+include = ["/src/**/*.rs", "/build.rs", "/assets/icons/**", "/README.md", "/LICENSE-*"]
 default-run = "lasercraft"
 # Integration tests are listed explicitly below.
 autotests = false
-description = "Native Studio-style editor with shared CLI, MCP and simulator control"
+description = "Desktop app for designing and running jobs on xTool laser cutters, with a CLI and MCP server"
 
 [features]
 default = ["desktop"]
 desktop = [
     "dep:gpui-kit",
-    "dep:gpui-pre-linux",
+    "dep:lasercraft-gpui-linux",
     "dep:ashpd",
     "dep:dirs",
     "dep:raw-window-handle",
@@ -53,10 +61,10 @@ name = "trusted_devices"
 path = "tests/trusted_devices.rs"
 
 [dependencies]
-lasercraft-model = { path = "crates/model" }
-lasercraft-plan = { path = "crates/plan" }
-lasercraft-ui-model = { path = "crates/ui-model" }
-lasercraft-xtool = { path = "crates/xtool" }
+lasercraft-model = { path = "crates/model", version = "=0.1.0" }
+lasercraft-plan = { path = "crates/plan", version = "=0.1.0" }
+lasercraft-ui-model = { path = "crates/ui-model", version = "=0.1.0" }
+lasercraft-xtool = { path = "crates/xtool", version = "=0.1.0" }
 schemars = { workspace = true }
 parking_lot = { workspace = true }
 anyhow = "=1.0.104"
@@ -99,7 +107,7 @@ zip = { workspace = true }
 # gpui-pre backends that gpui-kit already pulls in) and the XDG portal file
 # chooser.
 [target.'cfg(target_os = "linux")'.dependencies]
-gpui-pre-linux = { workspace = true, optional = true }
+lasercraft-gpui-linux = { workspace = true, optional = true }
 ashpd = { version = "=0.13.13", default-features = false, features = ["async-io", "file_chooser", "raw_handle", "wayland"], optional = true }
 # The `camera` feature: the bed photo from a camera on this computer (V4L2
 # only; no MJPEG decoder: a motion-JPEG frame is passed on as the JPEG it is).
@@ -130,9 +138,6 @@ lasercraft-xtool = { path = "crates/xtool", features = ["test-support"] }
 gpui-test-support = { package = "gpui-pre", version = "=0.3.8", features = ["test-support"] }
 lasercraft-verification = { path = "verification" }
 
-[patch.crates-io]
-gpui-pre-linux = { git = "https://github.com/ricnewton/gpui-pre-linux", rev = "5402dafa763fc6974556da050654e4e3cd24d487" }
-
 [workspace]
 members = [".", "crates/model", "crates/plan", "crates/ui-model", "crates/xtool", "simulator", "verification", "xtask"]
 default-members = ["."]
@@ -151,7 +156,10 @@ rand = "=0.9.5"
 clap = { version = "=4.6.6", features = ["string"] }
 base64 = "=0.22.1"
 gpui-kit = { version = "=0.7.1", default-features = false }
-gpui-pre-linux = "=0.3.8"
+# Lasercraft's fork of gpui-pre-linux (verified clipboard, worker ceiling,
+# XInput2 fix), published to crates.io as lasercraft-gpui-linux. The git
+# source is for workspace builds; `cargo publish` keeps only the version.
+lasercraft-gpui-linux = { version = "=0.3.8", git = "https://github.com/ricnewton/gpui-pre-linux", rev = "8b752cd" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 rustls = { version = "=0.23.45", default-features = false, features = ["ring", "std", "tls12"] }

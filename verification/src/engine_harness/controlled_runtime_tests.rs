@@ -111,7 +111,7 @@ impl Fixture {
                 fonts: std::sync::Arc::new(
                     lasercraft::text::FontRegistry::from_faces(vec![
                         lasercraft::text::FontFaceInput {
-                            bytes: include_bytes!("../../../assets/fonts/Lato-Regular.ttf")
+                            bytes: include_bytes!("../../../crates/model/assets/fonts/Lato-Regular.ttf")
                                 .to_vec(),
                             face_index: 0,
                         },

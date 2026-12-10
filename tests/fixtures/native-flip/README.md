@@ -7,7 +7,7 @@ project hash, ordered selection roots and the independent expectation rule.
 
 The self-contained project has nine shape kinds, a nested group and processing
 settings. Its bitmap is the asymmetric UI-019 fixture; retained text uses the
-repository's bundled, licensed Lato Regular (see `assets/fonts/README.md`). The
+repository's bundled, licensed Lato Regular (see `crates/model/assets/fonts/README.md`). The
 Rectangle spans (10,10) to (290,290), enclosing the other authored objects and
 fixing the aggregate reflection centre at (150,150). Expected documents were
 prepared before any native Flip, using the literal world matrices

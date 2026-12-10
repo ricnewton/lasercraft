@@ -622,7 +622,7 @@ mod tests {
     fn service_handle() -> SessionOwner {
         SessionOwner::new_with_fonts(Arc::new(
             crate::text::FontRegistry::from_faces(vec![crate::text::FontFaceInput {
-                bytes: include_bytes!("../../assets/fonts/Lato-Regular.ttf").to_vec(),
+                bytes: include_bytes!("../../crates/model/assets/fonts/Lato-Regular.ttf").to_vec(),
                 face_index: 0,
             }])
             .unwrap(),
@@ -777,7 +777,7 @@ mod tests {
         crate::application_storage::save_firmware(&path, &image()).unwrap();
         let handle_owner = crate::session::SessionOwner::new_with_fonts(Arc::new(
             crate::text::FontRegistry::from_faces(vec![crate::text::FontFaceInput {
-                bytes: include_bytes!("../../assets/fonts/Lato-Regular.ttf").to_vec(),
+                bytes: include_bytes!("../../crates/model/assets/fonts/Lato-Regular.ttf").to_vec(),
                 face_index: 0,
             }])
             .unwrap(),

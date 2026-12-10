@@ -263,7 +263,7 @@ fn starred_catalogue_recipes_list_first_with_their_material() {
     dispatch(
         &mut c,
         "load_material_catalogue",
-        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/assets/materials/starter-m1-ultra-20w.json")}),
+        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/crates/model/assets/materials/starter-m1-ultra-20w.json")}),
     )
     .unwrap();
     let page = |c: &mut Controller| {

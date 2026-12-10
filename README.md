@@ -48,6 +48,19 @@ an AI assistant can work on the same project you see on screen.
 
 ![Checking a job before processing](docs/images/check-before-processing.png)
 
+## Install with cargo
+
+With a recent Rust (1.97 or later, from [rustup](https://rustup.rs)) and, on
+Linux, the system libraries listed in `scripts/bootstrap-ubuntu.sh`:
+
+```sh
+cargo install lasercraft --locked
+```
+
+This installs `lasercraft`, `lasercraft-cli` and `lasercraft-mcp`. The
+simulator is not on crates.io; build it from a clone as below, or use a
+[release download](docs/guides/install.md).
+
 ## Build and run
 
 You need [rustup](https://rustup.rs). The toolchain version is pinned in
@@ -147,7 +160,7 @@ contribution you submit is dual-licensed the same way.
 
 Bundled fonts keep their own licences: the SIL Open Font License 1.1 and the
 Hershey Fonts licence. Each licence file sits next to its font in
-[assets/fonts](assets/fonts/README.md).
+[crates/model/assets/fonts](crates/model/assets/fonts/README.md).
 
 Lasercraft works with xTool lasers but is not made, endorsed or supported by
 xTool. xTool is a trademark of its owner.
