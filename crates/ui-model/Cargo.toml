@@ -1,6 +1,6 @@
 [package]
 name = "lasercraft-ui-model"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 rust-version = "1.97"
 license = "MIT OR Apache-2.0"
@@ -8,9 +8,9 @@ repository = "https://github.com/ricnewton/lasercraft"
 description = "GPUI-free view models for the editor: the panel registry, the docking layout and panel view models"
 
 [dependencies]
-lasercraft-model = { path = "../model", version = "=0.1.0" }
-lasercraft-plan = { path = "../plan", version = "=0.1.0" }
-lasercraft-xtool = { path = "../xtool", version = "=0.1.0" }
+lasercraft-model = { workspace = true }
+lasercraft-plan = { workspace = true }
+lasercraft-xtool = { workspace = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
