@@ -16,7 +16,7 @@ use tungstenite::{
     Message,
     handshake::server::{Request, Response},
 };
-const CERT: &[u8] = include_bytes!("fixtures/localhost-cert.der");
+const CERT: &[u8] = include_bytes!("../simulator/certs/localhost-cert.der");
 const SECRET: &str = "PRIVATE_CORE_CANARY";
 fn crc(b: &[u8]) -> u16 {
     let mut r = 0u16;

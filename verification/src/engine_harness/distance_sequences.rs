@@ -93,7 +93,7 @@ impl Fixture {
                     SyntheticLoopbackCapability {
                         address: "127.0.0.1:28900".parse().unwrap(),
                         leaf_sha256: Sha256::digest(include_bytes!(
-                            "../../../tests/fixtures/localhost-cert.der"
+                            "../../../simulator/certs/localhost-cert.der"
                         ))
                         .into(),
                     },
@@ -111,7 +111,7 @@ impl Fixture {
             calls: Cell::new(0),
             retired: 0,
         };
-        f.ok("configure_guest_device",json!({"expected_connection_epoch":f.epoch(),"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))),"timezone":"UTC","expected_identity":expected()}));
+        f.ok("configure_guest_device",json!({"expected_connection_epoch":f.epoch(),"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/certs/localhost-cert.der"))),"timezone":"UTC","expected_identity":expected()}));
         f.connect();
         f
     }

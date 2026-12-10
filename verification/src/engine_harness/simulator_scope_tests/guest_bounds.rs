@@ -45,7 +45,7 @@ fn setup_owner(h: &Harness, calls: Arc<AtomicUsize>) -> SessionOwner {
     .unwrap()
 }
 fn baseline(epoch: u64) -> Value {
-    json!({"expected_connection_epoch":epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../../tests/fixtures/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}})
+    json!({"expected_connection_epoch":epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../../simulator/certs/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}})
 }
 fn edit(base: &Value, key: &str, value: Value) -> Value {
     let mut result = base.clone();

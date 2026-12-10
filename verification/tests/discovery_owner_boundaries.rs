@@ -97,7 +97,7 @@ fn destroyed_foreground_owner_cannot_admit_new_discovery_but_new_owner_recovers(
     assert_eq!(packets1.len(), 2);
     // Actual historical connection epoch0, captured before a valid local profile
     // replacement increments it. Profile installation neither connects nor sends.
-    let configured=fresh.action("configure_guest_device",json!({"expected_connection_epoch":fresh_epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../tests/fixtures/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),false);
+    let configured=fresh.action("configure_guest_device",json!({"expected_connection_epoch":fresh_epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../simulator/certs/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),false);
     assert!(configured.ok, "{configured:?}");
     let current = fresh.device_connection_snapshot().epoch;
     assert_ne!(current, fresh_epoch);

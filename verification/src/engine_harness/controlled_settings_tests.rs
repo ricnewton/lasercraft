@@ -184,7 +184,9 @@ fn controlled_controller_settings_uses_acceptance_clock_and_preserves_other_guar
                 port: 28900,
                 leaf_sha256: format!(
                     "{:x}",
-                    Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))
+                    Sha256::digest(include_bytes!(
+                        "../../../simulator/certs/localhost-cert.der"
+                    ))
                 ),
                 timezone: "UTC".into(),
                 expected_identity: expected(),

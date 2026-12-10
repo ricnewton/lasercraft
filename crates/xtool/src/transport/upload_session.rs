@@ -1312,8 +1312,8 @@ mod attended_first_write_tests {
     use std::thread;
     use tungstenite::{Message, WebSocket};
 
-    const CERT: &[u8] = include_bytes!("../../../../tests/fixtures/localhost-cert.der");
-    const KEY: &[u8] = include_bytes!("../../../../tests/fixtures/localhost-key.der");
+    const CERT: &[u8] = include_bytes!("../../../../simulator/certs/localhost-cert.der");
+    const KEY: &[u8] = include_bytes!("../../../../simulator/certs/localhost-key.der");
     type Peer = WebSocket<StreamOwned<ServerConnection, TcpStream>>;
 
     fn crc(bytes: &[u8]) -> u16 {

@@ -11,8 +11,9 @@ builds those when a `v*` tag is pushed).
 | `lasercraft-gpui-linux` | `ricnewton/gpui-pre-linux` | Our fork of `gpui-pre-linux` (library name `gpui_linux`). Publish it first, and only when the fork changes. |
 | `lasercraft-model`, `lasercraft-plan`, `lasercraft-xtool`, `lasercraft-ui-model` | `crates/` | Libraries the app depends on. |
 | `lasercraft` | repository root | The app, `lasercraft-cli` and `lasercraft-mcp`. |
+| `lasercraft-simulator` | `simulator/` | The simulator. Its TLS identity lives in `simulator/certs/` so the package carries it. |
 
-The simulator, verification harness and xtask are `publish = false`.
+The verification harness and xtask are `publish = false`.
 
 The workspace takes the fork from its pinned git revision; `cargo publish`
 drops the git source and keeps the version, so the published fork version and
