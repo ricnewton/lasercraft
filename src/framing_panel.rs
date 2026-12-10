@@ -1116,7 +1116,7 @@ impl Studio {
                     .min_h(px(180.))
                     .flex_shrink_0()
                     .overflow_y_scroll()
-                    .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+                    .on_scroll(|_, _, cx| cx.stop_propagation())
                     .p(px(8.))
                     .bg(rgb(palette().window))
                     .text_size(px(10.))

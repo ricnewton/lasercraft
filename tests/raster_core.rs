@@ -629,7 +629,7 @@ fn photographic_formats_use_verified_png_and_deduplicate() {
 #[test]
 fn transparent_images_import_and_composite_onto_white() {
     let mut pixels = vec![0u8; 4 * 4 * 4];
-    for (i, p) in pixels.chunks_exact_mut(4).enumerate() {
+    for (i, p) in pixels.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         // An opaque black 2 × 2 square in a transparent 4 × 4 field.
         if (1..3).contains(&(i % 4)) && (1..3).contains(&(i / 4)) {
             p[3] = 255;

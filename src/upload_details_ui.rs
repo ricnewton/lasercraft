@@ -578,7 +578,7 @@ impl Studio {
                 .bg(rgba(0x11182799))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(|_, _, cx| cx.stop_propagation())
-                .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+                .on_scroll(|_, _, cx| cx.stop_propagation())
                 .on_action(cx.listener(|this, _: &UploadDetailsNext, window, cx| {
                     this.advance_upload_focus(false, window, cx);
                     cx.stop_propagation();
@@ -956,7 +956,7 @@ impl Studio {
                             .child(format!("Exact program page {}/{} · ≤16 KiB per page",self.upload.machine_program_page+1,self.upload.machine_program_page_count()))
                             .child(div().id("machine-program-previous").cursor_pointer().child("Previous").on_click(cx.listener(|this,_,_,cx|{this.upload.move_machine_program_page(false);cx.notify();})))
                             .child(div().id("machine-program-next").cursor_pointer().child("Next").on_click(cx.listener(|this,_,_,cx|{this.upload.move_machine_program_page(true);cx.notify();}))))
-                        .child(div().id("machine-program").h(px(180.)).min_h(px(180.)).flex_shrink_0().flex().flex_col().overflow_y_scroll().on_scroll_wheel(|_, _, cx| cx.stop_propagation()).p(px(8.)).bg(rgb(palette().window)).text_size(px(10.)).child(div().flex_shrink_0().child(self.upload.machine_program_page_text())))))
+                        .child(div().id("machine-program").h(px(180.)).min_h(px(180.)).flex_shrink_0().flex().flex_col().overflow_y_scroll().on_scroll(|_, _, cx| cx.stop_propagation()).p(px(8.)).bg(rgb(palette().window)).text_size(px(10.)).child(div().flex_shrink_0().child(self.upload.machine_program_page_text())))))
             .child(self.upload.attempt_label())
             .child(self.upload_observation_binding_details())
     }

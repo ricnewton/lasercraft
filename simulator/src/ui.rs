@@ -1847,7 +1847,7 @@ impl Render for OperatorUi {
                     .flex_1().min_h(px(0.)).w_full()
                     .border_1().border_color(rgb(0xd4e0e7)).bg(rgb(0xffffff)).py(px(4.))
                     .overflow_hidden()
-                    .on_scroll_wheel(cx.listener(|this, _: &ScrollWheelEvent, _, cx| {
+                    .on_scroll(cx.listener(|this, _: &ScrollEvent, _, cx| {
                         this.log_follow = false;
                         cx.notify();
                     }))

@@ -5,7 +5,7 @@ use super::{Scene, Studio, Tool, drawing_ui, init_app, theme};
 // `#[gpui::test]` expands to `gpui::` paths; GPUI comes in through gpui-kit.
 use gpui_kit::{
     self as gpui, Bounds, Entity, KeyUpEvent, Keystroke, Modifiers, MouseButton, Pixels, Point,
-    ScrollDelta, ScrollWheelEvent, TestAppContext, TouchPhase, VisualTestContext, point, px, size,
+    ScrollDelta, ScrollEvent, TestAppContext, TouchPhase, VisualTestContext, point, px, size,
 };
 use lasercraft::{
     device::{ConnectionState, DeviceOwner, SyntheticLoopbackCapability},
@@ -83,7 +83,7 @@ fn scroll_into_view(cx: &mut VisualTestContext, list: &str, item: &str) {
         if inner.bottom() <= outer.bottom() {
             return;
         }
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: outer.center(),
             delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-60.))),
             modifiers: Modifiers::none(),
@@ -2274,7 +2274,7 @@ fn dragging_blank_space_inside_a_selection_moves_it(cx: &mut TestAppContext) {
         let gap = ((a.0 + b.0) / 2., (a.1 + b.1) / 2.);
         if wheel != 0. {
             let position = bed_point(cx, &view, gap);
-            cx.simulate_event(ScrollWheelEvent {
+            cx.simulate_event(ScrollEvent {
                 position,
                 delta: ScrollDelta::Pixels(point(px(0.), px(wheel))),
                 modifiers: Modifiers::control(),

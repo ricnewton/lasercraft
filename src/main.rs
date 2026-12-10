@@ -10810,7 +10810,7 @@ impl Studio {
                     .flex_col()
                     .gap_2()
                     .overflow_y_scroll()
-                    .on_scroll_wheel(|_, _, cx| cx.stop_propagation());
+                    .on_scroll(|_, _, cx| cx.stop_propagation());
                 for entry in &page.entries {
                     records = records.child(div().flex_shrink_0().flex().flex_col().gap_2()
                         .child(format!("Source #{} · {:?} · power {}% · speed {} mm/s · {} passes · recipe variant {}", entry.shape_id, entry.mode, entry.applied_settings.power_percent, entry.applied_settings.speed_mm_s, entry.applied_settings.passes, entry.variant_id))
@@ -16527,7 +16527,7 @@ impl Studio {
             .min_h(px(0.))
             .bg(rgb(palette().raised))
             .overflow_hidden()
-            .on_scroll_wheel(cx.listener(move |this, event: &ScrollWheelEvent, _, cx| {
+            .on_scroll(cx.listener(move |this, event: &ScrollEvent, _, cx| {
                 // Overlaid panels can appear in the same scroll hit stack as
                 // the canvas. Let the foreground view own the event without
                 // cancelling gestures or moving the editor behind it.
@@ -17138,7 +17138,7 @@ impl Studio {
             .debug_selector(|| "objects-panel".into())
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+            .on_scroll(|_, _, cx| cx.stop_propagation())
             .size_full()
             .flex()
             .flex_col()

@@ -1404,7 +1404,7 @@ impl Studio {
             .px(px(8.)).gap(px(5.)).bg(rgb(palette().panel)).border_b_1().border_color(rgb(palette().divider))
             .child(div().id("sheet-tabs-scroll").debug_selector(|| "sheet-tabs-scroll".into()).flex_1().min_w_0().h_full().flex().items_center()
                 .overflow_x_scroll().track_scroll(&self.sheets.scroll)
-                .on_scroll_wheel(cx.listener(|_, _, _, cx| cx.notify()))
+                .on_scroll(cx.listener(|_, _, _, cx| cx.notify()))
                 .children(self.sheets.tabs.iter().enumerate().map(|(index, tab)| {
                     let id = tab.id;
                     let key_origin = self.metadata.clone();
@@ -1833,7 +1833,7 @@ impl Studio {
                         .gap(px(10.))
                         .overflow_y_scroll()
                         .track_scroll(&self.sheets.overview_scroll)
-                        .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+                        .on_scroll(|_, _, cx| cx.stop_propagation())
                         .children(self.sheets.overview.iter().enumerate().map(
                             |(index, (tab, geometry))| {
                                 let id = tab.id;
