@@ -520,7 +520,7 @@ mod tests {
         } else {
             key.to_owned()
         };
-        Keystroke::parse(&key).unwrap()
+        Keystroke::parse(Box::leak(key.into_boxed_str())).unwrap()
     }
     fn press(key: &str, held: bool, character: bool) -> Option<Action> {
         let event = KeyDownEvent {

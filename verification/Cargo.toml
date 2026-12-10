@@ -20,7 +20,7 @@ name = "discovery_certificate_timeout"
 path = "tests/discovery_certificate_timeout.rs"
 
 [dev-dependencies]
-tokio = { version = "=1.53.2", features = ["test-util"] }
+tokio = { version = "=1.53.3", features = ["test-util"] }
 roxmltree = "=0.20.0"
 
 [dependencies]
@@ -29,7 +29,7 @@ dunce = "=1.0.5"
 lasercraft = { path = "..", default-features = false, features = ["diagnostics"] }
 lasercraft-simulator = { path = "../simulator", default-features = false }
 flume = "=0.12.0"
-tokio = { version = "=1.53.2", features = ["rt", "time", "sync", "macros", "test-util"] }
+tokio = { version = "=1.53.3", features = ["rt", "time", "sync", "macros", "test-util"] }
 aes = { workspace = true }
 cbc = { workspace = true }
 image = { workspace = true }

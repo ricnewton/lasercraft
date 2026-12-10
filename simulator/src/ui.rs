@@ -1932,6 +1932,41 @@ pub fn run(
         ui_runtime,
     )
 }
+/// The most GPUI background workers the simulator window starts.
+const SIMULATOR_WORKER_CEILING: usize = 4;
+
+/// Runs `f` with this thread limited to at most `ceiling` of its CPUs, then
+/// restores the thread's affinity. Threads `f` starts keep the limit.
+#[cfg(target_os = "linux")]
+fn with_cpu_ceiling<R>(ceiling: usize, f: impl FnOnce() -> R) -> R {
+    use nix::sched::{CpuSet, sched_getaffinity, sched_setaffinity};
+    use nix::unistd::Pid;
+    let Ok(original) = sched_getaffinity(Pid::from_raw(0)) else {
+        return f();
+    };
+    let mut limited = CpuSet::new();
+    let mut kept = 0;
+    for cpu in 0..CpuSet::count() {
+        if kept == ceiling {
+            break;
+        }
+        if original.is_set(cpu).unwrap_or(false) && limited.set(cpu).is_ok() {
+            kept += 1;
+        }
+    }
+    let limited_ok = kept > 0 && sched_setaffinity(Pid::from_raw(0), &limited).is_ok();
+    let result = f();
+    if limited_ok {
+        let _ = sched_setaffinity(Pid::from_raw(0), &original);
+    }
+    result
+}
+
+#[cfg(not(target_os = "linux"))]
+fn with_cpu_ceiling<R>(_ceiling: usize, f: impl FnOnce() -> R) -> R {
+    f()
+}
+
 pub(crate) fn run_with_preview_receipts(
     operator_port: u16,
     output: PathBuf,
@@ -1941,13 +1976,14 @@ pub(crate) fn run_with_preview_receipts(
     ui_runtime: tokio::runtime::Handle,
 ) -> Result<(), String> {
     let receipts = crate::ui_preview_receipts::Receipts::open(&output, enabled)?;
-    #[cfg(target_os = "linux")]
-    let (platform, _) = gpui_linux::linux_platform_with_verified_clipboard_and_background_limit(
-        WindowingModes::all(),
-        gpui_linux::BackgroundThreadLimit::new(4).expect("fixed simulator worker ceiling"),
-    );
-    #[cfg(not(target_os = "linux"))]
-    let platform = gpui_kit::platform::current_platform(false);
+    // PROTOTYPE (#135): the official gpui crate has no worker ceiling. GPUI
+    // sizes its pool from std::thread::available_parallelism, which on Linux
+    // reads this thread's CPU affinity, so the platform is created while this
+    // thread is limited to four CPUs. The workers inherit that mask; this
+    // thread gets its full mask back afterwards.
+    let platform = with_cpu_ceiling(SIMULATOR_WORKER_CEILING, || {
+        gpui_kit::platform::current_platform(false)
+    });
     let startup_error = Arc::new(Mutex::new(None::<String>));
     let error_slot = startup_error.clone();
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -2003,13 +2039,17 @@ pub(crate) fn run_with_preview_receipts(
                     view
                 })
             });
-            if let Err(error) = open {
-                if let Ok(mut slot) = error_slot.lock() {
-                    *slot = Some(format!("Could not open simulator window: {error}"));
+            // PROTOTYPE (#135): official gpui 0.3 opens windows asynchronously.
+            cx.spawn(async move |cx| {
+                if let Err(error) = open.await {
+                    if let Ok(mut slot) = error_slot.lock() {
+                        *slot = Some(format!("Could not open simulator window: {error}"));
+                    }
+                    shutdown.store(true, Ordering::Release);
+                    cx.update(|cx| cx.quit());
                 }
-                shutdown.store(true, Ordering::Release);
-                cx.quit();
-            }
+            })
+            .detach();
         });
     }));
     result.map_err(|_| "GPUI simulator window exited unexpectedly".to_string())?;

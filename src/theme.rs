@@ -2,7 +2,7 @@
 //! variant. Every view reads `palette()`; Studio picks the variant at the
 //! start of each frame from the Appearance preference and the window. Layer and
 //! operation colours, job previews and illustrations keep their own colours.
-use gpui_kit::gpui;
+
 use lasercraft::app_preferences::Appearance;
 use std::cell::Cell;
 

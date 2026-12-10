@@ -4,22 +4,12 @@
 //! reading the selection back through the X11 or Wayland transfer. On macOS and
 //! Windows the system clipboard is synchronous, so writing and reading it back
 //! at once proves the same thing with the stock GPUI platform.
-#[cfg(target_os = "linux")]
-pub use gpui_linux::{
-    ClipboardPublication, MAX_VERIFIED_CLIPBOARD_BYTES, VerifiedClipboardError,
-    VerifiedClipboardHandle,
-};
-
-/// The GPUI platform for the app window and its artwork clipboard.
-#[cfg(target_os = "linux")]
-pub fn platform() -> (std::rc::Rc<dyn gpui_kit::Platform>, VerifiedClipboardHandle) {
-    gpui_linux::linux_platform_with_verified_clipboard(gpui_kit::WindowingModes::all())
-}
-
-#[cfg(not(target_os = "linux"))]
+// PROTOTYPE (#135): the official gpui crate has no verified clipboard, so
+// Linux uses the write-then-read-back transport from macOS and Windows. On
+// Linux that read-back can be answered from GPUI's own cache rather than
+// through the display server, so it is a weaker proof than the fork's.
 pub use portable::*;
 
-#[cfg(not(target_os = "linux"))]
 mod portable {
     use gpui_kit::{ClipboardItem, Platform};
     use sha2::{Digest, Sha256};

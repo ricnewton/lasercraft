@@ -1021,6 +1021,20 @@ fn open_panel_window(studio: Entity<Studio>, f: lasercraft::panels::Floating, cx
         });
         cx.new(|cx| PanelWindow::new(view, panel, window, cx))
     });
+    // PROTOTYPE (#135): official gpui 0.3 opens windows asynchronously.
+    cx.spawn(async move |cx| {
+        let opened = opened.await;
+        cx.update(|cx| open_panel_window_done(studio, panel, opened, cx));
+    })
+    .detach();
+}
+
+fn open_panel_window_done(
+    studio: Entity<Studio>,
+    panel: lasercraft::panels::Panel,
+    opened: anyhow::Result<(AnyWindowHandle, Entity<PanelWindow>)>,
+    cx: &mut App,
+) {
     studio.update(cx, |s, cx| match opened {
         // The layout may have moved the panel out while the window opened.
         Ok((handle, _)) if s.panel_windows.get(&panel) == Some(&None) => {

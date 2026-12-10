@@ -88,6 +88,7 @@ fn scroll_into_view(cx: &mut VisualTestContext, list: &str, item: &str) {
             delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-60.))),
             modifiers: Modifiers::none(),
             touch_phase: gpui::TouchPhase::Moved,
+            source: gpui::ScrollSource::Pointer,
         });
         cx.run_until_parked();
     }
@@ -1963,7 +1964,7 @@ fn escape_closes_preview_when_a_geometry_field_had_focus(cx: &mut TestAppContext
 fn press(cx: &mut VisualTestContext, key: &str) {
     cx.simulate_keystrokes(key);
     cx.simulate_event(KeyUpEvent {
-        keystroke: Keystroke::parse(key).unwrap(),
+        keystroke: Keystroke::parse(Box::leak(key.to_owned().into_boxed_str())).unwrap(),
     });
     cx.run_until_parked();
 }
@@ -2278,6 +2279,7 @@ fn dragging_blank_space_inside_a_selection_moves_it(cx: &mut TestAppContext) {
                 delta: ScrollDelta::Pixels(point(px(0.), px(wheel))),
                 modifiers: Modifiers::control(),
                 touch_phase: TouchPhase::Moved,
+                source: gpui::ScrollSource::Pointer,
             });
             cx.run_until_parked();
         }
@@ -7647,18 +7649,11 @@ fn busy_design_paints_fewer_vertices_zoomed_out(cx: &mut TestAppContext) {
                 width: 0.,
                 height: 0.,
             };
+            // PROTOTYPE (#135): gpui 0.3 paths have no vertices, so compare
+            // against the precise contour points the paths are built from.
+            let _ = viewport;
             let precise: usize = (studio.geometry.outlines.iter())
-                .filter_map(|outline| {
-                    super::canvas_path(
-                        outline,
-                        &outline.contours,
-                        false,
-                        viewport,
-                        point(px(0.), px(0.)),
-                        false,
-                    )
-                })
-                .map(|path| path.vertices.len())
+                .map(|outline| outline.contours.iter().map(Vec::len).sum::<usize>())
                 .sum();
             (paths.painted_vertices(), precise)
         })

@@ -1133,7 +1133,7 @@ mod tests {
 
     #[test]
     fn framing_keymap_overrides_root_only_inside_modal_context() {
-        use super::gpui::{KeyBinding, KeyContext, Keymap, Keystroke};
+        use ::gpui::{KeyBinding, KeyContext, Keymap, Keystroke};
         let mut keymap = Keymap::new(vec![
             KeyBinding::new("tab", super::InputEscape, Some("Root")),
             KeyBinding::new("shift-tab", super::InputEscape, Some("Root")),
