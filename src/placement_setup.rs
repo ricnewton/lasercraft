@@ -96,6 +96,11 @@ pub(crate) struct AdoptedPlacementSetup {
     pub(crate) retained_observation: Option<Arc<RetainedPlacementRecord>>,
     evidence_deadline: Instant,
     distance_deadline: Instant,
+    /// A manual reading typed for one placement review goes stale with age.
+    /// The shared accepted Distance used by ordinary Process does not: it
+    /// belongs to the machine and the material on its bed, and Home, a new
+    /// material or another laser retire it instead.
+    distance_ages: bool,
 }
 impl AdoptedPlacementSetup {
     #[cfg(test)]
@@ -126,6 +131,7 @@ impl AdoptedPlacementSetup {
             retained_observation: None,
             evidence_deadline: now.monotonic + lifetime,
             distance_deadline: now.monotonic + Duration::from_secs(899),
+            distance_ages: true,
         }
     }
     pub(crate) fn evidence_digest_hex(&self) -> String {
@@ -188,6 +194,7 @@ impl AdoptedPlacementSetup {
             retained_observation: None,
             evidence_deadline,
             distance_deadline,
+            distance_ages: true,
         })
     }
     /// System-bound calibration using the original shared Distance acceptance
@@ -220,19 +227,15 @@ impl AdoptedPlacementSetup {
                 .wall_ms
                 .checked_add(MAX_OBSERVATION_AGE_MS)
                 .ok_or(Refused("placement_clock_unavailable"))?,
-            distance_expires_at_ms: accepted
-                .wall_ms
-                .checked_add(MAX_DISTANCE_AGE_MS)
-                .ok_or(Refused("placement_clock_unavailable"))?,
+            // Only the position read ages out; see `distance_ages`.
+            distance_expires_at_ms: u64::MAX,
         };
         let setup = Self {
             summary,
             owner: record.owner,
             evidence_deadline: record.expires_at,
-            distance_deadline: accepted
-                .monotonic
-                .checked_add(Duration::from_millis(MAX_DISTANCE_AGE_MS))
-                .ok_or(Refused("placement_clock_unavailable"))?,
+            distance_deadline: record.expires_at,
+            distance_ages: false,
             retained_observation: Some(record),
         };
         setup.validate_at(clock)?;
@@ -293,12 +296,13 @@ impl AdoptedPlacementSetup {
         {
             return Err(Refused("placement_evidence_expired"));
         }
-        if remaining(
-            clock.wall_ms,
-            self.summary.distance_observed_at_ms,
-            MAX_DISTANCE_AGE_MS,
-        )
-        .is_none()
+        if self.distance_ages
+            && remaining(
+                clock.wall_ms,
+                self.summary.distance_observed_at_ms,
+                MAX_DISTANCE_AGE_MS,
+            )
+            .is_none()
             || clock.monotonic > self.distance_deadline
         {
             return Err(Refused("placement_distance_stale"));
@@ -420,23 +424,13 @@ mod tests {
                 clock,
             )
             .unwrap();
-            assert_eq!(setup.distance_deadline, start + Duration::from_millis(1000));
+            // Only the position read limits the setup's lifetime.
+            assert_eq!(setup.distance_deadline, record.expires_at);
+            assert_eq!(setup.fixed_deadline(), record.expires_at);
             assert_eq!(setup.summary.derived_offset.translation.x_offset_mm, 31.0);
             assert_eq!(setup.summary.distance_observed_at_ms, 101_000);
         }
         let late = PlacementClock::at(1_000_100, start + Duration::from_millis(1001));
-        assert_eq!(
-            AdoptedPlacementSetup::new_ordinary(
-                "expired".into(),
-                record.verified(reviewed_head(), late).unwrap(),
-                10.0,
-                accepted,
-                record.clone(),
-                late
-            )
-            .err(),
-            Some(Refused("placement_distance_stale"))
-        );
         assert_eq!(
             AdoptedPlacementSetup::new_ordinary(
                 "outside".into(),
@@ -448,6 +442,41 @@ mod tests {
             )
             .err(),
             Some(Refused("invalid_placement_distance"))
+        );
+    }
+
+    /// A multi-sheet job keeps one accepted Distance for the same material.
+    /// Sheets cut after the first quarter hour must still prepare (the shoe
+    /// box failed on sheet 5 with "Placement setup is unavailable").
+    #[test]
+    fn ordinary_calibration_accepts_distance_accepted_hours_ago() {
+        let start = Instant::now();
+        let record = live_record(10_000_000, start);
+        let accepted = PlacementClock::at(
+            10_000_000 - 2 * 3_600_000,
+            start
+                .checked_sub(Duration::from_secs(2 * 3600))
+                .unwrap_or(start),
+        );
+        let clock = PlacementClock::at(10_000_100, start + Duration::from_millis(100));
+        let setup = AdoptedPlacementSetup::new_ordinary(
+            "next-sheet".into(),
+            record.verified(reviewed_head(), clock).unwrap(),
+            10.0,
+            accepted,
+            record.clone(),
+            clock,
+        )
+        .unwrap();
+        assert_eq!(setup.validate_at(clock), Ok(()));
+        // The position read still expires as before.
+        let expired = PlacementClock::at(
+            10_000_000 + MAX_OBSERVATION_AGE_MS + 1,
+            start + Duration::from_millis(MAX_OBSERVATION_AGE_MS + 1),
+        );
+        assert_eq!(
+            setup.validate_at(expired),
+            Err(Refused("placement_evidence_expired"))
         );
     }
 
@@ -623,6 +652,7 @@ mod tests {
             retained_observation: None,
             evidence_deadline: instant + Duration::from_millis(100),
             distance_deadline: instant + Duration::from_millis(200),
+            distance_ages: true,
         };
         assert_eq!(
             setup.validate_at(PlacementClock::at(
