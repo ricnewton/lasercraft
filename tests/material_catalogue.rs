@@ -1851,7 +1851,7 @@ const BIRCH_FIXTURE: &str = concat!(
 );
 const STARTER_FILE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/assets/materials/starter-m1-ultra-20w.json"
+    "/crates/model/assets/materials/starter-m1-ultra-20w.json"
 );
 
 #[test]

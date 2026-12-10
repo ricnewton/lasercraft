@@ -30,10 +30,29 @@ pub fn uuid() -> Option<String> {
 
 /// Firmware version the bundled simulator reports.
 pub const SIMULATOR_FIRMWARE: &str = "m1-ultra-workflow-1";
+/// SHA-256 of the bundled simulator's leaf certificate
+/// (`tests/fixtures/localhost-cert.der`). Stored as a constant so the
+/// published crate does not need the test fixture;
+/// `simulator_leaf_pin_matches_fixture` keeps the two in step.
+const SIMULATOR_LEAF_SHA256: [u8; 32] = [
+    0x3e, 0xc5, 0x38, 0x6a, 0x8e, 0x4e, 0x4d, 0x8e, 0x93, 0x25, 0x87, 0xb1, 0x9a, 0x62, 0xca, 0x60,
+    0x3d, 0x71, 0x81, 0xc0, 0x95, 0x1a, 0xc0, 0x4d, 0x5f, 0xb8, 0x0f, 0xa2, 0x20, 0xd2, 0x2e, 0x68,
+];
+
 /// Leaf-certificate pin of the bundled simulator.
 pub fn simulator_leaf_pin() -> [u8; 32] {
-    use sha2::{Digest, Sha256};
-    Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der")).into()
+    SIMULATOR_LEAF_SHA256
+}
+
+#[cfg(test)]
+mod simulator_pin_tests {
+    #[test]
+    fn simulator_leaf_pin_matches_fixture() {
+        use sha2::{Digest, Sha256};
+        let fixture: [u8; 32] =
+            Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der")).into();
+        assert_eq!(super::simulator_leaf_pin(), fixture);
+    }
 }
 
 const REQUEST_METHOD: &str = "GET";

@@ -6924,7 +6924,7 @@ fn a_starred_catalogue_variant_opens_selected_without_applying(cx: &mut TestAppC
     let handle = view.read_with(cx, |studio, _| studio.handle.clone());
     // Birch 1137 gains a second supported cutting setting; star it.
     let mut catalogue: serde_json::Value = serde_json::from_str(include_str!(
-        "../assets/materials/starter-m1-ultra-20w.json"
+        "../crates/model/assets/materials/starter-m1-ultra-20w.json"
     ))
     .unwrap();
     let starred = 1087999;
@@ -7047,7 +7047,7 @@ fn the_automatically_selected_catalogue_settings_can_be_starred(cx: &mut TestApp
     action(
         &handle,
         "load_material_catalogue",
-        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/assets/materials/starter-m1-ultra-20w.json")}),
+        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/crates/model/assets/materials/starter-m1-ultra-20w.json")}),
     );
     view.update(cx, |studio, cx| studio.open_materials(cx));
     settle(cx, &view, "materials listed", |studio| {
@@ -7093,7 +7093,7 @@ fn applying_a_material_says_what_it_changes_and_keeps_the_distance(cx: &mut Test
     action(
         &handle,
         "load_material_catalogue",
-        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/assets/materials/starter-m1-ultra-20w.json")}),
+        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/crates/model/assets/materials/starter-m1-ultra-20w.json")}),
     );
     view.update(cx, |studio, cx| studio.open_materials(cx));
     settle(cx, &view, "materials listed", |studio| {

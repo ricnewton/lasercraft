@@ -16,7 +16,7 @@ gpui-test-support = { package = "gpui-pre", version = "=0.3.8", features = ["tes
 
 [features]
 default = ["desktop"]
-desktop = ["dep:gpui-kit", "dep:gpui-pre-linux"]
+desktop = ["dep:gpui-kit", "dep:lasercraft-gpui-linux"]
 
 [dependencies]
 aes = { workspace = true }
@@ -42,7 +42,7 @@ url = "=2.5.8"
 gpui-kit = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-gpui-pre-linux = { workspace = true, optional = true }
+lasercraft-gpui-linux = { workspace = true, optional = true }
 nix = { version = "=0.31.3", features = ["net"] }
 
 # Adapter addresses for discovery on macOS and Windows.

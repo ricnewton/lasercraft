@@ -338,17 +338,14 @@ mod tests {
     use super::*;
     fn bundled() -> Face {
         Face::new(FontFaceInput {
-            bytes: include_bytes!("../../../assets/fonts/Lato-Regular.ttf").to_vec(),
+            bytes: include_bytes!("../assets/fonts/Lato-Regular.ttf").to_vec(),
             face_index: 0,
         })
         .unwrap()
     }
     #[test]
     fn inventory_deduplicates_identity_and_bounds_reports() {
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../assets/fonts/Lato-Regular.ttf"
-        );
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/fonts/Lato-Regular.ttf");
         let output = format!("{path}\t0\n{path}\t0\n");
         let (faces, d) = inventory_from_output(
             vec![bundled()],
@@ -381,10 +378,7 @@ mod tests {
             read_face("/dev/null", 0).unwrap_err(),
             "Non-regular local font path skipped"
         );
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../assets/fonts/Lato-Regular.ttf"
-        );
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/fonts/Lato-Regular.ttf");
         assert!(read_face(path, MAX_FONT_BYTES).is_err());
         assert_eq!(read_face(path, 0).unwrap(), bundled().bytes);
     }

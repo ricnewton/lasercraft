@@ -8,7 +8,7 @@ test and layering rules.
 | Folder | What it holds |
 | --- | --- |
 | [architecture/](architecture/) | How the code is built: [development architecture](architecture/development.md), [coding standards](architecture/coding-standards.md), [error handling](architecture/error-handling.md), [testing](architecture/testing.md), [engine](architecture/engine.md), [CLI](architecture/cli.md) and [automation (MCP)](architecture/automation.md). |
-| [guides/](guides/) | How to use the app: the [design assistant](guides/design-assistant.md) (describe it and Claude draws it over MCP). |
+| [guides/](guides/) | How to use the app: the [design assistant](guides/design-assistant.md) (describe it and Claude draws it over MCP), [installing a release](guides/install.md) and [releasing a version](guides/releasing.md). |
 | [design/](design/) | What the app does: feature design notes (framing, mark area, sheets, alignment, SVG import and more), [offline acceptance requirements](design/offline-acceptance.md), behavioural [specifications](design/specs/) ([approved](design/specs/approved/), [draft](design/specs/draft/), [template](design/specs/template.md)) and UI [prototypes](design/prototypes/). |
 | [protocol/](protocol/) | The xTool M1 Ultra protocol: [device transport](protocol/device-transport.md), [firmware recovery](protocol/firmware-recovery.md) and the [simulator contract and corpora](protocol/simulator/README.md). |
 | [adr/](adr/) | Architecture decision records. |

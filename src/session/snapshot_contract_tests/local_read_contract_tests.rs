@@ -42,7 +42,8 @@ fn completed_discovery_try_projection_survives_session_contention_and_owner_drop
         .with_discovery(network.network()),
         fonts: Arc::new(
             crate::text::FontRegistry::from_faces(vec![crate::text::FontFaceInput {
-                bytes: include_bytes!("../../../assets/fonts/Lato-Regular.ttf").to_vec(),
+                bytes: include_bytes!("../../../crates/model/assets/fonts/Lato-Regular.ttf")
+                    .to_vec(),
                 face_index: 0,
             }])
             .unwrap(),

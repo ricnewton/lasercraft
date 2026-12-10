@@ -26828,7 +26828,7 @@ mod tests {
         for second_font in [false, true] {
             let fonts = lasercraft::text::FontRegistry::from_faces(vec![
                 lasercraft::text::FontFaceInput {
-                    bytes: include_bytes!("../assets/fonts/Lato-Regular.ttf").to_vec(),
+                    bytes: include_bytes!("../crates/model/assets/fonts/Lato-Regular.ttf").to_vec(),
                     face_index: 0,
                 },
                 lasercraft::text::FontFaceInput {
@@ -27649,7 +27649,7 @@ mod tests {
         let mut studio = Studio::new_with_fixture(true);
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/assets/materials/starter-m1-ultra-20w.json"
+            "/crates/model/assets/materials/starter-m1-ultra-20w.json"
         );
         assert!(
             studio

@@ -17,7 +17,7 @@ use std::{
 const SVG_LIMIT: usize = 1_048_576;
 const BITMAP_LIMIT: usize = 8_388_608;
 const GOOD_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><rect x="0" y="0" width="10" height="20" fill="none" stroke="black"/></svg>"#;
-const FONT: &[u8] = include_bytes!("../../assets/fonts/Lato-Regular.ttf");
+const FONT: &[u8] = include_bytes!("../../crates/model/assets/fonts/Lato-Regular.ttf");
 fn sha(b: &[u8]) -> String {
     format!("{:x}", Sha256::digest(b))
 }

@@ -36,7 +36,7 @@ fn wellformed(action: &str) -> Value {
 }
 const FONT: &str = "e82542aed8293f49fc83c4aaea566b1f6b4fc7a9ab5da11e6fb9bc0973b5324b";
 fn fonts() -> Arc<FontRegistry> {
-    let bytes = include_bytes!("../../assets/fonts/Lato-Regular.ttf");
+    let bytes = include_bytes!("../../crates/model/assets/fonts/Lato-Regular.ttf");
     assert_eq!(format!("{:x}", Sha256::digest(bytes)), FONT);
     Arc::new(
         FontRegistry::from_faces(vec![FontFaceInput {

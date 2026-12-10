@@ -298,7 +298,7 @@ fn material_load_accepts_the_tracked_fixture_and_starter_file() {
         (
             concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/assets/materials/starter-m1-ultra-20w.json"
+                "/crates/model/assets/materials/starter-m1-ultra-20w.json"
             ),
             4,
         ),
