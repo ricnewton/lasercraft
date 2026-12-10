@@ -1202,22 +1202,12 @@ pub fn bundled_faces() -> Vec<FontFaceInput> {
     vec![
         bundled_lato(),
         face(include_bytes!("../assets/fonts/NotoSans-Regular.ttf")),
-        face(include_bytes!(
-            "../assets/fonts/NotoSansHebrew-Regular.ttf"
-        )),
-        face(include_bytes!(
-            "../assets/fonts/NotoSansArabic-Regular.ttf"
-        )),
-        face(include_bytes!(
-            "../assets/fonts/AlexBrush-Regular.ttf"
-        )),
+        face(include_bytes!("../assets/fonts/NotoSansHebrew-Regular.ttf")),
+        face(include_bytes!("../assets/fonts/NotoSansArabic-Regular.ttf")),
+        face(include_bytes!("../assets/fonts/AlexBrush-Regular.ttf")),
         face(include_bytes!("../assets/fonts/Arvo-Regular.ttf")),
-        face(include_bytes!(
-            "../assets/fonts/SpaceMono-Regular.ttf"
-        )),
-        face(include_bytes!(
-            "../assets/fonts/AllertaStencil-Regular.ttf"
-        )),
+        face(include_bytes!("../assets/fonts/SpaceMono-Regular.ttf")),
+        face(include_bytes!("../assets/fonts/AllertaStencil-Regular.ttf")),
         face(
             &[
                 STROKE_HEADER,
