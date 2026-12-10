@@ -408,6 +408,29 @@ mod tests {
             RetainedPlacementRecord::replies_for_test(19),
         )
     }
+    /// A tool on the accessory side (the hot foil pen reads drived 44) does
+    /// not change the laser side, so placement still verifies; a different
+    /// laser-side head does not.
+    #[test]
+    fn placement_ignores_the_accessory_side_but_not_the_laser_side() {
+        let start = Instant::now();
+        let record = live_record(1_000_000, start);
+        let clock = PlacementClock::at(1_000_100, start + Duration::from_millis(100));
+        let foil_pen = ReviewedInstalledHead {
+            drived: 44,
+            ..reviewed_head()
+        };
+        assert!(record.verified(foil_pen, clock).is_ok());
+        let other_laser = ReviewedInstalledHead {
+            driving: 13,
+            ..reviewed_head()
+        };
+        assert_eq!(
+            record.verified(other_laser, clock).err(),
+            Some(Refused("invalid_placement_head"))
+        );
+    }
+
     #[test]
     fn ordinary_calibration_uses_original_distance_clock_and_offset() {
         let start = Instant::now();

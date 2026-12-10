@@ -152,8 +152,10 @@ pub(crate) fn from_retained_success(
         .read(P::InstalledHead)
         .and_then(|r| r.installed_head())
         .ok_or(E::InvalidHead)?;
+    // The accessory side (`drived`) may hold any tool; only the laser side
+    // must match. It must still be present.
     if head.driving != Some(reviewed_head.driving)
-        || head.drived != Some(reviewed_head.drived)
+        || head.drived.is_none()
         || head.driving_lock != Some(reviewed_head.driving_lock)
         || head.driving_error != Some(reviewed_head.driving_error)
     {
