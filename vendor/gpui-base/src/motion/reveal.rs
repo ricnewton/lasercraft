@@ -25,7 +25,6 @@ impl MotionReveal {
     }
 }
 
-
 impl Element for MotionReveal {
     type RequestLayoutState = ();
     type PrepaintState = ();

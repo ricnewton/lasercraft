@@ -30,11 +30,9 @@ pub fn design_path(
 ) -> Result<gpui_kit::Path, String> {
     use gpui_kit::{FillOptions, FillRule, PathBuilder, PathStyle, point, px};
     let mut path = if filled {
-        PathBuilder::fill().with_style(PathStyle::Fill(
-            FillOptions {
-                fill_rule: FillRule::NonZero,
-            },
-        ))
+        PathBuilder::fill().with_style(PathStyle::Fill(FillOptions {
+            fill_rule: FillRule::NonZero,
+        }))
     } else {
         PathBuilder::stroke(px(if selected { 2. } else { 1. }))
     };

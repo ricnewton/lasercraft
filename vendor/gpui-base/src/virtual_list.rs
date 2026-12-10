@@ -411,7 +411,6 @@ fn visible_range(origins: &[Pixels], sizes: &[Pixels], viewport: Range<Pixels>) 
     first..last.max(first)
 }
 
-
 impl Element for VirtualList {
     type RequestLayoutState = VirtualListFrameState;
     type PrepaintState = Option<Hitbox>;

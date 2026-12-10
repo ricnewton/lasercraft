@@ -203,7 +203,6 @@ impl<M: InputModeKind> EditorScrollbar<M> {
     }
 }
 
-
 impl<M: InputModeKind> Element for EditorScrollbar<M> {
     type RequestLayoutState = ();
     type PrepaintState = Option<AnyElement>;
@@ -2322,7 +2321,6 @@ impl PrepaintState {
             .collect()
     }
 }
-
 
 /// A debug function to print points as SVG path.
 #[allow(unused)]

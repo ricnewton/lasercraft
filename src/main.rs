@@ -24566,7 +24566,11 @@ mod tests {
         let vertices = |path: Option<gpui_kit::Path>| {
             let path = path.expect("path");
             let _ = path;
-            unimplemented!("PROTOTYPE #135: gpui 0.3 paths are opaque") as (Vec<gpui_kit::Point<gpui_kit::Pixels>>, gpui_kit::Bounds<gpui_kit::Pixels>)
+            unimplemented!("PROTOTYPE #135: gpui 0.3 paths are opaque")
+                as (
+                    Vec<gpui_kit::Point<gpui_kit::Pixels>>,
+                    gpui_kit::Bounds<gpui_kit::Pixels>,
+                )
         };
         let mut paths = CanvasPaths::default();
         // Fills (mm, scaled when placed), outline strokes and text strokes,

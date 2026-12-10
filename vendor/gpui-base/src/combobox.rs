@@ -19,7 +19,12 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("down", SelectDown, Some(CONTEXT)),
         KeyBinding::new("enter", Confirm { secondary: false }, Some(CONTEXT)),
         KeyBinding::new(
-            "secondary-enter",
+            // PROTOTYPE (#135): gpui 0.3 KeyBinding::new rejects `secondary-`.
+            if cfg!(target_os = "macos") {
+                "cmd-enter"
+            } else {
+                "ctrl-enter"
+            },
             Confirm { secondary: true },
             Some(CONTEXT),
         ),

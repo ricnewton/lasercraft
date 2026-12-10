@@ -200,7 +200,6 @@ impl InlineObject {
     }
 }
 
-
 impl Element for InlineObject {
     type RequestLayoutState = ();
     type PrepaintState = Hitbox;

@@ -2458,7 +2458,6 @@ struct TextSelectionScopeMarker<E> {
     element: E,
 }
 
-
 impl<E: Element> Element for TextSelectionScopeMarker<E> {
     type RequestLayoutState = E::RequestLayoutState;
     type PrepaintState = E::PrepaintState;
@@ -2527,7 +2526,6 @@ impl<E: Element> Element for TextSelectionScopeMarker<E> {
 
 #[doc(hidden)]
 pub struct TextSelectionLayerPrepaintState(Entity<WindowSelectionState>);
-
 
 impl Element for TextSelectionLayer {
     type RequestLayoutState = ();

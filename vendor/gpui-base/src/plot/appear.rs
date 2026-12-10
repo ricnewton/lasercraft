@@ -134,7 +134,6 @@ impl PlotAppearScope {
     }
 }
 
-
 impl Element for PlotAppearScope {
     type RequestLayoutState = (Option<AnyElement>, Appeared);
     type PrepaintState = ();

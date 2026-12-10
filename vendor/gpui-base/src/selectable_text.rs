@@ -127,7 +127,6 @@ fn selection_quad_bounds(
     quads
 }
 
-
 impl Element for SelectableText {
     type RequestLayoutState = TextSelectionHandle;
     type PrepaintState = Hitbox;

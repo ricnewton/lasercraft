@@ -200,7 +200,6 @@ impl SharedHandleState {
     }
 }
 
-
 impl<T: 'static, E: 'static + Render> Element for ResizeHandle<T, E> {
     type RequestLayoutState = AnyElement;
     /// The band's own hitbox, so the listeners in `paint` can ask whether the

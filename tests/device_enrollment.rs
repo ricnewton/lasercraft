@@ -89,13 +89,15 @@ fn measure(h: &SessionHandle) -> Value {
 fn physical_enrollment_requires_review_and_never_grants_simulator_authority() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let out = root.join(format!("target/enrollment-test-{}", rand::random::<u32>()));
+    // PROTOTYPE (#135): newer Cargo puts test binaries under
+    // target/debug/build/<pkg>/<hash>/out, so look up the tree for the
+    // simulator instead of assuming target/debug/deps.
     let binary = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("lasercraft-simulator");
+        .ancestors()
+        .map(|dir| dir.join("lasercraft-simulator"))
+        .find(|candidate| candidate.is_file())
+        .expect("lasercraft-simulator is built next to the tests");
     let mut peer = Peer(
         Command::new(binary)
             .args([

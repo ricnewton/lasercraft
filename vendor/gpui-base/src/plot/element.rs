@@ -46,7 +46,6 @@ impl<P: Plot + 'static> PlotElement<P> {
     }
 }
 
-
 impl<P: Plot + 'static> Element for PlotElement<P> {
     type RequestLayoutState = ();
     // The occlusion-aware hitbox, the plot's prepainted children and the
