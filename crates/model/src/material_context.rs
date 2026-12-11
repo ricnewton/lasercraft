@@ -16,6 +16,9 @@ pub enum VectorOperation {
     Cut,
     /// Hot foil pen on the accessory side; no laser output.
     Foil,
+    /// Notes for people: labels, arrows, glue-up marks. Shown on the canvas
+    /// and saved, but never planned, framed, estimated or sent to the laser.
+    Info,
 }
 impl VectorOperation {
     /// The name Studio shows: Fill is "Engrave".
@@ -25,17 +28,24 @@ impl VectorOperation {
             Self::Fill => "Engrave",
             Self::Cut => "Cut",
             Self::Foil => "Foil",
+            Self::Info => "Info",
         }
     }
-    /// Laser operations; Foil runs the hot foil pen instead.
+    /// Laser operations; Foil runs the hot foil pen instead and Info runs nothing.
     pub fn is_laser(self) -> bool {
-        self != Self::Foil
+        !matches!(self, Self::Foil | Self::Info)
+    }
+    /// Whether objects with this operation can go out with a job at all.
+    /// Info never does: see `Document::output_shapes`.
+    pub fn is_output(self) -> bool {
+        self != Self::Info
     }
     pub fn executable(self) -> Result<ProcessingMode, DocumentError> {
         match self {
             Self::Score => Ok(ProcessingMode::Score),
             Self::Cut => Ok(ProcessingMode::Cut),
             Self::Fill | Self::Foil => Err(DocumentError::ActiveFillUnsupported),
+            Self::Info => Err("Info objects are notes and are never processed".into()),
         }
     }
     pub fn source_type(self) -> &'static str {
@@ -44,6 +54,7 @@ impl VectorOperation {
             Self::Fill => "FILL_VECTOR_ENGRAVING",
             Self::Cut => "VECTOR_CUTTING",
             Self::Foil => "HOT_PEN",
+            Self::Info => "INFO",
         }
     }
 }
@@ -618,6 +629,8 @@ impl VectorAssignment {
             VectorOperation::Fill => &self.fill.origin,
             VectorOperation::Cut => &self.cut.origin,
             VectorOperation::Foil => &self.foil.origin,
+            // Info has no settings of its own; it keeps the Score profile.
+            VectorOperation::Info => &self.score.origin,
         }
     }
     pub fn resolved(&self) -> Result<crate::model::ResolvedProcessing, DocumentError> {

@@ -68,6 +68,11 @@ impl Controller {
                     "Recipes are for laser settings; Foil has none",
                 ));
             }
+            VectorOperation::Info => {
+                return Err(CompositionError::validation(
+                    "Recipes are for laser settings; Info has none",
+                ));
+            }
         })
     }
 

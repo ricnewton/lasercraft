@@ -141,7 +141,8 @@ pub struct LayerEdit {
     /// Whether the layer's objects go out with the job.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<bool>,
-    /// The layer's operation: score, fill (Engrave), cut or foil (hot foil pen).
+    /// The layer's operation: score, fill (Engrave), cut, foil (hot foil pen)
+    /// or info (notes that never reach the laser).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<VectorOperation>,
     /// Score power, speed or passes.

@@ -300,6 +300,11 @@ pub fn prepare_frame_plan(
     if selected_ids.windows(2).any(|pair| pair[0] == pair[1]) {
         return Err(FramePlanError::InvalidSelection);
     }
+    // Info notes are never burned, so a frame never traces them.
+    selected_ids.retain(|id| !document.is_info(*id));
+    if selected_ids.is_empty() {
+        return Err(FramePlanError::InvalidSelection);
+    }
     let mut min_x = f64::INFINITY;
     let mut min_y = f64::INFINITY;
     let mut max_x = f64::NEG_INFINITY;
@@ -492,7 +497,8 @@ pub fn prepare_whole_design_frame_plan(
         max_x: f64::NEG_INFINITY,
         max_y: f64::NEG_INFINITY,
     };
-    for shape in &document.shapes {
+    // Info notes are never burned, so they are never framed either.
+    for shape in document.shapes.iter().filter(|s| !document.is_info(s.id())) {
         let id = shape.id();
         selected_ids.push(id);
         let Some(leaf) = frame_leaf_bounds(shape, document)? else {
@@ -503,6 +509,9 @@ pub fn prepare_whole_design_frame_plan(
         bounds.min_y = bounds.min_y.min(y);
         bounds.max_x = bounds.max_x.max(right);
         bounds.max_y = bounds.max_y.max(bottom);
+    }
+    if selected_ids.is_empty() {
+        return Err(FramePlanError::InvalidSelection);
     }
     if bounds.min_x > bounds.max_x {
         return Err(FramePlanError::OutOfBed);

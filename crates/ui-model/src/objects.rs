@@ -24,6 +24,8 @@ pub fn colour(operation: VectorOperation) -> u32 {
         VectorOperation::Cut => 0xdc2626,
         VectorOperation::Fill => 0xd97706,
         VectorOperation::Foil => 0xca8a04,
+        // Neutral grey: a note, not a burn.
+        VectorOperation::Info => 0x6b7280,
     }
 }
 pub fn subset(

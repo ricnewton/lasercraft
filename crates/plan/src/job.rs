@@ -514,6 +514,15 @@ fn prepare_planar_job_with_context(
     }
     .map_err(PlanarJobError::from)?;
     let mut processing = processing;
+    // Belt and braces: `output_shapes` already leaves Info notes out, but
+    // nothing that reaches the laser may come from one.
+    if processing
+        .items
+        .iter()
+        .any(|item| document.is_info(item.object_id()))
+    {
+        return Err(PlanarJobError::Processing(ProcessingError::InvalidDocument));
+    }
     if let Some(plan) = &mut processing.vector_execution_plan {
         crate::bed_clip::clip_vector_plan(
             plan,

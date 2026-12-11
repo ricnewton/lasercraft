@@ -7044,7 +7044,8 @@ impl Studio {
             .map(|(operation, recipe)| {
                 let group = match operation {
                     lasercraft::material_context::VectorOperation::Score
-                    | lasercraft::material_context::VectorOperation::Foil => 0,
+                    | lasercraft::material_context::VectorOperation::Foil
+                    | lasercraft::material_context::VectorOperation::Info => 0,
                     lasercraft::material_context::VectorOperation::Fill => 1,
                     lasercraft::material_context::VectorOperation::Cut => 2,
                 };
@@ -8356,6 +8357,7 @@ impl Studio {
             (VectorOperation::Fill, "Engrave"),
             (VectorOperation::Cut, "Cut"),
             (VectorOperation::Foil, "Foil"),
+            (VectorOperation::Info, "Info"),
         ]
         .into_iter()
         .enumerate()
@@ -17530,10 +17532,29 @@ impl Studio {
             && self.active_bitmap().is_none()
             && ProcessingSelection::read(&self.document, &self.selection.observed.targets)
                 .is_none_or(|selection| selection.mode.is_none());
+        let all_info =
+            !selection_ids.is_empty() && selection_ids.iter().all(|id| self.document.is_info(*id));
         if let Some(foil) = self.active_foil() {
             p = p
                 .child(self.vector_operation_controls(cx))
                 .child(self.foil_controls(foil, cx));
+        } else if all_info {
+            p = p.child(self.vector_operation_controls(cx)).child(
+                div()
+                    .id("info-operation-note")
+                    .debug_selector(|| "info-operation-note".into())
+                    .text_size(px(12.))
+                    .p(px(16.))
+                    .flex()
+                    .flex_col()
+                    .gap(px(6.))
+                    .child(div().font_weight(FontWeight::SEMIBOLD).child("Info"))
+                    .child(
+                        div()
+                            .text_color(rgb(palette().text_muted))
+                            .child("Notes for you: shown and saved, never sent to the laser. Not framed, timed or processed."),
+                    ),
+            );
         } else if mixed {
             if !selection_ids.is_empty() {
                 p = p.child(self.vector_operation_controls(cx));

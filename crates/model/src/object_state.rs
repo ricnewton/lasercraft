@@ -44,6 +44,7 @@ fn key<'a>(document: &'a Document, shape: &'a Shape, property: SameProperty) -> 
             VectorOperation::Fill => Key::Fill(&binding.fill.settings),
             VectorOperation::Cut => Key::Cut(&binding.cut.settings),
             VectorOperation::Foil => Key::Foil(&binding.foil.settings),
+            VectorOperation::Info => Key::Operation(Some(VectorOperation::Info)),
         },
         (SameProperty::Settings, _, None) => Key::Operation(None),
     }
