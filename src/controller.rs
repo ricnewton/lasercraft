@@ -7138,6 +7138,7 @@ impl Controller {
                     VectorOperation::Fill => before.fill.settings == binding.fill.settings,
                     VectorOperation::Cut => before.cut.settings == binding.cut.settings,
                     VectorOperation::Foil => before.foil.settings == binding.foil.settings,
+                    VectorOperation::Info => true,
                 };
                 let (was, now) = (
                     recipe(before.origin(operation)),
@@ -7662,7 +7663,7 @@ impl Controller {
             let (operation, profile) = match binding.active_operation {
                 VectorOperation::Score => (ProcessingMode::Score, binding.score.clone()),
                 VectorOperation::Cut => (ProcessingMode::Cut, binding.cut.clone()),
-                VectorOperation::Fill | VectorOperation::Foil => {
+                VectorOperation::Fill | VectorOperation::Foil | VectorOperation::Info => {
                     return Err(CompositionError::validation(
                         "Copy supports active Score or Cut only",
                     ));

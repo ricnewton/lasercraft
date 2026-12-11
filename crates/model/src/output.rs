@@ -59,15 +59,32 @@ impl Document {
             .iter()
             .any(|entry| entry.scope == scope && entry.disabled_shape_ids.contains(&shape_id))
     }
+    /// Whether the shape is an Info note: shown and saved, never output.
+    pub fn is_info(&self, shape_id: u64) -> bool {
+        self.processing_settings
+            .iter()
+            .any(|binding| binding.shape_id == shape_id && !binding.active_operation.is_output())
+    }
     /// The shapes that go out with the job, in cut list order: layer by layer,
     /// document order within a layer. Layers with Output off are left out.
+    ///
+    /// Info objects are never in this list, whatever their Output switch says.
+    /// Planning, job assembly, framing, estimates and the pre-Process check all
+    /// start here, so this is the one place that keeps notes off the laser.
     pub fn output_shapes(&self, scope: OutputScope) -> impl Iterator<Item = &Shape> {
         let layers = self.shape_layers();
+        let info: HashSet<u64> = self
+            .processing_settings
+            .iter()
+            .filter(|binding| !binding.active_operation.is_output())
+            .map(|binding| binding.shape_id)
+            .collect();
         let mut shapes: Vec<_> = self
             .shapes
             .iter()
             .filter(|shape| {
-                self.output_enabled(scope, shape.id())
+                !info.contains(&shape.id())
+                    && self.output_enabled(scope, shape.id())
                     && !self.is_hidden(shape.id())
                     && layers
                         .get(&shape.id())

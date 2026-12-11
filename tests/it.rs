@@ -121,6 +121,8 @@ mod head_air_blocks;
 mod identity;
 #[path = "imported_group_duplicate_reply.rs"]
 mod imported_group_duplicate_reply;
+#[path = "info_operation.rs"]
+mod info_operation;
 #[path = "job_actions.rs"]
 mod job_actions;
 #[path = "job_archive.rs"]

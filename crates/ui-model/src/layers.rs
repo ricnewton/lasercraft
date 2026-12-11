@@ -41,6 +41,7 @@ pub fn summary(row: &CutListRow) -> String {
         VectorOperation::Score => (s.score.settings.power_percent, s.score.settings.speed_mm_s),
         VectorOperation::Cut => (s.cut.settings.power_percent, s.cut.settings.speed_mm_s),
         VectorOperation::Fill => (s.fill.settings.power_percent, s.fill.settings.speed_mm_s),
+        VectorOperation::Info => return "Not sent to the laser".into(),
         VectorOperation::Foil => {
             let foil = &s.foil.settings;
             return format!("{} g · {:.0} mm/s", foil.pressure_g, foil.speed_mm_s);

@@ -17,7 +17,8 @@ The shoe care box and trays were designed in Lasercraft and cut with it on an
 xTool M1 Ultra (issue [#5](https://github.com/ricnewton/lasercraft/issues/5)):
 the box and the brush tray on 10 December 2026. The jar and tin trays were
 then made 2 mm shallower, with stop tabs on their floors, so the lid clears
-them. Each tab carries its
+them. Every part is labelled with its name on an Info layer, for the glue-up:
+the labels show on the canvas but never go to the laser. Each tab carries its
 material and the recipes that cut it: birch (calipered at 2.98 mm) cut at
 90 % and 6 mm/s, walnut at 90 % and 8 mm/s, scores at 50 % and 75 mm/s. The
 0.20 mm kerf is built into the paths, so the kerf offset stays off. Cut birch

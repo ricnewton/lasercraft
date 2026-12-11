@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-169 tools (* marks a required argument), full list sha256 162444828442a177a64953de43e2aad26d01069786d63f874de1dc01d5a1705d
+169 tools (* marks a required argument), full list sha256 98a99602b17d6e65d2abe51e4cf1f43fa41518481d4887530f3695707aa5bfd6
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -68,25 +68,25 @@ schema sha256: 838dccf746daad35
 Preview applying a canvas Material choice and explicit recipe variants without editing the document.
 arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 5b88700a51751238
+schema sha256: b234bf912b1e92c7
 
 ## apply_canvas_material
 Apply a canvas Material choice and explicit recipe variants against the previewed context fingerprint as one undoable edit.
 arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 5b88700a51751238
+schema sha256: b234bf912b1e92c7
 
 ## set_vector_operation
 Set one shape's vector operation (Score, Fill, Cut or Foil) with a selection epoch guard.
 arguments: shape_id*, operation*, expected_selection_epoch*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 3a1e3b82544a4812
+schema sha256: dc58ca505f599f59
 
 ## set_targets_vector_operation
 Set the vector operation (Score, Fill, Cut or Foil) of explicit targets with a selection epoch guard.
 arguments: targets*, operation*, expected_selection_epoch*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 414e7acd0e2363ec
+schema sha256: f3e4e92be626820a
 
 ## set_fill_settings
 Replace one shape's retained Fill settings with a selection epoch guard.
@@ -584,7 +584,7 @@ schema sha256: 5c815c900ee11b05
 Change one layer: output (whether its objects go out with the job), operation, and score, cut or fill settings patches. Objects following the layer take the new settings; objects with their own settings keep them. One undoable edit.
 arguments: layer*, output, operation, score, cut, fill, foil
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
-schema sha256: ea32ec1d6455ea22
+schema sha256: fd14b828ef12c2a7
 
 ## move_layer
 Move a layer to a position in the cut list (0 runs first). One undoable edit.

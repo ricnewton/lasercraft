@@ -106,6 +106,11 @@ impl Controller {
         &mut self,
         operation: crate::material_context::VectorOperation,
     ) -> Result<(), DocumentError> {
+        // New artwork never starts as an Info note: a shape drawn after
+        // labelling must still cut unless it is marked Info itself.
+        if !operation.is_output() {
+            return Ok(());
+        }
         let mut profile = self.active_processing_defaults().clone();
         profile.active_operation = operation;
         if profile == *self.active_processing_defaults() {
@@ -154,10 +159,13 @@ impl Controller {
             else {
                 continue;
             };
-            if binding != old {
+            // Info is never remembered: artwork drawn after a label still cuts.
+            if binding != old && binding.active_operation.is_output() {
                 defaults.profile.active_operation = binding.active_operation;
             }
-            if binding.active_operation != old.active_operation {
+            if binding.active_operation != old.active_operation
+                && binding.active_operation.is_output()
+            {
                 defaults.profile.active_operation = binding.active_operation;
                 changed = true;
             }

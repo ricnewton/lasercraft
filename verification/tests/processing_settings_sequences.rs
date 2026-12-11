@@ -289,7 +289,7 @@ impl Run {
         let p = match e.profile.active_operation {
             Op::Score => e.profile.score.clone(),
             Op::Cut => e.profile.cut.clone(),
-            Op::Fill | Op::Foil => panic!("invalid oracle copy"),
+            Op::Fill | Op::Foil | Op::Info => panic!("invalid oracle copy"),
         };
         self.buffer = Some(Buffer {
             operation: e.profile.active_operation,
@@ -321,7 +321,7 @@ impl Run {
             match b.operation {
                 Op::Score => e.profile.score = b.profile.clone(),
                 Op::Cut => e.profile.cut = b.profile.clone(),
-                Op::Fill | Op::Foil => unreachable!(),
+                Op::Fill | Op::Foil | Op::Info => unreachable!(),
             };
             e.output = b.output;
         }

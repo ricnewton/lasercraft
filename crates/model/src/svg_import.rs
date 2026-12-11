@@ -182,7 +182,7 @@ struct Presentation {
     fill: Option<String>,
     stroke: Option<String>,
     hidden: bool,
-    /// `data-operation` ("cut", "score" or "engrave"): the operation the
+    /// `data-operation` ("cut", "score", "engrave" or "info"): the operation the
     /// shape starts with, as starter templates mark their paths.
     operation: Option<VectorOperation>,
 }
@@ -1573,6 +1573,7 @@ impl Presentation {
             Some("cut") => next.operation = Some(VectorOperation::Cut),
             Some("score") => next.operation = Some(VectorOperation::Score),
             Some("engrave") => next.operation = Some(VectorOperation::Fill),
+            Some("info") => next.operation = Some(VectorOperation::Info),
             _ => {}
         }
         next

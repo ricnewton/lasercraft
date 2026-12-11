@@ -6520,6 +6520,50 @@ fn the_layer_picker_moves_objects_and_the_canvas_draws_layer_colours(cx: &mut Te
 }
 
 #[gpui::test]
+fn a_layer_set_to_info_keeps_its_labels_off_the_laser(cx: &mut TestAppContext) {
+    use lasercraft::material_context::VectorOperation;
+    let (view, cx) = open(cx, Studio::new());
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let ids = [0; 2].map(|_| handle.add_rectangle(20., 30., 40., 20.).unwrap());
+    action(
+        &handle,
+        "set_targets_layer",
+        json!({"targets": [{"kind":"shape","id":ids[1]}], "layer": 2}),
+    );
+    settle(cx, &view, "two layers", |studio| {
+        studio.document.cut_list().len() == 2
+    });
+    click(cx, "layer-row-2");
+    settle(cx, &view, "layer 2 selected", |studio| {
+        studio.selected_layer() == Some(2)
+    });
+    // Info is the last choice beside Score, Engrave, Cut and Foil.
+    click(cx, "mode-4");
+    settle(cx, &view, "layer 2 is Info", |studio| {
+        studio
+            .document
+            .layer(2)
+            .is_some_and(|l| l.settings.active_operation == VectorOperation::Info)
+            && studio.document.is_info(ids[1])
+    });
+    assert!(cx.debug_bounds("info-operation-note").is_some());
+    view.read_with(cx, |studio, _| {
+        let output: Vec<u64> = studio
+            .document
+            .output_shapes(lasercraft::output::OutputScope::PRIMARY)
+            .map(|s| s.id())
+            .collect();
+        assert_eq!(output, [ids[0]]);
+    });
+    // Artwork drawn next does not start as Info: only what you mark is a note.
+    let next = handle.add_rectangle(80., 30., 10., 10.).unwrap();
+    settle(cx, &view, "new rectangle", |studio| {
+        studio.document.shapes.iter().any(|s| s.id() == next)
+    });
+    view.read_with(cx, |studio, _| assert!(!studio.document.is_info(next)));
+}
+
+#[gpui::test]
 fn the_cut_list_reorders_switches_output_and_edits_a_layer(cx: &mut TestAppContext) {
     use lasercraft::material_context::VectorOperation;
     let (view, cx) = open(cx, Studio::new());
