@@ -535,6 +535,7 @@ impl Studio {
                     .id(SharedString::from(format!(
                         "accessory-level-{group}-{level}"
                     )))
+                    .debug_selector(move || format!("accessory-level-{group}-{level}"))
                     .flex()
                     .items_center()
                     .gap(px(8.))
@@ -1662,6 +1663,7 @@ impl Studio {
             .child(
                 div()
                     .id("device-settings")
+                    .debug_selector(|| "device-settings".into())
                     .w(px(24.))
                     .h(px(32.))
                     .flex()
@@ -1906,6 +1908,7 @@ impl Studio {
                 .text_size(px(14.));
             tabs = tabs.child(if let Some((tab, index)) = tab {
                 row.id(SharedString::from(format!("device-settings-tab-{index}")))
+                    .debug_selector(move || format!("device-settings-tab-{index}"))
                     .track_focus(&tab_focus[index])
                     .anchor_scroll(Some(
                         ui.settings_tab_reveal

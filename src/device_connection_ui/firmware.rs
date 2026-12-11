@@ -32,6 +32,13 @@ fn acceptance_available(
 }
 
 impl Studio {
+    /// The last firmware action's refusal, for window tests.
+    #[cfg(test)]
+    pub(crate) fn firmware_error(&self) -> Option<&str> {
+        let ui = &self.device_connection.firmware;
+        (!ui.pending).then_some(ui.error.as_deref()).flatten()
+    }
+
     pub(super) fn check_firmware_from_settings(
         &mut self,
         window: &mut Window,

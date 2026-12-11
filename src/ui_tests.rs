@@ -884,7 +884,6 @@ fn processes_a_design_to_the_simulator(cx: &mut TestAppContext) {
 #[gpui::test]
 fn foil_settings_in_properties_reach_the_simulator_as_a_hot_pen_task(cx: &mut TestAppContext) {
     use lasercraft::material_context::{FoilStyle, FoilTip, VectorOperation};
-    use std::io::Read;
     let (simulator, owner, output) = connected_simulator(HarnessOptions::default());
     simulator
         .operator(json!({"action":"head","value":{"driving":3,"drived":44,"drivingLock":1,"drivingError":0}}))
@@ -942,7 +941,26 @@ fn foil_settings_in_properties_reach_the_simulator_as_a_hot_pen_task(cx: &mut Te
     assert_eq!(end.speed_mm_s, start.speed_mm_s + 1.);
     assert_eq!(end.passes, start.passes + 1);
     assert!((end.line_spacing_mm - start.line_spacing_mm - 0.05).abs() < 1e-9);
-    settle(cx, &view, "Distance accepted", |studio| {
+    let description = process_on_simulator(cx, &view, &simulator, &output);
+    assert!(
+        description.contains(r#""tool_type":"Hot_Pen""#),
+        "{description}"
+    );
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
+/// Presses Process and Start, then returns the `describe.json` of the job
+/// the simulator received.
+fn process_on_simulator(
+    cx: &mut VisualTestContext,
+    view: &Entity<Studio>,
+    simulator: &Harness,
+    output: &std::path::Path,
+) -> String {
+    use std::io::Read;
+    settle(cx, view, "Distance accepted", |studio| {
         studio
             .automatic_distance
             .ready(studio.upload.setup.distance_mm().ok())
@@ -951,11 +969,11 @@ fn foil_settings_in_properties_reach_the_simulator_as_a_hot_pen_task(cx: &mut Te
     if view.read_with(cx, |studio, _| studio.process_tip_open.is_some()) {
         click(cx, "process-tip-continue");
     }
-    settle(cx, &view, "Process review open", |studio| {
+    settle(cx, view, "Process review open", |studio| {
         studio.scene == Scene::Process && studio.upload.candidate.is_some() && !studio.upload.busy
     });
     click(cx, "process-start");
-    settle(cx, &view, "job sent to the simulator", |studio| {
+    settle(cx, view, "job sent to the simulator", |studio| {
         studio
             .upload
             .attempt
@@ -972,13 +990,211 @@ fn foil_settings_in_properties_reach_the_simulator_as_a_hot_pen_task(cx: &mut Te
         .unwrap()
         .read_to_string(&mut description)
         .unwrap();
-    assert!(
-        description.contains(r#""tool_type":"Hot_Pen""#),
-        "{description}"
-    );
+    description
+}
+
+/// Score, Engrave (fill) and Cut chosen in Properties each reach the simulator as
+/// a laser job.
+#[gpui::test]
+fn each_laser_operation_in_properties_reaches_the_simulator(cx: &mut TestAppContext) {
+    use lasercraft::material_context::VectorOperation;
+    for (mode, operation) in [
+        ("mode-0", VectorOperation::Score),
+        ("mode-1", VectorOperation::Fill),
+        ("mode-2", VectorOperation::Cut),
+    ] {
+        let (simulator, owner, output) = connected_simulator(HarnessOptions::default());
+        action(
+            &owner.client(),
+            "set_preparation_distance",
+            json!({"value_mm":10.,"expected_preparation_revision":0}),
+        );
+        let (view, window) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+        draw_rectangle(window, &view);
+        let id = view.read_with(window, |studio, _| studio.document.shapes[0].id());
+        click(window, mode);
+        settle(window, &view, mode, |studio| {
+            studio
+                .document
+                .vector_assignment(id)
+                .is_ok_and(|b| b.active_operation == operation)
+        });
+        let description = process_on_simulator(window, &view, &simulator, &output);
+        assert!(
+            !description.contains("Hot_Pen"),
+            "{operation:?}: {description}"
+        );
+        drop(view);
+        drop(simulator);
+        let _ = std::fs::remove_dir_all(output);
+    }
+}
+
+/// Device settings through the window: Basic info, the read-only Device
+/// tab, an air assist change on the simulator, and a firmware check that
+/// reports the network is off.
+#[gpui::test]
+fn device_settings_dialog_reads_and_edits_the_simulator(cx: &mut TestAppContext) {
+    use super::device_connection_ui::Dialog;
+    let (simulator, owner, output) = connected_simulator(HarnessOptions::default());
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    let dialog = |cx: &mut VisualTestContext| {
+        view.read_with(cx, |studio, _| studio.device_connection.state.dialog)
+    };
+    let cut_level = |studio: &Studio| {
+        studio
+            .device_connection
+            .state
+            .settings
+            .as_ref()
+            .and_then(|snapshot| snapshot.last_success.as_ref())
+            .map(|observation| format!("{:?}", observation.settings.airassist_cut))
+    };
+    click(cx, "device-settings");
+    assert!(matches!(dialog(cx), Some(Dialog::Settings)));
+    click(cx, "device-settings-tab-1");
+    settle(cx, &view, "device settings read", |studio| {
+        cut_level(studio).is_some() && !studio.device_connection.state.settings_request_pending
+    });
+    click(cx, "device-settings-tab-2");
+    let before = view.read_with(cx, |studio, _| cut_level(studio).unwrap());
+    let level = if before == "Value(1)" { 2 } else { 1 };
+    click(cx, &format!("accessory-level-0-{level}"));
+    settle(cx, &view, "cut air assist changed", |studio| {
+        cut_level(studio).as_deref() == Some(format!("Value({level})").as_str())
+    });
+    click(cx, "device-settings-tab-0");
+    click(cx, "settings-check-firmware");
+    assert!(matches!(dialog(cx), Some(Dialog::Firmware)));
+    settle(cx, &view, "firmware check refused", |studio| {
+        studio
+            .firmware_error()
+            .is_some_and(|error| error.contains("network"))
+    });
+    click(cx, "firmware-close");
+    assert!(dialog(cx).is_none());
     drop(view);
     drop(simulator);
     let _ = std::fs::remove_dir_all(output);
+}
+
+/// The Objects tree's right-click menu and keys: move into and out of a
+/// group, rename, hide, walk the rows and delete.
+#[gpui::test]
+fn object_tree_menu_and_keys_reorganise_the_design(cx: &mut TestAppContext) {
+    use lasercraft::composition::{SelectionTarget as T, member, parent};
+    let (view, cx) = open(cx, Studio::new());
+    cx.simulate_resize(size(px(1600.), px(900.)));
+    cx.run_until_parked();
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let a = handle.add_rectangle(40., 40., 20., 10.).unwrap();
+    let b = handle.add_rectangle(70., 40., 20., 10.).unwrap();
+    let c = handle.add_rectangle(100., 40., 20., 10.).unwrap();
+    action(
+        &handle,
+        "group_targets",
+        json!({"targets": [{"kind": "shape", "id": a}, {"kind": "shape", "id": b}]}),
+    );
+    settle(cx, &view, "group shown", |studio| {
+        studio.document.groups.len() == 1
+    });
+    let group = view.read_with(cx, |studio, _| studio.document.groups[0].id);
+    let name = |target: T| format!("object-name-{target:?}");
+    let menu = |cx: &mut VisualTestContext, target: T, item: usize| {
+        let at = center(cx, &name(target));
+        cx.simulate_mouse_down(at, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(at, MouseButton::Right, Modifiers::none());
+        cx.run_until_parked();
+        click(cx, &format!("object-menu-{item}"));
+    };
+    let parent_of = |studio: &Studio, id: u64| parent(&studio.document, member(T::Shape { id }));
+
+    // Move into group… lists the sheet root, then the group.
+    menu(cx, T::Shape { id: c }, 3);
+    click(cx, "object-menu-1");
+    settle(cx, &view, "moved into the group", |studio| {
+        parent_of(studio, c) == Some(group)
+    });
+    menu(cx, T::Shape { id: c }, 4);
+    settle(cx, &view, "moved out of the group", |studio| {
+        parent_of(studio, c).is_none()
+    });
+
+    // Rename edits the name in place; Enter keeps it.
+    menu(cx, T::Shape { id: c }, 0);
+    cx.simulate_input("Lid");
+    press(cx, "enter");
+    settle(cx, &view, "renamed", |studio| {
+        studio.document.object_name(member(T::Shape { id: c })) == Some("Lid")
+    });
+
+    // Hide from the menu hides the shape.
+    menu(cx, T::Shape { id: a }, 6);
+    settle(cx, &view, "hidden", |studio| studio.document.is_hidden(a));
+
+    // Up selects the row above; Delete removes the focused row.
+    click(cx, &name(T::Shape { id: c }));
+    press(cx, "up");
+    settle(cx, &view, "row above selected", |studio| {
+        studio.selection.observed.targets.len() == 1
+            && studio.selection.observed.targets[0] != T::Shape { id: c }
+    });
+    click(cx, &name(T::Shape { id: c }));
+    press(cx, "delete");
+    settle(cx, &view, "deleted", |studio| {
+        studio.document.shapes.iter().all(|shape| shape.id() != c)
+    });
+}
+
+/// Process details: preparation choices change the job context, Prepare job
+/// makes an offline candidate, and the other sections show it.
+#[gpui::test]
+fn process_details_choices_prepare_an_offline_job(cx: &mut TestAppContext) {
+    use lasercraft::job::{HeadAirAssist, MaterialCategory};
+    let (view, cx) = open(cx, Studio::new());
+    cx.simulate_resize(size(px(1400.), px(1000.)));
+    cx.run_until_parked();
+    draw_rectangle(cx, &view);
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    action(
+        &handle,
+        "set_preparation_distance",
+        json!({"value_mm":10.,"expected_preparation_revision":0}),
+    );
+    click(cx, "sidebar-diagnostics");
+    assert_eq!(view.read_with(cx, |studio, _| studio.scene), Scene::Upload);
+    click(cx, "upload-section-2");
+    for selector in [
+        "accessory-birch",
+        "head-air-levels",
+        "head-air-cut-minus",
+        "material-wood",
+        "ordering-stable",
+    ] {
+        scroll_into_view(cx, "upload-review-body", selector);
+        click(cx, selector);
+    }
+    let accessories = view.read_with(cx, |studio, _| studio.upload.accessories.unwrap());
+    assert_eq!(accessories.backpack, 100);
+    assert!(matches!(
+        accessories.head_air_assist,
+        HeadAirAssist::Levels(levels) if levels.cut == 3 && levels.score == 1
+    ));
+    assert_eq!(
+        view.read_with(cx, |studio, _| studio.upload.material),
+        Some(MaterialCategory::Wood)
+    );
+    scroll_into_view(cx, "upload-review-body", "upload-prepare");
+    click(cx, "upload-prepare");
+    settle(cx, &view, "offline job prepared", |studio| {
+        studio.upload.candidate.is_some() && !studio.upload.busy
+    });
+    click(cx, "upload-section-3");
+    click(cx, "upload-section-4");
+    click(cx, "upload-back");
+    settle(cx, &view, "back in the editor", |studio| {
+        studio.scene == Scene::Editor
+    });
 }
 
 /// A drawn rectangle uploaded to the simulator, ready to start.
