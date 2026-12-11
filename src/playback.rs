@@ -173,6 +173,7 @@ fn timeline(job: &PreparedPlanarJob) -> Result<PlaybackTimeline, PlaybackError> 
         &job.gcode,
         &job.motion_line_metadata,
         motion::PROGRAMMED_FEEDS,
+        crate::foil::pen_offset_mm(&job.context),
     )
     .map(|(timeline, _)| timeline)
 }
@@ -188,8 +189,17 @@ fn modelled_processing_duration_ms(program: &[u8]) -> Option<u64> {
 /// This is not the qualified ordinary estimator. Unknown motion modes and
 /// estimates above seven days have no model. Kept with an upload candidate so
 /// job progress can be placed on the artwork.
+#[cfg(test)]
 pub(crate) fn progress_track(program: &[u8]) -> Option<ProgressTrack> {
     progress_track_with(program, motion::M1_ULTRA)
+}
+
+/// The same, for a job whose hot foil pen blocks carry `pen_offset_mm`.
+pub(crate) fn progress_track_for_pen(
+    program: &[u8],
+    pen_offset_mm: [f64; 2],
+) -> Option<ProgressTrack> {
+    progress_track_at(program, motion::M1_ULTRA, pen_offset_mm)
 }
 
 #[cfg(test)]
@@ -197,15 +207,30 @@ fn modelled_duration_ms_with(program: &[u8], model: motion::MotionModel) -> Opti
     progress_track_with(program, model).map(|track| track.duration_ms)
 }
 
+#[cfg(test)]
 fn progress_track_with(program: &[u8], model: motion::MotionModel) -> Option<ProgressTrack> {
+    progress_track_at(program, model, [0.0; 2])
+}
+
+fn progress_track_at(
+    program: &[u8],
+    model: motion::MotionModel,
+    pen_offset_mm: [f64; 2],
+) -> Option<ProgressTrack> {
     if program.len() > crate::job::MAX_PLANAR_JOB_BYTES {
         return None;
     }
-    let (timeline, (duration_ms, times)) =
-        match generated_program(std::str::from_utf8(program).ok()?, &[], model).ok()? {
-            (timeline, Some(modelled)) => (timeline, modelled),
-            _ => return None,
-        };
+    let (timeline, (duration_ms, times)) = match generated_program(
+        std::str::from_utf8(program).ok()?,
+        &[],
+        model,
+        pen_offset_mm,
+    )
+    .ok()?
+    {
+        (timeline, Some(modelled)) => (timeline, modelled),
+        _ => return None,
+    };
     Some(ProgressTrack {
         points: timeline
             .vertices
@@ -362,7 +387,12 @@ fn generated_program(
     program: &str,
     motion_metadata: &[crate::job::MotionLineMetadata],
     model: motion::MotionModel,
+    pen_offset_mm: [f64; 2],
 ) -> Result<(PlaybackTimeline, Option<ModelledTimes>), PlaybackError> {
+    // Hot foil pen blocks: their X/Y include the pen offset, and the pen
+    // presses whenever its V height is below the rest height.
+    let mut pen_block = false;
+    let mut pen_down = false;
     let mut vertices: Vec<PlaybackVertex> = Vec::new();
     // Accepted model moves before each vertex, to place it in modelled time.
     let mut vertex_moves: Vec<usize> = Vec::new();
@@ -378,9 +408,22 @@ fn generated_program(
     let mut absolute = false;
     let mut total = 0.0;
     for (line_index, line) in program.lines().enumerate() {
+        if line == "# M1 LITE HOT GOLD PEN START" {
+            pen_block = true;
+            continue;
+        }
+        if line == "# M1 LITE HOT GOLD PEN END" {
+            pen_block = false;
+            pen_down = false;
+            continue;
+        }
         if let Some(config) = line.strip_prefix("# blockConfig=") {
             let value: serde_json::Value = serde_json::from_str(config)
                 .map_err(|_| PlaybackError::invalid("Invalid generated viewer configuration"))?;
+            if pen_block {
+                use_offset = false;
+                continue;
+            }
             use_offset = value["useOffset"].as_bool().unwrap_or(false);
             if value["useOffset"].as_bool().is_none()
                 || (use_offset
@@ -492,11 +535,19 @@ fn generated_program(
             match letter {
                 b'X' => {
                     has_xy = true;
-                    x = Some(value + if use_offset { offsets[0] } else { 0.0 });
+                    x = Some(
+                        value
+                            + if use_offset { offsets[0] } else { 0.0 }
+                            + if pen_block { pen_offset_mm[0] } else { 0.0 },
+                    );
                 }
                 b'Y' => {
                     has_xy = true;
-                    y = Some(value + if use_offset { offsets[1] } else { 0.0 });
+                    y = Some(
+                        value
+                            + if use_offset { offsets[1] } else { 0.0 }
+                            + if pen_block { pen_offset_mm[1] } else { 0.0 },
+                    );
                 }
                 b'S' => power = value,
                 b'F' if value > 0.0 => feed[feed_index] = Some(value),
@@ -507,6 +558,7 @@ fn generated_program(
                     z = value;
                 }
                 b'U' | b'W' => {} // accessory axes run alongside XY
+                b'V' if pen_block => pen_down = value > crate::foil::PEN_UP_V_MM,
                 _ => modelled = None,
             }
         }
@@ -574,7 +626,11 @@ fn generated_program(
             position,
             line_number: line_index + 1,
             travel,
-            style_token: power / if factor == 0.0 { 1.0 } else { factor },
+            style_token: if pen_block {
+                if pen_down && !travel { 1_000.0 } else { 0.0 }
+            } else {
+                power / if factor == 0.0 { 1.0 } else { factor }
+            },
             object_id: attribution.map(|entry| entry.object_id),
             pass_index: attribution.map(|entry| entry.pass_index),
             contour_index: attribution.and_then(|entry| entry.contour_index),
@@ -1479,5 +1535,58 @@ mod tests {
             view.snapshot.gcode_sha256,
             format!("{:x}", Sha256::digest(prepared.job().gcode.as_bytes()))
         );
+    }
+
+    #[test]
+    fn foil_strokes_show_as_processing_at_their_design_position() {
+        let mut document = Document::default();
+        document.shapes.push(Shape::Rectangle {
+            reflection: Default::default(),
+            corners: Default::default(),
+            transform: Default::default(),
+            id: 1,
+            x: 10.0,
+            y: 20.0,
+            width: 5.0,
+            height: 5.0,
+        });
+        document.initialize_vector_bindings();
+        document.processing_settings[0].active_operation =
+            crate::material_context::VectorOperation::Foil;
+        let mut accessories = crate::job::PlanarAccessories::neutral();
+        accessories.hot_pen = Some(crate::foil::HotPenCalibration::from_values(
+            Some("X-0.3Y-0.2Z0"),
+            None,
+        ));
+        let job = crate::job::prepare_ordinary_planar_job(
+            &document,
+            PlanarJobContext {
+                profile: PlanarSetupProfile::M1Ultra20WExplicitPlanar(accessories),
+                material_category: MaterialCategory::Wood,
+                translation: PlanarTranslation::document_coordinates(),
+                manual_distance_mm: Some(10.0),
+            },
+        )
+        .unwrap();
+        let timeline = timeline(&job).unwrap();
+        let pressed: Vec<_> = timeline
+            .vertices
+            .iter()
+            .filter(|vertex| !vertex.travel && vertex.style_token > 0.0)
+            .collect();
+        assert_eq!(pressed.len(), 4);
+        for vertex in &pressed {
+            let [x, y] = [vertex.position.x, vertex.position.y];
+            assert!((10.0 - 1e-4..=15.0 + 1e-4).contains(&x), "{x}");
+            assert!((20.0 - 1e-4..=25.0 + 1e-4).contains(&y), "{y}");
+        }
+        assert!(pressed.iter().all(|vertex| vertex.object_id == Some(1)));
+        // Modelled progress follows the same positions.
+        let track = progress_track_for_pen(
+            job.gcode.as_bytes(),
+            crate::foil::pen_offset_mm(&job.context),
+        )
+        .unwrap();
+        assert!(track.duration_ms > 0);
     }
 }

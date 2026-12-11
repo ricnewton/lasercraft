@@ -182,7 +182,7 @@ const PEN_TO_RED_CROSS_X_MM: f64 = 20.;
 /// Studio's pen reference height when the laser has no passive Z calibration.
 const DEFAULT_PASSIVE_Z_MM: f64 = 25.;
 /// Pen up on the V axis (Studio's `empty_Z`).
-const PEN_UP_V_MM: f64 = 18.;
+pub const PEN_UP_V_MM: f64 = 18.;
 
 /// The laser's passive-head calibration, as xTool Studio reads it at connect
 /// time: the red cross point (`Zcontrol` offset 1) and the passive Z
@@ -249,6 +249,19 @@ impl HotPenCalibration {
     pub fn pen_down_v(self, pressure_g: u16) -> f64 {
         round2(pressure_mm(pressure_g) + self.reference_z_mm())
     }
+}
+
+/// The pen offset a job context carries: the connected laser's, or Studio's
+/// uncalibrated one. Machine X/Y = design X/Y − offset.
+pub fn pen_offset_mm(context: &PlanarJobContext) -> [f64; 2] {
+    let (x, y) = context
+        .profile
+        .resolved_accessories()
+        .ok()
+        .and_then(|accessories| accessories.hot_pen)
+        .unwrap_or_default()
+        .offset_mm();
+    [x, y]
 }
 
 /// Studio's coordinate decoder: every `<capital letter><number>` token, last
@@ -396,6 +409,24 @@ pub(crate) fn prepare_foil_job(
         };
         let strokes = shape_strokes(shape, &settings).map_err(foil)?;
         for point in strokes.iter().flatten() {
+            // The pen's own travel, after its offset, must stay on the bed too.
+            let head = Point {
+                x: point.x - offset_x,
+                y: point.y - offset_y,
+            };
+            let machine = crate::bed_clip::BedRect {
+                min_x: 0.,
+                min_y: 0.,
+                max_x: crate::job::MACHINE_BED_MM,
+                max_y: crate::job::MACHINE_BED_MM,
+            };
+            if !machine.contains(head) {
+                return Err(PlanarJobError::OutsideBed {
+                    object_id: id,
+                    overrun_um: overrun_um(&machine, head),
+                    scan: false,
+                });
+            }
             if !bed.contains(*point) {
                 return Err(PlanarJobError::OutsideBed {
                     object_id: id,
@@ -658,6 +689,19 @@ mod tests {
             archive.description.t_0.file_name,
             "1-medium-hot_pan_gcode.txt"
         );
+    }
+
+    #[test]
+    fn pen_travel_past_the_bed_refuses() {
+        let mut document = foil_document(FoilSettings::default());
+        if let Shape::Rectangle { x, .. } = &mut document.shapes[0] {
+            // Inside the 300 mm bed, but the pen sits 20 mm further right.
+            *x = 270.;
+        }
+        assert!(matches!(
+            crate::job::prepare_ordinary_planar_job(&document, context(None)),
+            Err(PlanarJobError::OutsideBed { object_id: 1, .. })
+        ));
     }
 
     #[test]

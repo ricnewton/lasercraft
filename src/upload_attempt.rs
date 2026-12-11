@@ -195,7 +195,11 @@ impl PreparedUpload {
         Ok(Self {
             summary,
             archive,
-            progress_track: crate::playback::progress_track(gcode).map(Arc::new),
+            progress_track: crate::playback::progress_track_for_pen(
+                gcode,
+                crate::foil::pen_offset_mm(&context),
+            )
+            .map(Arc::new),
             recipe_attribution: None,
             fill_attribution: Vec::new(),
             gcode: Arc::from(gcode),
