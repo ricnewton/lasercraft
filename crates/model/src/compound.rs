@@ -346,7 +346,7 @@ mod tests {
                     control: p(2., 1000.),
                     to: p(4., 1.)
                 };
-                256
+                crate::curves::MAX_PROCESSING_POINTS / 256
             ],
             closed: true,
         };

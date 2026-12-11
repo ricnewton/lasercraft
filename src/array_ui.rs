@@ -179,9 +179,10 @@ impl Studio {
             return Vec::new();
         };
         let center = lasercraft::arrays::bounds_center(bounds);
+        let highlighted = self.selection.highlighted(&self.document);
         let selected: Vec<_> = outlines
             .iter()
-            .filter(|outline| self.selection.highlights(&self.document, outline.id))
+            .filter(|outline| highlighted.contains(&outline.id))
             .collect();
         let mut preview = Vec::new();
         for copy in copies {

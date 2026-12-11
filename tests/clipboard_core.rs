@@ -468,7 +468,7 @@ fn destination_capacity_failure_is_atomic_and_does_not_advance_counter() {
     let (mut source, id) = rectangle();
     let f = source.copy_fragment(&[target(id)]).unwrap();
     let mut d = lasercraft::model::Document::default();
-    for id in 1..=500 {
+    for id in 1..=lasercraft::model::MAX_SHAPES as u64 {
         d.shapes.push(Shape::Rectangle {
             reflection: Default::default(),
             corners: Default::default(),
@@ -491,7 +491,8 @@ fn destination_capacity_failure_is_atomic_and_does_not_advance_counter() {
             .is_err()
     );
     assert_eq!(state(&c), before);
-    c.delete_targets(&[target(500)]).unwrap();
+    c.delete_targets(&[target(lasercraft::model::MAX_SHAPES as u64)])
+        .unwrap();
     assert_eq!(paste(&mut c, &f, PastePlacement::Ordinary).delta.x, 0.);
 }
 #[test]

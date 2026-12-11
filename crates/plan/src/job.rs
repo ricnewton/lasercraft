@@ -7,7 +7,9 @@ use crate::processing::{ProcessingError, ProcessingItem};
 use crate::score::{PlanarTranslation, TranslationProvenance, plain_decimal, push_plain_decimal};
 use serde::{Deserialize, Serialize};
 
-pub const MAX_PLANAR_JOB_BYTES: usize = 16 * 1024 * 1024;
+/// Largest G-code job this app writes: a local resource cap, not a claimed
+/// cutter limit. Every job-sized buffer in planning shares it.
+pub const MAX_PLANAR_JOB_BYTES: usize = 256 * 1024 * 1024;
 /// Head travel of the M1 Ultra bed in machine millimetres, on both axes.
 pub const MACHINE_BED_MM: f64 = 300.0;
 /// The highest Z (Distance plus any focus offset) a job may command.
@@ -184,7 +186,7 @@ pub enum PlanarJobError {
     EmptyDocument,
     #[error("Planar job processing: {0}")]
     Processing(ProcessingError),
-    #[error("Planar job exceeds the local 16 MiB output limit")]
+    #[error("Planar job exceeds the local 256 MiB output limit")]
     OutputTooLarge,
     #[error(transparent)]
     Prepared(crate::prepared_processing::PreparedProcessingError),

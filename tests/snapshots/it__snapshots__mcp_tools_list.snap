@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-169 tools (* marks a required argument), full list sha256 98a99602b17d6e65d2abe51e4cf1f43fa41518481d4887530f3695707aa5bfd6
+169 tools (* marks a required argument), full list sha256 1c1629b3cad245a1075ee091a195df4e6f6afd675289a252063c9dfe62460bdf
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -44,7 +44,7 @@ schema sha256: ac82ef58de811511
 Apply one supported exact catalogue recipe to explicit vector targets as one undoable document transaction. Requires the loaded snapshot digest.
 arguments: targets*, expected_catalogue_sha256*, recipe_key*, variant_id*, expected_selection_epoch
 annotations: none
-schema sha256: 9793d65cc971bc3c
+schema sha256: 8b884b7ad3991f75
 
 ## user_recipes
 List the owner's saved recipes, favourites first, and the starred catalogue recipes.
@@ -56,7 +56,7 @@ schema sha256: f64acaa0ec4acbca
 Apply a saved recipe as one undoable edit: to explicit targets, which take the recipe's process type, or without targets to every object of the active sheet already using it.
 arguments: id*, targets, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: f55e752673f870d0
+schema sha256: 8d347daf01d44adc
 
 ## canvas_material_state
 Read the canvas Material context, vector operations and Fill settings for one Output scope.
@@ -110,7 +110,7 @@ schema sha256: 5ddbc8d2b80f0c52
 Hide or show, lock or unlock explicit targets in one undoable edit. Hidden objects are not drawn or output; locked ones cannot be picked on the canvas or changed until unlocked. Both stay in the object list and are saved. An omitted state is left unchanged.
 arguments: targets*, hidden, locked, expected_selection_epoch
 annotations: none
-schema sha256: d7eacbbd7b0ca439
+schema sha256: 56230e33a12187f7
 
 ## document
 Read active-sheet metadata. Multiple sheets and bitmap assets require whole-design project-file Save/Open; JSON and SVG export only the active sheet.
@@ -194,7 +194,7 @@ schema sha256: c06c6a266aedb0ff
 Replace from strict asset-free JSON in the current document format; older formats are refused. Clears undo history. Use open_file for self-contained bitmap projects.
 arguments: document*
 annotations: none
-schema sha256: 2d41415858a25e42
+schema sha256: 10bf955f6fed65b5
 
 ## open_file
 Open a bounded local JSON document, self-contained bitmap project or xTool Studio `.xs` project (unsaved, with `warnings`); clears undo history on success.
@@ -224,13 +224,13 @@ schema sha256: 6f502b9ca21b7fae
 Inspect an offline rectangular frame plan for explicit selected shapes and caller-declared position metadata. Returns corners, speed, zero commanded power, one cycle and digest; authenticates no device observation and generates no firmware commands or device traffic.
 arguments: document_id*, revision*, selected_ids*, speed_mm_s*, return_xy_mm*, position_observation_sha256*, position_observed_at_ms*, connection_epoch*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 04627bc268f7eab4
+schema sha256: 5cf76f750b050a74
 
 ## prepare_frame_job
 Render an immutable offline zero-power, one-cycle frame job from the guarded current document and explicit frame inputs. Returns UTF-8 G-code and hashes without device traffic or motion authority.
 arguments: document_id*, revision*, selected_ids*, speed_mm_s*, return_xy_mm*, position_observation_sha256*, position_observed_at_ms*, connection_epoch*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 04627bc268f7eab4
+schema sha256: 5cf76f750b050a74
 
 ## begin_prepared_preview
 Prepare and open the shared offline viewer with explicit manual setup. Replaces its transient playback state without changing the document or enabling hardware.
@@ -278,13 +278,13 @@ schema sha256: 7e67092ab43b28b6
 Set retained Engrave settings for bitmap targets atomically. This does not generate or run a job.
 arguments: targets*, settings*, expected_selection_epoch
 annotations: none
-schema sha256: a655cc50a8955533
+schema sha256: 090c6ad56b62675a
 
 ## common_engrave_settings
 Read common Engrave settings for bitmap targets; mixed values remain explicit.
 arguments: targets*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 52135273e63c835b
+schema sha256: daef5d8edae96af7
 
 ## import_svg_design
 Import SVG text as one grouped design, preserving relative geometry and one Undo transaction; skipped content is listed in `warnings`. Optional unit_profile selects studio72 (default) or svg96 for pixel roots.
@@ -302,7 +302,7 @@ schema sha256: d337ca6b6e001553
 Replace or toggle the shared ordered selection without changing document history.
 arguments: targets*, change*, expected_selection_epoch
 annotations: none
-schema sha256: c47f7cefc865f8b7
+schema sha256: 012aa3e26648a6c3
 
 ## clipboard_guard
 Read the transient document incarnation, edit generation and selection epoch for guarded fragment Paste.
@@ -314,13 +314,13 @@ schema sha256: c06c6a266aedb0ff
 Export a bounded portable artwork fragment file without editing the document; no OS clipboard claim.
 arguments: targets*, path*, replace*, expected_selection_epoch
 annotations: none
-schema sha256: 66d7a35399bf4f34
+schema sha256: a590e0fa39efa7c6
 
 ## prepare_cut_fragment
 Export artwork and prepare a single-use Cut ticket; source remains until explicit acknowledged commit.
 arguments: targets*, path*, replace*, expected_selection_epoch
 annotations: none
-schema sha256: 66d7a35399bf4f34
+schema sha256: a590e0fa39efa7c6
 
 ## commit_cut_fragment
 Acknowledge receipt of the exact digest and delete the captured roots if all guards still match; never OS clipboard authority.
@@ -344,31 +344,31 @@ schema sha256: fb422d5af24da142
 Duplicate explicit artwork in place with independent profiles and fresh shape/group IDs.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: 4e6c6aacf79b423b
+schema sha256: 3aef8f0e03ffaa12
 
 ## group_targets
 Group explicit targets while preserving inner groups and geometry in one history step.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: 4e6c6aacf79b423b
+schema sha256: 3aef8f0e03ffaa12
 
 ## ungroup_targets
 Remove one wrapper from each explicit group, preserving nested children.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: 4e6c6aacf79b423b
+schema sha256: 3aef8f0e03ffaa12
 
 ## delete_targets
 Delete explicit selected subtrees and clean up their containing groups atomically.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: 4e6c6aacf79b423b
+schema sha256: 3aef8f0e03ffaa12
 
 ## select_same
 Select every shown, unlocked shape with the same kind, operation or operation settings as any explicit target, replacing the selection.
 arguments: targets*, property*, expected_selection_epoch
 annotations: none
-schema sha256: 2a07407b7df8a330
+schema sha256: cc24953c76ed9b13
 
 ## delete_duplicates
 Delete unlocked shapes whose geometry and place equal a shape behind them, in one undoable edit. Returns the removed shape ids.
@@ -386,73 +386,73 @@ schema sha256: 434b95d46db71b7f
 Move selected shape/group roots to a group or document root, optionally before a destination sibling, preserving leaf settings.
 arguments: targets*, parent_group_id, before, expected_selection_epoch
 annotations: none
-schema sha256: 11947f267ceddb5a
+schema sha256: f2656dba49b4e3d2
 
 ## targets_bounds
 Read aggregate bounds of normalized explicit targets in millimetres.
 arguments: targets*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 52135273e63c835b
+schema sha256: daef5d8edae96af7
 
 ## snap_position
 Where a box (or a point, with no size) dragged to x, y lands with snapping: the nearest edge, centre or node of another object or the bed, a guide or the grid within tolerance_mm (the editor uses 4 screen pixels). The moving targets are ignored. Returns the snapped x and y, the correction and the smart guide lines. Reads only.
 arguments: targets, x*, y*, width, height, tolerance_mm*, grid_mm, guides
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 7d3e17ed3c207389
+schema sha256: 8b22a7fcc64cecc3
 
 ## translate_targets
 Translate normalized target leaves once by the same delta in one history step.
 arguments: targets*, delta_x*, delta_y*, expected_selection_epoch
 annotations: none
-schema sha256: 7eabcd392d2fe042
+schema sha256: aa39d629cca5e662
 
 ## rotate_targets
 Rotate retained targets clockwise by degrees around their union center in one undoable edit.
 arguments: targets*, degrees*, expected_selection_epoch
 annotations: none
-schema sha256: e1a73e1b1249e6ed
+schema sha256: b202332665a76fe3
 
 ## flip_targets
 Reflect retained targets horizontally or vertically around their shared projected local-box center in one history step, preserving editable data and selection.
 arguments: targets*, axis*, expected_selection_epoch
 annotations: none
-schema sha256: 8e1ae24e82e2cdc8
+schema sha256: 5be530bb9ae0c003
 
 ## combine_targets
 Combine closed vector shapes, back-most first, into one compound path in one undoable edit: union (weld), subtract (back-most minus the rest), intersect, exclude (overlaps become holes) or remove_overlap (each shape trimmed by those in front of it). The result keeps the back-most shape's id and settings (remove_overlap keeps each shape's own) and is selected. Lines, open paths and bitmaps are refused.
 arguments: targets*, operation*, expected_selection_epoch
 annotations: none
-schema sha256: 1c21619a783d63b9
+schema sha256: af45248d4d4a93da
 
 ## offset_targets
 Add a new offset path around closed vector shapes or text, keeping them: external, inner or both (one path each), Miter/Round/Bevel corners, 0-25.4 mm (default 2 mm, external, round). Overlapping shapes are offset as one; outer_only leaves holes such as letter counters out. One undoable edit; the new paths are selected.
 arguments: targets*, settings, expected_selection_epoch
 annotations: none
-schema sha256: cfac760126473ac6
+schema sha256: b97de079110ae447
 
 ## make_compound
 Join two or more closed vector shapes into one compound path that fills even-odd (a contour inside another is a hole), in the back-most shape's place with its id and settings; one undoable edit. The compound is selected.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: a68f199e07a3fe72
+schema sha256: 5b514a9426282502
 
 ## release_compound
 Split compound paths into one path per contour, each keeping the compound's settings; one undoable edit. The pieces are selected.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: a68f199e07a3fe72
+schema sha256: 5b514a9426282502
 
 ## make_clipping_mask
 Studio's Mask: a closed vector shape (`mask`, default the front-most targeted vector) clips the other targeted images and closed shapes, which then show and burn only inside it. They keep their own geometry until the mask is released; the mask shape itself is not processed. One undoable edit; returns the mask's id.
 arguments: mask, targets*, expected_selection_epoch
 annotations: none
-schema sha256: 2c7bc56f71d5c847
+schema sha256: ebaf87f037a75c30
 
 ## release_clipping_mask
 Release the clipping masks the targets are in (as mask or clipped object), giving the objects back whole. One undoable edit; returns the released shapes' ids.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: a68f199e07a3fe72
+schema sha256: 5b514a9426282502
 
 ## trim_at
 Trim (LightBurn's Trim, Studio's Scissors): remove the piece of a vector under x, y (mm) between its nearest crossings with the shown vectors or itself, in one undoable edit. target is a shape id; omitted, the shown, unlocked vector nearest the point within tolerance_mm (default 0.5) is trimmed. The shape keeps its id and settings and becomes an open path; a contour that nothing crosses goes whole, and a shape with nothing left is deleted. Returns the shape's id, or null when it was deleted.
@@ -464,103 +464,103 @@ schema sha256: 67ce12f2dfab7341
 Set the aggregate X or Y of explicit targets in one history step.
 arguments: targets*, axis*, value*, expected_selection_epoch
 annotations: none
-schema sha256: 0ec24a1fd3e573f0
+schema sha256: b4e3f731f47571d5
 
 ## reorder_targets
 Arrange selected shapes/groups within each parent, preserving existing sibling order; flatten the first-descendant group tree, including interleaved groups. One undoable edit; preserves geometry and settings. Step moves may change again on repetition.
 arguments: targets*, operation*, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 47d569a50d3c7cd0
+schema sha256: 7d11314675ce9f1a
 
 ## align_targets
 Align shapes of any kind and groups (each group moves whole) by edge or centre to their combined bounds, the bed (one target is enough) or a key target, in one undoable edit.
 arguments: targets*, relative_to, mode*, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
-schema sha256: a3a6f7ced9326465
+schema sha256: c20d83a2a277274c
 
 ## fit_targets_to_bed
 Scale shapes and groups as one block to the largest size that fits the bed (work area), keeping the aspect ratio, and centre them on it. One undoable edit. To centre without scaling, use align_targets with mode "center" and relative_to "bed_as_one".
 arguments: targets*, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
-schema sha256: e8ac323a45eec5b9
+schema sha256: b5ace5e46b770134
 
 ## distribute_targets
 Space at least three shapes or groups evenly along an axis, by equal gaps between edges or equal distances between centres; the outermost stay put. One undoable edit.
 arguments: targets*, axis*, spacing, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: deeb2e8076d651fa
+schema sha256: 2799b773ff8a5d2f
 
 ## nest_targets
 Smart nesting: pack shapes and groups (each moved whole) into an area (default the bed), with spacing_mm (default 1) between parts and half of it as a margin. mode "standard" packs bounding boxes, largest first, filling rows (direction horizontal) or columns (vertical) from the top left; "compact" packs true outlines so parts sit in each other's hollows; "matrix" lines parts up in equal cells in selection order. rotate (Auto-Rotate) lets a part turn (90°, its tightest angle, and 180° in compact) when that places it better. Parts that do not fit stay where they are and are listed in unplaced. One undoable edit.
 arguments: targets*, area, spacing_mm, rotate, direction, mode, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: b4937a041db7af4f
+schema sha256: 6f0d5e5894fc7378
 
 ## array_targets
 Array shapes or groups, as one block: a grid (columns right, rows down, spacing between edges or centres) or copies round a circle (optionally turned with their angle). Adds independent copies, keeps the source and selects all of them, in one undoable edit.
 arguments: targets*, layout*, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 7ee02d5acd8fb4f7
+schema sha256: f56523efe63b20f7
 
 ## resize_targets
 Resize the aggregate box of explicit targets to a width and/or height in one undo step, keeping its anchor (a corner, side middle or center; default top_left) in place, as the canvas handles do (center for Alt). Optional aspect lock.
 arguments: targets*, width, height, lock_aspect, anchor, expected_selection_epoch
 annotations: none
-schema sha256: 04fde44bb5e6d922
+schema sha256: 55eca42e2df508b2
 
 ## set_targets_bounds
 Set the aggregate bounds of explicit targets in one undo step.
 arguments: targets*, x*, y*, width*, height*, expected_selection_epoch
 annotations: none
-schema sha256: 4af7d6edfe16a505
+schema sha256: 3c3bc1511c198a1b
 
 ## targets_processing_settings
 Read shared processing profiles, or null when explicit targets differ.
 arguments: targets*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 52135273e63c835b
+schema sha256: daef5d8edae96af7
 
 ## targets_output_state
 Read aggregate Output eligibility in the explicit project processing scope.
 arguments: targets*, scope*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 4e23981ef2cc8865
+schema sha256: 0272f008ce9e296e
 
 ## set_targets_output
 Set selected leaves Output eligibility atomically with one history entry.
 arguments: targets*, scope*, enabled*, expected_selection_epoch
 annotations: none
-schema sha256: 67db05173f31b032
+schema sha256: e4406dabbae00417
 
 ## set_targets_processing_mode
 Set active processing mode on each explicit target leaf once.
 arguments: targets*, mode*, expected_selection_epoch
 annotations: none
-schema sha256: 499d6921c50e3372
+schema sha256: 184766f256a49543
 
 ## set_targets_process_settings
 Set one processing profile on explicit targets, retaining other profiles.
 arguments: targets*, mode*, settings*, expected_selection_epoch
 annotations: none
-schema sha256: 4a5f950e4a813212
+schema sha256: d75745381af3db75
 
 ## patch_targets_process_settings
 Patch supplied power, speed or passes on matching active Score/Cut leaves in one undoable edit; omitted fields retain each leaf's value. Rejects Fill and mixed active modes. Cut also takes kerf offset (mm, positive moves outer outlines outward and holes inward), overcut and tabs (by count or spacing, size, power); they apply to closed outlines.
 arguments: targets*, mode*, patch*, expected_selection_epoch
 annotations: none
-schema sha256: 8c2f5abc67a15735
+schema sha256: d2b1d79e73bc1d5f
 
 ## copy_processing_settings
 Copy identical full active Score/Cut profiles and Output from explicit targets to the application buffer. Conservative full-profile equality; no document edit. Retained across project switches in this process.
 arguments: targets*, expected_selection_epoch
 annotations: none
-schema sha256: a68f199e07a3fe72
+schema sha256: 5b514a9426282502
 
 ## paste_processing_settings
 Paste copied Score/Cut profile, active operation and Output with clipboard generation guard. Preserves destination inactive profiles; reports eligible/skipped leaves and one history entry even for same values.
 arguments: targets*, expected_selection_epoch, expected_clipboard_generation*
 annotations: none
-schema sha256: 74303f06e284ad60
+schema sha256: 7fccc73a7c9e74dc
 
 ## processing_clipboard_status
 Read this application's processing clipboard availability, operation and generation; no raw payload.
@@ -578,7 +578,7 @@ schema sha256: c06c6a266aedb0ff
 Put the targets' vector objects on a layer (colour 1-16) so they take its settings; objects that had their own settings follow the layer again. A colour not in use yet becomes a layer at the end of the cut list with the first object's settings. One undoable edit.
 arguments: targets*, layer*, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 5c815c900ee11b05
+schema sha256: a42767b646130596
 
 ## set_layer
 Change one layer: output (whether its objects go out with the job), operation, and score, cut or fill settings patches. Objects following the layer take the new settings; objects with their own settings keep them. One undoable edit.
@@ -620,7 +620,7 @@ schema sha256: c06c6a266aedb0ff
 Set explicit signed32 layer/priority keys atomically for selected leaves or groups; one shared Undo.
 arguments: targets*, layer_id*, priority_id*, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 15e4b70c8408af31
+schema sha256: ead471ceef91db40
 
 ## set_processing_ordering
 Choose document_order, stable_layer_priority manual override (explicit keys required), or opt-in auto_contained_nearby. Auto requires an explicit offline routing start in the ordinary Process context and qualifies only unchanged renderer-grid closed Rectangle/Path contours; unsupported geometry refuses without fallback. Does not prepare, upload or start a device.
@@ -722,7 +722,7 @@ schema sha256: 85856c814f3c26fa
 Set the corner radius (mm, clamped to half the shorter side; 0 is sharp) and optional style (round, inverted_round, chamfer; omitted keeps each rectangle's) of the rectangles among explicit targets, in one undoable edit.
 arguments: targets*, radius*, style, expected_selection_epoch
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: fb1401945ebd4727
+schema sha256: d45f3b2e9f6dfa8e
 
 ## create_material_test_grid
 Add a material test grid as one Undo step and select it: one cell per column and row, each with its own Score, Engrave (fill), Cut or Bitmap settings (Bitmap cells are black images engraved as bitmaps; column and row parameters among power, speed, passes and focus, spaced linearly and rounded to whole numbers, or tenths of a mm for focus), plus text labels scored at 50 % and 150 mm/s. A focus test steps the focus offset: each cell's Z is the Distance plus its offset, and Process refuses a Z outside 0–33 mm. Without a position the grid is centred on the canvas; without a grid it is a Score test of power 10–100 % in 5 columns by speed 10–300 mm/s in 5 rows.
@@ -968,7 +968,7 @@ schema sha256: c06c6a266aedb0ff
 Draw the active sheet as a PNG picture to check a design by eye: the bed white with a light 10 mm grid and grey outside it; Cut red, Score blue, Fill filled black, images as grey frames. Shows the whole bed, only `targets` framed to their bounds, or an `area` in millimetres; the longer side is `max_px` pixels (64–2048, default 1024). Never changes the document.
 arguments: targets, area, max_px
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 8582390d762d6cdb
+schema sha256: ed4655b6ff561c6b
 
 ## preview_score_rectangle
 Compile one rectangle into an offline one-pass Score motion preview. Omitted settings use retained Score power/speed, independent of active mode and pass count; explicit settings are a read-only diagnostic override. Explicit offsets and provenance are required. Does not alter the document or contact hardware; not a complete machine job.

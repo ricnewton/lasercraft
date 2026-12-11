@@ -338,7 +338,8 @@ fn duplicate_central_directory_and_advertised_bomb_are_rejected_before_indexing(
         project::ProjectError::Invalid
     );
     let mut bomb = original.clone();
-    bomb[start + 24..start + 28].copy_from_slice(&2_000_001u32.to_le_bytes());
+    bomb[start + 24..start + 28]
+        .copy_from_slice(&(lasercraft::model::MAX_FILE_BYTES as u32 + 1).to_le_bytes());
     assert_eq!(
         project::decode_project(&bomb, &fonts).unwrap_err(),
         project::ProjectError::ResourceLimit
@@ -406,8 +407,15 @@ fn project_preserves_typed_font_and_asset_errors() {
 #[test]
 fn history_payload_cap_does_not_evict_or_commit() {
     let mut c = Controller::new();
-    for v in 0..7 {
-        let image = png(2048, 2048, png::ColorType::Grayscale, &vec![v; 2048 * 2048]);
+    // Three largest images (256 MiB of pixels each) fit in history; a fourth does not.
+    const SIDE: u32 = 8192;
+    for v in 0..3 {
+        let image = png(
+            SIDE,
+            SIDE,
+            png::ColorType::Grayscale,
+            &vec![v; (SIDE * SIDE) as usize],
+        );
         let id = c
             .import_bitmap(
                 &image,
@@ -420,7 +428,12 @@ fn history_payload_cap_does_not_evict_or_commit() {
         c.delete_targets(&[SelectionTarget::Shape { id }]).unwrap();
     }
     let before = c.metadata_for_comparison().unwrap();
-    let image = png(2048, 2048, png::ColorType::Grayscale, &vec![7; 2048 * 2048]);
+    let image = png(
+        SIDE,
+        SIDE,
+        png::ColorType::Grayscale,
+        &vec![7; (SIDE * SIDE) as usize],
+    );
     assert_eq!(
         c.import_bitmap(
             &image,

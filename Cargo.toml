@@ -52,6 +52,10 @@ path = "tests/it.rs"
 name = "engine"
 harness = false
 
+[[bench]]
+name = "stress"
+harness = false
+
 [[test]]
 name = "device_enrollment"
 path = "tests/device_enrollment.rs"
@@ -171,7 +175,7 @@ gpui-kit = { version = "=0.7.1", default-features = false }
 # source is for workspace builds; `cargo publish` keeps only the version.
 lasercraft-gpui-linux = { version = "=0.3.8", git = "https://github.com/ricnewton/gpui-pre-linux", rev = "8b752cd" }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip"] }
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
 rustls = { version = "=0.23.45", default-features = false, features = ["ring", "std", "tls12"] }
 sha2 = "=0.10.9"
 libc = "=0.2.190"

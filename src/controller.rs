@@ -18,6 +18,7 @@ pub use crate::composition::{
     marquee_targets,
 };
 use crate::curves::{self, CurveTransform};
+use crate::index::DocumentIndex;
 use crate::material_catalogue::{
     CatalogError, Catalogue, CatalogueCache, RecipeKey, import_snapshot,
 };
@@ -35,6 +36,7 @@ pub use history::{HistoryJumpError, HistoryPositionArgs, HistoryStep, UndoHistor
 pub use nesting::NestResult;
 use serde::{Deserialize, Serialize};
 pub use sheets::{SheetChange, SheetError, SheetSummary};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -1159,7 +1161,9 @@ impl Controller {
     ) -> Result<u64, CompositionError> {
         self.composition_edit()?;
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         let outline = spec
             .outline()
@@ -1279,7 +1283,9 @@ impl Controller {
             })
             .ok_or_else(|| CompositionError::validation(format!("Shape #{id} is not an image")))?;
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         let outline = match traced {
             Some(outline) => std::sync::Arc::unwrap_or_clone(outline),
@@ -1332,7 +1338,9 @@ impl Controller {
             ));
         }
         if self.document.shapes.len() + letters.len() - 1 > MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         let mut next = self.document().clone();
         let first = next
@@ -1727,7 +1735,7 @@ impl Controller {
             return Err("Finish or discard the active Vector before importing".into());
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let candidate =
             crate::svg_import::parse_svg_rectangle(bytes).map_err(|error| error.to_string())?;
@@ -1811,7 +1819,7 @@ impl Controller {
         let warnings = candidate.warnings.messages();
         let leaf_count = candidate.leaves.len();
         if candidate.leaves.len() > MAX_SHAPES.saturating_sub(self.document.shapes.len()) {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let group_count = if candidate.groups.is_empty() {
             usize::from(candidate.leaves.len() > 1)
@@ -1819,7 +1827,7 @@ impl Controller {
             candidate.groups.len()
         };
         if group_count > MAX_GROUPS.saturating_sub(self.document.groups.len()) {
-            return Err("250 group limit reached".into());
+            return Err(crate::model::GROUP_LIMIT_REACHED.into());
         }
         let mut bounds = (
             f64::INFINITY,
@@ -2095,7 +2103,7 @@ impl Controller {
         height: f64,
     ) -> Result<u64, DocumentError> {
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let mut next = self.document.as_ref().clone();
         let id = next.next_id()?;
@@ -2129,7 +2137,9 @@ impl Controller {
             return Err(CompositionError::SelectionChanged("Selection changed"));
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         if ![x, y, width, height].into_iter().all(f64::is_finite) || width <= 0.0 || height <= 0.0 {
             return Err(CompositionError::validation(
@@ -2397,7 +2407,9 @@ impl Controller {
             return Err(CompositionError::SelectionChanged("Selection changed"));
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         crate::model::validate_line(
             start,
@@ -2453,7 +2465,9 @@ impl Controller {
             return Err(CompositionError::SelectionChanged("Selection changed"));
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         if ![x, y, width, height].into_iter().all(f64::is_finite) || width <= 0.0 || height <= 0.0 {
             return Err(CompositionError::validation(
@@ -2626,7 +2640,7 @@ impl Controller {
             return Err("Finish or discard the active Vector first".into());
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         if ![x, y, width, height].into_iter().all(f64::is_finite) || width <= 0.0 || height <= 0.0 {
             return Err("Ellipse position and size must be finite and positive".into());
@@ -2653,7 +2667,7 @@ impl Controller {
 
     pub fn add_path(&mut self, points: Vec<Point>) -> Result<u64, DocumentError> {
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let mut next = self.document.as_ref().clone();
         let id = next.next_id()?;
@@ -3121,7 +3135,9 @@ impl Controller {
             return Err(VectorError::AlreadyActive);
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(VectorError::Invalid("500 shape limit reached".into()));
+            return Err(VectorError::Invalid(
+                crate::model::SHAPE_LIMIT_REACHED.into(),
+            ));
         }
         let next_selection_epoch = if !self.selection_targets.is_empty() {
             Some(
@@ -4097,16 +4113,15 @@ mod tests {
     fn vector_point_limit_and_reload_drop_transient_editor_state() {
         let mut c = Controller::new();
         c.vector_begin().unwrap();
-        for i in 0..MAX_POINTS {
-            c.vector_add_point(
-                Point {
-                    x: i as f64 / 4.0,
-                    y: 10.0,
-                },
-                None,
-            )
-            .unwrap();
-        }
+        c.vector_add_point(Point { x: 0.0, y: 10.0 }, None).unwrap();
+        // Clicking 262,144 points one at a time is too slow for a test.
+        let draft = c.vector.as_mut().unwrap();
+        let first = draft.nodes[0];
+        draft.nodes.extend((1..MAX_POINTS).map(|i| {
+            let mut node = first;
+            node.point.x = i as f64 / 1024.0;
+            node
+        }));
         let before = c.vector_state();
         assert_eq!(
             c.vector_add_point(Point { x: 299.0, y: 10.0 }, None)
@@ -5457,13 +5472,14 @@ pub fn duplicated_document(
         return Err(CompositionError::validation("Selection is empty"));
     }
     if document.shapes.len() + ids.len() > MAX_SHAPES {
-        return Err(CompositionError::validation("500 shape limit reached"));
+        return Err(CompositionError::validation(
+            crate::model::SHAPE_LIMIT_REACHED,
+        ));
     }
-    roots.sort_by_key(|t| {
-        composition::resolve_targets(document, &[*t])
-            .ok()
-            .and_then(|v| v.first().copied())
-            .and_then(|id| document.shapes.iter().position(|s| s.id() == id))
+    let index = DocumentIndex::new(document);
+    roots.sort_by_cached_key(|t| {
+        index
+            .first_position(composition::member(*t))
             .unwrap_or(usize::MAX)
     });
     let mut groups = std::collections::HashSet::new();
@@ -5481,10 +5497,8 @@ pub fn duplicated_document(
         if !groups.insert(id) {
             continue;
         }
-        let g = document
-            .groups
-            .iter()
-            .find(|g| g.id == id)
+        let g = index
+            .group(id)
             .ok_or_else(|| CompositionError::validation("Missing group"))?;
         stack.extend(g.members.iter().filter_map(|m| {
             if let GroupMember::Group { id } = m {
@@ -5495,13 +5509,25 @@ pub fn duplicated_document(
         }));
     }
     if document.groups.len() + groups.len() > MAX_GROUPS {
-        return Err(CompositionError::validation("250 group limit reached"));
+        return Err(CompositionError::validation(
+            crate::model::GROUP_LIMIT_REACHED,
+        ));
     }
     let mut next = document.clone();
     let mut shape_map = std::collections::HashMap::new();
     let mut group_map = std::collections::HashMap::new();
     let mut next_shape = document.next_id()?;
     let mut shape_ids = Vec::new();
+    let processing: HashMap<u64, _> = document
+        .processing_settings
+        .iter()
+        .map(|p| (p.shape_id, p))
+        .collect();
+    let planning: HashMap<u64, _> = document
+        .planning_assignments
+        .iter()
+        .map(|p| (p.shape_id, p))
+        .collect();
     for (i, id) in ids.iter().enumerate() {
         let fresh = next_shape;
         if i + 1 < ids.len() {
@@ -5512,29 +5538,19 @@ pub fn duplicated_document(
         shape_map.insert(*id, fresh);
         next.copy_shape_state(document, *id, &[fresh]);
         shape_ids.push(fresh);
-        let mut cloned = document
-            .shapes
-            .iter()
-            .find(|s| s.id() == *id)
-            .ok_or_else(|| CompositionError::validation("Missing shape"))?
-            .clone();
+        let position = index
+            .shape_position(*id)
+            .ok_or_else(|| CompositionError::validation("Missing shape"))?;
+        let mut cloned = document.shapes[position].clone();
         cloned.set_id(fresh);
         next.shapes.push(cloned);
-        if let Some(value) = document
-            .processing_settings
-            .iter()
-            .find(|p| p.shape_id == *id)
-        {
-            let mut value = value.clone();
+        if let Some(value) = processing.get(id) {
+            let mut value = (*value).clone();
             value.shape_id = fresh;
             next.processing_settings.push(value);
         }
-        if let Some(value) = document
-            .planning_assignments
-            .iter()
-            .find(|p| p.shape_id == *id)
-        {
-            let mut value = *value;
+        if let Some(value) = planning.get(id) {
+            let mut value = **value;
             value.shape_id = fresh;
             next.planning_assignments.push(value);
         }
@@ -6368,7 +6384,9 @@ impl Controller {
             return Err(CompositionError::validation("Group requires two targets"));
         }
         if self.document.groups.len() >= MAX_GROUPS {
-            return Err(CompositionError::validation("250 group limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::GROUP_LIMIT_REACHED,
+            ));
         }
         let ids = composition::resolve_targets(self.document(), &roots)?;
         let members: Vec<_> = roots.iter().map(|t| composition::member(*t)).collect();

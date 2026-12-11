@@ -14,8 +14,8 @@ use quick_xml::{
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Local input policy. The document's separate 2 MB save limit still applies at commit.
-pub const MAX_SVG_BYTES: usize = 1024 * 1024;
+/// Local input policy. The document's separate 256 MiB save limit still applies at commit.
+pub const MAX_SVG_BYTES: usize = 64 * 1024 * 1024;
 const PX_TO_MM: f64 = 25.4 / 72.0;
 const SVG_PX_TO_MM: f64 = 25.4 / 96.0;
 
@@ -30,11 +30,11 @@ pub enum SvgUnitProfile {
     Studio72,
     Svg96,
 }
-const MAX_CANDIDATES: usize = 500;
-const MAX_IMPORT_PROCESSING_POINTS: usize = 262_144;
+const MAX_CANDIDATES: usize = crate::model::MAX_SHAPES;
+const MAX_IMPORT_PROCESSING_POINTS: usize = crate::curves::MAX_DOCUMENT_LAYOUT_POINTS;
 const MAX_GROUP_DEPTH: usize = 32;
 const MAX_TRANSFORMS: usize = 32;
-const MAX_XML_ELEMENTS: usize = 8192;
+const MAX_XML_ELEMENTS: usize = 1 << 20;
 const MAX_SKIPPED_DEPTH: usize = 64;
 const SVG_NS: &[u8] = b"http://www.w3.org/2000/svg";
 
@@ -599,7 +599,7 @@ pub fn parse_svg_design(bytes: &[u8]) -> Result<SvgDesignCandidate, SvgImportErr
     parse_svg_design_with_profile(bytes, SvgUnitProfile::Studio72)
 }
 
-const MAX_EXPANSION_VISITS: usize = 32_768;
+const MAX_EXPANSION_VISITS: usize = 1 << 20;
 const MAX_REFERENCE_DEPTH: usize = 32;
 const XLINK_NS: &[u8] = b"http://www.w3.org/1999/xlink";
 const INKSCAPE_NS: &[u8] = b"http://www.inkscape.org/namespaces/inkscape";
@@ -3304,13 +3304,14 @@ mod design_tests {
 
     #[test]
     fn design_limits_are_independent_of_input_bytes() {
-        let rectangles = r#"<rect x="1" y="1" width="1" height="1"/>"#.repeat(501);
+        let rectangles =
+            r#"<rect x="1" y="1" width="1" height="1"/>"#.repeat(crate::model::MAX_SHAPES + 1);
         assert_eq!(
             parse_svg_design(svg(&rectangles).as_bytes()),
             Err(SvgImportError::TooLarge)
         );
         let mut data = String::from("M0 0");
-        for x in 1..1024 {
+        for x in 1..crate::model::MAX_POINTS {
             data.push_str(&format!(" L{x} 0"));
         }
         assert!(parse_svg_design(svg(&format!(r#"<path d="{data} Z"/>"#)).as_bytes()).is_err());

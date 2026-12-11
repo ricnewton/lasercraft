@@ -76,9 +76,9 @@ fn tiny_identity_upscale_and_limits() {
             .iter()
             .all(|&p| p == 77)
     );
-    assert!(preprocess_grayscale(&source, 2048, 2048).is_ok());
+    assert!(preprocess_grayscale(&source, 8192, 8192).is_ok());
     assert_eq!(
-        preprocess_grayscale(&source, 2049, 2048).unwrap_err(),
+        preprocess_grayscale(&source, 8193, 8192).unwrap_err(),
         RasterPreprocessError::ResourceLimit
     );
     assert_eq!(
@@ -160,7 +160,7 @@ fn native_border_discriminators_and_colored_source_luminance() {
     let colored = decode_png(&bytes).unwrap();
     assert_eq!(preprocess_grayscale(&colored, 1, 1).unwrap().pixels(), [78]);
     assert_eq!(
-        preprocess_grayscale(&colored, 8193, 1).unwrap_err(),
+        preprocess_grayscale(&colored, 16385, 1).unwrap_err(),
         RasterPreprocessError::ResourceLimit
     );
 }

@@ -86,8 +86,8 @@ use automatic_distance_ui::AutomaticDistanceUi;
 use bitmap_ui::BitmapDraft;
 use drawing_ui::{
     Dragging, DrawingUi, LayoutTracker, ShapeEscapeRoute, Tool, canvas_escape_key, current_layout,
-    gesture_bounds, gesture_line, gesture_primitive_bounds, selection_handles_visible,
-    shape_escape_route, topmost_line_hit, update_layout,
+    drawing_tool, gesture_bounds, gesture_line, gesture_primitive_bounds,
+    selection_handles_visible, shape_escape_route, topmost_line_hit, update_layout,
 };
 use editor_chrome::{Icon, hover_tooltip, icon, icon_button, separator};
 use fill_ui::{ENGRAVE_PASS_LIMIT, FillDraft};
@@ -141,7 +141,7 @@ use primitive_ui::{Draft as PrimitiveDraft, Kind as PrimitiveKind};
 use processing_settings_ui::{ProcessingDraft, ProcessingSelection};
 use selection_ui::{Observed, SelectionUi, Transition};
 use serde_json::json;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 #[cfg(not(test))]
 use std::io::Read;
 use std::net::SocketAddr;
@@ -1676,6 +1676,8 @@ struct Studio {
     text_handle_preview: Option<(TextSpec, Option<geometry::Outline>)>,
     text_handle_preview_busy: bool,
     canvas_marquee: Option<canvas_gesture_ui::Marquee>,
+    /// The pointer is over pickable artwork, so the Select tool shows a hand.
+    artwork_hover: bool,
     selection_drag: Option<canvas_gesture_ui::SelectionDrag>,
     drawing_layout: LayoutTracker,
     drawing_focus: Option<FocusHandle>,
@@ -4566,6 +4568,7 @@ impl Studio {
             text_handle_preview: None,
             text_handle_preview_busy: false,
             canvas_marquee: None,
+            artwork_hover: false,
             selection_drag: None,
             drawing_layout: Arc::new(std::sync::Mutex::new(None)),
             drawing_focus: None,
@@ -13682,12 +13685,30 @@ impl Studio {
                 .filter(|outline| self.document.pickable(outline.id))
         };
         let tolerance = 5. / f64::from(scale);
+        let text_boxes: HashMap<u64, _> = self
+            .document
+            .shapes
+            .iter()
+            .filter_map(|shape| match shape {
+                Shape::Text {
+                    id,
+                    layout,
+                    transform,
+                    ..
+                } => Some((*id, (layout, *transform))),
+                _ => None,
+            })
+            .collect();
         if let Some(outline) = visible()
             .find(|outline| geometry::outline_stroke_hit(outline, query, tolerance))
             .or_else(|| {
                 visible().find(|outline| {
                     geometry::outline_hit(outline, query, tolerance)
-                        || geometry::text_box_hit(&self.document, outline.id, query)
+                        || text_boxes
+                            .get(&outline.id)
+                            .is_some_and(|(layout, transform)| {
+                                geometry::layout_box_hit(layout, *transform, query)
+                            })
                 })
             })
         {
@@ -13767,7 +13788,7 @@ impl Studio {
     }
 
     fn select_and_begin_move(&mut self, id: u64, position: (f32, f32)) {
-        if self.selection.highlights(&self.document, id) {
+        if self.selection.highlighted(&self.document).contains(&id) {
             self.begin_canvas_gesture(position, canvas_gesture_ui::Grab::Move);
             return;
         }
@@ -14446,6 +14467,10 @@ impl Studio {
             .when(self.canvas_pan.tool, |bed| {
                 bed.cursor(CursorStyle::OpenHand)
             })
+            .when(
+                self.artwork_hover && self.drawing.tool == Tool::Select,
+                |bed| bed.cursor(CursorStyle::PointingHand),
+            )
             .capture_any_mouse_down(
                 cx.listener(move |this, event: &MouseDownEvent, window, cx| {
                     if this.begin_pan(event) {
@@ -14734,6 +14759,16 @@ impl Studio {
                 }),
             )
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
+                let position = (f32::from(event.position.x), f32::from(event.position.y));
+                let hover = !event.dragging()
+                    && current_layout(&this.drawing_layout).is_some_and(|layout| {
+                        let local = (position.0 - layout.origin.0, position.1 - layout.origin.1);
+                        matches!(this.canvas_hit(layout.scale, local), CanvasHit::Artwork(_))
+                    });
+                if hover != this.artwork_hover {
+                    this.artwork_hover = hover;
+                    cx.notify();
+                }
                 if this.measure_pointer(
                     measure_ui::Pointer::Move,
                     (f32::from(event.position.x), f32::from(event.position.y)),
@@ -15106,8 +15141,9 @@ impl Studio {
                     *outline = preview.clone();
                 }
             }
+            let highlighted = self.selection.highlighted(&self.document);
             for outline in &mut outlines {
-                if !self.selection.highlights(&self.document, outline.id) {
+                if !highlighted.contains(&outline.id) {
                     continue;
                 }
                 for point in outline.contours.iter_mut().flatten() {
@@ -15374,61 +15410,28 @@ impl Studio {
         if let Some(overlay) = self.pen_overlay() {
             bed = bed.child(overlay);
         }
-        // Selection stays an object-level action; each hit region uses the same mm-to-pixel map.
-        for outline in self
-            .geometry
-            .outlines
-            .iter()
-            .filter(|o| self.document.pickable(o.id))
-        {
-            // A Line is selected by its stroke in capture_any_mouse_down above.
-            // A bbox overlay would claim clicks far from an open diagonal.
-            let is_line = self
+        // The Select tool picks artwork itself (`canvas_hit`); a drawing tool
+        // shows resize handles on the selected shapes it made.
+        if self.drawing.tool != Tool::Select {
+            let highlighted = self.selection.highlighted(&self.document);
+            let tools: HashMap<u64, Tool> = self
                 .document
                 .shapes
                 .iter()
-                .any(|shape| matches!(shape, Shape::Line { id, .. } if *id == outline.id));
-            let selected_shape_tool = self
-                .document
-                .shapes
-                .iter()
-                .find(|shape| shape.id() == outline.id)
-                .and_then(|shape| match shape {
-                    Shape::Line { .. } => Some(Tool::Line),
-                    Shape::Rectangle { .. } => Some(Tool::Rectangle),
-                    Shape::Ellipse { .. } => Some(Tool::Circle),
-                    Shape::RegularPolygon { .. } => Some(Tool::Polygon),
-                    Shape::Star { .. } => Some(Tool::Star),
-                    Shape::Bitmap { .. }
-                    | Shape::Path { .. }
-                    | Shape::CurvePath { .. }
-                    | Shape::Text { .. }
-                    | Shape::Outline { .. }
-                    | Shape::Code { .. } => None,
-                });
-            let highlighted = self.selection.highlights(&self.document, outline.id);
-            if self.drawing.tool != Tool::Select
-                && !selection_handles_visible(self.drawing.tool, selected_shape_tool, highlighted)
-            {
-                continue;
-            }
-            let (x, y, w, h) = outline.bounds;
-            let id = outline.id;
-            if self.drawing.tool == Tool::Select && !is_line {
-                bed = bed.child(
-                    div()
-                        .absolute()
-                        .left(px(viewport.x(x)))
-                        .top(px(viewport.y(y)))
-                        .w(px((w as f32 * viewport.scale).max(6.)))
-                        .h(px((h as f32 * viewport.scale).max(6.)))
-                        .cursor_pointer()
-                        .id(SharedString::from(format!("shape-{id}"))),
-                );
-            }
-            if self.drawing.tool != Tool::Select
-                && selection_handles_visible(self.drawing.tool, selected_shape_tool, highlighted)
-            {
+                .filter(|shape| highlighted.contains(&shape.id()))
+                .filter_map(|shape| Some((shape.id(), drawing_tool(shape)?)))
+                .collect();
+            for outline in &self.geometry.outlines {
+                if !self.document.pickable(outline.id)
+                    || !selection_handles_visible(
+                        self.drawing.tool,
+                        tools.get(&outline.id).copied(),
+                        true,
+                    )
+                {
+                    continue;
+                }
+                let (x, y, w, h) = outline.bounds;
                 for (dx, dy) in [
                     (0., 0.),
                     (w / 2., 0.),
@@ -32923,7 +32926,7 @@ mod tests {
         );
         assert_eq!(group_bounds(&studio), (112.5, 115., 75., 70.));
         for id in [1, 2, 3] {
-            assert!(studio.selection.highlights(&studio.document, id));
+            assert!(studio.selection.highlighted(&studio.document).contains(&id));
         }
         assert_eq!(
             studio.transform_labels()[0],
@@ -32936,8 +32939,8 @@ mod tests {
         );
         studio.select_outline_deep(2, false, true);
         assert_eq!(studio.selected, 2);
-        assert!(!studio.selection.highlights(&studio.document, 1));
-        assert!(studio.selection.highlights(&studio.document, 2));
+        assert!(!studio.selection.highlighted(&studio.document).contains(&1));
+        assert!(studio.selection.highlighted(&studio.document).contains(&2));
         studio.select_outline(1, false);
         let before = studio.handle.editor_snapshot();
         studio.select_outline(2, true);

@@ -10,8 +10,10 @@ use lasercraft::clipboard::{ClipboardFragment, CutReceipt, PastePlacement};
 use sha2::{Digest, Sha256};
 
 pub const PREFIX: &str = "LASERCRAFT-ARTWORK/1\n";
-pub const TRANSPORT_LIMIT: usize =
-    PREFIX.len() + 4 * lasercraft::project::MAX_PROJECT_BYTES.div_ceil(3);
+/// Artwork larger than this stays in the app: the verified system
+/// clipboard transport tops out just above its base64 form.
+const MAX_ARTWORK_BYTES: usize = 36 * 1024 * 1024;
+pub const TRANSPORT_LIMIT: usize = PREFIX.len() + 4 * MAX_ARTWORK_BYTES.div_ceil(3);
 const _: () = assert!(TRANSPORT_LIMIT <= MAX_VERIFIED_CLIPBOARD_BYTES);
 const DEADLINE: Duration = Duration::from_secs(5);
 
@@ -32,7 +34,7 @@ fn paste(placement: PastePlacement, expected_guard: cmd::ClipboardGuard) -> cmd:
 }
 
 fn envelope(bytes: &[u8]) -> Result<(String, String), String> {
-    if bytes.len() > lasercraft::project::MAX_PROJECT_BYTES {
+    if bytes.len() > MAX_ARTWORK_BYTES {
         return Err("Artwork is too large for the clipboard".into());
     }
     let mut text = String::with_capacity(PREFIX.len() + 4 * bytes.len().div_ceil(3));
@@ -51,7 +53,7 @@ fn decode_envelope(bytes: &[u8]) -> Result<Vec<u8>, String> {
     let decoded = STANDARD
         .decode(body)
         .map_err(|_| "Clipboard artwork is malformed")?;
-    if decoded.len() > lasercraft::project::MAX_PROJECT_BYTES {
+    if decoded.len() > MAX_ARTWORK_BYTES {
         return Err("Clipboard artwork is too large".into());
     }
     Ok(decoded)
@@ -742,7 +744,7 @@ mod tests {
         ] {
             assert!(decode_envelope(invalid.as_bytes()).is_err());
         }
-        let oversized = vec![0; lasercraft::project::MAX_PROJECT_BYTES + 1];
+        let oversized = vec![0; super::MAX_ARTWORK_BYTES + 1];
         assert!(envelope(&oversized).is_err());
         let oversized = vec![b'A'; TRANSPORT_LIMIT + 1];
         assert!(decode_envelope(&oversized).is_err());

@@ -183,7 +183,7 @@ fn skipped_xml_is_bounded_and_checked() {
         parse_svg_design(wrap(&format!("<metadata>{deep}</metadata>")).as_bytes()),
         Err(SvgImportError::TooLarge)
     );
-    let many = format!("<metadata>{}</metadata>{base}", "<x/>".repeat(8192));
+    let many = format!("<metadata>{}</metadata>{base}", "<x/>".repeat(1 << 20));
     assert_eq!(
         parse_svg_design(wrap(&many).as_bytes()),
         Err(SvgImportError::TooLarge)

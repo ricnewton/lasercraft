@@ -238,7 +238,7 @@ fn canvas_document(
     let mut disabled = Vec::new();
     for display in displays {
         if document.shapes.len() == MAX_SHAPES {
-            notes.note("Objects past the 500 shape limit were skipped");
+            notes.note("Objects past the 100,000 object limit were skipped");
             break;
         }
         let id = document.shapes.len() as u64 + 1;
@@ -310,6 +310,7 @@ fn canvas_document(
     groups.sort_by_key(|g| g.id);
     document.groups = groups;
     if !disabled.is_empty() {
+        disabled.sort_unstable();
         document.output_scopes.push(OutputScopeState {
             scope: OutputScope::PRIMARY,
             disabled_shape_ids: disabled,

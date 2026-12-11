@@ -80,15 +80,6 @@ impl Geometry {
     /// `previous`: a shape keeps its outline when it and its processing
     /// assignments, the only inputs of its outline, are unchanged.
     pub fn updated(&self, previous: &Document, document: &Document) -> Self {
-        fn assignments(
-            document: &Document,
-            id: u64,
-        ) -> impl Iterator<Item = &lasercraft::material_context::VectorAssignment> {
-            document
-                .processing_settings
-                .iter()
-                .filter(move |binding| binding.shape_id == id)
-        }
         let shapes: std::collections::HashMap<u64, &Shape> = previous
             .shapes
             .iter()
@@ -102,7 +93,7 @@ impl Geometry {
         Self::build(document, |shape| {
             let id = shape.id();
             (shapes.get(&id) == Some(&shape)
-                && assignments(previous, id).eq(assignments(document, id)))
+                && previous.vector_assignment(id).ok() == document.vector_assignment(id).ok())
             .then(|| outlines.get(&id).copied().cloned())
             .flatten()
         })
@@ -752,6 +743,19 @@ fn outline_hit_kind(outline: &Outline, point: (f64, f64), tolerance: f64, interi
     use kurbo::{ParamCurveNearest, Shape as _};
     let query = kurbo::Point::new(point.0, point.1);
     if !point.0.is_finite() || !point.1.is_finite() || !tolerance.is_finite() || tolerance < 0.0 {
+        return false;
+    }
+    // Most outlines are nowhere near the pointer: rule them out on their
+    // extent before building a path.
+    let near = |min: f64, max: f64, at: f64| min - tolerance <= at && at <= max + tolerance;
+    let points = || outline.contours.iter().flatten();
+    let (x0, x1) = points().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| {
+        (lo.min(p.x), hi.max(p.x))
+    });
+    let (y0, y1) = points().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| {
+        (lo.min(p.y), hi.max(p.y))
+    });
+    if !near(x0, x1, point.0) || !near(y0, y1, point.1) {
         return false;
     }
     let mut path = kurbo::BezPath::new();

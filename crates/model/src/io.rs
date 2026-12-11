@@ -30,12 +30,13 @@ pub fn read_document(path: impl AsRef<Path>) -> Result<Vec<u8>, FileError> {
 
 /// Project containers have a separate file budget; JSON admission stays bounded.
 pub fn read_project(path: impl AsRef<Path>) -> Result<Vec<u8>, FileError> {
-    read_bounded(path, 36 * 1024 * 1024)
+    read_bounded(path, crate::project::MAX_PROJECT_BYTES)
 }
 
-/// Vector artwork (SVG, DXF, PDF, AI); each format applies its own tighter limit.
+/// Vector artwork (SVG, DXF, PDF, AI); SVG has the largest limit and each
+/// other format applies its own tighter one.
 pub fn read_vector(path: impl AsRef<Path>) -> Result<Vec<u8>, FileError> {
-    read_bounded(path, crate::pdf_import::MAX_PDF_BYTES)
+    read_bounded(path, crate::svg_import::MAX_SVG_BYTES)
 }
 
 pub fn read_photo(path: impl AsRef<Path>) -> Result<Vec<u8>, FileError> {
@@ -43,11 +44,14 @@ pub fn read_photo(path: impl AsRef<Path>) -> Result<Vec<u8>, FileError> {
 }
 
 pub fn read_bitmap(path: impl AsRef<Path>) -> Result<Vec<u8>, FileError> {
-    read_bounded(path, 8 * 1024 * 1024)
+    read_bounded(path, crate::raster::MAX_PNG_BYTES)
 }
 
 fn read_bounded(path: impl AsRef<Path>, limit: usize) -> Result<Vec<u8>, FileError> {
     let mut file = File::open(path.as_ref())?;
+    if file.metadata()?.len() > limit as u64 {
+        return Err(FileError::TooLarge(limit));
+    }
     let mut bytes = Vec::new();
     Read::by_ref(&mut file)
         .take(limit as u64 + 1)
@@ -211,15 +215,17 @@ mod tests {
             TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed)
         ));
         let file = File::create(&path).unwrap();
+        // Sparse files: a refusal reads nothing.
         file.set_len((MAX_FILE_BYTES + 1) as u64).unwrap();
         assert!(read_document(&path).is_err());
-        assert_eq!(read_project(&path).unwrap().len(), MAX_FILE_BYTES + 1);
-        assert_eq!(read_bitmap(&path).unwrap().len(), MAX_FILE_BYTES + 1);
-        file.set_len(8 * 1024 * 1024 + 1).unwrap();
+        file.set_len((crate::raster::MAX_PNG_BYTES + 1) as u64)
+            .unwrap();
         assert!(read_bitmap(&path).is_err());
-        assert!(read_project(&path).is_ok());
-        file.set_len(36 * 1024 * 1024 + 1).unwrap();
+        file.set_len((crate::project::MAX_PROJECT_BYTES + 1) as u64)
+            .unwrap();
         assert!(read_project(&path).is_err());
+        file.set_len(1024).unwrap();
+        assert_eq!(read_project(&path).unwrap().len(), 1024);
         drop(file);
         fs::remove_file(path).unwrap();
     }
@@ -236,7 +242,10 @@ mod tests {
         write_atomic(&path, b"old").unwrap();
         write_atomic(&path, b"new").unwrap();
         assert_eq!(read_document(&path).unwrap(), b"new");
-        fs::write(&path, vec![b' '; MAX_FILE_BYTES + 1]).unwrap();
+        File::create(&path)
+            .unwrap()
+            .set_len((MAX_FILE_BYTES + 1) as u64)
+            .unwrap();
         assert!(read_document(&path).is_err());
         fs::remove_dir_all(dir).unwrap();
     }

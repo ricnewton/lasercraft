@@ -108,7 +108,17 @@ struct SheetMetadataOwned {
     id: u64,
     name: String,
     processing_defaults: crate::material_context::VectorAssignment,
-    document: Value,
+    document: Box<serde_json::value::RawValue>,
+}
+
+/// The top-level keys that tell a design from a bare document, read without
+/// building the whole JSON tree.
+#[derive(Deserialize)]
+struct DesignProbe {
+    format: Option<String>,
+    version: Option<Value>,
+    sheets: Option<serde::de::IgnoredAny>,
+    active_sheet_id: Option<serde::de::IgnoredAny>,
 }
 
 impl Design {
@@ -178,9 +188,6 @@ impl Design {
     fn validate_hydrated(&self) -> Result<(Vec<u8>, ContainerAssets), DesignError> {
         self.validate_structure()?;
         let metadata = serialize_metadata(self, false)?;
-        if metadata.len() > MAX_FILE_BYTES {
-            return Err(DesignError::ResourceLimit);
-        }
         let assets = union_assets(self.sheets.iter().map(|sheet| &sheet.document))?;
         Ok((metadata, assets))
     }
@@ -195,11 +202,7 @@ impl Design {
     /// File admission and encoding still use full validation. Avoid revalidating
     /// every object and serializing the archive twice on each UI status poll.
     pub fn comparison_metadata(&self) -> Result<Vec<u8>, DesignError> {
-        let metadata = serialize_metadata(self, true)?;
-        if metadata.len() > MAX_FILE_BYTES {
-            return Err(DesignError::ResourceLimit);
-        }
-        Ok(metadata)
+        serialize_metadata(self, true)
     }
 }
 
@@ -219,7 +222,21 @@ fn valid_sheet_name(name: &str) -> bool {
     normalize_sheet_name(name).is_ok_and(|normalized| normalized == name)
 }
 
+/// The design's JSON metadata, refused as soon as it passes `MAX_FILE_BYTES`.
 fn serialize_metadata(design: &Design, dirty: bool) -> Result<Vec<u8>, DesignError> {
+    struct Capped(Vec<u8>);
+    impl std::io::Write for Capped {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            if self.0.len() + bytes.len() > MAX_FILE_BYTES {
+                return Err(std::io::Error::other("design metadata limit"));
+            }
+            self.0.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
     let sheets = design
         .sheets
         .iter()
@@ -230,24 +247,37 @@ fn serialize_metadata(design: &Design, dirty: bool) -> Result<Vec<u8>, DesignErr
             document: &sheet.document,
         })
         .collect();
-    let bytes = if dirty {
-        serde_json::to_vec(&DirtyMetadata {
-            format: DESIGN_FORMAT,
-            version: DESIGN_VERSION,
-            name: &design.name,
-            sheets,
-        })
+    let mut out = Capped(Vec::new());
+    if dirty {
+        serde_json::to_writer(
+            &mut out,
+            &DirtyMetadata {
+                format: DESIGN_FORMAT,
+                version: DESIGN_VERSION,
+                name: &design.name,
+                sheets,
+            },
+        )
     } else {
-        serde_json::to_vec(&DesignMetadata {
-            format: DESIGN_FORMAT,
-            version: DESIGN_VERSION,
-            name: &design.name,
-            active_sheet_id: design.active_sheet_id,
-            sheets,
-        })
+        serde_json::to_writer(
+            &mut out,
+            &DesignMetadata {
+                format: DESIGN_FORMAT,
+                version: DESIGN_VERSION,
+                name: &design.name,
+                active_sheet_id: design.active_sheet_id,
+                sheets,
+            },
+        )
     }
-    .map_err(|_| DesignError::Invalid)?;
-    Ok(bytes)
+    .map_err(|e| {
+        if e.is_io() {
+            DesignError::ResourceLimit
+        } else {
+            DesignError::Invalid
+        }
+    })?;
+    Ok(out.0)
 }
 
 /// Encode every sheet in one bounded archive, with identical raster assets deduplicated.
@@ -259,6 +289,14 @@ pub fn encode_design(design: &Design) -> Result<Vec<u8>, DesignError> {
         .flat_map(|sheet| sheet.document.saved_outlines())
         .collect();
     project::encode_container("document.json", &metadata, &assets, &outlines).map_err(Into::into)
+}
+
+/// Check the images of `documents`, the sheets of one design, against the
+/// design's shared image budget.
+pub fn validate_shared_assets<'a>(
+    documents: impl IntoIterator<Item = &'a Document>,
+) -> Result<(), DesignError> {
+    union_assets(documents).map(drop)
 }
 
 fn union_assets<'a>(
@@ -323,13 +361,9 @@ fn decode_metadata(
     if metadata.len() > MAX_FILE_BYTES {
         return Err(DesignError::ResourceLimit);
     }
-    let value: Value = serde_json::from_slice(metadata).map_err(|_| DesignError::Invalid)?;
-    let object = value.as_object().ok_or(DesignError::Invalid)?;
-    if object.contains_key("format")
-        || object.contains_key("sheets")
-        || object.contains_key("active_sheet_id")
-    {
-        return decode_new_metadata(metadata, assets, outlines, fonts);
+    let probe: DesignProbe = serde_json::from_slice(metadata).map_err(|_| DesignError::Invalid)?;
+    if probe.format.is_some() || probe.sheets.is_some() || probe.active_sheet_id.is_some() {
+        return decode_new_metadata(metadata, probe, assets, outlines, fonts);
     }
     let mut document = Document::from_metadata_with_assets(metadata, fonts, assets, outlines)
         .map_err(|e| DesignError::Project(ProjectError::Document(e)))?;
@@ -357,37 +391,32 @@ fn decode_metadata(
 
 fn decode_new_metadata(
     metadata: &[u8],
+    probe: DesignProbe,
     assets: &ContainerAssets,
     outlines: &SavedOutlines,
     fonts: &FontRegistry,
 ) -> Result<Design, DesignError> {
-    let value: Value = serde_json::from_slice(metadata).map_err(|_| DesignError::Invalid)?;
-    let object = value.as_object().ok_or(DesignError::Invalid)?;
-    let format = object.get("format").and_then(Value::as_str);
-    if format != Some(DESIGN_FORMAT) {
+    if probe.format.as_deref() != Some(DESIGN_FORMAT) {
         return Err(DesignError::UnsupportedFormat);
     }
-    let version = object
-        .get("version")
+    let version = probe
+        .version
+        .as_ref()
         .and_then(Value::as_u64)
         .ok_or(DesignError::Invalid)?;
     if version != u64::from(DESIGN_VERSION) {
         return Err(DesignError::UnsupportedVersion(version));
     }
     let wire: DesignMetadataOwned =
-        serde_json::from_value(value).map_err(|_| DesignError::Invalid)?;
+        serde_json::from_slice(metadata).map_err(|_| DesignError::Invalid)?;
     let mut sheets = Vec::with_capacity(wire.sheets.len());
     for sheet in wire.sheets {
-        if sheet
-            .document
-            .get("name")
-            .is_some_and(|name| !name.is_null())
-        {
+        let raw = sheet.document.get().as_bytes();
+        let document = Document::from_metadata_with_assets(raw, fonts, assets, outlines)
+            .map_err(|e| DesignError::Project(ProjectError::Document(e)))?;
+        if document.name.is_some() {
             return Err(DesignError::Invalid);
         }
-        let raw = serde_json::to_vec(&sheet.document).map_err(|_| DesignError::Invalid)?;
-        let document = Document::from_metadata_with_assets(&raw, fonts, assets, outlines)
-            .map_err(|e| DesignError::Project(ProjectError::Document(e)))?;
         sheets.push(DesignSheet {
             id: sheet.id,
             name: sheet.name,
@@ -743,31 +772,35 @@ mod tests {
     #[test]
     fn aggregate_metadata_limit_applies_to_all_sheets_together() {
         use crate::model::Shape;
-        let mut sheets = Vec::with_capacity(MAX_SHEETS);
-        for sheet_index in 0..MAX_SHEETS {
-            let mut document = Document::default();
-            for shape_id in 0..crate::model::MAX_SHAPES {
-                document.shapes.push(Shape::Rectangle {
-                    id: shape_id as u64 + 1,
-                    reflection: Default::default(),
-                    corners: Default::default(),
-                    transform: Default::default(),
-                    x: 10.0,
-                    y: 10.0,
-                    width: 20.0,
-                    height: 20.0,
-                });
-                document.processing_settings.push(
-                    crate::material_context::VectorAssignment::defaults(shape_id as u64 + 1),
-                );
-            }
-            sheets.push(DesignSheet {
-                id: sheet_index as u64 + 1,
-                name: format!("Sheet {sheet_index}"),
-                processing_defaults: crate::material_context::VectorAssignment::defaults(0),
-                document,
+        // Full sheets that each fit, but not all together.
+        let mut document = Document::default();
+        for shape_id in 1..=crate::model::MAX_SHAPES as u64 {
+            document.shapes.push(Shape::Rectangle {
+                id: shape_id,
+                reflection: Default::default(),
+                corners: Default::default(),
+                transform: Default::default(),
+                x: 10.0,
+                y: 10.0,
+                width: 20.0,
+                height: 20.0,
             });
+            document
+                .processing_settings
+                .push(crate::material_context::VectorAssignment::defaults(
+                    shape_id,
+                ));
         }
+        let size = serde_json::to_vec(&document).unwrap().len();
+        let sheets = (1..=(MAX_FILE_BYTES / size + 1) as u64)
+            .map(|id| DesignSheet {
+                id,
+                name: format!("Sheet {id}"),
+                processing_defaults: crate::material_context::VectorAssignment::defaults(0),
+                document: document.clone(),
+            })
+            .collect::<Vec<_>>();
+        assert!(sheets.len() <= MAX_SHEETS);
         let aggregate = Design {
             format: DESIGN_FORMAT.to_owned(),
             version: DESIGN_VERSION,

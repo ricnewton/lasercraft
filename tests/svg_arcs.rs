@@ -311,7 +311,7 @@ fn controller_arc_import_history_save_reload_and_processing() {
 #[test]
 fn many_omitted_arcs_exhaust_lexical_budget() {
     let mut path = String::from("M0 0");
-    for _ in 0..1300 {
+    for _ in 0..lasercraft::curves::MAX_CURVE_SEGMENTS + 100 {
         path.push_str(" A1 1 0 0 1 0 0");
     }
     assert_eq!(
@@ -324,7 +324,8 @@ fn many_omitted_arcs_exhaust_lexical_budget() {
 fn arc_processing_point_cap_is_checked_before_sampling() {
     let mut path = String::from("M70 50");
     let endpoints = ["50 60", "30 50", "50 40", "70 50"];
-    for i in 0..256 {
+    // 256 samples per arc: the most arcs one path can hold.
+    for i in 0..lasercraft::curves::MAX_PROCESSING_POINTS / 256 {
         path.push_str(&format!(" A20 10 0 0 1 {}", endpoints[i % 4]));
     }
     assert!(parse_svg_design(svg(&path).as_bytes()).is_ok());

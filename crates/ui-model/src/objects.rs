@@ -1,21 +1,31 @@
 //! The Objects panel's view model: the object tree derived from the
 //! document, the operation filter and which groups are folded. Grouping and
 //! processing stay owned by the document.
+use lasercraft_model::index::DocumentIndex;
 use lasercraft_model::{
     composition::{self, SelectionTarget},
     material_context::VectorOperation,
     model::{Document, GroupMember, Shape},
     output::{self, OutputScope, OutputState},
 };
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 pub fn operation(document: &Document, id: u64) -> VectorOperation {
-    document
+    operations(document)(id)
+}
+/// Each shape's operation, looked up by id.
+pub fn operations(document: &Document) -> impl Fn(u64) -> VectorOperation + '_ {
+    let operations: HashMap<u64, VectorOperation> = document
         .processing_settings
         .iter()
-        .find(|binding| binding.shape_id == id)
-        .map(|binding| binding.active_operation)
-        .unwrap_or(VectorOperation::Fill)
+        .map(|binding| (binding.shape_id, binding.active_operation))
+        .collect();
+    move |id| {
+        operations
+            .get(&id)
+            .copied()
+            .unwrap_or(VectorOperation::Fill)
+    }
 }
 /// Marker colour for an operation in the Objects panel.
 pub fn colour(operation: VectorOperation) -> u32 {
@@ -32,10 +42,11 @@ pub fn subset(
     document: &Document,
     operation_filter: Option<VectorOperation>,
 ) -> Vec<SelectionTarget> {
+    let operation = operations(document);
     document
         .shapes
         .iter()
-        .filter(|shape| operation_filter.is_none_or(|op| operation(document, shape.id()) == op))
+        .filter(|shape| operation_filter.is_none_or(|op| operation(shape.id()) == op))
         .map(|shape| SelectionTarget::Shape { id: shape.id() })
         .collect()
 }
@@ -138,6 +149,7 @@ pub fn row_selection(
 
 pub fn summary(document: &Document, targets: &[SelectionTarget]) -> String {
     let ids = resolve_target_leaf_ids(document, targets).unwrap_or_default();
+    let operation = operations(document);
     [
         VectorOperation::Fill,
         VectorOperation::Cut,
@@ -145,10 +157,7 @@ pub fn summary(document: &Document, targets: &[SelectionTarget]) -> String {
     ]
     .into_iter()
     .filter_map(|op| {
-        let count = ids
-            .iter()
-            .filter(|id| operation(document, **id) == op)
-            .count();
+        let count = ids.iter().filter(|id| operation(**id) == op).count();
         (count > 0).then(|| format!("{count} {}", op.label()))
     })
     .collect::<Vec<_>>()
@@ -196,58 +205,60 @@ pub struct Row {
     pub leaves: Vec<u64>,
 }
 pub fn rows(document: &Document, collapsed: &HashSet<u64>) -> Vec<Row> {
-    fn visit(
-        document: &Document,
-        target: SelectionTarget,
-        depth: usize,
-        collapsed: &HashSet<u64>,
-        rows: &mut Vec<Row>,
-    ) {
-        let leaves = resolve_target_leaf_ids(document, &[target]).unwrap_or_default();
-        match target {
-            SelectionTarget::Shape { id } => {
-                if document.shapes.iter().any(|shape| shape.id() == id) {
-                    rows.push(Row {
-                        target,
-                        depth,
-                        title: title(document, SelectionTarget::Shape { id }),
-                        leaves,
-                    });
-                }
+    struct Tree<'a> {
+        document: &'a Document,
+        index: DocumentIndex<'a>,
+        names: HashMap<GroupMember, &'a str>,
+        collapsed: &'a HashSet<u64>,
+        rows: Vec<Row>,
+    }
+    impl Tree<'_> {
+        fn visit(&mut self, target: SelectionTarget, depth: usize) {
+            let member = composition::member(target);
+            if !self.index.contains(member) {
+                return;
             }
-            SelectionTarget::Group { id } => {
-                if let Some(group) = document.groups.iter().find(|group| group.id == id) {
-                    rows.push(Row {
-                        target,
-                        depth,
-                        title: title(document, target),
-                        leaves,
-                    });
-                    if !collapsed.contains(&id) {
-                        for member in &group.members {
-                            visit(
-                                document,
-                                match *member {
-                                    GroupMember::Shape { id } => SelectionTarget::Shape { id },
-                                    GroupMember::Group { id } => SelectionTarget::Group { id },
-                                },
-                                depth + 1,
-                                collapsed,
-                                rows,
-                            );
-                        }
-                    }
+            let title = match (self.names.get(&member), target) {
+                (Some(name), _) => (*name).to_owned(),
+                (None, SelectionTarget::Shape { id }) => self.index.shape_position(id).map_or_else(
+                    || "Missing object".into(),
+                    |i| name(&self.document.shapes[i]),
+                ),
+                (None, SelectionTarget::Group { id }) => format!("Group #{id}"),
+            };
+            self.rows.push(Row {
+                target,
+                depth,
+                title,
+                leaves: self.index.leaf_ids(member).unwrap_or_default(),
+            });
+            if let SelectionTarget::Group { id } = target
+                && !self.collapsed.contains(&id)
+                && let Some(group) = self.index.group(id)
+            {
+                for member in &group.members {
+                    self.visit(composition::target(*member), depth + 1);
                 }
             }
         }
     }
-    let mut rows = Vec::new();
+    let mut tree = Tree {
+        document,
+        index: DocumentIndex::new(document),
+        names: document
+            .object_names
+            .iter()
+            .map(|entry| (entry.target, entry.name.as_str()))
+            .collect(),
+        collapsed,
+        rows: Vec::new(),
+    };
     if let Ok(roots) = lasercraft_model::layer_ordering::ordered_children(document, None) {
         for target in roots {
-            visit(document, target, 0, collapsed, &mut rows);
+            tree.visit(target, 0);
         }
     }
-    rows
+    tree.rows
 }
 
 fn resolve_target_leaf_ids(
@@ -316,7 +327,8 @@ impl ObjectsPanel {
     pub fn rows(&self, document: &Document) -> Vec<Row> {
         let mut rows = rows(document, &self.collapsed);
         if let Some(op) = self.active_filter(document) {
-            rows.retain(|row| row.leaves.iter().any(|id| operation(document, *id) == op));
+            let operation = operations(document);
+            rows.retain(|row| row.leaves.iter().any(|id| operation(*id) == op));
         }
         rows
     }
@@ -354,6 +366,7 @@ impl ObjectsPanel {
     /// selected; a row is selected when all its objects are.
     pub fn view(&self, document: &Document, highlighted: impl Fn(u64) -> bool) -> ObjectsView {
         let segments = self.segments(document);
+        let operation = operations(document);
         let rows = self
             .rows(document)
             .into_iter()
@@ -362,11 +375,11 @@ impl ObjectsPanel {
                 RowView {
                     collapsed: matches!(row.target, SelectionTarget::Group { id } if self.collapsed.contains(&id)),
                     operation: match row.target {
-                        SelectionTarget::Shape { id } => Some(operation(document, id)),
+                        SelectionTarget::Shape { id } => Some(operation(id)),
                         SelectionTarget::Group { .. } => None,
                     },
-                    output: output::selection_state(document, OutputScope::PRIMARY, &[row.target])
-                        .map_or(OutputState::Off, |state| state.state),
+                    output: output::leaves_state(document, OutputScope::PRIMARY, &row.leaves)
+                        .unwrap_or(OutputState::Off),
                     selected: all(&highlighted),
                     hidden: all(&|id| document.is_hidden(id)),
                     locked: all(&|id| document.is_locked(id)),

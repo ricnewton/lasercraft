@@ -130,13 +130,15 @@ fn unit_geometry_values_and_invalid_numbers_skip_only_that_shape() {
 
 #[test]
 fn aggregate_arc_budget_is_atomic() {
-    let circles = "<circle cx=\"5\" cy=\"5\" r=\"1\"/>".repeat(255);
+    // Four arcs of 256 samples, plus the start point, per circle.
+    let fit = lasercraft::curves::MAX_DOCUMENT_LAYOUT_POINTS / 1025;
+    let circles = "<circle cx=\"5\" cy=\"5\" r=\"1\"/>".repeat(fit);
     assert_eq!(
         parse_svg_design(svg(&circles).as_bytes())
             .unwrap()
             .leaves
             .len(),
-        255
+        fit
     );
     let too_many = format!("{circles}<circle cx=\"6\" cy=\"6\" r=\"1\"/>");
     assert_eq!(
@@ -200,7 +202,8 @@ fn affine_basis_and_analytic_extrema_use_physical_coordinates() {
 
 #[test]
 fn omitted_shapes_still_consume_xml_budget_and_unrepresentable_arcs_fail() {
-    let omitted = "<circle r=\"0\"/>".repeat(8191);
+    // The root element plus these fill the XML element budget.
+    let omitted = "<circle r=\"0\"/>".repeat((1 << 20) - 1);
     assert_eq!(
         parse_svg_design(svg(&omitted).as_bytes()),
         Err(SvgImportError::Empty)
