@@ -1918,14 +1918,11 @@ impl SessionHandle {
             })?;
         }
         if let Some(calibration) = hot_pen {
-            let mut accessories = resolved
+            resolved.context.profile = resolved
                 .context
                 .profile
-                .resolved_accessories()
+                .with_hot_pen(calibration)
                 .map_err(|error| ActionError::new(error.code(), "Invalid process accessories"))?;
-            accessories.hot_pen = Some(calibration);
-            resolved.context.profile =
-                crate::job::PlanarSetupProfile::M1Ultra20WExplicitPlanar(accessories);
         }
         if let Some(setup) = calibrated_setup.as_ref() {
             self.device

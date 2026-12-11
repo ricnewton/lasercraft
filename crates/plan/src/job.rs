@@ -126,6 +126,19 @@ impl PlanarSetupProfile {
         accessories.validate()?;
         Ok(accessories)
     }
+    /// The same profile carrying the pen calibration read from the laser.
+    pub fn with_hot_pen(
+        self,
+        calibration: crate::foil::HotPenCalibration,
+    ) -> Result<Self, PlanarJobError> {
+        let mut accessories = self.resolved_accessories()?;
+        accessories.hot_pen = Some(calibration);
+        Ok(Self::M1Ultra20WExplicitPlanar(accessories))
+    }
+    /// The pen calibration this profile carries, if any.
+    pub fn hot_pen(self) -> Option<crate::foil::HotPenCalibration> {
+        self.resolved_accessories().ok()?.hot_pen
+    }
 }
 /// Material category for the whole-canvas purifier filter deduction (`M9043`).
 /// Studio's Unknown material has no material detail, and its deduction helper

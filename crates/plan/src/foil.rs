@@ -254,13 +254,7 @@ impl HotPenCalibration {
 /// The pen offset a job context carries: the connected laser's, or Studio's
 /// uncalibrated one. Machine X/Y = design X/Y − offset.
 pub fn pen_offset_mm(context: &PlanarJobContext) -> [f64; 2] {
-    let (x, y) = context
-        .profile
-        .resolved_accessories()
-        .ok()
-        .and_then(|accessories| accessories.hot_pen)
-        .unwrap_or_default()
-        .offset_mm();
+    let (x, y) = context.profile.hot_pen().unwrap_or_default().offset_mm();
     [x, y]
 }
 
