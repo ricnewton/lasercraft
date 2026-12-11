@@ -268,24 +268,6 @@ impl PreparationDistance {
         }
     }
 
-    pub fn complete_device(
-        &mut self,
-        id: &str,
-        expected_revision: u64,
-        epoch: u64,
-        raw_value: f64,
-        candidate_mm: f64,
-    ) -> Result<(), DeviceError> {
-        self.complete_device_at(
-            id,
-            expected_revision,
-            epoch,
-            raw_value,
-            candidate_mm,
-            crate::placement_reads::PlacementClock::now()?,
-        )
-    }
-
     pub fn complete_device_at(
         &mut self,
         id: &str,

@@ -31,10 +31,6 @@ impl VectorOperation {
             Self::Info => "Info",
         }
     }
-    /// Laser operations; Foil runs the hot foil pen instead and Info runs nothing.
-    pub fn is_laser(self) -> bool {
-        !matches!(self, Self::Foil | Self::Info)
-    }
     /// Whether objects with this operation can go out with a job at all.
     /// Info never does: see `Document::output_shapes`.
     pub fn is_output(self) -> bool {
@@ -415,14 +411,6 @@ impl FoilTip {
             Self::Thin => "Thin",
             Self::Regular => "Regular",
             Self::Bold => "Bold",
-        }
-    }
-    /// Studio's internal tip name, used in the task file name.
-    pub fn task_name(self) -> &'static str {
-        match self {
-            Self::Thin => "regular",
-            Self::Regular => "medium",
-            Self::Bold => "bold",
         }
     }
 }

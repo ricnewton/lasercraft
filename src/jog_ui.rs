@@ -43,10 +43,10 @@ impl Studio {
         .tab_stop(true)
         .focus_visible(|style| style.bg(rgb(p.accent_soft)))
         .cursor_pointer()
-        .on_hover(cx.listener(|this, on: &bool, _, cx| {
-            this.hover_hint = (*on).then_some("Move head: jog the laser head and home it");
-            cx.notify();
-        }))
+        .on_hover(Studio::hint(
+            "Move head: jog the laser head and home it",
+            cx,
+        ))
         .on_click(cx.listener(|this, _, _, cx| {
             this.toggle_jog_panel();
             cx.notify();
@@ -173,7 +173,11 @@ impl Studio {
         let p = palette();
         // Home waits for a running jog; only the arrows queue.
         let home_enabled = self.automatic_distance_blocker().is_none();
-        let button = |id: &'static str, kind: Icon, hint: &'static str, enabled: bool| {
+        let button = |id: &'static str,
+                      kind: Icon,
+                      hint: &'static str,
+                      enabled: bool,
+                      cx: &mut Context<Self>| {
             let ink = if enabled { p.text } else { p.text_faint };
             div()
                 .id(id)
@@ -192,10 +196,7 @@ impl Studio {
                         .hover(|s| s.bg(rgb(p.raised)).shadow_sm())
                 })
                 .child(icon(kind, ink))
-                .on_hover(cx.listener(move |this, on: &bool, _, cx| {
-                    this.hover_hint = (*on).then_some(hint);
-                    cx.notify();
-                }))
+                .on_hover(Studio::hint(hint, cx))
         };
         let mut pad = div()
             .relative()
@@ -244,7 +245,7 @@ impl Studio {
             ),
         ] {
             pad = pad.child(
-                button(id, kind, hint, enabled)
+                button(id, kind, hint, enabled, cx)
                     .left(px(left))
                     .top(px(top))
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -260,6 +261,7 @@ impl Studio {
                 Icon::Home,
                 "Home the laser head",
                 home_enabled,
+                cx,
             )
             .left(px(edge))
             .top(px(edge))

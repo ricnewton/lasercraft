@@ -8,14 +8,6 @@ pub struct SvgFileDialog {
 }
 
 impl SvgFileDialog {
-    pub fn open_artwork() -> Result<Self, String> {
-        Self::launch(
-            "Import SVG or image",
-            "--getopenfilename",
-            ".",
-            "*.svg *.png|SVG or PNG artwork (*.svg *.png)",
-        )
-    }
     pub fn open_project() -> Result<Self, String> {
         Self::launch(
             "Open Lasercraft project",

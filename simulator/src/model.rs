@@ -184,36 +184,6 @@ pub fn circle_capture(points: &[Value], x: &Value, y: &Value) -> Result<Vec<Valu
     }
     Ok(result)
 }
-pub fn circle_geometry(points: &[Value]) -> Result<Value, String> {
-    if points.len() != 3 {
-        return Err(err("not_enough_points"));
-    }
-    let (ax, ay, bx, by, cx, cy) = (
-        num(&points[0]["x"]).unwrap_or(f64::NAN),
-        num(&points[0]["y"]).unwrap_or(f64::NAN),
-        num(&points[1]["x"]).unwrap_or(f64::NAN),
-        num(&points[1]["y"]).unwrap_or(f64::NAN),
-        num(&points[2]["x"]).unwrap_or(f64::NAN),
-        num(&points[2]["y"]).unwrap_or(f64::NAN),
-    );
-    if ax == bx && bx == cx || ay == by && by == cy {
-        return Err(err("same_line_points3"));
-    }
-    let det = 2.0 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
-    if !det.is_finite() || det.abs() < 1e-9 {
-        return Err(err("degenerate_circle"));
-    }
-    let (a2, b2, c2) = (ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy);
-    let x = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / det;
-    let y = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / det;
-    let radius = (x - ax).hypot(y - ay);
-    if !x.is_finite() || !y.is_finite() || !radius.is_finite() || radius <= 0.0 {
-        return Err(err("degenerate_circle"));
-    }
-    Ok(
-        json!({"center_mm":{"x":x,"y":y},"radius_mm":radius,"bounds_mm":{"x":x-radius,"y":y-radius,"width":2.0*radius,"height":2.0*radius}}),
-    )
-}
 
 pub struct Machine {
     pub state: Value,

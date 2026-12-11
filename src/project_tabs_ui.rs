@@ -609,10 +609,7 @@ impl Studio {
                     .tab_stop(true)
                     .hover(|s| s.bg(rgb(0x343943)))
                     .focus_visible(|s| s.bg(rgb(0x465368)))
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint = (*on).then_some("New project · Ctrl+N");
-                        cx.notify();
-                    }))
+                    .on_hover(Studio::hint("New project · Ctrl+N", cx))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.file_request(FileAction::New, cx);
                         cx.notify();

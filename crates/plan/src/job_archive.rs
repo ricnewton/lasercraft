@@ -48,18 +48,6 @@ impl TaskTool {
             }
         }
     }
-    /// Whether `name` is an entry name this tool's task can have.
-    pub fn accepts_file_name(self, name: &str) -> bool {
-        match self {
-            Self::Laser => name == LASER_TASK_FILENAME,
-            Self::HotPen => matches!(
-                name,
-                "1-regular-hot_pan_gcode.txt"
-                    | "1-medium-hot_pan_gcode.txt"
-                    | "1-bold-hot_pan_gcode.txt"
-            ),
-        }
-    }
     pub fn from_tool_type(tool_type: &str) -> Option<Self> {
         [Self::Laser, Self::HotPen]
             .into_iter()
