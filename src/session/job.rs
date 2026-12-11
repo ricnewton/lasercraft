@@ -4456,7 +4456,7 @@ impl SessionHandle {
             None,
             Some(time),
         );
-        clipboard_reply(result, state.metadata())
+        automation::live_reply(result, state.metadata())
     }
 
     /// Shared live playback with geometry kept in process, settled under one lock.

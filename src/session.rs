@@ -375,22 +375,7 @@ impl SessionState {
     fn reply(&mut self, request: CommandRequest) -> LiveReply {
         let result = self.execute(request);
         let session = self.metadata();
-        match result {
-            Ok(result) => LiveReply {
-                ok: true,
-                result: Some(result),
-                code: None,
-                error: None,
-                session,
-            },
-            Err(error) => LiveReply {
-                ok: false,
-                result: None,
-                code: Some(error.code.into()),
-                error: Some(error.message),
-                session,
-            },
-        }
+        automation::live_reply(result, session)
     }
 
     fn execute(&mut self, request: CommandRequest) -> Result<Value, ActionError> {
@@ -2171,7 +2156,7 @@ impl SessionHandle {
     pub fn action(&self, action: &str, arguments: Value, discard: bool) -> LiveReply {
         let command = match Command::parse(action, arguments) {
             Ok(command) => command,
-            Err(error) => return clipboard_reply(Err(error), self.metadata()),
+            Err(error) => return automation::live_reply(Err(error), self.metadata()),
         };
         let hints = command.hints();
         let routed =
@@ -2229,7 +2214,10 @@ impl SessionHandle {
                 None
             };
             if let Some(error) = error {
-                return Err(Box::new(clipboard_reply(Err(error), state.metadata())));
+                return Err(Box::new(automation::live_reply(
+                    Err(error),
+                    state.metadata(),
+                )));
             }
             Ok((
                 state.document.controller.clipboard_fonts(),
@@ -2261,7 +2249,7 @@ impl SessionHandle {
         })();
         let fragment = match decoded {
             Ok(f) => f,
-            Err(error) => return Some(clipboard_reply(Err(error), metadata)),
+            Err(error) => return Some(automation::live_reply(Err(error), metadata)),
         };
         self.try_paste_decoded(request, &fragment)
     }
@@ -2286,7 +2274,7 @@ impl SessionHandle {
             } else {
                 state.execute_with_clipboard(request, Some(fragment))
             };
-            clipboard_reply(result, state.metadata())
+            automation::live_reply(result, state.metadata())
         })
     }
 
@@ -2295,7 +2283,7 @@ impl SessionHandle {
     pub fn request(&self, request: impl IntoCommandRequest) -> LiveReply {
         let request = match request.into_command_request() {
             Ok(request) => request,
-            Err(error) => return clipboard_reply(Err(error), self.metadata()),
+            Err(error) => return automation::live_reply(Err(error), self.metadata()),
         };
         if request.command.is_sheet() {
             let mut state = self.state();
@@ -2323,7 +2311,7 @@ impl SessionHandle {
         // Legacy convenience API requires metadata; native/socket callers use the immediate path.
         if request.command.is_clipboard() {
             return self.try_clipboard_request(request).unwrap_or_else(|| {
-                clipboard_reply(
+                automation::live_reply(
                     Err(ActionError::new(
                         "session_busy",
                         "Clipboard admission was busy; no action queued",
@@ -2407,22 +2395,7 @@ impl SessionHandle {
                     Err(invalid())
                 }
             })();
-            return match result {
-                Ok(value) => LiveReply {
-                    ok: true,
-                    result: Some(value),
-                    code: None,
-                    error: None,
-                    session: self.metadata(),
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session: self.metadata(),
-                },
-            };
+            return automation::live_reply(result, self.metadata());
         }
         if matches!(
             request.command,
@@ -2435,22 +2408,7 @@ impl SessionHandle {
         ) {
             let result = self.preparation_distance_action(&request);
             let session = self.metadata();
-            return match result {
-                Ok(value) => LiveReply {
-                    ok: true,
-                    result: Some(value),
-                    code: None,
-                    error: None,
-                    session,
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session,
-                },
-            };
+            return automation::live_reply(result, session);
         }
         if matches!(
             request.command,
@@ -2491,22 +2449,7 @@ impl SessionHandle {
                 self.mark_area_action(&request.command)
             })();
             let session = self.metadata();
-            return match result {
-                Ok(value) => LiveReply {
-                    ok: true,
-                    result: Some(value),
-                    code: None,
-                    error: None,
-                    session,
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session,
-                },
-            };
+            return automation::live_reply(result, session);
         }
         if matches!(
             request.command,
@@ -2538,22 +2481,7 @@ impl SessionHandle {
                 self.marking_action(request.command.clone())
             })();
             let session = self.metadata();
-            return match result {
-                Ok(value) => LiveReply {
-                    ok: true,
-                    result: Some(value),
-                    code: None,
-                    error: None,
-                    session,
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session,
-                },
-            };
+            return automation::live_reply(result, session);
         }
         if matches!(
             request.command,
@@ -2741,22 +2669,7 @@ impl SessionHandle {
                     _ => unreachable!(),
                 }
             })();
-            return match result {
-                Ok(value) => LiveReply {
-                    ok: true,
-                    result: Some(value),
-                    code: None,
-                    error: None,
-                    session: self.metadata(),
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.to_owned()),
-                    error: Some(error.message),
-                    session: self.metadata(),
-                },
-            };
+            return automation::live_reply(result, self.metadata());
         }
         if matches!(request.command, Command::GetUploadCandidateProvenance(_)) {
             let result = (|| {
@@ -2788,22 +2701,7 @@ impl SessionHandle {
                 )
                 .map(|page| json!(page))
             })();
-            return match result {
-                Ok(result) => LiveReply {
-                    ok: true,
-                    result: Some(result),
-                    code: None,
-                    error: None,
-                    session: self.metadata(),
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session: self.metadata(),
-                },
-            };
+            return automation::live_reply(result, self.metadata());
         }
         if matches!(
             request.command,
@@ -2835,22 +2733,7 @@ impl SessionHandle {
                     Ok(json!(self.device.processing_status()))
                 }
             })();
-            return match result {
-                Ok(value) => LiveReply {
-                    ok: true,
-                    result: Some(value),
-                    code: None,
-                    error: None,
-                    session: self.metadata(),
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session: self.metadata(),
-                },
-            };
+            return automation::live_reply(result, self.metadata());
         }
         if matches!(
             request.command,
@@ -2919,22 +2802,7 @@ impl SessionHandle {
                 }
             })();
             let session = self.metadata();
-            return match result {
-                Ok(result) => LiveReply {
-                    ok: true,
-                    result: Some(result),
-                    code: None,
-                    error: None,
-                    session,
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session,
-                },
-            };
+            return automation::live_reply(result, session);
         }
         if matches!(
             request.command,
@@ -3040,22 +2908,7 @@ impl SessionHandle {
                 state.job.marking.clear();
             }
             let session = self.metadata();
-            return match result {
-                Ok(result) => LiveReply {
-                    ok: true,
-                    result: Some(result),
-                    code: None,
-                    error: None,
-                    session,
-                },
-                Err(error) => LiveReply {
-                    ok: false,
-                    result: None,
-                    code: Some(error.code.into()),
-                    error: Some(error.message),
-                    session,
-                },
-            };
+            return automation::live_reply(result, session);
         }
         let mut state = self.state();
         self.sync_distance_setup(&mut state);
@@ -3085,24 +2938,6 @@ mod tests;
 #[cfg(test)]
 mod native_editor_try_lock_tests;
 
-fn clipboard_reply(result: Result<Value, ActionError>, session: SessionMetadata) -> LiveReply {
-    match result {
-        Ok(result) => LiveReply {
-            ok: true,
-            result: Some(result),
-            code: None,
-            error: None,
-            session,
-        },
-        Err(error) => LiveReply {
-            ok: false,
-            result: None,
-            code: Some(error.code.into()),
-            error: Some(error.message),
-            session,
-        },
-    }
-}
 #[cfg(test)]
 mod clipboard_transport_tests;
 
@@ -3224,7 +3059,7 @@ impl SessionHandle {
                 handle.sync_distance_setup(state);
                 state.execute_with_clipboard(request, fragment.as_ref())
             };
-            clipboard_reply(result, state.metadata())
+            automation::live_reply(result, state.metadata())
         })
     }
 }

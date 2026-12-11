@@ -58,21 +58,6 @@ impl<'a> DocumentIndex<'a> {
         self.parents.get(&member).copied()
     }
 
-    /// Whether `ancestor` is `member` or one of the groups above it.
-    pub fn is_within(&self, member: GroupMember, ancestor: GroupMember) -> bool {
-        let mut current = member;
-        for _ in 0..=MAX_GROUP_DEPTH + 1 {
-            if current == ancestor {
-                return true;
-            }
-            match self.parent(current) {
-                Some(id) => current = GroupMember::Group { id },
-                None => return false,
-            }
-        }
-        false
-    }
-
     /// The shape ids under `member`, in document order. Fails for a missing
     /// member, a group nested deeper than the limit, or a cycle.
     pub fn leaf_ids(&self, member: GroupMember) -> Result<Vec<u64>, DocumentError> {

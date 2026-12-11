@@ -420,7 +420,7 @@ impl SessionHandle {
     pub fn try_document_request(&self, request: impl IntoCommandRequest) -> Option<LiveReply> {
         let request = match request.into_command_request() {
             Ok(request) => request,
-            Err(error) => return Some(clipboard_reply(Err(error), self.metadata())),
+            Err(error) => return Some(automation::live_reply(Err(error), self.metadata())),
         };
         if request.command.is_sheet() {
             return self.try_with_state(|state| self.sheet_reply(state, request));
@@ -538,7 +538,7 @@ impl SessionHandle {
     pub fn submit(&self, request: CommandRequest) -> Queued<LiveReply> {
         self.enqueue(move |handle, state| {
             if request.command.is_clipboard() {
-                return clipboard_reply(
+                return automation::live_reply(
                     Err(ActionError::new(
                         "invalid_arguments",
                         "Clipboard commands are not queued",

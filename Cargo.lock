@@ -3740,7 +3740,6 @@ dependencies = [
  "lasercraft-verification",
  "lasercraft-xtool",
  "libc",
- "lyon_tessellation",
  "md-5 0.10.6",
  "nokhwa",
  "parking_lot",

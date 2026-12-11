@@ -1598,10 +1598,7 @@ impl Studio {
                         .w_full()
                         .focusable()
                         .tab_stop(true)
-                        .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                            this.hover_hint = (*on).then_some("Search for and connect a device");
-                            cx.notify();
-                        }))
+                        .on_hover(Studio::hint("Search for and connect a device", cx))
                         .on_click(cx.listener(|this, _, window, cx| this.open_devices(window, cx))),
                 );
         }
@@ -1654,10 +1651,7 @@ impl Studio {
                     .focus_visible(|style| style.bg(rgb(palette().accent_soft)))
                     .hover(|style| style.bg(rgb(palette().raised)))
                     .child("⇄")
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint = (*on).then_some("Switch device");
-                        cx.notify();
-                    }))
+                    .on_hover(Studio::hint("Switch device", cx))
                     .on_click(cx.listener(|this, _, window, cx| this.open_devices(window, cx))),
             )
             .child(
@@ -1676,10 +1670,7 @@ impl Studio {
                     .focus_visible(|style| style.bg(rgb(palette().accent_soft)))
                     .hover(|style| style.bg(rgb(palette().raised)))
                     .child(icon(Icon::Gear, palette().text))
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint = (*on).then_some("Device settings");
-                        cx.notify();
-                    }))
+                    .on_hover(Studio::hint("Device settings", cx))
                     .on_click(cx.listener(|this, _, window, cx| {
                         if this.selection_blocker().is_none() {
                             this.device_menu_action(0, window, cx);
@@ -1701,10 +1692,7 @@ impl Studio {
                     .focus_visible(|style| style.bg(rgb(palette().accent_soft)))
                     .hover(|style| style.bg(rgb(palette().raised)))
                     .child("···")
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint = (*on).then_some("Device settings and connection options");
-                        cx.notify();
-                    }))
+                    .on_hover(Studio::hint("Device settings and connection options", cx))
                     .on_click(
                         cx.listener(|this, _, window, cx| this.toggle_device_menu(window, cx)),
                     ),
@@ -1937,10 +1925,7 @@ impl Studio {
                 .text_color(rgb(palette().text_muted))
                 .opacity(0.65)
                 .child(label)
-                .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                    this.hover_hint = (*on).then_some("This section is not available yet");
-                    cx.notify();
-                }))
+                .on_hover(Studio::hint("This section is not available yet", cx))
                 .into_any_element()
             });
         }
@@ -2299,10 +2284,7 @@ impl Studio {
                             .focus_visible(|style| style.bg(rgb(palette().accent_soft)))
                             .hover(|style| style.bg(rgb(palette().window)))
                             .opacity(if searching { 0.5 } else { 1.0 })
-                            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                                this.hover_hint = (*on).then_some("Search again");
-                                cx.notify();
-                            }))
+                            .on_hover(Studio::hint("Search again", cx))
                             .on_click(cx.listener(|this, _, _, cx| this.refresh_devices(cx))),
                     )
                     .child(div().flex_1())
@@ -2316,12 +2298,10 @@ impl Studio {
                             .opacity(0.55)
                             .child(icon(Icon::Filter, palette().text_muted))
                             .child("Filter")
-                            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                                this.hover_hint = (*on).then_some(
-                                    "Device filtering and USB discovery are not available",
-                                );
-                                cx.notify();
-                            })),
+                            .on_hover(Studio::hint(
+                                "Device filtering and USB discovery are not available",
+                                cx,
+                            )),
                     )
                     .child(div().h(px(14.)).w(px(1.)).bg(rgb(palette().raised)))
                     .child(
@@ -2589,11 +2569,10 @@ impl Studio {
                                         .text_color(rgb(palette().text_muted))
                                         .opacity(0.65)
                                         .child("Device library")
-                                        .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                                            this.hover_hint =
-                                                (*on).then_some("Device library is not available");
-                                            cx.notify();
-                                        })),
+                                        .on_hover(Studio::hint(
+                                            "Device library is not available",
+                                            cx,
+                                        )),
                                 )
                             })
                             .child(div().flex_1())

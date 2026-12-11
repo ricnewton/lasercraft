@@ -51,10 +51,7 @@ impl Studio {
                 palette().text_muted
             }))
             .child(label)
-            .on_hover(cx.listener(move |this, on: &bool, _, cx| {
-                this.hover_hint = (*on).then_some(hint);
-                cx.notify();
-            }))
+            .on_hover(Studio::hint(hint, cx))
             .when_some(action, |el, action| {
                 el.cursor_pointer()
                     .hover(|el| el.bg(rgb(palette().window)))
