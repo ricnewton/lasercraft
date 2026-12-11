@@ -263,11 +263,10 @@ impl Studio {
             .when(on, |button| button.bg(rgb(palette().accent_soft)))
             .cursor_pointer()
             .child("Bed photo")
-            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                this.hover_hint =
-                    (*on).then_some("A photo of the bed under your design, to place it on scrap");
-                cx.notify();
-            }))
+            .on_hover(Studio::hint(
+                "A photo of the bed under your design, to place it on scrap",
+                cx,
+            ))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.bed_photo.panel_open = !this.bed_photo.panel_open;
                 cx.notify();
@@ -364,13 +363,11 @@ impl Studio {
             )
             .child(
                 button("bed-photo-markers", "Add corner markers".into(), false)
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint = (*on).then_some(
-                            "Engrave these on scrap laid at the bed's corners: a photo showing \
+                    .on_hover(Studio::hint(
+                        "Engrave these on scrap laid at the bed's corners: a photo showing \
                              all four places itself",
-                        );
-                        cx.notify();
-                    }))
+                        cx,
+                    ))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.bed_photo_command(
                             "add_bed_markers",

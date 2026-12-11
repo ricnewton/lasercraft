@@ -574,7 +574,7 @@ impl SessionHandle {
                 _ => Err(invalid()),
             }
         })();
-        Some(clipboard_reply(result, self.metadata()))
+        Some(automation::live_reply(result, self.metadata()))
     }
 }
 

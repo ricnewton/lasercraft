@@ -43,10 +43,7 @@ impl Studio {
             .hover(|s| s.bg(rgb(0x343943)))
             .focus_visible(|s| s.bg(rgb(0x465368)))
             .child(icon(kind, palette().on_accent))
-            .on_hover(cx.listener(move |this, on: &bool, _, cx| {
-                this.hover_hint = (*on).then_some(hint);
-                cx.notify();
-            }))
+            .on_hover(Studio::hint(hint, cx))
             .capture_any_mouse_down(
                 cx.listener(move |this, event: &MouseDownEvent, window, cx| {
                     if event.button == MouseButton::Left {

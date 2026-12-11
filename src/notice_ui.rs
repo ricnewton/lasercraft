@@ -252,10 +252,7 @@ impl Studio {
                                 .cursor_pointer()
                                 .hover(|style| style.bg(rgb(palette().panel)))
                                 .child(icon(Icon::Close, text))
-                                .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                                    this.hover_hint = (*on).then_some("Dismiss message");
-                                    cx.notify();
-                                }))
+                                .on_hover(Studio::hint("Dismiss message", cx))
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.message.clear();
                                     cx.notify();

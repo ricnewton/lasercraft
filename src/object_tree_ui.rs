@@ -628,10 +628,7 @@ impl Studio {
                     on,
                     output == lasercraft::output::OutputState::Mixed,
                 ))
-                .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                    this.hover_hint = (*on).then_some("Output: include in processing");
-                    cx.notify();
-                }))
+                .on_hover(Studio::hint("Output: include in processing", cx))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.set_row_output(target, !on);
                     cx.stop_propagation();
@@ -671,10 +668,7 @@ impl Studio {
                     }))
                     .cursor_pointer()
                     .child(mark)
-                    .on_hover(cx.listener(move |this, over: &bool, _, cx| {
-                        this.hover_hint = (*over).then_some(hint);
-                        cx.notify();
-                    }))
+                    .on_hover(Studio::hint(hint, cx))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.set_object_state(vec![target], state.0, state.1);
                         cx.stop_propagation();

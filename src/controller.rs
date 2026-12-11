@@ -299,6 +299,21 @@ struct TargetAffine {
 }
 
 impl TargetAffine {
+    /// `transform` followed by this affine.
+    fn transform(self, transform: CurveTransform) -> Result<CurveTransform, DocumentError> {
+        let translated = self.point(Point {
+            x: transform.translate_x,
+            y: transform.translate_y,
+        })?;
+        Ok(CurveTransform {
+            skew_x: transform.skew_x * self.scale_x,
+            skew_y: transform.skew_y * self.scale_y,
+            scale_x: transform.scale_x * self.scale_x,
+            scale_y: transform.scale_y * self.scale_y,
+            translate_x: translated.x,
+            translate_y: translated.y,
+        })
+    }
     fn point(self, point: Point) -> Result<Point, DocumentError> {
         let mapped = if self.scale_x == 1.0 && self.scale_y == 1.0 {
             // Translation must not reconstruct unchanged coordinates through
@@ -430,18 +445,7 @@ fn transformed_targets_document(
             Shape::Line { transform, .. }
             | Shape::Path { transform, .. }
             | Shape::Rectangle { transform, .. } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                *transform = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                *transform = affine.transform(*transform)?;
                 transform.validate().map_err(|e| e.to_string())?;
             }
             Shape::RegularPolygon {
@@ -451,18 +455,7 @@ fn transformed_targets_document(
                 transform,
                 ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 crate::primitives::checked_world_bounds(
                     *nominal_width,
                     *nominal_height,
@@ -483,18 +476,7 @@ fn transformed_targets_document(
                 transform,
                 ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 crate::primitives::checked_world_bounds(
                     *nominal_width,
                     *nominal_height,
@@ -514,18 +496,7 @@ fn transformed_targets_document(
             } => {
                 let old =
                     curves::world_layout_bounds(geometry, *transform).map_err(|e| e.to_string())?;
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 let new =
                     curves::world_layout_bounds(geometry, candidate).map_err(|e| e.to_string())?;
                 if (old.width > 0.0 && new.width <= 0.0) || (old.height > 0.0 && new.height <= 0.0)
@@ -535,36 +506,14 @@ fn transformed_targets_document(
                 *transform = candidate;
             }
             Shape::Ellipse { transform, .. } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 candidate.validate().map_err(|e| e.to_string())?;
                 *transform = candidate;
             }
             Shape::Bitmap {
                 asset, transform, ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 asset.bounds(candidate).map_err(|e| e.to_string())?;
                 *transform = candidate;
             }
@@ -583,18 +532,7 @@ fn transformed_targets_document(
                 {
                     layout.set_font_size(spec, size);
                 }
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 layout.world_bounds(candidate).map_err(|e| e.to_string())?;
                 *transform = candidate;
             }
@@ -604,18 +542,7 @@ fn transformed_targets_document(
             | Shape::Code {
                 outline, transform, ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 outline
                     .analytic_bounds(candidate)
                     .map_err(|e| e.to_string())?;
