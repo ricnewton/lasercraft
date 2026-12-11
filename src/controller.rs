@@ -7137,6 +7137,7 @@ impl Controller {
                     VectorOperation::Score => before.score.settings == binding.score.settings,
                     VectorOperation::Fill => before.fill.settings == binding.fill.settings,
                     VectorOperation::Cut => before.cut.settings == binding.cut.settings,
+                    VectorOperation::Foil => before.foil.settings == binding.foil.settings,
                 };
                 let (was, now) = (
                     recipe(before.origin(operation)),
@@ -7281,7 +7282,11 @@ impl Controller {
                 .iter()
                 .find(|shape| shape.id() == *id)
                 .ok_or_else(|| CompositionError::validation("Shape not found"))?;
-            let open = if operation == crate::material_context::VectorOperation::Fill {
+            let open = if matches!(
+                operation,
+                crate::material_context::VectorOperation::Fill
+                    | crate::material_context::VectorOperation::Foil
+            ) {
                 !crate::engraving_geometry::shape_geometry(shape)
                     .map_err(|e| CompositionError::validation(e.to_string()))?
                     .fill_eligible
@@ -7294,10 +7299,14 @@ impl Controller {
                 .find(|b| b.shape_id == *id)
                 .ok_or_else(|| CompositionError::validation("Select vector shapes"))?;
             binding.active_operation = operation;
-            if open {
+            if open && operation == crate::material_context::VectorOperation::Fill {
                 binding.fill.settings.engraving_style =
                     crate::material_context::EngravingStyle::Outline;
                 binding.fill.origin = crate::material_context::ProfileOrigin::Custom;
+            }
+            if open && binding.foil.settings.style == crate::material_context::FoilStyle::Fill {
+                binding.foil.settings.style = crate::material_context::FoilStyle::Line;
+                binding.foil.origin = crate::material_context::ProfileOrigin::Custom;
             }
         }
         if next == *self.document {
@@ -7351,6 +7360,59 @@ impl Controller {
             if settings != binding.fill.settings {
                 binding.fill.settings = settings;
                 binding.fill.origin = crate::material_context::ProfileOrigin::Custom;
+            }
+        }
+        if next == *self.document() {
+            return Ok(false);
+        }
+        self.validate_document_candidate(&mut next)?;
+        let history_stamp = self.reserve_history_stamp()?;
+        let before = self.snapshot();
+        self.remember_processing_changes(&next)?;
+        self.clipboard.edited();
+        self.document = Arc::new(next);
+        self.playback = None;
+        self.push_history(before, self.snapshot(), None, history_stamp);
+        Ok(true)
+    }
+    pub fn patch_targets_foil_settings(
+        &mut self,
+        targets: &[SelectionTarget],
+        patch: crate::material_context::FoilSettingsPatch,
+        expected_selection_epoch: u64,
+    ) -> Result<bool, CompositionError> {
+        use crate::material_context::{FoilStyle, ProfileOrigin, VectorOperation};
+        self.composition_edit()?;
+        self.check_composition_selection(targets, expected_selection_epoch)?;
+        let ids = composition::resolve_targets(self.document(), targets)?;
+        if ids.is_empty() {
+            return Err(CompositionError::validation("Select Foil objects"));
+        }
+        let mut next = self.document().clone();
+        for id in ids {
+            let open = !crate::engraving_geometry::shape_geometry(
+                next.shapes
+                    .iter()
+                    .find(|s| s.id() == id)
+                    .ok_or_else(|| CompositionError::validation("Shape not found"))?,
+            )
+            .map_err(|e| CompositionError::validation(e.to_string()))?
+            .fill_eligible;
+            let binding = next
+                .processing_settings
+                .iter_mut()
+                .find(|v| v.shape_id == id)
+                .filter(|v| v.active_operation == VectorOperation::Foil)
+                .ok_or_else(|| CompositionError::validation("Select only Foil objects"))?;
+            let settings = patch.apply(binding.foil.settings)?;
+            if settings.style == FoilStyle::Fill && open {
+                return Err(CompositionError::validation(
+                    "Open paths can only use Foil Line",
+                ));
+            }
+            if settings != binding.foil.settings {
+                binding.foil.settings = settings;
+                binding.foil.origin = ProfileOrigin::Custom;
             }
         }
         if next == *self.document() {
@@ -7600,7 +7662,7 @@ impl Controller {
             let (operation, profile) = match binding.active_operation {
                 VectorOperation::Score => (ProcessingMode::Score, binding.score.clone()),
                 VectorOperation::Cut => (ProcessingMode::Cut, binding.cut.clone()),
-                VectorOperation::Fill => {
+                VectorOperation::Fill | VectorOperation::Foil => {
                     return Err(CompositionError::validation(
                         "Copy supports active Score or Cut only",
                     ));

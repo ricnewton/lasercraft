@@ -141,7 +141,7 @@ pub struct LayerEdit {
     /// Whether the layer's objects go out with the job.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<bool>,
-    /// The layer's operation: score, fill (Engrave) or cut.
+    /// The layer's operation: score, fill (Engrave), cut or foil (hot foil pen).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<VectorOperation>,
     /// Score power, speed or passes.
@@ -153,6 +153,9 @@ pub struct LayerEdit {
     /// Engrave (Fill) settings.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill: Option<FillSettingsPatch>,
+    /// Hot foil pen settings.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub foil: Option<crate::material_context::FoilSettingsPatch>,
 }
 
 impl LayerEdit {
@@ -164,6 +167,7 @@ impl LayerEdit {
             && self.score.is_none()
             && self.cut.is_none()
             && self.fill.is_none()
+            && self.foil.is_none()
         {
             return Err("Nothing to change on the layer".into());
         }
@@ -193,6 +197,13 @@ impl LayerEdit {
             if settings != s.fill.settings {
                 s.fill.settings = settings;
                 s.fill.origin = ProfileOrigin::Custom;
+            }
+        }
+        if let Some(patch) = &self.foil {
+            let settings = patch.apply(s.foil.settings)?;
+            if settings != s.foil.settings {
+                s.foil.settings = settings;
+                s.foil.origin = ProfileOrigin::Custom;
             }
         }
         s.validate()?;
@@ -232,12 +243,14 @@ impl VectorAssignment {
             && self.score == other.score
             && self.fill == other.fill
             && self.cut == other.cut
+            && self.foil == other.foil
     }
     pub fn take_settings(&mut self, from: &Self) {
         self.active_operation = from.active_operation;
         self.score = from.score.clone();
         self.fill = from.fill.clone();
         self.cut = from.cut.clone();
+        self.foil = from.foil.clone();
     }
 }
 

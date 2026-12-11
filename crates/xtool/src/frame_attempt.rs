@@ -86,6 +86,16 @@ impl PreparedFrameCandidate {
         plan: PreparedFramePlan,
         record: FramePositionRecord,
     ) -> Result<Self, FrameCandidateError> {
+        Self::new_observed_with_tool_offset(candidate_id, plan, record, [0.0; 2])
+    }
+
+    /// An observed frame for a tool on the accessory side (the hot foil pen).
+    pub fn new_observed_with_tool_offset(
+        candidate_id: String,
+        plan: PreparedFramePlan,
+        record: FramePositionRecord,
+        tool_offset_mm: [f64; 2],
+    ) -> Result<Self, FrameCandidateError> {
         if plan.return_xy_mm() != record.summary().xy_mm
             || plan.position_observation_sha256() != record.summary().parsed_response_sha256
             || plan.position_observed_at_ms() != record.summary().observed_at_ms
@@ -93,9 +103,17 @@ impl PreparedFrameCandidate {
         {
             return Err(FrameCandidateError::ObservationMismatch);
         }
-        let mut candidate = Self::new(candidate_id, plan)?;
-        candidate.observed_position = Some(record);
-        Ok(candidate)
+        if candidate_id.is_empty() || candidate_id.len() > 128 {
+            return Err(FrameCandidateError::InvalidCandidateId);
+        }
+        let job = crate::frame_job::prepare_frame_job_with_tool_offset(&plan, tool_offset_mm)
+            .map_err(FrameCandidateError::Render)?;
+        Ok(Self {
+            candidate_id,
+            plan,
+            job,
+            observed_position: Some(record),
+        })
     }
 
     pub fn observed_position(&self) -> Option<&FramePositionRecord> {

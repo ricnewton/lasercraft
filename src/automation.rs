@@ -1008,6 +1008,9 @@ fn run_labelled_command(
         Command::PatchTargetsFillSettings(args) => Ok(
             json!({"changed":controller.patch_targets_fill_settings(&args.targets, args.patch, args.expected_selection_epoch)?,"state":controller.canvas_material_state()}),
         ),
+        Command::PatchTargetsFoilSettings(args) => Ok(
+            json!({"changed":controller.patch_targets_foil_settings(&args.targets, args.patch, args.expected_selection_epoch)?,"state":controller.canvas_material_state()}),
+        ),
         Command::SetFillSettings(args) => Ok(
             json!({"changed":controller.set_fill_settings(args.shape_id,args.settings,args.expected_selection_epoch)?,"state":controller.canvas_material_state()}),
         ),
@@ -1656,8 +1659,10 @@ fn run_labelled_command(
             let bytes = match args.format {
                 ExportJobFormat::Gcode => gcode.into_bytes(),
                 ExportJobFormat::TaskArchive => {
-                    let archive = crate::job_archive::build_single_laser_archive(gcode.as_bytes())
-                        .map_err(|error| ActionError::new("validation_error", error.to_string()))?;
+                    let archive = crate::job_archive::build_single_task_archive(gcode.as_bytes())
+                        .map_err(|error| {
+                        ActionError::new("validation_error", error.to_string())
+                    })?;
                     drop(gcode);
                     archive.zip_bytes
                 }

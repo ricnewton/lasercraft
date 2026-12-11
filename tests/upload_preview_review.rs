@@ -1,7 +1,7 @@
 //! Offline shared preparation journey. No device connection is configured.
 use lasercraft::{
     job::{MaterialCategory, PlanarJobContext, PlanarSetupProfile},
-    job_archive::build_single_laser_archive,
+    job_archive::build_single_task_archive,
     playback::PlaybackCommand,
     score::PlanarTranslation,
     session::{LiveRequest, SessionHandle},
@@ -94,7 +94,7 @@ fn curved_svg_multiple_passes_bind_shared_preview_and_unqualified_begin() {
         format!("{:x}", Sha256::digest(job.job.gcode.as_bytes())),
         candidate.gcode_sha256
     );
-    let archive = build_single_laser_archive(job.job.gcode.as_bytes()).unwrap();
+    let archive = build_single_task_archive(job.job.gcode.as_bytes()).unwrap();
     assert_eq!(
         format!("{:x}", Sha256::digest(&archive.zip_bytes)),
         candidate.archive_sha256

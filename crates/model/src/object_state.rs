@@ -24,6 +24,7 @@ enum Key<'a> {
     Score(&'a ProcessSettings),
     Fill(&'a FillSettings),
     Cut(&'a ProcessSettings),
+    Foil(&'a crate::material_context::FoilSettings),
     Bitmap(&'a EngraveSettings),
 }
 
@@ -42,6 +43,7 @@ fn key<'a>(document: &'a Document, shape: &'a Shape, property: SameProperty) -> 
             VectorOperation::Score => Key::Score(&binding.score.settings),
             VectorOperation::Fill => Key::Fill(&binding.fill.settings),
             VectorOperation::Cut => Key::Cut(&binding.cut.settings),
+            VectorOperation::Foil => Key::Foil(&binding.foil.settings),
         },
         (SameProperty::Settings, _, None) => Key::Operation(None),
     }

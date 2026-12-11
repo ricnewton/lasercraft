@@ -103,7 +103,7 @@ impl Studio {
         if from_selection && let Some(binding) = selected {
             grid.operation = binding.active_operation.into();
             grid.base = match binding.active_operation {
-                VectorOperation::Score => binding.score.settings,
+                VectorOperation::Score | VectorOperation::Foil => binding.score.settings,
                 VectorOperation::Cut => binding.cut.settings,
                 VectorOperation::Fill => ProcessSettings {
                     power_percent: binding.fill.settings.power_percent,

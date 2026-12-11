@@ -8,6 +8,7 @@ use crate::automatic_distance::{
     DistanceReturnObservation, JogStep, MAX_DISTANCE_MM, corrected_distance, to_fixed_number,
 };
 use crate::device_error::DeviceError;
+use crate::job_archive::TaskTool;
 use crate::upload_protocol;
 use serde_json::{Value, json};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -408,6 +409,21 @@ fn compatible_head(data: &Value) -> Result<bool, RetainedError> {
         })
         .collect::<Result<_, _>>()?;
     Ok(values[0] == 3 && values[2] == 1 && values[3] == 0)
+}
+
+/// The accessory-side code the laser reports with the hot foil pen fitted.
+const HOT_PEN_DRIVED: i64 = 44;
+
+/// Whether the tool a job needs is fitted. A laser job runs with or without
+/// an accessory; a hot foil pen job needs the pen.
+fn tool_fitted(data: &Value, tool: TaskTool) -> Result<bool, RetainedError> {
+    let drived = data["drived"]
+        .as_i64()
+        .ok_or_else(|| failure(StageFailure::InvalidFrame))?;
+    Ok(match tool {
+        TaskTool::Laser => true,
+        TaskTool::HotPen => drived == HOT_PEN_DRIVED,
+    })
 }
 
 fn reset_clear(data: &Value) -> Result<bool, RetainedError> {
@@ -972,6 +988,7 @@ impl RetainedInstructionSession {
 
     pub(super) fn vendor_process_preflight(
         &mut self,
+        tool: TaskTool,
         revoked: &AtomicBool,
         authorize: &dyn Fn() -> Result<(), DeviceError>,
     ) -> Result<(), ProcessPreflightError> {
@@ -983,13 +1000,14 @@ impl RetainedInstructionSession {
         if !reset_clear(&get(Command::ResetInterrupt, "reset_interrupt")?)? {
             return Err(ProcessPreflightError::Refused("homing_interrupted"));
         }
-        self.vendor_interlock_preflight(revoked, authorize)
+        self.vendor_interlock_preflight(tool, revoked, authorize)
     }
 
     /// Fresh reads of the key, lid gap, support, head, homing and extraction
     /// that every physical job needs, attended or not.
     pub(super) fn vendor_interlock_preflight(
         &mut self,
+        tool: TaskTool,
         revoked: &AtomicBool,
         authorize: &dyn Fn() -> Result<(), DeviceError>,
     ) -> Result<(), ProcessPreflightError> {
@@ -1006,6 +1024,9 @@ impl RetainedInstructionSession {
         let gap_on = on(&gap, "state")?;
         let supported = support(&drawer, &riser)?;
         let head_ok = compatible_head(&head)?;
+        if head_ok && !tool_fitted(&head, tool)? {
+            return Err(ProcessPreflightError::Refused("foil_pen_not_fitted"));
+        }
         let homing = homing["state"]
             .as_u64()
             .filter(|value| *value <= 1)
@@ -1486,6 +1507,12 @@ mod tests {
             Ok(false)
         );
         assert!(compatible_head(&json!({"driving":3})).is_err());
+        let pen = json!({"driving":3,"drived":44,"drivingLock":1,"drivingError":0});
+        let bare = json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0});
+        assert_eq!(tool_fitted(&pen, TaskTool::HotPen), Ok(true));
+        assert_eq!(tool_fitted(&bare, TaskTool::HotPen), Ok(false));
+        assert_eq!(tool_fitted(&pen, TaskTool::Laser), Ok(true));
+        assert_eq!(tool_fitted(&bare, TaskTool::Laser), Ok(true));
     }
 
     #[test]

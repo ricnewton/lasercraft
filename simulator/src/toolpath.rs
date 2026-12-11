@@ -4,6 +4,8 @@
 use serde::{Deserialize, Serialize};
 use std::io::{Cursor, Read};
 
+/// The hot foil pen's rest height on the V axis (Studio's `empty_Z`).
+const PEN_UP_V: f64 = 18.0;
 pub(crate) const MAX_BYTES: usize = 2 * 1024 * 1024;
 const MAX_DURATION_MS: f64 = 24.0 * 60.0 * 60.0 * 1000.0;
 const MAX_COORDINATE: f64 = 10_000.0;
@@ -101,17 +103,29 @@ impl Preview {
             }
             let description: serde_json::Value =
                 serde_json::from_str(&description).map_err(|_| "invalid task description JSON")?;
-            if description["task_total"] != 1
-                || description["t_0"]["cycle_num"] != 1
-                || description["t_0"]["tool_type"] != "Laser"
-                || description["t_0"]["file_name"] != "1-laser_gcode.txt"
-            {
-                return Err("preview supports one Laser task with one cycle".into());
+            // One task with one cycle: the laser, or the hot foil pen.
+            let file = match (
+                description["t_0"]["tool_type"].as_str(),
+                description["t_0"]["file_name"].as_str(),
+            ) {
+                (Some("Laser"), Some(file @ "1-laser_gcode.txt"))
+                | (
+                    Some("Hot_Pen"),
+                    Some(
+                        file @ ("1-regular-hot_pan_gcode.txt"
+                        | "1-medium-hot_pan_gcode.txt"
+                        | "1-bold-hot_pan_gcode.txt"),
+                    ),
+                ) => file.to_owned(),
+                _ => return Err("preview supports one Laser or Hot_Pen task".into()),
+            };
+            if description["task_total"] != 1 || description["t_0"]["cycle_num"] != 1 {
+                return Err("preview supports one task with one cycle".into());
             }
             let mut bytes = Vec::new();
             archive
-                .by_name("1-laser_gcode.txt")
-                .map_err(|_| "missing laser G-code")?
+                .by_name(&file)
+                .map_err(|_| "missing task G-code")?
                 .take((MAX_BYTES + 1) as u64)
                 .read_to_end(&mut bytes)
                 .map_err(|_| "cannot read laser G-code")?;
@@ -208,6 +222,7 @@ struct Parser {
     power: f64,
     block_index: Option<usize>,
     air_slot: AirSlot,
+    pen_down: bool,
 }
 impl Default for Parser {
     fn default() -> Self {
@@ -230,6 +245,7 @@ impl Default for Parser {
             power: 0.0,
             block_index: None,
             air_slot: AirSlot::Closed,
+            pen_down: false,
         }
     }
 }
@@ -270,6 +286,8 @@ impl Parser {
                         bounded_coordinate(coordinate)?;
                     }
                 }
+                // A hot foil pen block's coordinates already hold the pen offset.
+                None if value["lineWidth"].is_number() => self.offset = [0.0; 2],
                 None => return Err("missing useOffset".into()),
             }
             self.air_slot = AirSlot::Closed;
@@ -408,7 +426,7 @@ impl Parser {
     fn motion(&mut self, rapid: bool, parameters: &[(char, f64)]) -> Result<(), String> {
         if parameters
             .iter()
-            .any(|(k, _)| !matches!(k, 'X' | 'Y' | 'Z' | 'U' | 'W' | 'S' | 'F'))
+            .any(|(k, _)| !matches!(k, 'X' | 'Y' | 'Z' | 'U' | 'W' | 'V' | 'S' | 'F'))
         {
             return Err("unsupported motion axis or parameter".into());
         }
@@ -436,6 +454,12 @@ impl Parser {
                 }
                 'S' => self.power = value,
                 'Z' => bounded_coordinate(value * self.units)?,
+                // The accessory (hot foil pen) height: below its 18 mm rest
+                // height the pen presses on the material.
+                'V' => {
+                    bounded_coordinate(value)?;
+                    self.pen_down = value > PEN_UP_V;
+                }
                 'U' | 'W' if value != 0.0 => return Err("unsupported rotary movement".into()),
                 _ => {}
             }
@@ -460,7 +484,7 @@ impl Parser {
                 to: next,
                 start_ms,
                 end_ms: self.elapsed_ms,
-                laser: !rapid && self.laser_enabled && self.power > 0.0,
+                laser: !rapid && (self.laser_enabled && self.power > 0.0 || self.pen_down),
                 rapid,
                 power: if !rapid && self.laser_enabled {
                     (self.power / 1000.0).clamp(0.0, 1.0)

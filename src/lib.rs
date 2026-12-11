@@ -9,7 +9,7 @@ pub use lasercraft_model::{
     snapping, svg_import, text, text_variables, trace, trim, vector_fill, warp, xs_import,
 };
 pub use lasercraft_plan::{
-    accessory_policy, automatic_vector_mapping, automatic_vector_ordering, framing, job,
+    accessory_policy, automatic_vector_mapping, automatic_vector_ordering, foil, framing, job,
     job_archive, planar_calibration, prepared_processing, process_estimator, processing,
     raster_scan, templates, vector_ordering, vector_planning,
 };

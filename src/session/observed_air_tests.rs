@@ -46,6 +46,7 @@ fn fixture(
             document.processing_settings[0].active_operation = match kind {
                 "cut" => crate::material_context::VectorOperation::Cut,
                 "score" => crate::material_context::VectorOperation::Score,
+                "foil" => crate::material_context::VectorOperation::Foil,
                 _ => crate::material_context::VectorOperation::Fill,
             };
             state
@@ -793,4 +794,38 @@ fn observed_air_epoch_advanced_before_wait_has_exact_connection_refusal() {
         "process_air_read_failed"
     );
     assert!(handle.state.lock().job.upload_candidate.is_none());
+}
+
+#[test]
+fn foil_process_reads_the_pen_calibration_and_writes_a_hot_pen_job() {
+    let (handle, receiver, _fixture_owner) = fixture("foil");
+    observe(&handle, &receiver, 0, 0, "off", false);
+    let worker = spawn_preparation(&handle, Arc::default());
+    handle.device.complete_hot_pen_calibration_for_test(
+        &receiver,
+        crate::foil::HotPenCalibration::from_values(Some("X-0.3Y-0.2Z0"), Some("R3X0Y0Z23.8")),
+    );
+    let prepared = worker.join().unwrap().unwrap();
+    let gcode = {
+        let state = handle.state.lock();
+        String::from_utf8(
+            state
+                .job
+                .upload_candidate
+                .as_ref()
+                .unwrap()
+                .gcode()
+                .to_vec(),
+        )
+        .unwrap()
+    };
+    assert!(gcode.contains("M4010 S7\nM204 V1\n"), "{gcode}");
+    // Design (10, 10) less Studio's offset (-20.3, -0.2); 35 g on k = 23.8.
+    assert!(
+        gcode.contains("G0 X30.300 Y10.200 \nG0 V23.810\n"),
+        "{gcode}"
+    );
+    assert!(current(&handle, &prepared));
+    let archive = crate::job_archive::build_single_task_archive(gcode.as_bytes()).unwrap();
+    assert_eq!(archive.description.t_0.tool_type, "Hot_Pen");
 }

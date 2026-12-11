@@ -66,6 +66,7 @@ impl ProcessAccessoryPolicy {
                         .map_err(|_| PlanarJobError::InvalidContext)?,
                     head_air_assist: HeadAirAssist::Off,
                     air_pump_v2: false,
+                    hot_pen: None,
                 };
                 accessories.validate()?;
                 Ok(PlanarSetupProfile::M1Ultra20WExplicitPlanar(accessories))

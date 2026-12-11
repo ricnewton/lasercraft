@@ -40,7 +40,9 @@ fn add(
     match mode {
         VectorOperation::Score => assignment.score.settings = settings,
         VectorOperation::Cut => assignment.cut.settings = settings,
-        VectorOperation::Fill => panic!("test helper only supports outline operations"),
+        VectorOperation::Fill | VectorOperation::Foil => {
+            panic!("test helper only supports outline operations")
+        }
     }
     document.processing_settings.push(assignment);
     document.shapes.push(shape);

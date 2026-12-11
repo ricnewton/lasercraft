@@ -2,7 +2,7 @@
 use crate::support::clock::{manual_runtime, pass};
 use lasercraft::{
     identity::ExpectedIdentity,
-    job_archive::build_single_laser_archive,
+    job_archive::build_single_task_archive,
     parity::Credentials,
     transport::{
         ConnectionInterrupt, QualificationEndpoint, TransportRuntime, TwoStageCall,
@@ -71,7 +71,7 @@ fn finish_code(channel: u8, code: i64) -> Vec<u8> {
 
 #[test]
 fn rejecting_finish_retires_pending_file_work_before_file_close() {
-    let archive = build_single_laser_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
     let network = MemoryNetwork::new();
     let device = network.clone();
     let endpoint = QualificationEndpoint {
@@ -272,7 +272,7 @@ fn identity() -> UploadIdentity {
 #[test]
 fn pinned_guest_pair_reconstructs_real_zip_and_respects_completion_policy() {
     for policy in [CompletionPolicy::TransferOnly, CompletionPolicy::Configure] {
-        let archive = build_single_laser_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
+        let archive = build_single_task_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
         let original = archive.zip_bytes.clone();
         let network = MemoryNetwork::new();
         let device = network.clone();
@@ -449,7 +449,7 @@ fn pinned_guest_pair_reconstructs_real_zip_and_respects_completion_policy() {
 
 #[test]
 fn long_transfer_and_delayed_config_keep_file_heartbeat_separate_from_chunks() {
-    let archive = build_single_laser_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
     let original = archive.zip_bytes.clone();
     let network = MemoryNetwork::new();
     let device = network.clone();
@@ -557,7 +557,7 @@ fn long_transfer_and_delayed_config_keep_file_heartbeat_separate_from_chunks() {
 
 #[test]
 fn cancellation_while_pong_is_pending_stops_file_heartbeat() {
-    let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
     let network = MemoryNetwork::new();
     let device = network.clone();
     let (runtime, clock) = manual_runtime(&network);
@@ -634,7 +634,7 @@ fn cancellation_while_pong_is_pending_stops_file_heartbeat() {
 #[test]
 fn invalid_file_traffic_during_config_is_not_hidden_by_later_ack() {
     for oversized in [false, true] {
-        let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+        let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
         let size = archive.zip_bytes.len();
         let network = MemoryNetwork::new();
         let device = network.clone();
@@ -722,7 +722,7 @@ fn invalid_file_traffic_during_config_is_not_hidden_by_later_ack() {
 
 #[test]
 fn normal_file_close_during_config_allows_later_instruction_ack() {
-    let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
     let size = archive.zip_bytes.len();
     let network = MemoryNetwork::new();
     let device = network.clone();
@@ -800,7 +800,7 @@ fn normal_file_close_during_config_allows_later_instruction_ack() {
 
 #[test]
 fn cancel_during_negotiation_keeps_instruction_for_one_abort() {
-    let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
     let network = MemoryNetwork::new();
     let device = network.clone();
     let endpoint = QualificationEndpoint {
@@ -872,7 +872,7 @@ fn cancel_during_negotiation_keeps_instruction_for_one_abort() {
 
 #[test]
 fn cancel_during_serving_stops_file_and_acknowledges_abort() {
-    let archive = build_single_laser_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap();
     let network = MemoryNetwork::new();
     let device = network.clone();
     let endpoint = QualificationEndpoint {
@@ -956,7 +956,7 @@ fn non_guest_and_pre_cancel_reject_before_socket_open() {
         origin: "atomm://renderer".into(),
         leaf_sha256: Sha256::digest(CERT).into(),
     };
-    let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
     let mut credentials = guest();
     credentials.token = "returned-token";
     assert_eq!(
@@ -993,7 +993,7 @@ fn non_guest_and_pre_cancel_reject_before_socket_open() {
         .unwrap_err(),
         lasercraft::transport::upload_session::UploadSessionError::Cancelled
     );
-    let mut invalid = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let mut invalid = build_single_task_archive(b"G0X1Y2\n").unwrap();
     invalid.zip_bytes.clear();
     assert_eq!(
         upload_synthetic_guest_local(
@@ -1016,7 +1016,7 @@ fn non_guest_and_pre_cancel_reject_before_socket_open() {
 
 #[test]
 fn fresh_identity_mismatch_prevents_file_pair_and_upload() {
-    let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
     let network = MemoryNetwork::new();
     let device = network.clone();
     let endpoint = QualificationEndpoint {
@@ -1074,7 +1074,7 @@ fn fresh_identity_mismatch_prevents_file_pair_and_upload() {
 
 #[test]
 fn returned_session_token_denies_guest_upload_before_fresh_read() {
-    let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
     let network = MemoryNetwork::new();
     let device = network.clone();
     let endpoint = QualificationEndpoint {
@@ -1123,7 +1123,7 @@ fn returned_session_token_denies_guest_upload_before_fresh_read() {
 
 #[test]
 fn cancel_interrupts_stalled_file_tls_before_setup_timeout() {
-    let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+    let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
     let network = MemoryNetwork::new();
     let device = network.clone();
     let endpoint = QualificationEndpoint {
@@ -1186,7 +1186,7 @@ fn cancel_interrupts_stalled_file_tls_before_setup_timeout() {
 #[test]
 fn early_file_range_stays_unconsumed_until_negotiation_and_never_writes_on_refusal_or_deadline() {
     for refusal in [true, false] {
-        let archive = build_single_laser_archive(b"G0X1Y2\n").unwrap();
+        let archive = build_single_task_archive(b"G0X1Y2\n").unwrap();
         let size = archive.zip_bytes.len();
         let network = MemoryNetwork::new();
         let device = network.clone();

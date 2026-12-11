@@ -118,6 +118,7 @@ pub fn current_settings(
         VectorOperation::Score => "score",
         VectorOperation::Fill => "fill",
         VectorOperation::Cut => "cut",
+        VectorOperation::Foil => "foil",
     };
     let describe = |settings: &Value| {
         if settings.is_null() {
@@ -135,6 +136,7 @@ pub fn current_settings(
             VectorOperation::Score => serde_json::to_value(binding.score.settings).unwrap(),
             VectorOperation::Fill => serde_json::to_value(&binding.fill.settings).unwrap(),
             VectorOperation::Cut => serde_json::to_value(binding.cut.settings).unwrap(),
+            VectorOperation::Foil => serde_json::to_value(binding.foil.settings).unwrap(),
         })
         .collect();
     if let Some(first) = values.first() {

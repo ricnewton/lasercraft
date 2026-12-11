@@ -40,6 +40,9 @@ mod cut_options_tests;
 #[path = "engine_harness/fill_angle_tests.rs"]
 mod fill_angle_tests;
 #[cfg(test)]
+#[path = "engine_harness/foil_tests.rs"]
+mod foil_tests;
+#[cfg(test)]
 #[path = "engine_harness/layer_tests.rs"]
 mod layer_tests;
 #[cfg(test)]

@@ -412,8 +412,7 @@ impl Machine {
             && (accessories["drawer_closed"] == true
                 || accessories["heighten_present"] == true
                     && accessories["heighten_door_closed"] == true)
-            && self.state["head"]
-                == json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0})
+            && laser_head_ready(&self.state["head"])
     }
     pub fn firmware_busy(&self) -> bool {
         let s = &self.state;
@@ -1128,8 +1127,7 @@ impl Machine {
         if !truth(&self.state["interlock"])
             || !all_true(&self.state["auto_guards"])
             || self.state["auto_attitude"] != 0
-            || self.state["head"]
-                != json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0})
+            || !laser_head_ready(&self.state["head"])
         {
             return Err(err("vendor Distance guards"));
         }
@@ -1223,8 +1221,7 @@ impl Machine {
             if !self.idle_for_preparation(owner) {
                 return Err(err("automatic Distance busy"));
             }
-            let compatible = self.state["head"]
-                == json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0});
+            let compatible = laser_head_ready(&self.state["head"]);
             let mut guards = self.state["auto_guards"].clone();
             guards["head_compatible"] = json!(compatible);
             let touch = json!({"x":model_fixed(num(&self.state["position"]["X"]).unwrap_or(0.0)-16.5,3),"y":model_fixed(num(&self.state["position"]["Y"]).unwrap_or(0.0),3)});
@@ -1259,8 +1256,7 @@ impl Machine {
                         || int(&d["feed_mm_min"]) != Some(8400)
                         || !truth(&self.state["interlock"])
                         || !all_true(&self.state["auto_guards"])
-                        || self.state["head"]
-                            != json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0})
+                        || !laser_head_ready(&self.state["head"])
                         || !bounded(&target["x"], 0.0, 300.0)
                         || !bounded(&target["y"], 0.0, 300.0)
                     {
@@ -1970,6 +1966,15 @@ impl Machine {
         }
         Err(err("unsupported route"))
     }
+}
+
+/// The 20 W laser fitted and locked with no error. The accessory side may be
+/// empty (41) or hold the hot foil pen (44), as on the real laser.
+fn laser_head_ready(head: &Value) -> bool {
+    head["driving"] == 3
+        && head["drivingLock"] == 1
+        && head["drivingError"] == 0
+        && (head["drived"] == 41 || head["drived"] == 44)
 }
 
 #[cfg(test)]

@@ -2405,6 +2405,66 @@ impl RetainedInstructionSession {
         }
     }
 
+    /// The two passive-head calibration reads Studio makes at connect time
+    /// (`Zcontrol` offsets 1 and 3). Like Studio, a laser that answers with an
+    /// error code counts as uncalibrated; transport failures still fail.
+    pub fn read_hot_pen_calibration(
+        &mut self,
+        timestamp: u64,
+        accepted_at: Instant,
+    ) -> Result<lasercraft_plan::foil::HotPenCalibration, RetainedError> {
+        use crate::placement_reads::PlacementRead;
+        let phase = RuntimePhase::Identity;
+        let deadline = self.operation_deadline_in_domain(accepted_at, phase)?;
+        let first = self.reserve_ids(2, phase)?;
+        let _guard = self.operation_guard(deadline, phase)?;
+        let mut unsolicited = 0;
+        let mut values: [Option<String>; 2] = [None, None];
+        for (index, read) in [PlacementRead::HotPenRedCross, PlacementRead::HotPenZ]
+            .into_iter()
+            .enumerate()
+        {
+            let stamp = timestamp
+                .checked_add(index as u64)
+                .ok_or_else(|| RetainedError::new(phase, StageFailure::InvalidRequest))?;
+            let (bytes, mut pending) =
+                crate::placement_reads::start_placement_read(read, stamp, first + index as u64)
+                    .map_err(|_| RetainedError::new(phase, StageFailure::InvalidRequest))?;
+            self.send_fixed(bytes, deadline, phase)?;
+            loop {
+                let Some(bytes) = self.read_packet(deadline, &mut unsolicited, phase)? else {
+                    continue;
+                };
+                let received = pending.receive(&bytes);
+                match received.classification {
+                    ReceiveClassification::MatchedResponse => {
+                        values[index] = received
+                            .response
+                            .as_ref()
+                            .and_then(|r| r.calibration_text())
+                            .map(str::to_owned);
+                        break;
+                    }
+                    ReceiveClassification::DeviceError => break,
+                    ReceiveClassification::NotResponse
+                    | ReceiveClassification::UnmatchedResponse => {
+                        count_unsolicited(&mut unsolicited).map_err(|e| {
+                            RetainedError::new(
+                                phase,
+                                stage_transport_error(Stage::Identity, e).failure,
+                            )
+                        })?;
+                    }
+                    _ => return Err(RetainedError::new(phase, StageFailure::InvalidFrame)),
+                }
+            }
+        }
+        Ok(lasercraft_plan::foil::HotPenCalibration::from_values(
+            values[0].as_deref(),
+            values[1].as_deref(),
+        ))
+    }
+
     /// Consume at most one idle frame. Ordinary idle timeout is not failure.
     pub fn poll_idle(&mut self, max_wait: Duration) -> Result<(), RetainedError> {
         self.poll_idle_with_assembly_limit(max_wait, Duration::from_secs(8))

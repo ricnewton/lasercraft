@@ -20,6 +20,7 @@ mod editor_chrome;
 mod file_dialog_ui;
 mod fill_options_ui;
 mod fill_ui;
+mod foil_ui;
 mod framing_panel;
 mod framing_ui;
 mod generator_ui;
@@ -870,6 +871,9 @@ fn upload_request_feedback(outcome: Option<UploadAttemptOutcome>, error: Option<
             ),
             "PreflightRefused(\"device_not_idle\")" => {
                 Some("The device is busy. Wait for it to finish, then try again.")
+            }
+            "PreflightRefused(\"foil_pen_not_fitted\")" => {
+                Some("Fit the hot foil pen, then try again.")
             }
             "PreflightRefused(\"homing_interrupted\")" => Some(
                 "The device has not finished resetting. Complete its reset before trying again.",
@@ -7039,7 +7043,8 @@ impl Studio {
             .first_required_setting()
             .map(|(operation, recipe)| {
                 let group = match operation {
-                    lasercraft::material_context::VectorOperation::Score => 0,
+                    lasercraft::material_context::VectorOperation::Score
+                    | lasercraft::material_context::VectorOperation::Foil => 0,
                     lasercraft::material_context::VectorOperation::Fill => 1,
                     lasercraft::material_context::VectorOperation::Cut => 2,
                 };
@@ -8350,6 +8355,7 @@ impl Studio {
             (VectorOperation::Score, "Score"),
             (VectorOperation::Fill, "Engrave"),
             (VectorOperation::Cut, "Cut"),
+            (VectorOperation::Foil, "Foil"),
         ]
         .into_iter()
         .enumerate()
@@ -17524,7 +17530,11 @@ impl Studio {
             && self.active_bitmap().is_none()
             && ProcessingSelection::read(&self.document, &self.selection.observed.targets)
                 .is_none_or(|selection| selection.mode.is_none());
-        if mixed {
+        if let Some(foil) = self.active_foil() {
+            p = p
+                .child(self.vector_operation_controls(cx))
+                .child(self.foil_controls(foil, cx));
+        } else if mixed {
             if !selection_ids.is_empty() {
                 p = p.child(self.vector_operation_controls(cx));
             }
@@ -17540,7 +17550,7 @@ impl Studio {
                     } else {
                         objects_ui::summary(&self.document, &self.selection.observed.targets)
                     })
-                    .child("Choose Engrave or Cut above, or select an object in the tree."),
+                    .child("Choose an operation above, or select an object in the tree."),
             );
         } else {
             let segments = self.vector_operation_controls(cx);
@@ -25086,6 +25096,7 @@ mod tests {
         use lasercraft::upload_attempt::UploadAttemptOutcome;
         for (reason, expected) in [
             ("interlock_not_ready", "Check the cover"),
+            ("foil_pen_not_fitted", "Fit the hot foil pen"),
             ("device_not_idle", "device is busy"),
             ("homing_interrupted", "finished resetting"),
             ("expired", "prepare it again"),

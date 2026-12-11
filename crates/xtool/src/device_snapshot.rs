@@ -39,6 +39,8 @@ pub enum PendingOperation {
     Frame,
     FramePosition,
     HardwarePosition,
+    /// Hot foil pen calibration reads before a foil Process.
+    HotPenCalibration,
     Connect,
     Disconnect,
     Marking,
