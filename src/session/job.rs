@@ -1560,6 +1560,50 @@ impl SessionHandle {
         self.wait_ordinary_air_settings(ticket, validate_source, deadline)
     }
 
+    /// Read the laser's hot foil pen calibration and wait for it.
+    fn read_hot_pen_calibration(
+        &self,
+        connection_epoch: u64,
+        cancellation: Option<&Arc<ProcessPreparationCancellation>>,
+    ) -> Result<crate::foil::HotPenCalibration, ActionError> {
+        let deadline = Instant::now() + Duration::from_secs(12);
+        let attempt = loop {
+            if let Some(cancellation) = cancellation {
+                cancellation.check()?;
+            }
+            match self.device.begin_hot_pen_calibration_read(connection_epoch) {
+                Ok(attempt) => break attempt,
+                // Passive telemetry may still be finishing one read.
+                Err(DeviceError::Busy) if Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(error) => return Err(placement_error(error)),
+            }
+        };
+        loop {
+            if let Some(cancellation) = cancellation {
+                cancellation.check()?;
+            }
+            let status = self
+                .device
+                .hot_pen_calibration_status()
+                .filter(|read| {
+                    read.attempt_id == attempt && read.connection_epoch == connection_epoch
+                })
+                .ok_or_else(|| placement_error(Refused("hot_pen_calibration_failed")))?;
+            match status.result {
+                Some(Ok(calibration)) => return Ok(calibration),
+                Some(Err(_)) => {
+                    return Err(placement_error(Refused("hot_pen_calibration_failed")));
+                }
+                None if Instant::now() >= deadline => {
+                    return Err(placement_error(Refused("hot_pen_calibration_timeout")));
+                }
+                None => std::thread::sleep(Duration::from_millis(5)),
+            }
+        }
+    }
+
     pub(super) fn wait_ordinary_air_settings(
         &self,
         ticket: crate::device::PreparationSettingsRead,
@@ -1843,6 +1887,23 @@ impl SessionHandle {
             token,
             active: true,
         };
+        // A foil job needs the laser's pen offset and height, read fresh like
+        // Studio does; offline previews use Studio's uncalibrated values.
+        let hot_pen = match observed_head_air.as_ref() {
+            Some(air) if crate::foil::uses_foil(&source) => {
+                Some(self.read_hot_pen_calibration(air.connection_epoch, cancellation)?)
+            }
+            _ => None,
+        };
+        if hot_pen.is_none()
+            && crate::foil::uses_foil(&source)
+            && self.device.connection_snapshot().state == ConnectionState::Connected
+        {
+            return Err(ActionError::new(
+                "hot_pen_calibration_unavailable",
+                "Foil jobs for the connected laser use its document coordinates. Choose document coordinates and try again.",
+            ));
+        }
         let mut resolved = selection
             .resolve(&source, distance_binding.value_mm)
             .map_err(|error| {
@@ -1855,6 +1916,16 @@ impl SessionHandle {
             air.apply(&mut resolved).map_err(|error| {
                 ActionError::new(error.code(), "Invalid observed air configuration")
             })?;
+        }
+        if let Some(calibration) = hot_pen {
+            let mut accessories = resolved
+                .context
+                .profile
+                .resolved_accessories()
+                .map_err(|error| ActionError::new(error.code(), "Invalid process accessories"))?;
+            accessories.hot_pen = Some(calibration);
+            resolved.context.profile =
+                crate::job::PlanarSetupProfile::M1Ultra20WExplicitPlanar(accessories);
         }
         if let Some(setup) = calibrated_setup.as_ref() {
             self.device
@@ -2487,6 +2558,17 @@ impl SessionHandle {
         Ok(summary)
     }
 
+    /// A frame for a Foil design follows the pen, as in xTool Studio: its
+    /// block carries the pen offset read from the laser.
+    fn frame_tool_offset(&self, epoch: u64) -> Result<[f64; 2], ActionError> {
+        let foil = crate::foil::uses_foil(self.state().document.controller.document());
+        if !foil {
+            return Ok([0.0; 2]);
+        }
+        let (x, y) = self.read_hot_pen_calibration(epoch, None)?.offset_mm();
+        Ok([x, y])
+    }
+
     /// Derive return position and observation provenance from the retained
     /// owner's private record, never from caller-supplied coordinates.
     #[allow(clippy::too_many_arguments)]
@@ -2547,6 +2629,7 @@ impl SessionHandle {
         observation_id: &str,
         epoch: u64,
     ) -> Result<FrameCandidateSummary, ActionError> {
+        let tool_offset_mm = self.frame_tool_offset(epoch)?;
         let mut state = self.state();
         Self::check_upload_source(&state, document_id, revision)?;
         let record = self
@@ -2572,10 +2655,11 @@ impl SessionHandle {
         )
         .map_err(|error| ActionError::new("invalid_frame_plan", error.user_message()))?;
         let candidate = Arc::new(
-            PreparedFrameCandidate::new_observed(
+            PreparedFrameCandidate::new_observed_with_tool_offset(
                 random_id().map_err(internal_error)?,
                 plan,
                 record,
+                tool_offset_mm,
             )
             .map_err(|error| ActionError::new("invalid_frame_job", error.to_string()))?,
         );
@@ -2596,6 +2680,7 @@ impl SessionHandle {
         observation_id: &str,
         epoch: u64,
     ) -> Result<FrameCandidateSummary, ActionError> {
+        let tool_offset_mm = self.frame_tool_offset(epoch)?;
         let mut state = self.state();
         Self::check_upload_source(&state, document_id, revision)?;
         let record = self
@@ -2623,10 +2708,11 @@ impl SessionHandle {
         )
         .map_err(|error| ActionError::new("invalid_frame_plan", error.user_message()))?;
         let candidate = Arc::new(
-            PreparedFrameCandidate::new_observed(
+            PreparedFrameCandidate::new_observed_with_tool_offset(
                 random_id().map_err(internal_error)?,
                 plan,
                 record,
+                tool_offset_mm,
             )
             .map_err(|error| ActionError::new("invalid_frame_job", error.to_string()))?,
         );

@@ -100,6 +100,7 @@ fn fixture(fonts: Arc<FontRegistry>) -> (Document, BTreeMap<u64, Expected>, u64)
             } else {
                 Op::Fill
             },
+            foil: VectorAssignment::defaults(id).foil,
             score: RetainedProfile {
                 settings: ProcessSettings {
                     power_percent: 11. + i as f64,
@@ -288,7 +289,7 @@ impl Run {
         let p = match e.profile.active_operation {
             Op::Score => e.profile.score.clone(),
             Op::Cut => e.profile.cut.clone(),
-            Op::Fill => panic!("invalid oracle copy"),
+            Op::Fill | Op::Foil => panic!("invalid oracle copy"),
         };
         self.buffer = Some(Buffer {
             operation: e.profile.active_operation,
@@ -320,7 +321,7 @@ impl Run {
             match b.operation {
                 Op::Score => e.profile.score = b.profile.clone(),
                 Op::Cut => e.profile.cut = b.profile.clone(),
-                Op::Fill => unreachable!(),
+                Op::Fill | Op::Foil => unreachable!(),
             };
             e.output = b.output;
         }

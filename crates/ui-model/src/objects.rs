@@ -23,6 +23,7 @@ pub fn colour(operation: VectorOperation) -> u32 {
         VectorOperation::Score => 0x2563eb,
         VectorOperation::Cut => 0xdc2626,
         VectorOperation::Fill => 0xd97706,
+        VectorOperation::Foil => 0xca8a04,
     }
 }
 pub fn subset(

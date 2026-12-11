@@ -19,7 +19,7 @@ fn verify(shapes: Vec<Shape>, operation: VectorOperation, fixture: &str) {
         match operation {
             VectorOperation::Score => assignment.score.settings = settings,
             VectorOperation::Cut => assignment.cut.settings = settings,
-            VectorOperation::Fill => unreachable!(),
+            VectorOperation::Fill | VectorOperation::Foil => unreachable!(),
         }
         document.processing_settings.push(assignment);
         document.shapes.push(shape);

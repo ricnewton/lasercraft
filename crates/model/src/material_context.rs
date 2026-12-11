@@ -14,6 +14,8 @@ pub enum VectorOperation {
     Score,
     Fill,
     Cut,
+    /// Hot foil pen on the accessory side; no laser output.
+    Foil,
 }
 impl VectorOperation {
     /// The name Studio shows: Fill is "Engrave".
@@ -22,13 +24,18 @@ impl VectorOperation {
             Self::Score => "Score",
             Self::Fill => "Engrave",
             Self::Cut => "Cut",
+            Self::Foil => "Foil",
         }
+    }
+    /// Laser operations; Foil runs the hot foil pen instead.
+    pub fn is_laser(self) -> bool {
+        self != Self::Foil
     }
     pub fn executable(self) -> Result<ProcessingMode, DocumentError> {
         match self {
             Self::Score => Ok(ProcessingMode::Score),
             Self::Cut => Ok(ProcessingMode::Cut),
-            Self::Fill => Err(DocumentError::ActiveFillUnsupported),
+            Self::Fill | Self::Foil => Err(DocumentError::ActiveFillUnsupported),
         }
     }
     pub fn source_type(self) -> &'static str {
@@ -36,6 +43,7 @@ impl VectorOperation {
             Self::Score => "VECTOR_ENGRAVING",
             Self::Fill => "FILL_VECTOR_ENGRAVING",
             Self::Cut => "VECTOR_CUTTING",
+            Self::Foil => "HOT_PEN",
         }
     }
 }
@@ -357,6 +365,166 @@ impl FillSettings {
         Ok(())
     }
 }
+/// How the hot foil pen covers a shape: its outline once, or a hatch inside
+/// it followed by the outline (Studio's Line and Fill transfer).
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum FoilStyle {
+    #[default]
+    Line,
+    Fill,
+}
+/// The fitted hot foil pen tip, named as in xTool Studio. Its width sets the
+/// Fill inset and the job's `lineWidth`.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum FoilTip {
+    /// 0.5 mm.
+    #[default]
+    Thin,
+    /// 0.6 mm.
+    Regular,
+    /// 0.7 mm.
+    Bold,
+}
+impl FoilTip {
+    pub fn width_mm(self) -> f64 {
+        match self {
+            Self::Thin => 0.5,
+            Self::Regular => 0.6,
+            Self::Bold => 0.7,
+        }
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Thin => "Thin",
+            Self::Regular => "Regular",
+            Self::Bold => "Bold",
+        }
+    }
+    /// Studio's internal tip name, used in the task file name.
+    pub fn task_name(self) -> &'static str {
+        match self {
+            Self::Thin => "regular",
+            Self::Regular => "medium",
+            Self::Bold => "bold",
+        }
+    }
+}
+/// xTool Studio's ranges for Line and Fill transfer.
+pub const FOIL_PRESSURE_RANGE_G: std::ops::RangeInclusive<u16> = 35..=425;
+pub const FOIL_SPEED_RANGE_MM_S: std::ops::RangeInclusive<f64> = 1.0..=100.0;
+pub const FOIL_SPACING_RANGE_MM: std::ops::RangeInclusive<f64> = 0.05..=2.0;
+/// Hot foil pen settings. Defaults are xTool Studio's.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FoilSettings {
+    pub style: FoilStyle,
+    pub tip: FoilTip,
+    /// Pen pressure in grams.
+    #[schemars(range(min = 35, max = 425))]
+    pub pressure_g: u16,
+    #[schemars(range(min = 1, max = 100))]
+    pub speed_mm_s: f64,
+    #[schemars(range(min = 1, max = 10))]
+    pub passes: u8,
+    /// Fill hatch spacing.
+    #[schemars(range(min = 0.05, max = 2))]
+    pub line_spacing_mm: f64,
+}
+impl Default for FoilSettings {
+    fn default() -> Self {
+        Self {
+            style: FoilStyle::Line,
+            tip: FoilTip::Thin,
+            pressure_g: 35,
+            speed_mm_s: 10.,
+            passes: 1,
+            line_spacing_mm: 0.1,
+        }
+    }
+}
+impl FoilSettings {
+    pub fn validate(&self) -> Result<(), DocumentError> {
+        if !FOIL_PRESSURE_RANGE_G.contains(&self.pressure_g)
+            || !self.speed_mm_s.is_finite()
+            || !FOIL_SPEED_RANGE_MM_S.contains(&self.speed_mm_s)
+            || !(1..=10).contains(&self.passes)
+            || !self.line_spacing_mm.is_finite()
+            || !FOIL_SPACING_RANGE_MM.contains(&self.line_spacing_mm)
+        {
+            return Err("Invalid hot foil pen settings".into());
+        }
+        Ok(())
+    }
+}
+/// Sparse hot foil pen edit; omitted fields keep their values.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FoilSettingsPatch {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style: Option<FoilStyle>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tip: Option<FoilTip>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 10, max = 100))]
+    pub pressure_g: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 1, max = 50))]
+    pub speed_mm_s: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 1, max = 10))]
+    pub passes: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 0.05, max = 2))]
+    pub line_spacing_mm: Option<f64>,
+}
+impl FoilSettingsPatch {
+    pub fn is_empty(&self) -> bool {
+        self.style.is_none()
+            && self.tip.is_none()
+            && self.pressure_g.is_none()
+            && self.speed_mm_s.is_none()
+            && self.passes.is_none()
+            && self.line_spacing_mm.is_none()
+    }
+    pub fn apply(&self, mut settings: FoilSettings) -> Result<FoilSettings, DocumentError> {
+        if let Some(v) = self.style {
+            settings.style = v;
+        }
+        if let Some(v) = self.tip {
+            settings.tip = v;
+        }
+        if let Some(v) = self.pressure_g {
+            settings.pressure_g = v;
+        }
+        if let Some(v) = self.speed_mm_s {
+            settings.speed_mm_s = v;
+        }
+        if let Some(v) = self.passes {
+            settings.passes = v;
+        }
+        if let Some(v) = self.line_spacing_mm {
+            settings.line_spacing_mm = v;
+        }
+        settings.validate()?;
+        Ok(settings)
+    }
+}
+fn default_foil_profile() -> RetainedProfile<FoilSettings> {
+    RetainedProfile {
+        settings: FoilSettings::default(),
+        origin: ProfileOrigin::SoftwareDefault,
+    }
+}
+fn is_default_foil_profile(profile: &RetainedProfile<FoilSettings>) -> bool {
+    *profile == default_foil_profile()
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeProvenance {
@@ -415,6 +583,12 @@ pub struct VectorAssignment {
     pub score: RetainedProfile<ProcessSettings>,
     pub fill: RetainedProfile<FillSettings>,
     pub cut: RetainedProfile<ProcessSettings>,
+    /// Hot foil pen settings, kept while another operation is active.
+    #[serde(
+        default = "default_foil_profile",
+        skip_serializing_if = "is_default_foil_profile"
+    )]
+    pub foil: RetainedProfile<FoilSettings>,
 }
 impl VectorAssignment {
     pub fn defaults(shape_id: u64) -> Self {
@@ -435,6 +609,7 @@ impl VectorAssignment {
                 settings: crate::model::DEFAULT_CUT_PROCESS_SETTINGS,
                 origin: ProfileOrigin::SoftwareDefault,
             },
+            foil: default_foil_profile(),
         }
     }
     pub fn origin(&self, operation: VectorOperation) -> &ProfileOrigin {
@@ -442,6 +617,7 @@ impl VectorAssignment {
             VectorOperation::Score => &self.score.origin,
             VectorOperation::Fill => &self.fill.origin,
             VectorOperation::Cut => &self.cut.origin,
+            VectorOperation::Foil => &self.foil.origin,
         }
     }
     pub fn resolved(&self) -> Result<crate::model::ResolvedProcessing, DocumentError> {
@@ -459,6 +635,13 @@ impl VectorAssignment {
         self.score.settings.validate()?;
         self.cut.settings.validate()?;
         self.fill.settings.validate()?;
+        self.foil.settings.validate()?;
+        if !matches!(
+            self.foil.origin,
+            ProfileOrigin::SoftwareDefault | ProfileOrigin::Custom
+        ) {
+            return Err("Hot foil pen settings have no recipes".into());
+        }
         for (op, origin) in [
             (VectorOperation::Score, &self.score.origin),
             (VectorOperation::Fill, &self.fill.origin),

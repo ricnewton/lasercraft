@@ -390,6 +390,7 @@ impl Studio {
                         purifier_later: 50,
                         head_air_assist: HeadAirAssist::Off,
                         air_pump_v2: false,
+                        hot_pen: None,
                     })
                 });
             }

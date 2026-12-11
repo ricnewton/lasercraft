@@ -39,7 +39,8 @@ pub enum TestOperation {
 impl From<VectorOperation> for TestOperation {
     fn from(operation: VectorOperation) -> Self {
         match operation {
-            VectorOperation::Score => Self::Score,
+            // Test grids are laser only; a foil object seeds a Score grid.
+            VectorOperation::Score | VectorOperation::Foil => Self::Score,
             VectorOperation::Fill => Self::Fill,
             VectorOperation::Cut => Self::Cut,
         }

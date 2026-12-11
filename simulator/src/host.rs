@@ -989,9 +989,15 @@ async fn file_frame(
 fn validate_archive(raw: &[u8]) -> Result<(), String> {
     let mut zip = zip::ZipArchive::new(Cursor::new(raw)).map_err(|e| e.to_string())?;
     let names: Vec<_> = zip.file_names().map(str::to_owned).collect();
+    let task = [
+        "1-laser_gcode.txt",
+        "1-regular-hot_pan_gcode.txt",
+        "1-medium-hot_pan_gcode.txt",
+        "1-bold-hot_pan_gcode.txt",
+    ];
     if names.len() != 2
         || !names.contains(&"describe.json".into())
-        || !names.contains(&"1-laser_gcode.txt".into())
+        || !names.iter().any(|name| task.contains(&name.as_str()))
     {
         return Err("archive resources".into());
     }

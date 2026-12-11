@@ -426,8 +426,7 @@ fn shared_candidate_and_archive_bind_the_exact_grouped_program_and_revision() {
     let mut context = context();
     context.manual_distance_mm = Some(10.0);
     let job = c.prepare_job(context).unwrap();
-    let archive =
-        lasercraft::job_archive::build_single_laser_archive(job.gcode.as_bytes()).unwrap();
+    let archive = lasercraft::job_archive::build_single_task_archive(job.gcode.as_bytes()).unwrap();
     let h_owner = lasercraft::session::SessionOwner::new().unwrap();
     let h = h_owner.client();
     h.load_json(&c.json().unwrap(), false).unwrap();

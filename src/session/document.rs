@@ -488,6 +488,7 @@ impl SessionHandle {
                 | Command::SetTargetsVectorOperation(_)
                 | Command::SetFillSettings(_)
                 | Command::PatchTargetsFillSettings(_)
+                | Command::PatchTargetsFoilSettings(_)
                 | Command::SetObjectState(_)
                 | Command::SelectSame(_)
                 | Command::DeleteDuplicates(_)

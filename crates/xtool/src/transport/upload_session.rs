@@ -1147,6 +1147,8 @@ pub fn upload_admitted_guest_captured_retained(
     if let Some(error) = boundary(true) {
         refuse!(error);
     }
+    let tool = crate::job_archive::TaskTool::from_tool_type(archive.description.t_0.tool_type)
+        .ok_or(UploadSessionError::Archive)?;
     let machine = upload::new_upload(archive, identity, upload::UploadLimits::default())
         .map_err(|_| UploadSessionError::Archive)?;
     let accepted = instruction.ws.time.now();
@@ -1195,9 +1197,9 @@ pub fn upload_admitted_guest_captured_retained(
     // Both physical paths read the interlocks fresh; the attended path has
     // already checked idle and homing above under its permit.
     let preflight = if ordinary {
-        Some(instruction.vendor_process_preflight(&control.cancelled, &authorize_read))
+        Some(instruction.vendor_process_preflight(tool, &control.cancelled, &authorize_read))
     } else if policy == CompletionPolicy::PhysicalProcess {
-        Some(instruction.vendor_interlock_preflight(&control.cancelled, &authorize_read))
+        Some(instruction.vendor_interlock_preflight(tool, &control.cancelled, &authorize_read))
     } else {
         None
     };
@@ -1303,7 +1305,7 @@ fn wall_timestamp_ms() -> Result<u64, UploadSessionError> {
 #[cfg(test)]
 mod attended_first_write_tests {
     use super::*;
-    use crate::job_archive::build_single_laser_archive;
+    use crate::job_archive::build_single_task_archive;
     use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
     use rustls::{ServerConfig, ServerConnection, StreamOwned};
     use serde_json::{Value, json};
@@ -1530,7 +1532,7 @@ mod attended_first_write_tests {
                     instruction.take().unwrap(),
                     &endpoint,
                     &expected,
-                    build_single_laser_archive(b"G0X1Y2\n").unwrap(),
+                    build_single_task_archive(b"G0X1Y2\n").unwrap(),
                     UploadIdentity {
                         attempt,
                         connection_epoch: 1,
@@ -1942,7 +1944,7 @@ mod attended_first_write_tests {
                 instruction,
                 &endpoint,
                 &expected,
-                build_single_laser_archive(b"G0X1Y2\n").unwrap(),
+                build_single_task_archive(b"G0X1Y2\n").unwrap(),
                 UploadIdentity {
                     attempt: 1,
                     connection_epoch: 1,
@@ -2438,7 +2440,7 @@ mod attended_first_write_tests {
                 instruction,
                 &endpoint,
                 &expected,
-                build_single_laser_archive(b"G0X1Y2\n").unwrap(),
+                build_single_task_archive(b"G0X1Y2\n").unwrap(),
                 UploadIdentity {
                     attempt: 1,
                     connection_epoch: 1,

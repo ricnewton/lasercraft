@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-168 tools (* marks a required argument), full list sha256 b6671d44268feb11ab1c35a73e4cb340e13ab03762401a831aa835465ec14bfe
+169 tools (* marks a required argument), full list sha256 162444828442a177a64953de43e2aad26d01069786d63f874de1dc01d5a1705d
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -68,25 +68,25 @@ schema sha256: 838dccf746daad35
 Preview applying a canvas Material choice and explicit recipe variants without editing the document.
 arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 9d46e9843f8897a6
+schema sha256: 5b88700a51751238
 
 ## apply_canvas_material
 Apply a canvas Material choice and explicit recipe variants against the previewed context fingerprint as one undoable edit.
 arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 9d46e9843f8897a6
+schema sha256: 5b88700a51751238
 
 ## set_vector_operation
-Set one shape's vector operation (Score, Fill or Cut) with a selection epoch guard.
+Set one shape's vector operation (Score, Fill, Cut or Foil) with a selection epoch guard.
 arguments: shape_id*, operation*, expected_selection_epoch*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: e88ed9495214ed35
+schema sha256: 3a1e3b82544a4812
 
 ## set_targets_vector_operation
-Set the vector operation (Score, Fill or Cut) of explicit targets with a selection epoch guard.
+Set the vector operation (Score, Fill, Cut or Foil) of explicit targets with a selection epoch guard.
 arguments: targets*, operation*, expected_selection_epoch*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 38612e556b7de7ed
+schema sha256: 414e7acd0e2363ec
 
 ## set_fill_settings
 Replace one shape's retained Fill settings with a selection epoch guard.
@@ -99,6 +99,12 @@ Change only the named Fill settings of explicit targets; unnamed fields keep eac
 arguments: targets*, patch*, expected_selection_epoch*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
 schema sha256: e2a09fbca7c9cb6e
+
+## patch_targets_foil_settings
+Change only the named hot foil pen settings of explicit Foil targets; unnamed fields keep each object's value.
+arguments: targets*, patch*, expected_selection_epoch*
+annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
+schema sha256: 5ddbc8d2b80f0c52
 
 ## set_object_state
 Hide or show, lock or unlock explicit targets in one undoable edit. Hidden objects are not drawn or output; locked ones cannot be picked on the canvas or changed until unlocked. Both stay in the object list and are saved. An omitted state is left unchanged.
@@ -212,7 +218,7 @@ schema sha256: f4e8cccd416be632
 Prepare an offline planar job from the current document and explicit fixture context; return bounded counts, size and SHA-256 only. No file write or device operation; machine qualification remains false.
 arguments: context*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: ac15944747b75e81
+schema sha256: 6f502b9ca21b7fae
 
 ## prepare_frame_plan
 Inspect an offline rectangular frame plan for explicit selected shapes and caller-declared position metadata. Returns corners, speed, zero commanded power, one cycle and digest; authenticates no device observation and generates no firmware commands or device traffic.
@@ -230,7 +236,7 @@ schema sha256: 04627bc268f7eab4
 Prepare and open the shared offline viewer with explicit manual setup. Replaces its transient playback state without changing the document or enabling hardware.
 arguments: context*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}
-schema sha256: b3828a6efa8bbe8f
+schema sha256: b5282b9e10026bd7
 
 ## get_prepared_preview
 Read the shared viewer's bounded playback state, or null when closed. Progress follows its visual clock, not machine execution time.
@@ -248,7 +254,7 @@ schema sha256: 1aa3205dfad496aa
 Compile the current document with explicit fixture context and atomically replace the named local file with G-code or a single-task ZIP. Returns bounded hashes and sizes; never uploads or starts a device job.
 arguments: context*, format*, path*
 annotations: {"readOnlyHint":false,"destructiveHint":true,"openWorldHint":false}
-schema sha256: 365f0c3586e082ac
+schema sha256: c84c12598532d6f5
 
 ## import_svg
 Import one supported SVG rectangle into the current document as one undoable edit.
@@ -576,9 +582,9 @@ schema sha256: 5c815c900ee11b05
 
 ## set_layer
 Change one layer: output (whether its objects go out with the job), operation, and score, cut or fill settings patches. Objects following the layer take the new settings; objects with their own settings keep them. One undoable edit.
-arguments: layer*, output, operation, score, cut, fill
+arguments: layer*, output, operation, score, cut, fill, foil
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 4b345ece86e75c11
+schema sha256: ea32ec1d6455ea22
 
 ## move_layer
 Move a layer to a position in the cut list (0 runs first). One undoable edit.

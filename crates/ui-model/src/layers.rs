@@ -14,8 +14,8 @@ use std::collections::HashSet;
 pub struct LayerRow {
     pub layer: u8,
     pub operation: VectorOperation,
-    pub power_percent: f64,
-    pub speed_mm_s: f64,
+    /// The active operation's main settings, such as "50% · 75 mm/s".
+    pub summary: String,
     pub output: bool,
     /// The selection is exactly this layer's objects.
     pub selected: bool,
@@ -34,14 +34,19 @@ pub struct LayersView {
     pub can_add: bool,
 }
 
-/// Power and speed of a layer's active operation.
-pub fn power_speed(row: &CutListRow) -> (f64, f64) {
+/// Power and speed of a layer's active operation; pressure and speed for Foil.
+pub fn summary(row: &CutListRow) -> String {
     let s = &row.settings;
-    match s.active_operation {
+    let (power, speed) = match s.active_operation {
         VectorOperation::Score => (s.score.settings.power_percent, s.score.settings.speed_mm_s),
         VectorOperation::Cut => (s.cut.settings.power_percent, s.cut.settings.speed_mm_s),
         VectorOperation::Fill => (s.fill.settings.power_percent, s.fill.settings.speed_mm_s),
-    }
+        VectorOperation::Foil => {
+            let foil = &s.foil.settings;
+            return format!("{} g · {:.0} mm/s", foil.pressure_g, foil.speed_mm_s);
+        }
+    };
+    format!("{power:.0}% · {speed:.0} mm/s")
 }
 
 /// The selection's layer when all of it is on one.
@@ -103,18 +108,14 @@ pub fn view(document: &Document, targets: &[SelectionTarget]) -> LayersView {
     let rows = list
         .iter()
         .enumerate()
-        .map(|(index, row)| {
-            let (power_percent, speed_mm_s) = power_speed(row);
-            LayerRow {
-                layer: row.layer,
-                operation: row.settings.active_operation,
-                power_percent,
-                speed_mm_s,
-                output: row.output,
-                selected: selected == Some(row.layer),
-                up: index.checked_sub(1),
-                down: (index + 1 < count).then_some(index + 1),
-            }
+        .map(|(index, row)| LayerRow {
+            layer: row.layer,
+            operation: row.settings.active_operation,
+            summary: summary(row),
+            output: row.output,
+            selected: selected == Some(row.layer),
+            up: index.checked_sub(1),
+            down: (index + 1 < count).then_some(index + 1),
         })
         .collect();
     LayersView {

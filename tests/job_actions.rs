@@ -2,7 +2,7 @@ use lasercraft::{
     Controller,
     automation::{MAX_JOB_SUMMARY_BYTES, run_action},
     job::{MaterialCategory, PlanarJobContext, PlanarSetupProfile},
-    job_archive::{LASER_TASK_FILENAME, build_single_laser_archive},
+    job_archive::{LASER_TASK_FILENAME, build_single_task_archive},
     model::{Point, ProcessSettings, ProcessingMode},
     score::PlanarTranslation,
 };
@@ -107,7 +107,7 @@ fn direct_exports_write_exact_builders_bytes_and_receipts_without_history() {
         ("gcode", pure.gcode.as_bytes().to_vec()),
         (
             "task_archive",
-            build_single_laser_archive(pure.gcode.as_bytes())
+            build_single_task_archive(pure.gcode.as_bytes())
                 .unwrap()
                 .zip_bytes,
         ),

@@ -1,6 +1,6 @@
 use lasercraft::job_archive::{
     DESCRIPTION_FILENAME, LASER_TASK_FILENAME, MAX_ARCHIVE_BYTES, MAX_LASER_TASK_BYTES,
-    TaskArchiveError, build_single_laser_archive,
+    TaskArchiveError, build_single_task_archive,
 };
 use std::io::{Cursor, Read};
 use zip::{CompressionMethod, ZipArchive};
@@ -8,7 +8,7 @@ use zip::{CompressionMethod, ZipArchive};
 const DESCRIPTION: &[u8] = br#"{"task_total":1,"task_list":["t_0"],"t_0":{"cycle_num":1,"tool_type":"Laser","file_name":"1-laser_gcode.txt"}}"#;
 
 fn verify_entries(task: &[u8]) {
-    let result = build_single_laser_archive(task).unwrap();
+    let result = build_single_task_archive(task).unwrap();
     assert!(!result.machine_sequence_verified);
     assert!(!result.device_acceptance_verified);
     assert_eq!(result.description.t_0.cycle_num, 1);
@@ -61,19 +61,19 @@ fn repeated_motion_content_does_not_change_task_cycle() {
 fn fixed_local_metadata_makes_repeated_builds_deterministic() {
     let task = b"; prepared task\nG1 X12.5 Y3 F1000\n";
     assert_eq!(
-        build_single_laser_archive(task).unwrap(),
-        build_single_laser_archive(task).unwrap()
+        build_single_task_archive(task).unwrap(),
+        build_single_task_archive(task).unwrap()
     );
 }
 #[test]
 fn empty_and_oversized_tasks_are_typed_errors() {
     assert_eq!(
-        build_single_laser_archive(b"").unwrap_err(),
+        build_single_task_archive(b"").unwrap_err(),
         TaskArchiveError::EmptyTask
     );
     let bytes = vec![0; MAX_LASER_TASK_BYTES + 1];
     assert_eq!(
-        build_single_laser_archive(&bytes).unwrap_err(),
+        build_single_task_archive(&bytes).unwrap_err(),
         TaskArchiveError::TaskTooLarge {
             size: bytes.len(),
             maximum: MAX_LASER_TASK_BYTES

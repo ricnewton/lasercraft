@@ -65,6 +65,10 @@ pub enum FixedGet {
     AbsoluteHeadPosition,
     LaserPointOne,
     LaserPointTwo,
+    /// Studio's red cross point for passive heads (`Zcontrol` offset 1).
+    HotPenRedCross,
+    /// Studio's passive Z reference (`Zcontrol` offset 3).
+    HotPenZ,
     AirAssistConfigs,
     AirAssistState,
     DeviceConfigs,
@@ -119,6 +123,16 @@ pub fn start_fixed_get(
             "/v1/peripheral/param",
             r#"{"type":"crossred_Offset"}"#,
             r#"{"action":"get","offset":"2","type":"drivingLaser"}"#,
+        ),
+        FixedGet::HotPenRedCross => (
+            "/v1/peripheral/param",
+            r#"{"type":"crossred_Offset"}"#,
+            r#"{"action":"get","offset":"1","type":"Zcontrol"}"#,
+        ),
+        FixedGet::HotPenZ => (
+            "/v1/peripheral/param",
+            r#"{"type":"crossred_Offset"}"#,
+            r#"{"action":"get","offset":"3","type":"Zcontrol"}"#,
         ),
         FixedGet::AirAssistConfigs => (
             "/v1/device/configs",

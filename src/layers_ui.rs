@@ -188,7 +188,7 @@ impl Studio {
             );
         for row in view.rows {
             let (layer, selected) = (row.layer, row.selected);
-            let (power, speed) = (row.power_percent, row.speed_mm_s);
+            let summary = row.summary;
             let operation = row.operation;
             let id = format!("layer-row-{layer}");
             let arrow = |id: String, label: &'static str, position: Option<usize>| {
@@ -249,7 +249,7 @@ impl Studio {
                             .truncate()
                             .text_size(px(10.))
                             .text_color(rgb(palette().text_muted))
-                            .child(format!("{power:.0}% · {speed:.0} mm/s")),
+                            .child(summary),
                     )
                     // Run order arrows appear on the selected layer only.
                     .when(selected, |el| {

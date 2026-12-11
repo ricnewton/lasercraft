@@ -63,6 +63,11 @@ impl Controller {
             VectorOperation::Score => RecipeSettings::Score(binding.score.settings),
             VectorOperation::Fill => RecipeSettings::Fill(binding.fill.settings.clone()),
             VectorOperation::Cut => RecipeSettings::Cut(binding.cut.settings),
+            VectorOperation::Foil => {
+                return Err(CompositionError::validation(
+                    "Recipes are for laser settings; Foil has none",
+                ));
+            }
         })
     }
 
