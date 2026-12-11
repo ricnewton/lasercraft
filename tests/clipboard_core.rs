@@ -575,3 +575,19 @@ fn stale_project_and_clipboard_fragment_versions_are_rejected() {
     let current = ClipboardFragment::decode(&bytes, &FontRegistry::standard()).unwrap();
     assert_eq!(current.roots(), &[target(id)]);
 }
+#[test]
+fn copy_and_paste_after_changing_stacking_order() {
+    let mut c = Controller::new();
+    let first = c.add_rectangle(20., 20., 10., 10.).unwrap();
+    let second = c.add_rectangle(40., 20., 10., 10.).unwrap();
+    c.reorder_targets(
+        &[target(first)],
+        lasercraft::layer_ordering::ReorderOperation::BringToFront,
+    )
+    .unwrap();
+    let f = c.copy_fragment(&[target(first), target(second)]).unwrap();
+    let pasted = paste(&mut c, &f, PastePlacement::Ordinary);
+    assert_eq!(c.document().shapes.len(), 4);
+    assert!(pasted.delta.x > 0.);
+    c.document().validate().unwrap();
+}

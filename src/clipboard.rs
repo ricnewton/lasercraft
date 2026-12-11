@@ -410,6 +410,8 @@ pub(crate) fn candidate(
         p.shape_id = shape_map[&p.shape_id];
         next.processing_settings.push(p);
     }
+    // Fresh ids follow stacking order, not the source's id order.
+    next.processing_settings.sort_by_key(|p| p.shape_id);
     for mut p in source.planning_assignments {
         p.shape_id = shape_map[&p.shape_id];
         next.planning_assignments.push(p);
