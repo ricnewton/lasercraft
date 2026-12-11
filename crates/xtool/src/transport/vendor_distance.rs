@@ -393,6 +393,10 @@ fn measurement_ready(data: &Value) -> Result<bool, RetainedError> {
     Ok(matches!(mode, "P_IDLE" | "P_SLEEP"))
 }
 
+/// The 20W laser is on the driving side, locked and without error. The
+/// accessory side (`drived`) may hold any tool, such as the hot foil pen,
+/// a pen or the fine-point blade, which sit raised during laser work; like
+/// Studio, only the laser side gates motion, Distance and processing.
 fn compatible_head(data: &Value) -> Result<bool, RetainedError> {
     let fields = ["driving", "drived", "drivingLock", "drivingError"];
     let values: Vec<i64> = fields
@@ -403,7 +407,7 @@ fn compatible_head(data: &Value) -> Result<bool, RetainedError> {
                 .ok_or_else(|| failure(StageFailure::InvalidFrame))
         })
         .collect::<Result<_, _>>()?;
-    Ok(values == [3, 41, 1, 0])
+    Ok(values[0] == 3 && values[2] == 1 && values[3] == 0)
 }
 
 fn reset_clear(data: &Value) -> Result<bool, RetainedError> {
@@ -1465,6 +1469,20 @@ mod tests {
         );
         assert_eq!(
             compatible_head(&json!({"driving":3,"drived":41,"drivingLock":0,"drivingError":0})),
+            Ok(false)
+        );
+        // The hot foil pen on the accessory side reads drived 44; the laser
+        // side is unchanged, so motion and Distance stay available.
+        assert_eq!(
+            compatible_head(&json!({"driving":3,"drived":44,"drivingLock":1,"drivingError":0})),
+            Ok(true)
+        );
+        assert_eq!(
+            compatible_head(&json!({"driving":13,"drived":41,"drivingLock":1,"drivingError":0})),
+            Ok(false)
+        );
+        assert_eq!(
+            compatible_head(&json!({"driving":3,"drived":44,"drivingLock":1,"drivingError":2})),
             Ok(false)
         );
         assert!(compatible_head(&json!({"driving":3})).is_err());

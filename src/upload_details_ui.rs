@@ -935,7 +935,7 @@ impl Studio {
                 .when_some(crate::ordinary_process_estimate_ui::detail(self.ordinary_estimate_binding().as_ref(), &self.handle.job().estimate),|panel,detail|panel.child(detail))
             .child(self.upload_placement_diagnostics())
             .when(self.upload.mode == PreparationMode::RetainedPlacement, |panel| panel.child(
-                "Expected fitted head tuple3/41/1/0 requires local review. Accessories below are manually reviewed, not auto-detected."))
+                "Expects the 20W laser locked on the laser side (3/any/1/0); a pen or blade on the accessory side is allowed and requires local review. Accessories below are manually reviewed, not auto-detected."))
             .when(self.upload.preview.is_some(), |panel| panel.child(self.prepared_ordering_label()))
             .when_some(self.upload.preview.as_ref(), |panel, binding| panel.child(format!(
                 "Path preview · {:?} · normalized artwork XY; Z flattened · object {:?} pass {:?} contour {:?} · {:.1}/{:.1} mm · {}× · {}",
