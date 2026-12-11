@@ -23,14 +23,15 @@ scripts/isolated.sh cargo test --release --bin lasercraft ui_stress -- --ignored
 ```
 
 - `./check.sh` must pass before a PR is ready. CI (`.github/workflows/ci.yml`)
-  runs fmt and Clippy on every PR and push to main.
-  `.github/workflows/nightly.yml` runs the full suite (also on manual dispatch), `cargo deny check`
+  runs fmt and Clippy, and beside them the full isolated suite, on every PR
+  and push to main. `.github/workflows/nightly.yml` runs the full suite again
+  with the soaks (also on manual dispatch), `cargo deny check`
   (`deny.toml`) and the `fuzz/` targets (`fuzz/run.sh [seconds]`, needs
   nightly and cargo-fuzz) every night, and runs `benches/engine.rs` and the
   GUI benchmarks in `src/ui_bench.rs` (startup to first frame, canvas frames
   of the busy design in a GPUI test window: layout and paint, no GPU),
   failing when a benchmark is over 30% slower than earlier nights; coverage
-  is the manual `coverage.yml`. `.github/workflows/platforms.yml` runs Clippy
+  is `coverage.yml`, weekly and on manual dispatch. `.github/workflows/platforms.yml` runs Clippy
   and the unit and in-process `it` suites on Windows and macOS for every PR.
   OS differences live in `src/platform.rs`; tests that need FIFOs, `/proc` or
   Unix permissions are `#[cfg(unix)]` or `#[cfg(target_os = "linux")]`.
@@ -69,6 +70,7 @@ Time budgets warn, because shared runners are noisy; size budgets fail.
 | Budget | Limit | Checked in |
 | --- | --- | --- |
 | PR check job (fmt, Clippy) | 6 min | `ci.yml` |
+| PR test job (cached build and full suite) | 15 min | `ci.yml` |
 | Test build with cached dependencies | 15 min | `nightly.yml` |
 | Full test suite (nextest) | 20 min | `nightly.yml` |
 | Test rebuild after touching `src/lib.rs` | 5 min | `nightly.yml` |

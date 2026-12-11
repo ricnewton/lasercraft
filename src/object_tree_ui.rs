@@ -568,6 +568,7 @@ impl Studio {
         line = line.child(
             div()
                 .id(SharedString::from(format!("object-name-{target:?}")))
+                .debug_selector(move || format!("object-name-{target:?}"))
                 .flex_1()
                 .min_w(px(24.))
                 .h_full()
@@ -793,6 +794,7 @@ impl Studio {
             panel = panel.child(
                 div()
                     .id(SharedString::from(format!("object-menu-{index}")))
+                    .debug_selector(move || format!("object-menu-{index}"))
                     .h(px(29.))
                     .px(px(8.))
                     .flex()
