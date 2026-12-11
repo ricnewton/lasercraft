@@ -73,7 +73,7 @@ fn inspect(archive_bytes: &[u8], task: Option<&[u8]>, repeated: Option<&[u8]>) -
     let mut entries = Vec::with_capacity(2);
     for (index, expected_name) in [TASK_NAME, DESCRIPTION_NAME].into_iter().enumerate() {
         let entry = archive.by_index(index)?;
-        if entry.name() != expected_name || entry.is_dir() || entry.encrypted() {
+        if entry.name()? != expected_name || entry.is_dir() || entry.encrypted() {
             return Err(fail(format!("unexpected entry at position {index}")));
         }
         if entry.compression() != CompressionMethod::Deflated {

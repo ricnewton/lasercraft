@@ -75,9 +75,10 @@ pub fn members(bytes: &[u8]) -> Result<(Vec<u8>, Vec<u8>), String> {
     let mut seen = BTreeSet::new();
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(|e| e.to_string())?;
+        let member = entry.name().map_err(|e| e.to_string())?.into_owned();
         let index = MEMBERS
             .iter()
-            .position(|name| *name == entry.name())
+            .position(|name| *name == member)
             .ok_or("unexpected task member")?;
         if !seen.insert(index)
             || entry.is_dir()

@@ -182,7 +182,10 @@ pub fn decode_container(
     let mut decoded_total = 0usize;
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(|_| ProjectError::Invalid)?;
-        let name = entry.name().to_owned();
+        let name = entry
+            .name()
+            .map_err(|_| ProjectError::Invalid)?
+            .into_owned();
         if !names.insert(name.clone())
             || entry.is_dir()
             || entry.encrypted()

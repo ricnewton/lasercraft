@@ -15,7 +15,7 @@ autotests = false
 description = "Simulator of an xTool M1 Ultra laser for testing Lasercraft without a machine, with a window or headless"
 
 [dev-dependencies]
-tokio = { version = "=1.53.2", features = ["test-util"] }
+tokio = { version = "=1.54.1", features = ["test-util"] }
 # In-process operator window tests: turns on GPUI's TestAppContext.
 gpui-test-support = { package = "gpui-pre", version = "=0.3.8", features = ["test-support"] }
 
@@ -37,18 +37,18 @@ md5 = { workspace = true }
 image = { version = "=0.25.10", default-features = false }
 tiny-skia = "=0.11.4"
 zip = { workspace = true }
-tokio = { version = "=1.53.2", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal"] }
 tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
 tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
 futures-util = { version = "=0.3.34", features = ["sink"] }
-socket2 = { version = "=0.6.5", features = ["all"] }
-url = "=2.5.8"
+socket2 = { version = "=0.6.6", features = ["all"] }
+url = "=2.5.9"
 
 gpui-kit = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 lasercraft-gpui-linux = { workspace = true, optional = true }
-nix = { version = "=0.31.3", features = ["net"] }
+nix = { version = "=0.32.0", features = ["net"] }
 
 # Adapter addresses for discovery on macOS and Windows.
 [target.'cfg(not(target_os = "linux"))'.dependencies]

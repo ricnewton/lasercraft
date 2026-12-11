@@ -16,7 +16,7 @@ base64 = { workspace = true }
 barcoders = { version = "=2.0.0", default-features = false, features = ["std"] }
 dxf = "=0.6.2"
 harfrust = "=0.12.0"
-http = "=1.5.0"
+http = "=1.6.0"
 i_overlay = { workspace = true }
 image = { workspace = true }
 kurbo = { workspace = true }
@@ -31,11 +31,11 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 skrifa = "=0.44.0"
-svgtypes = "=0.16.1"
+svgtypes = "=0.16.2"
 thiserror = { workspace = true }
 unicode-bidi = "=0.3.18"
-unicode-script = "=0.5.8"
+unicode-script = "=0.5.9"
 unicode-linebreak = "=0.1.5"
-unicode-segmentation = "=1.13.3"
+unicode-segmentation = "=1.14.0"
 vtracer = "=1.0.0"
 zip = { workspace = true }

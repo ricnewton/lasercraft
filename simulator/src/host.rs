@@ -988,7 +988,11 @@ async fn file_frame(
 }
 fn validate_archive(raw: &[u8]) -> Result<(), String> {
     let mut zip = zip::ZipArchive::new(Cursor::new(raw)).map_err(|e| e.to_string())?;
-    let names: Vec<_> = zip.file_names().map(str::to_owned).collect();
+    let names = zip
+        .file_names()
+        .map(|name| name.map(|name| name.into_owned()))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
     let task = [
         "1-laser_gcode.txt",
         "1-regular-hot_pan_gcode.txt",
