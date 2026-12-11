@@ -106,9 +106,13 @@ fn action_rejects_malformed_or_unbounded_arguments() {
         "invalid_arguments"
     );
     assert_eq!(
-        run_action(&mut controller, "prepare_frame_plan", args(vec![1; 501]))
-            .unwrap_err()
-            .code,
+        run_action(
+            &mut controller,
+            "prepare_frame_plan",
+            args(vec![1; lasercraft::model::MAX_SHAPES + 1])
+        )
+        .unwrap_err()
+        .code,
         "invalid_arguments"
     );
     let mut invalid = args(vec![1]);

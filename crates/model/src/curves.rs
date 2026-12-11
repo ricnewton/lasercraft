@@ -2,10 +2,15 @@
 use crate::model::Point;
 use serde::{Deserialize, Serialize};
 
-pub const MAX_CURVE_SEGMENTS: usize = 1024;
-pub const MAX_LAYOUT_POINTS: usize = 65_537;
-pub const MAX_DOCUMENT_LAYOUT_POINTS: usize = 262_144;
-pub const MAX_PROCESSING_POINTS: usize = 65_537;
+pub const MAX_CURVE_SEGMENTS: usize = 1 << 16;
+pub const MAX_LAYOUT_POINTS: usize = (1 << 20) + 1;
+pub const MAX_DOCUMENT_LAYOUT_POINTS: usize = 1 << 24;
+pub const MAX_PROCESSING_POINTS: usize = (1 << 20) + 1;
+/// The native (Studio-matching) samplers keep their own smaller budgets; a
+/// contour past them falls back to independent sampling.
+pub const MAX_NATIVE_SEGMENTS: usize = 1024;
+pub const MAX_NATIVE_POINTS: usize = 65_537;
+pub const MAX_NATIVE_EVALUATIONS: usize = 262_144;
 /// Parameter steps per processed curve segment: fixed for retained curves,
 /// the most an adaptive (text) segment uses.
 const MAX_SUBDIVISIONS: usize = 256;
@@ -1998,7 +2003,7 @@ mod tests {
         }
         let geometry = CurveGeometry {
             start: p(0.0, 0.0),
-            segments: (1..=257)
+            segments: (1..=MAX_PROCESSING_POINTS / 256 + 1)
                 .map(|i| CurveSegment::Quadratic {
                     control: p(i as f64 - 0.5, 1.0),
                     to: p(i as f64, 0.0),

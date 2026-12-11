@@ -27,7 +27,7 @@ mod portable {
     use std::rc::{Rc, Weak};
     use std::time::Duration;
 
-    /// The same bound as the Linux transport: a 36 MiB project as base64.
+    /// The same bound as the Linux transport: 36 MiB of artwork as base64.
     pub const MAX_VERIFIED_CLIPBOARD_BYTES: usize = 50_331_648 + 1024;
 
     #[allow(dead_code, reason = "the Linux transport reports every variant")]

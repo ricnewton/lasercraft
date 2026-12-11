@@ -43,7 +43,7 @@ fn accepted_fit_is_not_uniform_and_residual_rejection_is_distinct() {
 fn invalid_work_and_arithmetic_never_masquerade_as_native_false() {
     assert_eq!(select(&[]), Err(Unqualified::ResourceLimit));
     assert_eq!(
-        select(&vec![halves(0.2)[0]; MAX_CURVE_SEGMENTS + 1]),
+        select(&vec![halves(0.2)[0]; MAX_NATIVE_SEGMENTS + 1]),
         Err(Unqualified::ResourceLimit)
     );
     let mut groups = halves(0.2);

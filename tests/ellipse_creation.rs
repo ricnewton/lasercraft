@@ -430,7 +430,7 @@ fn exhausted_id_and_shape_capacity_reject_without_history_step() {
     assert_eq!(c.json().unwrap(), before);
     assert!(!c.can_undo());
     let full = Document {
-        shapes: (1..=500)
+        shapes: (1..=lasercraft::model::MAX_SHAPES as u64)
             .map(|id| Shape::Rectangle {
                 reflection: Default::default(),
                 corners: Default::default(),

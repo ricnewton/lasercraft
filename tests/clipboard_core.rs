@@ -468,7 +468,7 @@ fn destination_capacity_failure_is_atomic_and_does_not_advance_counter() {
     let (mut source, id) = rectangle();
     let f = source.copy_fragment(&[target(id)]).unwrap();
     let mut d = lasercraft::model::Document::default();
-    for id in 1..=500 {
+    for id in 1..=lasercraft::model::MAX_SHAPES as u64 {
         d.shapes.push(Shape::Rectangle {
             reflection: Default::default(),
             corners: Default::default(),
@@ -491,7 +491,8 @@ fn destination_capacity_failure_is_atomic_and_does_not_advance_counter() {
             .is_err()
     );
     assert_eq!(state(&c), before);
-    c.delete_targets(&[target(500)]).unwrap();
+    c.delete_targets(&[target(lasercraft::model::MAX_SHAPES as u64)])
+        .unwrap();
     assert_eq!(paste(&mut c, &f, PastePlacement::Ordinary).delta.x, 0.);
 }
 #[test]
@@ -573,4 +574,20 @@ fn stale_project_and_clipboard_fragment_versions_are_rejected() {
     assert!(error.to_string().contains("older Lasercraft"), "{error}");
     let current = ClipboardFragment::decode(&bytes, &FontRegistry::standard()).unwrap();
     assert_eq!(current.roots(), &[target(id)]);
+}
+#[test]
+fn copy_and_paste_after_changing_stacking_order() {
+    let mut c = Controller::new();
+    let first = c.add_rectangle(20., 20., 10., 10.).unwrap();
+    let second = c.add_rectangle(40., 20., 10., 10.).unwrap();
+    c.reorder_targets(
+        &[target(first)],
+        lasercraft::layer_ordering::ReorderOperation::BringToFront,
+    )
+    .unwrap();
+    let f = c.copy_fragment(&[target(first), target(second)]).unwrap();
+    let pasted = paste(&mut c, &f, PastePlacement::Ordinary);
+    assert_eq!(c.document().shapes.len(), 4);
+    assert!(pasted.delta.x > 0.);
+    c.document().validate().unwrap();
 }

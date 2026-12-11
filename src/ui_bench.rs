@@ -141,3 +141,122 @@ fn ui_bench(cx: &mut TestAppContext) {
         start.elapsed()
     });
 }
+
+/// Canvas and panel frames for ever larger designs, until a frame takes
+/// longer than `UI_STRESS_BUDGET_MS` (default 1000). Prints one table row per
+/// size:
+///
+/// ```sh
+/// scripts/isolated.sh cargo test --release --bin lasercraft ui_stress -- --ignored --nocapture
+/// ```
+#[gpui::test]
+#[ignore = "stress run; run as the doc comment says"]
+fn ui_stress(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    cx.update(init_app);
+    let budget = Duration::from_millis(
+        std::env::var("UI_STRESS_BUDGET_MS")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(1000),
+    );
+    println!("| paths | import to frame | zoom frame | select one | move one | select all |");
+    println!("|---|---|---|---|---|---|");
+    let (view, cx) = open(cx);
+    cx.simulate_resize(size(px(1100.), px(740.)));
+    let action = |cx: &mut VisualTestContext, name: &str, args: serde_json::Value| {
+        let reply = view.read_with(cx, |studio, _| studio.handle.action(name, args, false));
+        assert!(reply.ok, "{name}: {reply:?}");
+    };
+    // UI_STRESS_N=16384 runs that one size, for a profiler.
+    let only: Option<usize> = std::env::var("UI_STRESS_N")
+        .ok()
+        .and_then(|s| s.parse().ok());
+    let mut n = only.unwrap_or(1024);
+    while n <= 1 << 20 {
+        let reply = view.read_with(cx, |studio, _| {
+            studio.handle.action("clear", json!({}), true)
+        });
+        assert!(reply.ok, "clear: {reply:?}");
+        settle(cx, &view, |studio| studio.document.shapes.is_empty());
+        let rows = (n as f64).sqrt().round() as usize;
+        let svg = String::from_utf8(fixtures::busy_svg(rows)).unwrap();
+        let mut times = Vec::new();
+        let start = Instant::now();
+        action(cx, "import_svg_design", json!({ "svg": svg }));
+        settle(cx, &view, |studio| {
+            studio.document.shapes.len() >= rows * rows
+        });
+        times.push(start.elapsed());
+
+        let start = Instant::now();
+        view.update(cx, |studio, cx| {
+            studio.zoom = 110;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        times.push(start.elapsed());
+
+        let ids: Vec<u64> = view.read_with(cx, |studio, _| {
+            studio.document.shapes.iter().map(|s| s.id()).collect()
+        });
+        let start = Instant::now();
+        let target = SelectionTarget::Shape { id: ids[0] };
+        view.update(cx, |studio, _| studio.select_objects(vec![target]));
+        settle(cx, &view, |studio| {
+            studio.queued_selection.is_none() && studio.selection.observed.targets == [target]
+        });
+        times.push(start.elapsed());
+
+        let start = Instant::now();
+        let epoch = view.read_with(cx, |studio, _| studio.selection.observed.epoch);
+        action(
+            cx,
+            "set_targets_position",
+            json!({ "targets": [{ "kind": "shape", "id": ids[0] }], "expected_selection_epoch": epoch, "axis": "x", "value": 5.0 }),
+        );
+        view.update(cx, |studio, cx| {
+            studio.refresh();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        times.push(start.elapsed());
+
+        let start = Instant::now();
+        let all: Vec<SelectionTarget> = view.read_with(cx, |studio, _| {
+            lasercraft::composition::normalize_targets(
+                &studio.document,
+                &studio
+                    .document
+                    .groups
+                    .iter()
+                    .map(|g| SelectionTarget::Group { id: g.id })
+                    .chain(
+                        studio
+                            .document
+                            .shapes
+                            .iter()
+                            .map(|s| SelectionTarget::Shape { id: s.id() }),
+                    )
+                    .collect::<Vec<_>>(),
+            )
+            .unwrap()
+        });
+        let count = all.len();
+        view.update(cx, |studio, _| studio.select_objects(all));
+        settle(cx, &view, |studio| {
+            studio.queued_selection.is_none() && studio.selection.observed.targets.len() == count
+        });
+        times.push(start.elapsed());
+
+        let cells: Vec<String> = times
+            .iter()
+            .map(|t| format!("{:.3}", t.as_secs_f64()))
+            .collect();
+        println!("| {} | {} |", rows * rows, cells.join(" | "));
+        if only.is_some() || times.iter().any(|t| *t > budget) {
+            break;
+        }
+        n *= 2;
+    }
+}

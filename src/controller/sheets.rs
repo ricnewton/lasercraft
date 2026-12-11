@@ -210,21 +210,31 @@ impl ProjectSheets {
         }
     }
 
+    /// Every sheet's document, `active_document` standing in for the active one.
+    pub(super) fn documents<'a>(
+        &'a self,
+        active_document: &'a Document,
+    ) -> impl Iterator<Item = &'a Document> {
+        self.records.iter().map(move |record| {
+            if record.id == self.active_sheet_id {
+                active_document
+            } else {
+                record
+                    .parked
+                    .as_ref()
+                    .expect("inactive sheets are parked")
+                    .document
+                    .as_ref()
+            }
+        })
+    }
+
     pub(super) fn design(&self, active_document: &Document) -> Design {
         let sheets = self
             .records
             .iter()
-            .map(|record| {
-                let source = if record.id == self.active_sheet_id {
-                    active_document
-                } else {
-                    record
-                        .parked
-                        .as_ref()
-                        .expect("inactive sheets are parked")
-                        .document
-                        .as_ref()
-                };
+            .zip(self.documents(active_document))
+            .map(|(record, source)| {
                 let mut document = source.clone();
                 document.name = None;
                 DesignSheet {
@@ -324,9 +334,10 @@ impl Controller {
         // The other sheets were validated when they were made; check only the
         // candidate, then the aggregate it joins.
         document.validate()?;
-        self.sheets
-            .design(document)
-            .validate_aggregate()
+        // An edit changes one sheet's artwork, never the sheet list, so of the
+        // design's checks only the images shared across sheets can change.
+        // The file size is checked when the project is saved.
+        crate::design::validate_shared_assets(self.sheets.documents(document))
             .map_err(|error| error.to_string().into())
     }
 
@@ -1271,46 +1282,20 @@ mod tests {
 
     #[test]
     fn undo_refuses_if_restored_snapshot_would_exceed_aggregate_metadata_limit() {
+        // Full sheets that each fit but not all together: the current design
+        // has one fewer full sheet plus a one-object sheet; undo would make
+        // that last sheet full again.
         let full_document = document_with_rectangles(crate::model::MAX_SHAPES);
-        let mut sheet_count = 1;
-        while sheet_count < crate::design::MAX_SHEETS
-            && repeated_design(&full_document, sheet_count, crate::model::MAX_SHAPES)
-                .validate()
-                .is_ok()
-        {
-            sheet_count += 1;
-        }
-        assert!(
-            sheet_count > 1,
-            "fixture must approach the aggregate metadata limit"
-        );
+        let size = serde_json::to_vec(&full_document).unwrap().len();
+        let sheet_count = crate::model::MAX_FILE_BYTES / size + 1;
+        assert!(sheet_count <= crate::design::MAX_SHEETS);
         assert!(
             repeated_design(&full_document, sheet_count, crate::model::MAX_SHAPES)
                 .validate()
                 .is_err()
         );
-
-        let mut low = 0;
-        let mut high = crate::model::MAX_SHAPES;
-        while low < high {
-            let middle = (low + high).div_ceil(2);
-            if repeated_design(&full_document, sheet_count, middle)
-                .validate()
-                .is_ok()
-            {
-                low = middle;
-            } else {
-                high = middle - 1;
-            }
-        }
-        assert!(low < crate::model::MAX_SHAPES);
-        let current_design = repeated_design(&full_document, sheet_count, low);
+        let current_design = repeated_design(&full_document, sheet_count, 1);
         assert!(current_design.validate().is_ok());
-        assert!(
-            repeated_design(&full_document, sheet_count, low + 1)
-                .validate()
-                .is_err()
-        );
 
         let mut controller = Controller::new();
         controller.set_loaded_design(current_design);

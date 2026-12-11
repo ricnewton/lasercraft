@@ -162,14 +162,15 @@ fn reference_cycles_refuse_but_odd_use_attributes_are_ignored() {
 #[test]
 fn expansion_limits_include_empty_reference_graphs_and_chains() {
     let mut body = String::from(r#"<defs><g id="g0"/>"#);
-    for i in 1..17 {
+    // Each level doubles the visits: 2^21 passes the expansion budget.
+    for i in 1..21 {
         body.push_str(&format!(
             r##"<g id="g{i}"><use href="#g{}"/><use href="#g{}"/></g>"##,
             i - 1,
             i - 1
         ));
     }
-    body.push_str(r##"</defs><rect width="2" height="3"/><use href="#g16"/>"##);
+    body.push_str(r##"</defs><rect width="2" height="3"/><use href="#g20"/>"##);
     assert_eq!(parse(&body), Err(SvgImportError::TooLarge));
     let mut body = String::from(r#"<defs><rect id="g0" width="2" height="3"/>"#);
     for i in 1..34 {
@@ -179,7 +180,7 @@ fn expansion_limits_include_empty_reference_graphs_and_chains() {
     assert_eq!(parse(&body), Err(SvgImportError::TooLarge));
     let body = format!(
         r##"<defs><rect id="p" width="2" height="3"/></defs>{}"##,
-        r##"<use href="#p"/>"##.repeat(501)
+        r##"<use href="#p"/>"##.repeat(lasercraft::model::MAX_SHAPES + 1)
     );
     assert_eq!(parse(&body), Err(SvgImportError::TooLarge));
 }

@@ -58,7 +58,7 @@ fn inspect(archive_bytes: &[u8], task: Option<&[u8]>, repeated: Option<&[u8]>) -
     if let Some(task) = task
         && (task.is_empty() || task.len() > MAX_TASK_BYTES)
     {
-        return Err(fail("expected task is empty or exceeds 16 MiB"));
+        return Err(fail("expected task is empty or exceeds 256 MiB"));
     }
     if let Some(repeated) = repeated
         && repeated != archive_bytes

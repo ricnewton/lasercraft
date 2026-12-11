@@ -5,7 +5,7 @@
 //! thresholds. SVG parsing, world-A construction, source bounds and selector
 //! policy belong to the caller.
 
-use crate::curves::MAX_CURVE_SEGMENTS;
+use crate::curves::MAX_NATIVE_SEGMENTS;
 use crate::native_uniform::{CubicGroup, NativeUniformError, StagedPoint};
 
 const ONE: f32 = 1.0;
@@ -212,11 +212,11 @@ pub(crate) fn append_arc(
     if !count_value.is_finite() || count_value < ONE {
         return Err(NativeUniformError::Arithmetic);
     }
-    if count_value > MAX_CURVE_SEGMENTS as f32 {
+    if count_value > MAX_NATIVE_SEGMENTS as f32 {
         return Err(NativeUniformError::ResourceLimit);
     }
     let count = count_value.trunc() as usize; // cvttss2si, not ceil.
-    if count == 0 || count > MAX_CURVE_SEGMENTS {
+    if count == 0 || count > MAX_NATIVE_SEGMENTS {
         return Err(NativeUniformError::ResourceLimit);
     }
     let halfstep = (sweep_angle / count as f32) * HALF;

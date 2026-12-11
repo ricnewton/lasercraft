@@ -42,37 +42,46 @@ impl Controller {
     }
     /// Only missing bindings are new artwork. Saved, pasted and duplicated bindings survive.
     pub(super) fn initialize_new_vector_bindings(&self, next: &mut Document) {
-        let missing: Vec<_> = next
+        let bound: std::collections::HashSet<u64> = next
+            .processing_settings
+            .iter()
+            .map(|b| b.shape_id)
+            .collect();
+        let missing: std::collections::HashSet<u64> = next
             .shapes
             .iter()
-            .filter(|s| {
-                !matches!(s, Shape::Bitmap { .. })
-                    && !next
-                        .processing_settings
-                        .iter()
-                        .any(|b| b.shape_id == s.id())
-            })
+            .filter(|s| !matches!(s, Shape::Bitmap { .. }) && !bound.contains(&s.id()))
             .map(Shape::id)
             .collect();
-        next.initialize_vector_bindings();
         let defaults = self.active_processing_defaults();
+        // Fill falls back to Outline for shapes that can't be filled.
+        let unfillable: std::collections::HashSet<u64> =
+            if defaults.active_operation == crate::material_context::VectorOperation::Fill {
+                next.shapes
+                    .iter()
+                    .filter(|shape| {
+                        missing.contains(&shape.id())
+                            && crate::engraving_geometry::shape_geometry(shape)
+                                .is_ok_and(|g| !g.fill_eligible)
+                    })
+                    .map(Shape::id)
+                    .collect()
+            } else {
+                Default::default()
+            };
+        // Also keeps the bindings in shape id order.
+        next.initialize_vector_bindings();
+        if missing.is_empty() {
+            return;
+        }
         for binding in &mut next.processing_settings {
-            if !missing.contains(&binding.shape_id) {
+            let id = binding.shape_id;
+            if !missing.contains(&id) {
                 continue;
             }
-            let id = binding.shape_id;
             *binding = defaults.clone();
             binding.shape_id = id;
-            if binding.active_operation == crate::material_context::VectorOperation::Fill
-                && next
-                    .shapes
-                    .iter()
-                    .find(|shape| shape.id() == id)
-                    .is_some_and(|shape| {
-                        crate::engraving_geometry::shape_geometry(shape)
-                            .is_ok_and(|g| !g.fill_eligible)
-                    })
-            {
+            if unfillable.contains(&id) {
                 binding.fill.settings.engraving_style =
                     crate::material_context::EngravingStyle::Outline;
                 binding.fill.origin = ProfileOrigin::Custom;

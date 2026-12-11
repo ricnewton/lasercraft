@@ -10,7 +10,7 @@ use crate::model::{Document, Point, Shape};
 use crate::score::{PlanarTranslation, plain_decimal};
 
 /// Hatch strokes and outline points over the whole job, kept well under the
-/// planar job's 16 MiB G-code budget.
+/// planar job's 256 MiB G-code budget.
 const MAX_FOIL_POINTS: usize = 400_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -331,19 +331,23 @@ fn round3(value: f64) -> f64 {
 
 /// Whether the document's output uses the hot foil pen.
 pub fn uses_foil(document: &Document) -> bool {
-    document
-        .output_shapes(crate::output::OutputScope::PRIMARY)
-        .any(|shape| foil_binding(document, shape.id()).is_some())
+    let foil = foil_bindings(document);
+    !foil.is_empty()
+        && document
+            .output_shapes(crate::output::OutputScope::PRIMARY)
+            .any(|shape| foil.contains_key(&shape.id()))
 }
 
-fn foil_binding(
+/// The Foil bindings, by shape id.
+fn foil_bindings(
     document: &Document,
-    id: u64,
-) -> Option<&crate::material_context::VectorAssignment> {
+) -> std::collections::HashMap<u64, &crate::material_context::VectorAssignment> {
     document
         .processing_settings
         .iter()
-        .find(|binding| binding.shape_id == id && binding.active_operation == VectorOperation::Foil)
+        .filter(|binding| binding.active_operation == VectorOperation::Foil)
+        .map(|binding| (binding.shape_id, binding))
+        .collect()
 }
 
 /// A hot foil pen job for a document whose output is all Foil; `None` when
@@ -356,28 +360,19 @@ pub(crate) fn prepare_foil_job(
     if !uses_foil(document) {
         return Ok(None);
     }
+    let foil = foil_bindings(document);
     let mut shapes: Vec<&Shape> = document
         .output_shapes(crate::output::OutputScope::PRIMARY)
         .collect();
-    if shapes
+    let Some(bindings) = shapes
         .iter()
-        .any(|shape| foil_binding(document, shape.id()).is_none())
-    {
+        .map(|shape| foil.get(&shape.id()).copied())
+        .collect::<Option<Vec<_>>>()
+    else {
         return Err(PlanarJobError::MixedTools);
-    }
-    let tip = foil_binding(document, shapes[0].id())
-        .expect("checked above")
-        .foil
-        .settings
-        .tip;
-    if shapes.iter().any(|shape| {
-        foil_binding(document, shape.id())
-            .expect("checked above")
-            .foil
-            .settings
-            .tip
-            != tip
-    }) {
+    };
+    let tip = bindings[0].foil.settings.tip;
+    if bindings.iter().any(|b| b.foil.settings.tip != tip) {
         return Err(PlanarJobError::MixedFoilTips);
     }
     let calibration = context
@@ -399,10 +394,7 @@ pub(crate) fn prepare_foil_job(
     let xy = |p: &Point| format!("X{:.3} Y{:.3} ", p.x - offset_x, p.y - offset_y);
     for shape in shapes {
         let id = shape.id();
-        let settings = foil_binding(document, id)
-            .expect("checked above")
-            .foil
-            .settings;
+        let settings = foil[&id].foil.settings;
         let foil = |cause| PlanarJobError::Foil {
             object_id: id,
             cause,

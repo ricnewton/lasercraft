@@ -121,9 +121,11 @@ impl SelectionUi {
             _ => 0,
         }
     }
-    pub fn highlights(&self, document: &Document, id: u64) -> bool {
+    /// The shapes shown as selected.
+    pub fn highlighted(&self, document: &Document) -> std::collections::HashSet<u64> {
         lasercraft::controller::resolve_target_leaf_ids(document, &self.observed.targets)
-            .is_ok_and(|ids| ids.contains(&id))
+            .map(|ids| ids.into_iter().collect())
+            .unwrap_or_default()
     }
     pub fn click(
         &self,

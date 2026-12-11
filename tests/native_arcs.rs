@@ -188,7 +188,7 @@ fn rejects_invalid_basis_angles_residuals_and_processing_cap() {
         start: quarter[0],
         segments: vec![],
     };
-    for i in 0..256 {
+    for i in 0..curves::MAX_PROCESSING_POINTS / 256 {
         g.segments.push(CurveSegment::Arc {
             center: p(50., 50.),
             axis_u: p(20., 0.),
@@ -203,7 +203,7 @@ fn rejects_invalid_basis_angles_residuals_and_processing_cap() {
             .unwrap()
             .points_mm
             .len(),
-        65_537
+        curves::MAX_PROCESSING_POINTS
     );
     g.segments.push(CurveSegment::Arc {
         center: p(50., 50.),

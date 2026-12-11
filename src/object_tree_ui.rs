@@ -7,8 +7,8 @@ use lasercraft::layer_ordering::ordered_children;
 #[derive(Default)]
 pub(super) struct ObjectTreeUi {
     binding: Option<(String, u64)>,
-    focus: Vec<(SelectionTarget, FocusHandle)>,
-    scroll: ScrollHandle,
+    focus: HashMap<SelectionTarget, FocusHandle>,
+    scroll: UniformListScrollHandle,
     pub(super) input: Option<Entity<InputState>>,
     rename: Option<TreeIntent>,
     subscription: Option<Subscription>,
@@ -51,19 +51,15 @@ impl Studio {
                 ..Default::default()
             };
         }
-        let rows = objects_ui::rows(&self.document, &self.objects.collapsed);
-        self.object_tree
-            .focus
-            .retain(|(target, _)| rows.iter().any(|row| row.target == *target));
-        for row in rows {
-            if !self
-                .object_tree
-                .focus
-                .iter()
-                .any(|(target, _)| *target == row.target)
-            {
-                self.object_tree.focus.push((row.target, cx.focus_handle()));
-            }
+        let rows: HashSet<SelectionTarget> =
+            objects_ui::rows(&self.document, &self.objects.collapsed)
+                .into_iter()
+                .map(|row| row.target)
+                .collect();
+        let focus = &mut self.object_tree.focus;
+        focus.retain(|target, _| rows.contains(target));
+        for target in rows {
+            focus.entry(target).or_insert_with(|| cx.focus_handle());
         }
     }
     pub(super) fn restore_object_tree_focus(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -114,7 +110,7 @@ impl Studio {
         self.queued_selection.is_some() || self.message.is_empty()
     }
     fn tree_focus(&self, target: SelectionTarget, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some((_, focus)) = self.object_tree.focus.iter().find(|(t, _)| *t == target) {
+        if let Some(focus) = self.object_tree.focus.get(&target) {
             focus.focus(window, cx);
         }
     }
@@ -468,7 +464,9 @@ impl Studio {
                 if next != index {
                     let target = rows[next].target;
                     self.select_object_row(target, event.keystroke.modifiers);
-                    self.object_tree.scroll.scroll_to_item(next);
+                    self.object_tree
+                        .scroll
+                        .scroll_to_item(next, ScrollStrategy::Nearest);
                     self.tree_focus(target, window, cx);
                 }
             }
@@ -482,195 +480,208 @@ impl Studio {
     pub(super) fn object_rows(&self) -> Vec<objects_ui::Row> {
         self.objects.rows(&self.document)
     }
+    /// The Objects tree. Only the rows in view are built, so a design with
+    /// tens of thousands of objects scrolls as quickly as a small one.
     pub(super) fn object_tree_rows(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let mut rows = div()
-            .id("objects-tree")
-            .overflow_x_scroll()
-            .flex_1()
-            .min_h(px(0.))
-            .overflow_y_scroll()
-            .track_scroll(&self.object_tree.scroll);
-        let view = self.objects.view(&self.document, |id| {
-            self.selection.highlights(&self.document, id)
-        });
-        for row in view.rows {
-            let target = row.target;
-            let (selected, hidden, locked) = (row.selected, row.hidden, row.locked);
-            let focus = self
-                .object_tree
-                .focus
-                .iter()
-                .find(|(t, _)| *t == target)
-                .map(|(_, f)| f);
-            let group = row.is_group();
-            let key = format!("object-row-{:?}", target);
-            let mut line = div()
-                .id(SharedString::from(key))
-                .h(px(27.))
-                .min_w(px(190. + row.depth as f32 * 12.))
+        let highlighted = self.selection.highlighted(&self.document);
+        let rows = self
+            .objects
+            .view(&self.document, |id| highlighted.contains(&id))
+            .rows;
+        let deepest = rows
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, row)| row.depth)
+            .map(|(index, _)| index);
+        let rows = std::rc::Rc::new(rows);
+        uniform_list(
+            "objects-tree",
+            rows.len(),
+            cx.processor(move |this, range: std::ops::Range<usize>, _, cx| {
+                rows[range]
+                    .iter()
+                    .map(|row| this.object_tree_row(row.clone(), cx))
+                    .collect::<Vec<_>>()
+            }),
+        )
+        .flex_1()
+        .min_h(px(0.))
+        .with_horizontal_sizing_behavior(ListHorizontalSizingBehavior::Unconstrained)
+        .with_width_from_item(deepest)
+        .track_scroll(&self.object_tree.scroll)
+    }
+
+    fn object_tree_row(&self, row: objects_ui::RowView, cx: &mut Context<Self>) -> Stateful<Div> {
+        let target = row.target;
+        let (selected, hidden, locked) = (row.selected, row.hidden, row.locked);
+        let focus = self.object_tree.focus.get(&target);
+        let group = row.is_group();
+        let key = format!("object-row-{:?}", target);
+        let mut line = div()
+            .id(SharedString::from(key))
+            .h(px(27.))
+            .min_w(px(190. + row.depth as f32 * 12.))
+            .flex_shrink_0()
+            .flex()
+            .items_center()
+            .pr(px(3.))
+            .pl(px(4. + row.depth as f32 * 12.))
+            .bg(rgb(if selected {
+                palette().accent_soft
+            } else {
+                palette().panel
+            }))
+            .hover(|s| s.bg(rgb(palette().accent_soft)))
+            .when_some(focus, |s, f| s.track_focus(f).tab_stop(true))
+            .focus_visible(|s| s.bg(rgb(palette().accent_soft)))
+            .on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
+                this.tree_key(target, e, window, cx)
+            }))
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |this, e: &MouseDownEvent, window, cx| {
+                    this.tree_open_menu(target, e.position, window, cx);
+                    cx.stop_propagation();
+                }),
+            );
+        let mut disclosure = div()
+            .id(SharedString::from(format!("object-expand-{target:?}")))
+            .w(px(16.))
+            .flex_shrink_0()
+            .text_color(rgb(palette().text_muted));
+        if let SelectionTarget::Group { id } = target {
+            disclosure = disclosure
+                .child(if row.collapsed { "›" } else { "⌄" })
+                .cursor_pointer()
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    if this.object_tree.input.is_some() {
+                        this.tree_close(window, cx);
+                    }
+                    this.objects.toggle_group(id);
+                    cx.stop_propagation();
+                    cx.notify();
+                }));
+        }
+        let output = row.output;
+        let on = output == lasercraft::output::OutputState::On;
+        line = line.child(disclosure);
+        line = line.child(
+            div()
+                .id(SharedString::from(format!("object-name-{target:?}")))
+                .flex_1()
+                .min_w(px(24.))
+                .h_full()
+                .flex()
+                .items_center()
+                .gap(px(4.))
+                .cursor_pointer()
+                .child(
+                    div()
+                        .text_color(rgb(palette().text_muted))
+                        .text_size(px(10.))
+                        .child(if group { "▱" } else { "◇" }),
+                )
+                .child(
+                    div()
+                        .truncate()
+                        .when(output == lasercraft::output::OutputState::Off, |name| {
+                            name.text_color(rgb(palette().text_muted))
+                        })
+                        .child(row.title),
+                )
+                .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                    if this.object_tree.input.is_some() {
+                        return;
+                    }
+                    this.select_object_row(target, event.modifiers());
+                    this.tree_focus(target, window, cx);
+                    if event.click_count() == 2 {
+                        this.tree_rename(
+                            TreeIntent {
+                                targets: vec![target],
+                                ..this.tree_intent(target)
+                            },
+                            window,
+                            cx,
+                        );
+                    }
+                    cx.notify();
+                })),
+        );
+        if let Some(op) = row.operation {
+            line = line.child(operation_badge(op));
+        }
+        let id = format!("object-output-{target:?}");
+        line = line.child(
+            div()
+                .id(SharedString::from(id.clone()))
+                .debug_selector(move || id.clone())
+                .w(px(26.))
+                .h_full()
                 .flex_shrink_0()
                 .flex()
                 .items_center()
-                .pr(px(3.))
-                .pl(px(4. + row.depth as f32 * 12.))
-                .bg(rgb(if selected {
-                    palette().accent_soft
-                } else {
-                    palette().panel
+                .justify_center()
+                .cursor_pointer()
+                .child(mini_switch(
+                    on,
+                    output == lasercraft::output::OutputState::Mixed,
+                ))
+                .on_hover(cx.listener(|this, on: &bool, _, cx| {
+                    this.hover_hint = (*on).then_some("Output: include in processing");
+                    cx.notify();
                 }))
-                .hover(|s| s.bg(rgb(palette().accent_soft)))
-                .when_some(focus, |s, f| s.track_focus(f).tab_stop(true))
-                .focus_visible(|s| s.bg(rgb(palette().accent_soft)))
-                .on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
-                    this.tree_key(target, e, window, cx)
-                }))
-                .on_mouse_down(
-                    MouseButton::Right,
-                    cx.listener(move |this, e: &MouseDownEvent, window, cx| {
-                        this.tree_open_menu(target, e.position, window, cx);
-                        cx.stop_propagation();
-                    }),
-                );
-            let mut disclosure = div()
-                .id(SharedString::from(format!("object-expand-{target:?}")))
-                .w(px(16.))
-                .flex_shrink_0()
-                .text_color(rgb(palette().text_muted));
-            if let SelectionTarget::Group { id } = target {
-                disclosure = disclosure
-                    .child(if row.collapsed { "›" } else { "⌄" })
-                    .cursor_pointer()
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        if this.object_tree.input.is_some() {
-                            this.tree_close(window, cx);
-                        }
-                        this.objects.toggle_group(id);
-                        cx.stop_propagation();
-                        cx.notify();
-                    }));
-            }
-            let output = row.output;
-            let on = output == lasercraft::output::OutputState::On;
-            line = line.child(disclosure);
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.set_row_output(target, !on);
+                    cx.stop_propagation();
+                    cx.notify();
+                })),
+        );
+        for (key, on, mark, hint, state) in [
+            (
+                "visible",
+                !hidden,
+                if hidden { "○" } else { "●" },
+                "Show or hide. Hidden objects are not drawn or output.",
+                (Some(!hidden), None),
+            ),
+            (
+                "locked",
+                locked,
+                if locked { "■" } else { "□" },
+                "Lock or unlock. Locked objects can't be picked or changed on the canvas.",
+                (None, Some(!locked)),
+            ),
+        ] {
             line = line.child(
                 div()
-                    .id(SharedString::from(format!("object-name-{target:?}")))
-                    .flex_1()
-                    .min_w(px(24.))
-                    .h_full()
-                    .flex()
-                    .items_center()
-                    .gap(px(4.))
-                    .cursor_pointer()
-                    .child(
-                        div()
-                            .text_color(rgb(palette().text_muted))
-                            .text_size(px(10.))
-                            .child(if group { "▱" } else { "◇" }),
-                    )
-                    .child(
-                        div()
-                            .truncate()
-                            .when(output == lasercraft::output::OutputState::Off, |name| {
-                                name.text_color(rgb(palette().text_muted))
-                            })
-                            .child(row.title),
-                    )
-                    .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
-                        if this.object_tree.input.is_some() {
-                            return;
-                        }
-                        this.select_object_row(target, event.modifiers());
-                        this.tree_focus(target, window, cx);
-                        if event.click_count() == 2 {
-                            this.tree_rename(
-                                TreeIntent {
-                                    targets: vec![target],
-                                    ..this.tree_intent(target)
-                                },
-                                window,
-                                cx,
-                            );
-                        }
-                        cx.notify();
-                    })),
-            );
-            if let Some(op) = row.operation {
-                line = line.child(operation_badge(op));
-            }
-            let id = format!("object-output-{target:?}");
-            line = line.child(
-                div()
-                    .id(SharedString::from(id.clone()))
-                    .debug_selector(move || id.clone())
-                    .w(px(26.))
+                    .id(SharedString::from(format!("object-{key}-{target:?}")))
+                    .debug_selector(move || format!("object-{key}-{target:?}"))
+                    .w(px(21.))
                     .h_full()
                     .flex_shrink_0()
                     .flex()
                     .items_center()
                     .justify_center()
+                    .text_color(rgb(if on {
+                        palette().text_muted
+                    } else {
+                        palette().text_faint
+                    }))
                     .cursor_pointer()
-                    .child(mini_switch(
-                        on,
-                        output == lasercraft::output::OutputState::Mixed,
-                    ))
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint = (*on).then_some("Output: include in processing");
+                    .child(mark)
+                    .on_hover(cx.listener(move |this, over: &bool, _, cx| {
+                        this.hover_hint = (*over).then_some(hint);
                         cx.notify();
                     }))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.set_row_output(target, !on);
+                        this.set_object_state(vec![target], state.0, state.1);
                         cx.stop_propagation();
                         cx.notify();
                     })),
             );
-            for (key, on, mark, hint, state) in [
-                (
-                    "visible",
-                    !hidden,
-                    if hidden { "○" } else { "●" },
-                    "Show or hide. Hidden objects are not drawn or output.",
-                    (Some(!hidden), None),
-                ),
-                (
-                    "locked",
-                    locked,
-                    if locked { "■" } else { "□" },
-                    "Lock or unlock. Locked objects can't be picked or changed on the canvas.",
-                    (None, Some(!locked)),
-                ),
-            ] {
-                line = line.child(
-                    div()
-                        .id(SharedString::from(format!("object-{key}-{target:?}")))
-                        .debug_selector(move || format!("object-{key}-{target:?}"))
-                        .w(px(21.))
-                        .h_full()
-                        .flex_shrink_0()
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .text_color(rgb(if on {
-                            palette().text_muted
-                        } else {
-                            palette().text_faint
-                        }))
-                        .cursor_pointer()
-                        .child(mark)
-                        .on_hover(cx.listener(move |this, over: &bool, _, cx| {
-                            this.hover_hint = (*over).then_some(hint);
-                            cx.notify();
-                        }))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.set_object_state(vec![target], state.0, state.1);
-                            cx.stop_propagation();
-                            cx.notify();
-                        })),
-                );
-            }
-            rows = rows.child(line);
         }
-        rows
+        line
     }
     pub(super) fn object_rename_popover(&self, cx: &mut Context<Self>) -> Div {
         let Some(input) = &self.object_tree.input else {

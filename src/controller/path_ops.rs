@@ -71,7 +71,9 @@ impl Controller {
                 continue;
             }
             if next.shapes.len() >= MAX_SHAPES {
-                return Err(CompositionError::validation("500 shape limit reached"));
+                return Err(CompositionError::validation(
+                    crate::model::SHAPE_LIMIT_REACHED,
+                ));
             }
             let id = next.next_id()?;
             next.shapes.push(Shape::Outline {

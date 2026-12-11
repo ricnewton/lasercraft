@@ -516,7 +516,7 @@ fn public_reply_limit_stays_bounded_while_job_uses_internal_budget() {
         )
         .unwrap()
         .len()
-            > lasercraft::model::MAX_FILE_BYTES
+            > lasercraft::processing::MAX_REPLY_BYTES
     );
     assert_eq!(d, before);
 }

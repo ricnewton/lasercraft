@@ -279,16 +279,27 @@ fn retained_curves_summary_reports_existing_bound_and_explicit_context_changes_b
 
 #[test]
 fn summary_stays_bounded_at_shape_limit_without_geometry_or_job_payload() {
+    use lasercraft::model::{Document, MAX_SHAPES, Shape};
+    // A 317-wide grid of 0.5 mm squares on a 0.9 mm pitch fills the bed.
+    let shapes = (0..MAX_SHAPES as u64)
+        .map(|index| Shape::Rectangle {
+            reflection: Default::default(),
+            corners: Default::default(),
+            transform: Default::default(),
+            id: index + 1,
+            x: 1.0 + (index % 317) as f64 * 0.9,
+            y: 1.0 + (index / 317) as f64 * 0.9,
+            width: 0.5,
+            height: 0.5,
+        })
+        .collect();
+    let mut d = Document {
+        shapes,
+        ..Document::default()
+    };
+    d.initialize_vector_bindings();
     let mut c = Controller::new();
-    for index in 0..lasercraft::model::MAX_SHAPES {
-        c.add_rectangle(
-            (index % 20) as f64 * 10.0,
-            (index / 20) as f64 * 10.0,
-            5.0,
-            5.0,
-        )
-        .unwrap();
-    }
+    c.load_json(&d.to_json().unwrap()).unwrap();
     let result = run_action(&mut c, "prepare_job", json!({"context":context()})).unwrap();
     assert_eq!(
         result["summary"]["object_count"],

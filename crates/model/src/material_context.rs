@@ -925,11 +925,12 @@ impl Document {
             })
             .collect()
     }
+    /// The binding of shape `id`. Bindings are kept sorted by shape id.
     pub fn vector_assignment(&self, id: u64) -> Result<&VectorAssignment, DocumentError> {
         self.processing_settings
-            .iter()
-            .find(|a| a.shape_id == id)
-            .ok_or_else(|| "Vector processing binding is missing".into())
+            .binary_search_by_key(&id, |a| a.shape_id)
+            .map(|i| &self.processing_settings[i])
+            .map_err(|_| "Vector processing binding is missing".into())
     }
     pub fn material_context_fingerprint(&self) -> String {
         format!(
@@ -940,13 +941,13 @@ impl Document {
         )
     }
     pub fn initialize_vector_bindings(&mut self) {
+        let bound: std::collections::HashSet<u64> = self
+            .processing_settings
+            .iter()
+            .map(|a| a.shape_id)
+            .collect();
         for shape in &self.shapes {
-            if matches!(shape, Shape::Bitmap { .. })
-                || self
-                    .processing_settings
-                    .iter()
-                    .any(|a| a.shape_id == shape.id())
-            {
+            if matches!(shape, Shape::Bitmap { .. }) || bound.contains(&shape.id()) {
                 continue;
             }
             let mut a = self
@@ -957,6 +958,7 @@ impl Document {
             a.shape_id = shape.id();
             self.processing_settings.push(a);
         }
+        self.processing_settings.sort_by_key(|a| a.shape_id);
     }
     pub fn validate_material_contexts(&self) -> Result<(), DocumentError> {
         if self.material_contexts.len() > 1 {

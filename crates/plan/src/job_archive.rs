@@ -68,9 +68,9 @@ impl TaskTool {
 }
 pub const DESCRIPTION_FILENAME: &str = "describe.json";
 /// Local resource policy, not a machine storage limit.
-pub const MAX_LASER_TASK_BYTES: usize = 16 * 1024 * 1024;
+pub const MAX_LASER_TASK_BYTES: usize = crate::job::MAX_PLANAR_JOB_BYTES;
 /// Includes conservative space for deflate expansion and ZIP records.
-pub const MAX_ARCHIVE_BYTES: usize = 17 * 1024 * 1024;
+pub const MAX_ARCHIVE_BYTES: usize = MAX_LASER_TASK_BYTES + 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct LaserTaskEntry {

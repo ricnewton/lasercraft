@@ -9,7 +9,7 @@ use std::{
     io::{Cursor, Read, Seek, SeekFrom, Write},
 };
 use zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter, write::SimpleFileOptions};
-pub const MAX_PROJECT_BYTES: usize = 36 * 1024 * 1024;
+pub const MAX_PROJECT_BYTES: usize = 1024 * 1024 * 1024;
 #[derive(Clone, Debug, PartialEq, thiserror::Error)]
 pub enum ProjectError {
     #[error("Invalid project archive")]

@@ -15,8 +15,11 @@ cargo run -p lasercraft-simulator           # simulator with its operator UI
 cargo nextest run -E 'test(/<name>/)'       # tests matching <name>, while iterating
 ./check.sh                                  # fmt, strict Clippy, all tests (isolated)
 cargo bench --bench engine [filter]         # engine benchmarks (criterion)
-scripts/isolated.sh cargo test --release --bin lasercraft ui_bench -- --ignored --nocapture
+scripts/isolated.sh cargo test --release --bin lasercraft ui_bench -- --ignored --nocapture --skip ui_stress
                                             # startup and canvas frame benchmarks
+cargo bench --bench stress [filter]         # grow designs until each operation fails or passes 10 s
+scripts/isolated.sh cargo test --release --bin lasercraft ui_stress -- --ignored --nocapture
+                                            # the same for GUI frames (1 s budget)
 ```
 
 - `./check.sh` must pass before a PR is ready. CI (`.github/workflows/ci.yml`)

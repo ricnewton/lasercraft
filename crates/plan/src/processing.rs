@@ -9,8 +9,7 @@ use crate::curves::{
     processing_polyline,
 };
 use crate::model::{
-    Document, MAX_FILE_BYTES, Point, ProcessSettings, ProcessingDocumentOrdering, ProcessingMode,
-    Shape,
+    Document, Point, ProcessSettings, ProcessingDocumentOrdering, ProcessingMode, Shape,
 };
 use crate::score::{
     PlanarTranslation, ScoreError, ScoreItem, ScoreSource, compile_processing_line,
@@ -377,7 +376,7 @@ pub enum ProcessingError {
     ArithmeticOverflow,
     #[error("Processing preview exceeds 2 MB reply limit")]
     OutputTooLarge,
-    #[error("Internal processing plan exceeds 16 MiB limit")]
+    #[error("Internal processing plan exceeds 256 MiB limit")]
     JobPlanTooLarge,
 }
 
@@ -487,6 +486,8 @@ pub(crate) fn compile_vectors_for_prepared(
 ) -> Result<ProcessingDocumentPreview, ProcessingError> {
     compile_document(document, translation, ProcessingBudget::Job, true)
 }
+/// A processing preview stays small enough to send in one reply.
+pub const MAX_REPLY_BYTES: usize = 2_000_000;
 #[derive(Clone, Copy)]
 enum ProcessingBudget {
     Reply,
@@ -495,8 +496,8 @@ enum ProcessingBudget {
 impl ProcessingBudget {
     fn limit(self) -> usize {
         match self {
-            Self::Reply => MAX_FILE_BYTES,
-            Self::Job => 16 * 1024 * 1024,
+            Self::Reply => MAX_REPLY_BYTES,
+            Self::Job => crate::job::MAX_PLANAR_JOB_BYTES,
         }
     }
     fn error(self) -> ProcessingError {
@@ -553,15 +554,20 @@ fn compile_document(
     let mut total_outline_length_mm = 0.0;
     let mut total_processing_length_mm = 0.0;
     let mut body_bytes = 0usize;
+    let bindings: std::collections::HashMap<u64, _> = document
+        .processing_settings
+        .iter()
+        .map(|binding| (binding.shape_id, binding))
+        .collect();
     for shape in document.output_shapes(crate::output::OutputScope::PRIMARY) {
         if skip_raster && matches!(shape, Shape::Bitmap { .. }) {
             continue;
         }
         let id = shape.id();
-        if let Some(binding) = document.processing_settings.iter().find(|binding| {
-            binding.shape_id == id
-                && binding.active_operation == crate::material_context::VectorOperation::Fill
-        }) {
+        let binding = bindings.get(&id).ok_or(ProcessingError::InvalidDocument);
+        if let Ok(binding) = binding
+            && binding.active_operation == crate::material_context::VectorOperation::Fill
+        {
             let settings = &binding.fill.settings;
             let mut fill = if settings.fill_type == crate::material_context::FillType::Offset {
                 crate::cut_path::offset_fill(shape, settings, translation)
@@ -584,8 +590,8 @@ fn compile_document(
             fill_items.push(fill);
             continue;
         }
-        let resolved = document
-            .processing_settings(id)
+        let resolved = binding?
+            .resolved()
             .map_err(|_| ProcessingError::InvalidDocument)?;
         let settings = resolved.active_settings();
         let mut curve_approximation = None;
@@ -878,13 +884,21 @@ mod tests {
             let mut counter = BoundedPlanCounter {
                 remaining: budget.limit(),
             };
-            let bytes = vec![0u8; budget.limit()];
-            counter.write_all(&bytes).unwrap();
+            let chunk = vec![0u8; 1 << 20];
+            let mut left = budget.limit();
+            while left > 0 {
+                let n = left.min(chunk.len());
+                counter.write_all(&chunk[..n]).unwrap();
+                left -= n;
+            }
             assert_eq!(counter.remaining, 0);
             assert!(counter.write_all(&[0]).is_err());
         }
-        assert_eq!(ProcessingBudget::Reply.limit(), MAX_FILE_BYTES);
-        assert_eq!(ProcessingBudget::Job.limit(), 16 * 1024 * 1024);
+        assert_eq!(ProcessingBudget::Reply.limit(), MAX_REPLY_BYTES);
+        assert_eq!(
+            ProcessingBudget::Job.limit(),
+            crate::job::MAX_PLANAR_JOB_BYTES
+        );
         assert_ne!(
             ProcessingBudget::Job.error(),
             ProcessingBudget::Reply.error()
@@ -1037,7 +1051,7 @@ mod tests {
             );
         }
         document.validate().unwrap();
-        assert!(document.to_json().unwrap().len() < MAX_FILE_BYTES);
+        assert!(document.to_json().unwrap().len() < crate::model::MAX_FILE_BYTES);
         assert_eq!(
             compile_processing_document(&document, PlanarTranslation::document_coordinates()),
             Err(ProcessingError::OutputTooLarge)

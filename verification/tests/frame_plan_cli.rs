@@ -72,7 +72,13 @@ fn cli_output_matches_api_and_rejects_malformed_and_oversized_input() {
     fs::remove_file(malformed).unwrap();
     assert!(!bad.status.success());
     assert!(String::from_utf8_lossy(&bad.stderr).contains("invalid document"));
-    let oversized = temp_file(&vec![b' '; 2_000_001]);
+    let oversized = temp_file(b" ");
+    fs::File::options()
+        .write(true)
+        .open(&oversized)
+        .unwrap()
+        .set_len(lasercraft::model::MAX_FILE_BYTES as u64 + 1)
+        .unwrap();
     let large = run_cli(&oversized);
     fs::remove_file(oversized).unwrap();
     assert!(!large.status.success());
