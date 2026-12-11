@@ -20,9 +20,9 @@ impl Studio {
         for id in ids {
             let binding = self
                 .document
-                .processing_settings
-                .iter()
-                .find(|b| b.shape_id == id && b.active_operation == VectorOperation::Foil)?;
+                .vector_assignment(id)
+                .ok()
+                .filter(|b| b.active_operation == VectorOperation::Foil)?;
             first = first.or(Some(binding.foil.settings));
         }
         first
@@ -170,16 +170,14 @@ impl Studio {
             &self.selection.observed.targets,
         )
         .is_ok_and(|ids| {
-            ids.iter().all(|id| {
-                self.document
-                    .shapes
-                    .iter()
-                    .find(|s| s.id() == *id)
-                    .is_some_and(|s| {
-                        lasercraft::engraving_geometry::shape_geometry(s)
-                            .is_ok_and(|g| g.fill_eligible)
-                    })
-            })
+            let ids: HashSet<u64> = ids.into_iter().collect();
+            self.document
+                .shapes
+                .iter()
+                .filter(|s| ids.contains(&s.id()))
+                .all(|s| {
+                    lasercraft::engraving_geometry::shape_geometry(s).is_ok_and(|g| g.fill_eligible)
+                })
         });
         let pressure = |delta: i32| {
             let next = i32::from(foil.pressure_g) + delta;

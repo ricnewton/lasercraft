@@ -570,6 +570,14 @@ impl UploadUi {
                     if binding.observed_head_air.as_ref().is_some_and(|air| air.apply(&mut resolved).is_err()) {
                         return false;
                     }
+                    // A foil job carries the pen calibration the session read
+                    // from the laser; it is not an editable setting.
+                    if let Some(calibration) = candidate.context.profile.hot_pen() {
+                        let Ok(profile) = resolved.context.profile.with_hot_pen(calibration) else {
+                            return false;
+                        };
+                        resolved.context.profile = profile;
+                    }
                     if binding.authority == lasercraft::process_preparation::PreparationAuthority::RetainedCalibration {
                         if !matches!(selection.placement, lasercraft::process_preparation::ProcessPlacementSelection::DocumentCoordinates {})
                             || self.connection.as_ref().is_none_or(|connection| binding.offline_connection.is_none_or(|expected| expected.epoch != connection.epoch || expected.state != connection.state)) { return false; }

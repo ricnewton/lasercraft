@@ -879,6 +879,108 @@ fn processes_a_design_to_the_simulator(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(output);
 }
 
+/// Foil through the window: choose Foil and its settings in Properties, then
+/// Process sends a hot pen task to a simulator with the pen fitted.
+#[gpui::test]
+fn foil_settings_in_properties_reach_the_simulator_as_a_hot_pen_task(cx: &mut TestAppContext) {
+    use lasercraft::material_context::{FoilStyle, FoilTip, VectorOperation};
+    use std::io::Read;
+    let (simulator, owner, output) = connected_simulator(HarnessOptions::default());
+    simulator
+        .operator(json!({"action":"head","value":{"driving":3,"drived":44,"drivingLock":1,"drivingError":0}}))
+        .unwrap();
+    for (offset, point) in [
+        ("1", json!({"X":-0.3,"Y":-0.2,"Z":0.0})),
+        ("3", json!({"X":0.0,"Y":0.0,"Z":23.8})),
+    ] {
+        simulator
+            .operator(json!({"action":"calibration_point","type":"Zcontrol","offset":offset,"point":point}))
+            .unwrap();
+    }
+    action(
+        &owner.client(),
+        "set_preparation_distance",
+        json!({"value_mm":10.,"expected_preparation_revision":0}),
+    );
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    // Tall enough for every Foil control in Properties.
+    cx.simulate_resize(size(px(1600.), px(1100.)));
+    cx.run_until_parked();
+    draw_rectangle(cx, &view);
+    let id = view.read_with(cx, |studio, _| studio.document.shapes[0].id());
+    let foil = |studio: &Studio| {
+        studio
+            .document
+            .vector_assignment(id)
+            .ok()
+            .filter(|b| b.active_operation == VectorOperation::Foil)
+            .map(|b| b.foil.settings)
+    };
+    click(cx, "mode-3");
+    settle(cx, &view, "rectangle is Foil", |studio| {
+        foil(studio).is_some()
+    });
+    let start = view.read_with(cx, |studio, _| foil(studio).unwrap());
+    for selector in [
+        "foil-style-1",
+        "foil-tip-2",
+        "foil-pressure-up",
+        "foil-speed-up",
+        "foil-passes-up",
+    ] {
+        let before = view.read_with(cx, |studio, _| foil(studio));
+        click(cx, selector);
+        settle(cx, &view, selector, |studio| foil(studio) != before);
+    }
+    // Fill shows its line spacing.
+    let before = view.read_with(cx, |studio, _| foil(studio));
+    click(cx, "foil-spacing-up");
+    settle(cx, &view, "spacing", |studio| foil(studio) != before);
+    let end = view.read_with(cx, |studio, _| foil(studio).unwrap());
+    assert_eq!((end.style, end.tip), (FoilStyle::Fill, FoilTip::Bold));
+    assert_eq!(end.pressure_g, start.pressure_g + 5);
+    assert_eq!(end.speed_mm_s, start.speed_mm_s + 1.);
+    assert_eq!(end.passes, start.passes + 1);
+    assert!((end.line_spacing_mm - start.line_spacing_mm - 0.05).abs() < 1e-9);
+    settle(cx, &view, "Distance accepted", |studio| {
+        studio
+            .automatic_distance
+            .ready(studio.upload.setup.distance_mm().ok())
+    });
+    click(cx, "process");
+    if view.read_with(cx, |studio, _| studio.process_tip_open.is_some()) {
+        click(cx, "process-tip-continue");
+    }
+    settle(cx, &view, "Process review open", |studio| {
+        studio.scene == Scene::Process && studio.upload.candidate.is_some() && !studio.upload.busy
+    });
+    click(cx, "process-start");
+    settle(cx, &view, "job sent to the simulator", |studio| {
+        studio
+            .upload
+            .attempt
+            .as_ref()
+            .is_some_and(|attempt| attempt.outcome.is_some())
+    });
+    let state = simulator.operator(json!({"action":"query"})).unwrap();
+    assert_eq!(state["state"]["status"], "WORK_PREPARED", "{state}");
+    let raw = std::fs::read(output.join("last-transfer.bin")).unwrap();
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(raw)).unwrap();
+    let mut description = String::new();
+    archive
+        .by_name("describe.json")
+        .unwrap()
+        .read_to_string(&mut description)
+        .unwrap();
+    assert!(
+        description.contains(r#""tool_type":"Hot_Pen""#),
+        "{description}"
+    );
+    drop(view);
+    drop(simulator);
+    let _ = std::fs::remove_dir_all(output);
+}
+
 /// A drawn rectangle uploaded to the simulator, ready to start.
 fn rectangle_job_ready(
     cx: &mut TestAppContext,
