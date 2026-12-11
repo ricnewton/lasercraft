@@ -306,7 +306,7 @@ fn rewrite(bytes: &[u8], mutate: impl FnOnce(&mut serde_json::Value)) -> Vec<u8>
     let mut entries = vec![];
     for i in 0..input.len() {
         let mut entry = input.by_index(i).unwrap();
-        let name = entry.name().to_owned();
+        let name = entry.name().unwrap().into_owned();
         let mut data = vec![];
         entry.read_to_end(&mut data).unwrap();
         entries.push((name, data));
@@ -513,7 +513,7 @@ fn asset_archive_names_missing_hash_conflict_extra_and_bomb_are_rejected() {
         let mut f = zip.by_index(i).unwrap();
         let mut data = vec![];
         f.read_to_end(&mut data).unwrap();
-        entries.push((f.name().to_owned(), data));
+        entries.push((f.name().unwrap().into_owned(), data));
     }
     let pack = |entries: &[(String, Vec<u8>)]| {
         let mut zip = zip::ZipWriter::new(Cursor::new(vec![]));

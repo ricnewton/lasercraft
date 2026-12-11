@@ -27,7 +27,7 @@ fn verify_entries(task: &[u8]) {
     .enumerate()
     {
         let mut entry = archive.by_index(index).unwrap();
-        assert_eq!(entry.name(), name);
+        assert_eq!(entry.name().unwrap(), name);
         assert_eq!(entry.compression(), CompressionMethod::Deflated);
         let timestamp = entry.last_modified().unwrap();
         assert_eq!(

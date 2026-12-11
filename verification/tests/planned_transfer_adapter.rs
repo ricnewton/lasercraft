@@ -145,10 +145,10 @@ fn ordinary_zip_entry_comments_and_extra_fields_are_supported() {
             .compression_method(zip::CompressionMethod::Deflated)
             .with_file_comment(format!("comment for {name}"));
         options
-            .add_extra_data(0xF001, b"local and central metadata", false)
+            .add_extra_field(0xF001, b"local and central metadata", false)
             .unwrap();
         options
-            .add_extra_data(0xF002, b"central-only metadata", true)
+            .add_extra_field(0xF002, b"central-only metadata", true)
             .unwrap();
         zip.start_file(name, options).unwrap();
         zip.write_all(bytes).unwrap();

@@ -53,7 +53,7 @@ fn rewrite(bytes: &[u8], metadata: &str, mutate: impl FnOnce(&mut Value)) -> Vec
     let mut entries = Vec::new();
     for i in 0..input.len() {
         let mut entry = input.by_index(i).unwrap();
-        let name = entry.name().to_owned();
+        let name = entry.name().unwrap().into_owned();
         let mut data = Vec::new();
         entry.read_to_end(&mut data).unwrap();
         entries.push((name, data));
