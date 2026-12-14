@@ -79,7 +79,7 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
     let mut total = 0u64;
     for i in 0..zip.len() {
         let entry = zip.by_index(i).map_err(|_| DesignError::Invalid)?;
-        let name = entry.name().to_owned();
+        let name = entry.name().map_err(|_| DesignError::Invalid)?.into_owned();
         let mut bytes = Vec::new();
         entry
             .take(MAX_PROJECT_BYTES as u64 + 1)
@@ -238,7 +238,7 @@ fn canvas_document(
     let mut disabled = Vec::new();
     for display in displays {
         if document.shapes.len() == MAX_SHAPES {
-            notes.note("Objects past the 500 shape limit were skipped");
+            notes.note("Objects past the 100,000 object limit were skipped");
             break;
         }
         let id = document.shapes.len() as u64 + 1;
@@ -310,6 +310,7 @@ fn canvas_document(
     groups.sort_by_key(|g| g.id);
     document.groups = groups;
     if !disabled.is_empty() {
+        disabled.sort_unstable();
         document.output_scopes.push(OutputScopeState {
             scope: OutputScope::PRIMARY,
             disabled_shape_ids: disabled,
@@ -949,10 +950,11 @@ mod tests {
             let mut entry = sample.by_index(i).unwrap();
             let mut bytes = Vec::new();
             entry.read_to_end(&mut bytes).unwrap();
-            let Some(bytes) = edit(entry.name(), bytes) else {
+            let name = entry.name().unwrap().into_owned();
+            let Some(bytes) = edit(&name, bytes) else {
                 continue;
             };
-            zip.start_file(entry.name(), zip::write::SimpleFileOptions::default())
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
                 .unwrap();
             zip.write_all(&bytes).unwrap();
         }

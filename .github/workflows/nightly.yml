@@ -187,7 +187,7 @@ jobs:
       # Built first because the isolated run has no network.
       - run: |
           cargo test --release --locked --bin lasercraft --no-run
-          scripts/isolated.sh cargo test --release --locked --bin lasercraft ui_bench -- --ignored --nocapture | tee -a bench.txt
+          scripts/isolated.sh cargo test --release --locked --bin lasercraft ui_bench -- --ignored --nocapture --skip ui_stress | tee -a bench.txt
       - name: Release binary sizes
         run: |
           cargo build --release --locked --no-default-features --bins

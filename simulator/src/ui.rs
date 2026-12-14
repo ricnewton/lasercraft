@@ -1976,7 +1976,7 @@ pub(crate) fn run_with_preview_receipts(
     ui_runtime: tokio::runtime::Handle,
 ) -> Result<(), String> {
     let receipts = crate::ui_preview_receipts::Receipts::open(&output, enabled)?;
-    // PROTOTYPE (#135): the official gpui crate has no worker ceiling. GPUI
+    // The official gpui crate has no worker ceiling. GPUI
     // sizes its pool from std::thread::available_parallelism, which on Linux
     // reads this thread's CPU affinity, so the platform is created while this
     // thread is limited to four CPUs. The workers inherit that mask; this
@@ -2039,7 +2039,7 @@ pub(crate) fn run_with_preview_receipts(
                     view
                 })
             });
-            // PROTOTYPE (#135): official gpui 0.3 opens windows asynchronously.
+            // gpui 0.3 opens windows asynchronously.
             cx.spawn(async move |cx| {
                 if let Err(error) = open.await {
                     if let Ok(mut slot) = error_slot.lock() {

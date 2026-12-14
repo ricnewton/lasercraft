@@ -73,9 +73,9 @@ impl crate::ErrorCode for TraceError {
 /// Trace `asset` into contours in its pixel frame (one unit per pixel, origin
 /// at the top-left corner). Outline contours are closed, with holes wound
 /// opposite to their outer edge so nonzero and even-odd fill agree.
-/// Images are capped at [`crate::raster::MAX_PIXELS`] (4 MP), so no
-/// downsampling is needed: a full 4 MP trace takes under a second, which is
-/// still too slow for a UI thread, so the desktop app runs it in the background.
+/// Images are capped at [`crate::raster::MAX_PIXELS`] (64 MP), so no
+/// downsampling is needed. Tracing a large image takes seconds, which is
+/// too slow for a UI thread, so the desktop app runs it in the background.
 pub fn trace(asset: &RasterAsset, options: TraceOptions) -> Result<CompoundOutline, TraceError> {
     if options.ignore_spots_px > 64 || options.corner_angle_degrees > 180 {
         return Err(TraceError::InvalidOptions);

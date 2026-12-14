@@ -77,7 +77,7 @@ impl Fixture {
                 SyntheticLoopbackCapability {
                     address: "127.0.0.1:28900".parse().unwrap(),
                     leaf_sha256: Sha256::digest(include_bytes!(
-                        "../../../tests/fixtures/localhost-cert.der"
+                        "../../../simulator/certs/localhost-cert.der"
                     ))
                     .into(),
                 },
@@ -111,7 +111,7 @@ impl Fixture {
             pending_cadence: std::cell::RefCell::new(None),
             source: std::cell::RefCell::new(None),
         };
-        f.ok("configure_guest_device",json!({"expected_connection_epoch":f.epoch(),"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))),"timezone":"UTC","expected_identity":expected()}));
+        f.ok("configure_guest_device",json!({"expected_connection_epoch":f.epoch(),"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/certs/localhost-cert.der"))),"timezone":"UTC","expected_identity":expected()}));
         f.connect();
         fs::write(f.path.join("pins.json"),serde_json::to_vec_pretty(&json!({"test":format!("{:x}",Sha256::digest(include_bytes!("controlled_processing_tests.rs"))),"monitor":format!("{:x}",Sha256::digest(include_bytes!("../../../crates/xtool/src/transport/processing_monitor.rs"))),"upload":format!("{:x}",Sha256::digest(include_bytes!("../../../crates/xtool/src/transport/upload_session.rs"))),"device":format!("{:x}",Sha256::digest(include_bytes!("../../../src/device.rs"))),"session":format!("{:x}",Sha256::digest(include_bytes!("../../../src/session.rs"))),"host":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/src/host.rs"))),"studio_events":true,"capability":capability,"limits":"simulator-only processing; real wallmetadata and infrastructure watchdog"})).unwrap()).unwrap();
         eprintln!("Controlled processing evidence: {}", f.path.display());

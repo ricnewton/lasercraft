@@ -135,12 +135,6 @@ impl SessionHandle {
             None => false,
         }
     }
-    /// The window is gone: attached sessions get `no_editor_window`.
-    pub fn clear_ui_state(&self) {
-        let mut guard = self.state.lock();
-        guard.ui.state = None;
-        guard.ui.pending.clear();
-    }
     pub fn has_ui_requests(&self) -> bool {
         self.state
             .try_lock()

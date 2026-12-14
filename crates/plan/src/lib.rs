@@ -11,6 +11,7 @@ pub mod automatic_vector_mapping;
 pub mod automatic_vector_ordering;
 pub(crate) mod bed_clip;
 mod cut_path;
+pub mod foil;
 pub mod framing;
 pub mod job;
 pub mod job_archive;

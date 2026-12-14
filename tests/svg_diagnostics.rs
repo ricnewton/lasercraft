@@ -49,7 +49,7 @@ fn notes_never_echo_private_svg_content() {
     let malformed = b"<svg xmlns=\"http://www.w3.org/2000/svg\">\x01";
     assert_eq!(parse_svg_design(malformed), Err(K::Invalid));
     assert_eq!(
-        parse_svg_design(&vec![b' '; 1024 * 1024 + 1]),
+        parse_svg_design(&vec![b' '; lasercraft::svg_import::MAX_SVG_BYTES + 1]),
         Err(K::TooLarge)
     );
 }

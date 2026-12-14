@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use std::{sync::mpsc, thread, time::Duration};
 use tungstenite::{Message, WebSocket};
 
-const CERT: &[u8] = include_bytes!("fixtures/localhost-cert.der");
+const CERT: &[u8] = include_bytes!("../simulator/certs/localhost-cert.der");
 type Peer = WebSocket<MemoryStream>;
 
 fn context() -> PlanarJobContext {

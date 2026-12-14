@@ -889,8 +889,7 @@ mod tests {
             old.move_to(point(px(segment.from.0), px(segment.from.1)));
             old.line_to(point(px(segment.to.0), px(segment.to.1)));
         }
-        // PROTOTYPE (#135): gpui 0.3 paths have no vertices to inspect.
-        let _ = old.build();
+        assert!(old.build().is_ok());
         let runs = stroke_runs(&segments, &state);
         assert_eq!(runs.len(), 1);
         assert!(runs[0].closed);

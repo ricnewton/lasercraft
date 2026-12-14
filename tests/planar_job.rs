@@ -516,7 +516,7 @@ fn public_reply_limit_stays_bounded_while_job_uses_internal_budget() {
         )
         .unwrap()
         .len()
-            > lasercraft::model::MAX_FILE_BYTES
+            > lasercraft::processing::MAX_REPLY_BYTES
     );
     assert_eq!(d, before);
 }
@@ -779,6 +779,7 @@ fn birch_head_matches_independent_text_reconstruction() {
             purifier_later: 50,
             head_air_assist: HeadAirAssist::Levels(HeadAirAssistLevels { cut: 4, score: 1 }),
             air_pump_v2: false,
+            hot_pen: None,
         }),
         material_category: MaterialCategory::Wood,
         translation: PlanarTranslation::explicit_offline(2., 3.),

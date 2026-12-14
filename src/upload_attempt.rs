@@ -10,7 +10,7 @@ use crate::process_preparation::{
 use crate::{
     job::PlanarJobContext,
     job_archive::{
-        MAX_ARCHIVE_BYTES, MAX_LASER_TASK_BYTES, PreparedTaskArchive, build_single_laser_archive,
+        MAX_ARCHIVE_BYTES, MAX_LASER_TASK_BYTES, PreparedTaskArchive, build_single_task_archive,
     },
     transport::upload_session::CompletionPolicy,
     upload::{UploadOutcome, UploadSnapshot},
@@ -178,7 +178,7 @@ impl PreparedUpload {
             return Err(Refused("invalid_upload_candidate"));
         }
         let archive =
-            build_single_laser_archive(gcode).map_err(|_| Refused("invalid_upload_candidate"))?;
+            build_single_task_archive(gcode).map_err(|_| Refused("invalid_upload_candidate"))?;
         let summary = UploadCandidateSummary {
             output_scope: context.profile.output_scope(),
             candidate_id,
@@ -195,7 +195,11 @@ impl PreparedUpload {
         Ok(Self {
             summary,
             archive,
-            progress_track: crate::playback::progress_track(gcode).map(Arc::new),
+            progress_track: crate::playback::progress_track_for_pen(
+                gcode,
+                crate::foil::pen_offset_mm(&context),
+            )
+            .map(Arc::new),
             recipe_attribution: None,
             fill_attribution: Vec::new(),
             gcode: Arc::from(gcode),

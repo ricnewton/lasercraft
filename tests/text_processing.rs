@@ -370,7 +370,8 @@ fn ordinary_two_text_jobs_use_internal_budget_without_enlarging_preview_reply() 
             .unwrap();
     }
     let mut oversized = controller.document().clone();
-    for id in 3..=200 {
+    // 200 texts passed the old 16 MiB plan budget; scale with the budget.
+    for id in 3..=200 * (lasercraft::job::MAX_PLANAR_JOB_BYTES as u64 >> 24) {
         let mut shape = oversized.shapes[0].clone();
         if let lasercraft::model::Shape::Text { id: shape_id, .. } = &mut shape {
             *shape_id = id;

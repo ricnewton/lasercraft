@@ -65,6 +65,22 @@ impl PreparedFrameJob {
 /// Render the fixed, source-characterized zero-power, one-cycle frame template.
 /// No raw command input is accepted and all output bytes are hashed here.
 pub fn prepare_frame_job(plan: &PreparedFramePlan) -> Result<PreparedFrameJob, FrameJobError> {
+    prepare_frame_job_with_tool_offset(plan, [0.0; 2])
+}
+
+/// The frame for a tool on the accessory side. Like xTool Studio, a hot foil
+/// pen frame carries the pen's transform offset in its block, so the head
+/// follows the path the pen job takes.
+pub fn prepare_frame_job_with_tool_offset(
+    plan: &PreparedFramePlan,
+    tool_offset_mm: [f64; 2],
+) -> Result<PreparedFrameJob, FrameJobError> {
+    if !tool_offset_mm
+        .iter()
+        .all(|v| v.is_finite() && v.abs() <= 100.0)
+    {
+        return Err(FrameJobError::InvalidPlan);
+    }
     let bounds = plan.bounds();
     let corners = plan.corners();
     let ret = plan.return_xy_mm();
@@ -153,8 +169,11 @@ pub fn prepare_frame_job(plan: &PreparedFramePlan) -> Result<PreparedFrameJob, F
     let r_x = format_return(ret[0]);
     let r_y = format_return(ret[1]);
     let text = format!(
-        "# M1 LITE HEAD\nG0 F9600\nM4 S0\nM19 S1\nM18 S0\nG90\nG0 Z0\n\n# M1 LITE LASER VECTOR START\n# gc={{}}\n\n\nM4010 S1\nM204 V0\n\n\n# blockConfig={{\"powerFactor\":0,\"offset\":{{\"x\":0,\"y\":0}},\"useOffset\":true}}\n{motion}# motion_end\n# M1 LITE LASER VECTOR TAIL\n# blockConfig={{\"useOffset\":false}}\nM4021 S1\n# M1 LITE TAIL\nG90\nG0 S0\nM3 S0\nG0 F10000\nG1 F10000\nG0 Z0\nG0 U0\nG0 W0\nG0 X{} Y{}\nG4 P0.1\nM109 S0\nM6\n\n",
-        r_x, r_y
+        "# M1 LITE HEAD\nG0 F9600\nM4 S0\nM19 S1\nM18 S0\nG90\nG0 Z0\n\n# M1 LITE LASER VECTOR START\n# gc={{}}\n\n\nM4010 S1\nM204 V0\n\n\n# blockConfig={{\"powerFactor\":0,\"offset\":{{\"x\":{},\"y\":{}}},\"useOffset\":true}}\n{motion}# motion_end\n# M1 LITE LASER VECTOR TAIL\n# blockConfig={{\"useOffset\":false}}\nM4021 S1\n# M1 LITE TAIL\nG90\nG0 S0\nM3 S0\nG0 F10000\nG1 F10000\nG0 Z0\nG0 U0\nG0 W0\nG0 X{} Y{}\nG4 P0.1\nM109 S0\nM6\n\n",
+        format_number(tool_offset_mm[0]),
+        format_number(tool_offset_mm[1]),
+        r_x,
+        r_y
     );
     let gcode_bytes = text.into_bytes();
     if gcode_bytes.len() > MAX_GCODE_BYTES {

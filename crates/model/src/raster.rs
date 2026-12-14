@@ -6,13 +6,13 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{collections::HashMap, fmt, io::Cursor, sync::Arc};
-pub const MAX_ENCODED_BYTES: usize = 8 * 1024 * 1024;
-pub const MAX_PNG_BYTES: usize = 8 * 1024 * 1024;
-pub const MAX_PIXELS: usize = 4_194_304;
+pub const MAX_ENCODED_BYTES: usize = 128 * 1024 * 1024;
+pub const MAX_PNG_BYTES: usize = 128 * 1024 * 1024;
+pub const MAX_PIXELS: usize = 1 << 26;
 pub const MAX_ASSETS: usize = 64;
-pub const MAX_DOCUMENT_ENCODED: usize = 32 * 1024 * 1024;
-pub const MAX_DOCUMENT_RGBA: usize = 64 * 1024 * 1024;
-pub const MAX_RETAINED_BYTES: usize = 128 * 1024 * 1024;
+pub const MAX_DOCUMENT_ENCODED: usize = 256 * 1024 * 1024;
+pub const MAX_DOCUMENT_RGBA: usize = 512 * 1024 * 1024;
+pub const MAX_RETAINED_BYTES: usize = 1024 * 1024 * 1024;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum RasterError {
     #[error("Invalid bitmap data or settings")]
@@ -562,7 +562,7 @@ pub fn canonical_import_png(bytes: &[u8]) -> Result<std::borrow::Cow<'_, [u8]>, 
             }
         }
     }
-    let rgba = decode_still(bytes, MAX_PIXELS, 32 * 1024 * 1024)?.into_rgba8();
+    let rgba = decode_still(bytes, MAX_PIXELS, 4 * MAX_PIXELS as u64)?.into_rgba8();
     let (width, height) = rgba.dimensions();
     Ok(std::borrow::Cow::Owned(encode_png(
         width,
@@ -1010,17 +1010,19 @@ mod image_import_tests {
             bytes
         }
         // VP8's planes are allocated using its own dimensions before the
-        // decoder checks those dimensions against VP8X's canvas.
+        // decoder checks those dimensions against VP8X's canvas. The planes of
+        // the largest frames (96 MiB lossy, 256 MiB lossless) fit the decode
+        // budget, so the canvas check refuses them.
         let lossy = [0x10, 0, 0, 0x9d, 1, 0x2a, 0, 0x20, 0, 0x20];
         assert_eq!(
             canonical_import_png(&container(b"VP8 ", &lossy)),
-            Err(RasterError::ResourceLimit)
+            Err(RasterError::Invalid)
         );
         let mut lossless = vec![0x2f];
         lossless.extend_from_slice(&(8191u32 | (8191 << 14)).to_le_bytes());
         assert_eq!(
             canonical_import_png(&container(b"VP8L", &lossless)),
-            Err(RasterError::ResourceLimit)
+            Err(RasterError::Invalid)
         );
         let mismatch = [0x10, 0, 0, 0x9d, 1, 0x2a, 2, 0, 2, 0];
         assert_eq!(

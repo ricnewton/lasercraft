@@ -217,7 +217,7 @@ fn actual_cached_queries_preserve_live_and_closed_owner_payloads_and_refused_nex
     let redo = s.document();
     assert!(s.action("undo", json!({}), false).ok);
     let editor = s.editor_snapshot();
-    let configured=s.action("configure_guest_device",json!({"expected_connection_epoch":0,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../../../tests/fixtures/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),false);
+    let configured=s.action("configure_guest_device",json!({"expected_connection_epoch":0,"ip":"127.0.0.1","port":28900,"leaf_sha256":hash(include_bytes!("../../../../../simulator/certs/localhost-cert.der")),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),false);
     assert!(configured.ok, "{configured:?}");
     discover(&s, &network, &path);
     let discovery = s.device_discovery_snapshot();

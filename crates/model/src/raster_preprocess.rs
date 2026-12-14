@@ -58,11 +58,11 @@ fn dimensions(w: u32, h: u32) -> Result<usize, RasterPreprocessError> {
     if w == 0 || h == 0 {
         return Err(RasterPreprocessError::InvalidDimensions);
     }
-    if w > 8192 || h > 8192 {
+    if w > 16384 || h > 16384 {
         return Err(RasterPreprocessError::ResourceLimit);
     }
     w.checked_mul(h)
-        .filter(|&n| n <= 4_194_304)
+        .filter(|&n| n as usize <= crate::raster::MAX_PIXELS)
         .map(|n| n as usize)
         .ok_or(RasterPreprocessError::ResourceLimit)
 }
@@ -82,7 +82,7 @@ pub fn target_dimensions(
         }
         let floor = value.floor();
         let result = (floor + if value - floor > 0.1 { 1.0 } else { 0.0 }).max(1.0);
-        if result > 8192.0 {
+        if result > 16384.0 {
             return Err(RasterPreprocessError::ResourceLimit);
         }
         Ok(result as u32)

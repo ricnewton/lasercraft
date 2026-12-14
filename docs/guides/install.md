@@ -1,6 +1,6 @@
 # Installing a release build
 
-Each version tag builds a draft release with one download per platform. The
+Each version tag builds a release with one download per platform. The
 builds are not signed, so Windows and macOS warn the first time you open them.
 
 | Platform | Download | What's inside |
@@ -41,7 +41,7 @@ libraries as a source build (`scripts/bootstrap-ubuntu.sh` lists them).
 
 ## Making a release
 
-Push a tag such as `v0.2.0`. The `release` workflow builds all three packages
-and creates a **draft** GitHub Release with them attached. Check it, then
-publish it. Run the workflow by hand (Actions > release > Run workflow) to build
+See [releasing.md](releasing.md). A tag such as `v0.1.1` builds all three
+packages, publishes the crates to crates.io and creates the GitHub Release with
+the packages attached. Run the workflow by hand (Actions > release > Run workflow) to build
 the packages without making a release.

@@ -1,16 +1,21 @@
 [package]
 name = "lasercraft-simulator"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
-publish = false
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/ricnewton/lasercraft"
+keywords = ["laser", "xtool", "simulator", "gpui"]
+categories = ["simulation", "development-tools::testing"]
+# What `cargo publish` uploads: sources and the simulator's TLS identity.
+include = ["/src/**/*.rs", "/certs/*.der"]
 default-run = "lasercraft-simulator"
 # Integration tests are listed explicitly below.
 autotests = false
-description = "Independent M1 Ultra simulator with GPUI and headless operator control"
+description = "Simulator of an xTool M1 Ultra laser for testing Lasercraft without a machine, with a window or headless"
 
 [dev-dependencies]
-tokio = { version = "=1.53.3", features = ["test-util"] }
+tokio = { version = "=1.54.1", features = ["test-util"] }
 # In-process operator window tests: turns on GPUI's TestAppContext.
 gpui = { version = "=0.3.0", features = ["test-support"] }
 
@@ -32,17 +37,17 @@ md5 = { workspace = true }
 image = { version = "=0.25.10", default-features = false }
 tiny-skia = "=0.11.4"
 zip = { workspace = true }
-tokio = { version = "=1.53.3", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal"] }
 tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
 tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
 futures-util = { version = "=0.3.34", features = ["sink"] }
-socket2 = { version = "=0.6.5", features = ["all"] }
-url = "=2.5.8"
+socket2 = { version = "=0.6.6", features = ["all"] }
+url = "=2.5.9"
 
 gpui-kit = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-nix = { version = "=0.31.3", features = ["net", "sched"] }
+nix = { version = "=0.32.0", features = ["net", "sched"] }
 
 # Adapter addresses for discovery on macOS and Windows.
 [target.'cfg(not(target_os = "linux"))'.dependencies]

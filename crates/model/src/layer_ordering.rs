@@ -190,18 +190,11 @@ pub fn moved_document(
             ));
         }
     }
-    let order: HashMap<_, _> = document
-        .shapes
-        .iter()
-        .enumerate()
-        .map(|(i, s)| (s.id(), i))
-        .collect();
+    let index = crate::index::DocumentIndex::new(document);
     let mut roots = roots;
-    roots.sort_by_key(|root| {
-        document
-            .member_leaf_ids(composition::member(*root))
-            .ok()
-            .and_then(|ids| ids.iter().filter_map(|id| order.get(id)).min().copied())
+    roots.sort_by_cached_key(|root| {
+        index
+            .first_position(composition::member(*root))
             .unwrap_or(usize::MAX)
     });
     for siblings in children.values_mut() {

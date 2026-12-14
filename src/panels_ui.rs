@@ -1021,7 +1021,7 @@ fn open_panel_window(studio: Entity<Studio>, f: lasercraft::panels::Floating, cx
         });
         cx.new(|cx| PanelWindow::new(view, panel, window, cx))
     });
-    // PROTOTYPE (#135): official gpui 0.3 opens windows asynchronously.
+    // gpui 0.3 opens windows asynchronously.
     cx.spawn(async move |cx| {
         let opened = opened.await;
         cx.update(|cx| open_panel_window_done(studio, panel, opened, cx));

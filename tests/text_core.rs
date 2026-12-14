@@ -156,7 +156,7 @@ fn duplicate_remains_independently_editable_and_anisotropic() {
 }
 #[test]
 fn too_many_wire_shapes_reject_before_resolution() {
-    let d = serde_json::json!({"version":lasercraft::model::DOCUMENT_VERSION,"width_mm":300,"height_mm":300,"shapes":(0..501).map(|i|serde_json::json!({"kind":"text","id":i+1,"spec":spec("a",36.),"transform":CurveTransform::default()})).collect::<Vec<_>>(),"processing_settings":[],"material_contexts":[],"groups":[],"processing_ordering":"document_order","planning_assignments":[],"output_scopes":[]});
+    let d = serde_json::json!({"version":lasercraft::model::DOCUMENT_VERSION,"width_mm":300,"height_mm":300,"shapes":(0..=lasercraft::model::MAX_SHAPES).map(|i|serde_json::json!({"kind":"text","id":i+1,"spec":spec("a",36.),"transform":CurveTransform::default()})).collect::<Vec<_>>(),"processing_settings":[],"material_contexts":[],"groups":[],"processing_ordering":"document_order","planning_assignments":[],"output_scopes":[]});
     let empty = FontRegistry::from_faces(vec![]).unwrap();
     let error =
         Document::from_json_with_fonts(&serde_json::to_vec(&d).unwrap(), &empty).unwrap_err();

@@ -577,9 +577,9 @@ commands! {
     /// Apply a canvas Material choice and explicit recipe variants against the previewed context
     /// fingerprint as one undoable edit.
     ApplyCanvasMaterial(ApplyCanvasMaterial) = EDIT.guarded(),
-    /// Set one shape's vector operation (Score, Fill or Cut) with a selection epoch guard.
+    /// Set one shape's vector operation (Score, Fill, Cut or Foil) with a selection epoch guard.
     SetVectorOperation(SetVectorOperationArgs) = EDIT.guarded(),
-    /// Set the vector operation (Score, Fill or Cut) of explicit targets with a selection epoch
+    /// Set the vector operation (Score, Fill, Cut or Foil) of explicit targets with a selection epoch
     /// guard.
     SetTargetsVectorOperation(SetTargetsVectorOperationArgs) = EDIT.guarded(),
     /// Replace one shape's retained Fill settings with a selection epoch guard.
@@ -587,6 +587,9 @@ commands! {
     /// Change only the named Fill settings of explicit targets; unnamed fields keep each object's
     /// value.
     PatchTargetsFillSettings(PatchTargetsFillSettingsArgs) = EDIT.guarded(),
+    /// Change only the named hot foil pen settings of explicit Foil targets; unnamed fields keep
+    /// each object's value.
+    PatchTargetsFoilSettings(PatchTargetsFoilSettingsArgs) = EDIT.guarded(),
     /// Hide or show, lock or unlock explicit targets in one undoable edit. Hidden objects are not
     /// drawn or output; locked ones cannot be picked on the canvas or changed until unlocked.
     /// Both stay in the object list and are saved. An omitted state is left unchanged.
@@ -1717,6 +1720,13 @@ pub struct SetFillSettingsArgs {
 pub struct PatchTargetsFillSettingsArgs {
     pub targets: Vec<SelectionTarget>,
     pub patch: crate::material_context::FillSettingsPatch,
+    pub expected_selection_epoch: u64,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PatchTargetsFoilSettingsArgs {
+    pub targets: Vec<SelectionTarget>,
+    pub patch: crate::material_context::FoilSettingsPatch,
     pub expected_selection_epoch: u64,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]

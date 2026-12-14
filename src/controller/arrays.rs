@@ -20,7 +20,9 @@ impl Controller {
         }
         let leaves = composition::resolve_targets(self.document(), &roots)?.len();
         if self.document.shapes.len() + leaves * copies.len() > MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         let center = bounds_center(bounds);
         let mut next = self.document().clone();

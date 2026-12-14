@@ -11,7 +11,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 use tungstenite::{Message, WebSocket};
 
-const CERT: &[u8] = include_bytes!("fixtures/localhost-cert.der");
+const CERT: &[u8] = include_bytes!("../simulator/certs/localhost-cert.der");
 type PeerSocket = WebSocket<MemoryStream>;
 
 use crate::support::adapters::invoke;

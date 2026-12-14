@@ -4,8 +4,10 @@ use crate::score::{PlanarTranslation, TranslationProvenance, plain_decimal, quan
 use std::fmt::{self, Write};
 
 const OVER: f64 = 10.0;
-const MAX_RECORDS: usize = 262_144;
-const MAX_BYTES: usize = 16 * 1024 * 1024;
+/// Scan moves one job may hold: a 2048 × 2048 noisy photo at one record per
+/// pixel, which is about what the job's G-code budget can carry.
+pub(crate) const MAX_RECORDS: usize = MAX_BYTES / 64;
+const MAX_BYTES: usize = crate::job::MAX_PLANAR_JOB_BYTES;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RasterScanParameters {
     pub origin_mm: Point,

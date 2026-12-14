@@ -171,13 +171,8 @@ fn strict_prefix_ownership_zero_group_and_actual_bisection_parameter() {
         p(5.0 / 3.0, 0.0),
         p(2.0, 0.0),
     );
-    let boundary = sample_with_limits(
-        &[straight, next],
-        1.0,
-        DERIVATIVE_LIMIT,
-        MAX_PROCESSING_POINTS,
-    )
-    .unwrap();
+    let boundary =
+        sample_with_limits(&[straight, next], 1.0, DERIVATIVE_LIMIT, MAX_NATIVE_POINTS).unwrap();
     assert_eq!(
         (
             boundary.raw_samples[1].segment_index,
@@ -187,8 +182,7 @@ fn strict_prefix_ownership_zero_group_and_actual_bisection_parameter() {
     );
     let zero = g(p(0.0, 0.0), p(0.0, 0.0), p(0.0, 0.0), p(0.0, 0.0));
     let after = g(p(0.0, 0.0), p(0.0, 1.0), p(1.0, 1.0), p(1.0, 0.0));
-    let got =
-        sample_with_limits(&[zero, after], 0.2, DERIVATIVE_LIMIT, MAX_PROCESSING_POINTS).unwrap();
+    let got = sample_with_limits(&[zero, after], 0.2, DERIVATIVE_LIMIT, MAX_NATIVE_POINTS).unwrap();
     assert_eq!(got.prefix_lengths[0], got.prefix_lengths[1]);
     assert_eq!(got.raw_samples[1].segment_index, 1);
     let oracle = sample_spaced(&frozen_groups()).unwrap();
@@ -205,26 +199,20 @@ fn endpoint_suppression_and_append_are_strict_float32() {
         p(STEP_FLOOR, 0.0),
         p(STEP_FLOOR, 0.0),
     );
-    let result =
-        sample_with_limits(&[near], 10.0, DERIVATIVE_LIMIT, MAX_PROCESSING_POINTS).unwrap();
+    let result = sample_with_limits(&[near], 10.0, DERIVATIVE_LIMIT, MAX_NATIVE_POINTS).unwrap();
     assert_eq!(result.raw_samples.len(), 1);
     assert!(result.max_chord_error_mm >= 0.0);
     let above = f32::from_bits(STEP_FLOOR.to_bits() + 1);
     let above_group = g(p(0.0, 0.0), p(0.0, 0.0), p(above, 0.0), p(above, 0.0));
     assert_eq!(
-        sample_with_limits(
-            &[above_group],
-            10.0,
-            DERIVATIVE_LIMIT,
-            MAX_PROCESSING_POINTS
-        )
-        .unwrap()
-        .raw_samples
-        .len(),
+        sample_with_limits(&[above_group], 10.0, DERIVATIVE_LIMIT, MAX_NATIVE_POINTS)
+            .unwrap()
+            .raw_samples
+            .len(),
         2
     );
     let far = g(p(0.0, 0.0), p(0.0, 0.0), p(1.0, 0.0), p(1.0, 0.0));
-    let result = sample_with_limits(&[far], 10.0, DERIVATIVE_LIMIT, MAX_PROCESSING_POINTS).unwrap();
+    let result = sample_with_limits(&[far], 10.0, DERIVATIVE_LIMIT, MAX_NATIVE_POINTS).unwrap();
     assert_eq!(result.raw_samples.len(), 2);
     assert_eq!(result.raw_samples[1].parameter, 1.0);
 }
@@ -284,13 +272,8 @@ fn crossed_joint_and_coincident_chord_hulls_cover_dense_geometry() {
 #[test]
 fn omitted_tail_and_single_point_output_bound_returning_curve() {
     let returning = g(p(0.0, 0.0), p(100.0, 0.0), p(-100.0, 0.0), p(0.00001, 0.0));
-    let result = sample_with_limits(
-        &[returning],
-        1000.0,
-        DERIVATIVE_LIMIT,
-        MAX_PROCESSING_POINTS,
-    )
-    .unwrap();
+    let result =
+        sample_with_limits(&[returning], 1000.0, DERIVATIVE_LIMIT, MAX_NATIVE_POINTS).unwrap();
     assert_eq!(result.raw_samples.len(), 1);
     assert!(result.max_chord_error_mm > 99.0);
     let mut dense_max = 0.0_f64;
@@ -338,7 +321,7 @@ fn finite_segment_distance_catches_collinear_overshoot() {
 fn guards_are_atomic_and_location_validation_rejects_regression() {
     let curve = g(p(0.0, 0.0), p(0.0, 1.0), p(1.0, 1.0), p(1.0, 0.0));
     assert_eq!(
-        sample_with_limits(&[curve], 0.1, 0, MAX_PROCESSING_POINTS),
+        sample_with_limits(&[curve], 0.1, 0, MAX_NATIVE_POINTS),
         Err(Error::ResourceLimit)
     );
     assert_eq!(

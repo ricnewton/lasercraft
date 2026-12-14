@@ -1,13 +1,10 @@
-//! The verified artwork clipboard for each platform.
+//! The verified artwork clipboard.
 //!
-//! On Linux the patched GPUI backend (`gpui_linux`) proves a publication by
-//! reading the selection back through the X11 or Wayland transfer. On macOS and
-//! Windows the system clipboard is synchronous, so writing and reading it back
-//! at once proves the same thing with the stock GPUI platform.
-// PROTOTYPE (#135): the official gpui crate has no verified clipboard, so
-// Linux uses the write-then-read-back transport from macOS and Windows. On
-// Linux that read-back can be answered from GPUI's own cache rather than
-// through the display server, so it is a weaker proof than the fork's.
+//! The official gpui crate has no verified clipboard, so every platform
+//! writes the artwork and reads it back to prove the publication. On macOS and
+//! Windows the system clipboard is synchronous, so that is a full proof. On
+//! Linux the read-back can be answered from GPUI's own cache rather than
+//! through the display server, so it is weaker than the old fork's transfer.
 pub use portable::*;
 
 mod portable {
@@ -17,7 +14,7 @@ mod portable {
     use std::rc::{Rc, Weak};
     use std::time::Duration;
 
-    /// The same bound as the Linux transport: a 36 MiB project as base64.
+    /// The same bound as the Linux transport: 36 MiB of artwork as base64.
     pub const MAX_VERIFIED_CLIPBOARD_BYTES: usize = 50_331_648 + 1024;
 
     #[allow(dead_code, reason = "the Linux transport reports every variant")]

@@ -1,4 +1,5 @@
 //! Bounded, pure composition resolution and contour selection.
+use crate::index::DocumentIndex;
 use crate::model::{
     Document, DocumentError, GroupMember, MAX_GROUPS, MAX_SHAPES, Point, ResolvedProcessing, Shape,
 };
@@ -138,37 +139,41 @@ pub fn parent(document: &Document, item: GroupMember) -> Option<u64> {
         .find(|g| g.members.contains(&item))
         .map(|g| g.id)
 }
-fn covered(document: &Document, item: SelectionTarget, ancestor: SelectionTarget) -> bool {
-    if item == ancestor {
-        return true;
-    }
-    let mut current = member(item);
-    for _ in 0..=crate::model::MAX_GROUP_DEPTH {
-        let Some(id) = parent(document, current) else {
-            return false;
-        };
-        current = GroupMember::Group { id };
-        if current == member(ancestor) {
-            return true;
-        }
-    }
-    false
-}
+/// `targets` without duplicates and without any target inside another
+/// target's group, in first-mention order.
 pub fn normalize_targets(
     document: &Document,
+    targets: &[SelectionTarget],
+) -> Result<Vec<SelectionTarget>, CompositionError> {
+    normalized(&DocumentIndex::new(document), targets)
+}
+fn normalized(
+    index: &DocumentIndex,
     targets: &[SelectionTarget],
 ) -> Result<Vec<SelectionTarget>, CompositionError> {
     if targets.len() > MAX_SHAPES + MAX_GROUPS {
         return Err(CompositionError::validation("Too many selection targets"));
     }
+    let named: HashSet<GroupMember> = targets.iter().map(|t| member(*t)).collect();
+    let mut seen = HashSet::new();
     let mut result = Vec::new();
     for item in targets {
-        document.member_leaf_ids(member(*item))?;
-        if result.iter().any(|a| covered(document, *item, *a)) {
-            continue;
+        let item_member = member(*item);
+        index.leaf_ids(item_member)?;
+        let mut ancestor = index.parent(item_member);
+        let mut inside = false;
+        for _ in 0..=crate::model::MAX_GROUP_DEPTH {
+            let Some(id) = ancestor else { break };
+            let group = GroupMember::Group { id };
+            if named.contains(&group) {
+                inside = true;
+                break;
+            }
+            ancestor = index.parent(group);
         }
-        result.retain(|a| !covered(document, *a, *item));
-        result.push(*item);
+        if !inside && seen.insert(*item) {
+            result.push(*item);
+        }
     }
     Ok(result)
 }
@@ -176,26 +181,49 @@ pub fn resolve_targets(
     document: &Document,
     targets: &[SelectionTarget],
 ) -> Result<Vec<u64>, CompositionError> {
-    let normalized = normalize_targets(document, targets)?;
-    let mut ids = HashSet::new();
-    for item in normalized {
-        ids.extend(document.member_leaf_ids(member(item))?);
-    }
-    Ok(document
-        .shapes
+    // Plain shape selections, the common case, need no group index.
+    let shapes: Option<HashSet<u64>> = targets
         .iter()
-        .filter(|s| ids.contains(&s.id()))
-        .map(Shape::id)
+        .map(|t| match t {
+            SelectionTarget::Shape { id } => Some(*id),
+            SelectionTarget::Group { .. } => None,
+        })
+        .collect();
+    if let Some(wanted) = shapes {
+        let ids: Vec<u64> = document
+            .shapes
+            .iter()
+            .map(Shape::id)
+            .filter(|id| wanted.contains(id))
+            .collect();
+        if ids.len() != wanted.len() {
+            return Err(DocumentError::from("Shape does not exist").into());
+        }
+        return Ok(ids);
+    }
+    let index = DocumentIndex::new(document);
+    let mut positions = Vec::new();
+    for item in normalized(&index, targets)? {
+        for id in index.leaf_ids(member(item))? {
+            positions.extend(index.shape_position(id));
+        }
+    }
+    positions.sort_unstable();
+    positions.dedup();
+    Ok(positions
+        .into_iter()
+        .map(|i| document.shapes[i].id())
         .collect())
 }
 pub fn outermost_target(
     document: &Document,
     shape_id: u64,
 ) -> Result<SelectionTarget, CompositionError> {
+    let index = DocumentIndex::new(document);
     let mut current = GroupMember::Shape { id: shape_id };
-    document.member_leaf_ids(current)?;
+    index.leaf_ids(current)?;
     for _ in 0..=crate::model::MAX_GROUP_DEPTH {
-        let Some(id) = parent(document, current) else {
+        let Some(id) = index.parent(current) else {
             return Ok(target(current));
         };
         current = GroupMember::Group { id };
@@ -432,31 +460,22 @@ pub fn cleanup_groups(document: &mut Document, before: &Document) {
     }
 }
 pub fn sort_members(document: &mut Document) -> Result<(), CompositionError> {
-    let orders: std::collections::HashMap<_, _> = document
-        .groups
-        .iter()
-        .map(|g| {
-            Ok((
-                g.id,
-                document
-                    .member_leaf_ids(GroupMember::Group { id: g.id })?
-                    .first()
-                    .and_then(|id| document.shapes.iter().position(|s| s.id() == *id))
+    let index = DocumentIndex::new(document);
+    let mut order = std::collections::HashMap::new();
+    for group in &document.groups {
+        for member in &group.members {
+            let first = index.leaf_ids(*member)?.first().copied();
+            order.insert(
+                *member,
+                first
+                    .and_then(|id| index.shape_position(id))
                     .unwrap_or(usize::MAX),
-            ))
-        })
-        .collect::<Result<_, DocumentError>>()?;
-    let shapes: std::collections::HashMap<_, _> = document
-        .shapes
-        .iter()
-        .enumerate()
-        .map(|(i, s)| (s.id(), i))
-        .collect();
+            );
+        }
+    }
+    drop(index);
     for g in &mut document.groups {
-        g.members.sort_by_key(|m| match m {
-            GroupMember::Shape { id } => shapes[id],
-            GroupMember::Group { id } => orders[id],
-        });
+        g.members.sort_by_key(|m| order[m]);
     }
     Ok(())
 }

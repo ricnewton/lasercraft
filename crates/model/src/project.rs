@@ -9,7 +9,7 @@ use std::{
     io::{Cursor, Read, Seek, SeekFrom, Write},
 };
 use zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter, write::SimpleFileOptions};
-pub const MAX_PROJECT_BYTES: usize = 36 * 1024 * 1024;
+pub const MAX_PROJECT_BYTES: usize = 1024 * 1024 * 1024;
 #[derive(Clone, Debug, PartialEq, thiserror::Error)]
 pub enum ProjectError {
     #[error("Invalid project archive")]
@@ -182,7 +182,10 @@ pub fn decode_container(
     let mut decoded_total = 0usize;
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(|_| ProjectError::Invalid)?;
-        let name = entry.name().to_owned();
+        let name = entry
+            .name()
+            .map_err(|_| ProjectError::Invalid)?
+            .into_owned();
         if !names.insert(name.clone())
             || entry.is_dir()
             || entry.encrypted()

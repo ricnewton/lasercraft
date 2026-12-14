@@ -168,16 +168,16 @@ impl Studio {
                                     .hover(|s| s.bg(rgb(palette().accent_soft)))
                             })
                             .child("+ New layer")
-                            .on_hover(cx.listener(move |this, on: &bool, _, cx| {
-                                this.hover_hint = (*on).then_some(if free.is_none() {
+                            .on_hover(Studio::hint(
+                                if free.is_none() {
                                     "All 16 layer colours are in use"
                                 } else if can_add {
                                     "Put the selection on a new layer"
                                 } else {
                                     "Select objects to put them on a new layer"
-                                });
-                                cx.notify();
-                            }))
+                                },
+                                cx,
+                            ))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if let Some(layer) = free.filter(|_| can_add) {
                                     this.pick_layer(layer);
@@ -188,7 +188,7 @@ impl Studio {
             );
         for row in view.rows {
             let (layer, selected) = (row.layer, row.selected);
-            let (power, speed) = (row.power_percent, row.speed_mm_s);
+            let summary = row.summary;
             let operation = row.operation;
             let id = format!("layer-row-{layer}");
             let arrow = |id: String, label: &'static str, position: Option<usize>| {
@@ -249,7 +249,7 @@ impl Studio {
                             .truncate()
                             .text_size(px(10.))
                             .text_color(rgb(palette().text_muted))
-                            .child(format!("{power:.0}% · {speed:.0} mm/s")),
+                            .child(summary),
                     )
                     // Run order arrows appear on the selected layer only.
                     .when(selected, |el| {
@@ -268,22 +268,17 @@ impl Studio {
                             .items_center()
                             .justify_center()
                             .child(object_tree_ui::mini_switch(output, false))
-                            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                                this.hover_hint =
-                                    (*on).then_some("Output: include this layer in processing");
-                                cx.notify();
-                            }))
+                            .on_hover(Studio::hint("Output: include this layer in processing", cx))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.edit_layer(json!({"layer":layer,"output":!output}));
                                 cx.stop_propagation();
                                 cx.notify();
                             }))
                     })
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint =
-                            (*on).then_some("Select this layer's objects to edit its settings");
-                        cx.notify();
-                    }))
+                    .on_hover(Studio::hint(
+                        "Select this layer's objects to edit its settings",
+                        cx,
+                    ))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.select_layer(layer);
                         cx.notify();

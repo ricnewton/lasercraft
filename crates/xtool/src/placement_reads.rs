@@ -40,6 +40,9 @@ pub enum PlacementRead {
     AbsoluteHeadPosition,
     LaserPointOne,
     LaserPointTwo,
+    /// Passive-head calibration for hot foil pen jobs; never placement evidence.
+    HotPenRedCross,
+    HotPenZ,
 }
 
 pub fn start_placement_read(
@@ -52,6 +55,8 @@ pub fn start_placement_read(
         PlacementRead::AbsoluteHeadPosition => FixedGet::AbsoluteHeadPosition,
         PlacementRead::LaserPointOne => FixedGet::LaserPointOne,
         PlacementRead::LaserPointTwo => FixedGet::LaserPointTwo,
+        PlacementRead::HotPenRedCross => FixedGet::HotPenRedCross,
+        PlacementRead::HotPenZ => FixedGet::HotPenZ,
     };
     let (frame, pending) = identity::start_fixed_get(getter, timestamp_ms, transaction_id)?;
     Ok((frame, PendingPlacementRead(pending)))
@@ -93,6 +98,12 @@ impl PlacementReadResponse {
     /// The grammar is provisional local policy, not a firmware contract.
     pub fn calibration_value(&self) -> Option<CalibrationValue> {
         project_calibration_value(self.success_data()?)
+    }
+
+    /// The raw `value` string of a successful calibration reply.
+    pub fn calibration_text(&self) -> Option<&str> {
+        let value = self.success_data()?.get("value")?.as_str()?;
+        (value.len() <= MAX_CALIBRATION_BYTES).then_some(value)
     }
 
     fn success_data(&self) -> Option<&Value> {

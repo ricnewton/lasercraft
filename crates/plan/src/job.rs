@@ -7,7 +7,9 @@ use crate::processing::{ProcessingError, ProcessingItem};
 use crate::score::{PlanarTranslation, TranslationProvenance, plain_decimal, push_plain_decimal};
 use serde::{Deserialize, Serialize};
 
-pub const MAX_PLANAR_JOB_BYTES: usize = 16 * 1024 * 1024;
+/// Largest G-code job this app writes: a local resource cap, not a claimed
+/// cutter limit. Every job-sized buffer in planning shares it.
+pub const MAX_PLANAR_JOB_BYTES: usize = 256 * 1024 * 1024;
 /// Head travel of the M1 Ultra bed in machine millimetres, on both axes.
 pub const MACHINE_BED_MM: f64 = 300.0;
 /// The highest Z (Distance plus any focus offset) a job may command.
@@ -51,6 +53,10 @@ pub struct PlanarAccessories {
     /// cut flow), `M15 S500` for everything else.
     #[serde(default)]
     pub air_pump_v2: bool,
+    /// The laser's passive-head calibration for hot foil pen jobs, read
+    /// from the connected laser. Absent offline: Studio's uncalibrated values.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hot_pen: Option<crate::foil::HotPenCalibration>,
 }
 /// Air Assist requested in each job element head as `M15 S<level>`: the firmware's
 /// original (non-V2) air path, with separate Cut and Score levels 0–4.
@@ -78,6 +84,7 @@ impl PlanarAccessories {
             purifier_later: 50,
             head_air_assist: HeadAirAssist::Off,
             air_pump_v2: false,
+            hot_pen: None,
         }
     }
     pub fn validate(self) -> Result<(), PlanarJobError> {
@@ -118,6 +125,19 @@ impl PlanarSetupProfile {
         };
         accessories.validate()?;
         Ok(accessories)
+    }
+    /// The same profile carrying the pen calibration read from the laser.
+    pub fn with_hot_pen(
+        self,
+        calibration: crate::foil::HotPenCalibration,
+    ) -> Result<Self, PlanarJobError> {
+        let mut accessories = self.resolved_accessories()?;
+        accessories.hot_pen = Some(calibration);
+        Ok(Self::M1Ultra20WExplicitPlanar(accessories))
+    }
+    /// The pen calibration this profile carries, if any.
+    pub fn hot_pen(self) -> Option<crate::foil::HotPenCalibration> {
+        self.resolved_accessories().ok()?.hot_pen
     }
 }
 /// Material category for the whole-canvas purifier filter deduction (`M9043`).
@@ -179,7 +199,7 @@ pub enum PlanarJobError {
     EmptyDocument,
     #[error("Planar job processing: {0}")]
     Processing(ProcessingError),
-    #[error("Planar job exceeds the local 16 MiB output limit")]
+    #[error("Planar job exceeds the local 256 MiB output limit")]
     OutputTooLarge,
     #[error(transparent)]
     Prepared(crate::prepared_processing::PreparedProcessingError),
@@ -202,6 +222,32 @@ pub enum PlanarJobError {
         "Kerf offset is too large for this shape (object #{object_id}). Use a smaller Kerf offset or turn it off."
     )]
     KerfTooLarge { object_id: u64 },
+    /// A job runs either the laser or the hot foil pen, not both.
+    #[error(
+        "This job mixes Foil with laser operations. Turn off output for the Foil layers or the laser layers and process them separately."
+    )]
+    MixedTools,
+    /// One job uses one pen tip; changing tips needs hands on the machine.
+    #[error(
+        "This job uses more than one foil pen tip. Give every Foil layer the tip that is fitted, or process each tip separately."
+    )]
+    MixedFoilTips,
+    /// The hot foil pen cannot follow this object.
+    #[error("{}", foil_message(*object_id, *cause))]
+    Foil {
+        object_id: u64,
+        cause: crate::foil::FoilError,
+    },
+}
+fn foil_message(object_id: u64, cause: crate::foil::FoilError) -> String {
+    use crate::foil::FoilError;
+    match cause {
+        FoilError::Geometry => format!(
+            "Foil Fill needs a closed shape (object #{object_id}). Use Line for open paths."
+        ),
+        FoilError::Settings => format!("Check the Foil settings of object #{object_id}."),
+        FoilError::Resource => format!("Object #{object_id} is too detailed for the foil pen."),
+    }
 }
 fn outside_bed_message(object_id: u64, overrun_um: u32, scan: bool) -> String {
     // Round up to a tenth of a millimetre so moving by the shown distance is
@@ -219,8 +265,9 @@ fn outside_bed_message(object_id: u64, overrun_um: u32, scan: bool) -> String {
         "Object #{object_id} would move the laser head {distance} mm past the edge of the bed.{remedy}"
     )
 }
-const GENERAL_HEAD: &str = "# M1 LITE HEAD\nG0 F9600\nM4 S0\nM19 S1\nM18 S0\nG90\nG0 Z0\n";
-const GENERAL_TAIL: &str = "# M1 LITE TAIL\nG90\nG0 S0\nM3 S0\nG0 F10000\nG1 F10000\nG0 Z0\nG0 U0\nG0 W0\nG0 X0 Y0\nG4 P0.1\nM109 S0\nM6\n";
+pub(crate) const GENERAL_HEAD: &str =
+    "# M1 LITE HEAD\nG0 F9600\nM4 S0\nM19 S1\nM18 S0\nG90\nG0 Z0\n";
+pub(crate) const GENERAL_TAIL: &str = "# M1 LITE TAIL\nG90\nG0 S0\nM3 S0\nG0 F10000\nG1 F10000\nG0 Z0\nG0 U0\nG0 W0\nG0 X0 Y0\nG4 P0.1\nM109 S0\nM6\n";
 const ELEMENT_TAIL: &str =
     "# motion_end\n# M1 LITE LASER VECTOR TAIL\n# blockConfig={\"useOffset\":false}\nM4021 S1\n";
 fn checked_bytes(total: usize, additional: usize) -> Result<usize, PlanarJobError> {
@@ -450,6 +497,9 @@ fn prepare_planar_job_with_context(
         .masked()
         .map_err(|_| PlanarJobError::Processing(ProcessingError::ClipMask))?;
     let document = &*masked;
+    if let Some(job) = crate::foil::prepare_foil_job(document, &context)? {
+        return Ok(job);
+    }
     if document.processing_ordering == crate::model::ProcessingDocumentOrdering::AutoContainedNearby
         && automatic.is_none()
     {
@@ -479,6 +529,15 @@ fn prepare_planar_job_with_context(
     }
     .map_err(PlanarJobError::from)?;
     let mut processing = processing;
+    // Belt and braces: `output_shapes` already leaves Info notes out, but
+    // nothing that reaches the laser may come from one.
+    if processing
+        .items
+        .iter()
+        .any(|item| document.is_info(item.object_id()))
+    {
+        return Err(PlanarJobError::Processing(ProcessingError::InvalidDocument));
+    }
     if let Some(plan) = &mut processing.vector_execution_plan {
         crate::bed_clip::clip_vector_plan(
             plan,
@@ -501,6 +560,7 @@ fn prepare_planar_job_with_context(
     let raster_accessories = PlanarAccessories {
         head_air_assist: HeadAirAssist::Off,
         air_pump_v2: false,
+        hot_pen: None,
         ..accessories
     };
     if raster_accessories != PlanarAccessories::neutral()
@@ -720,6 +780,9 @@ impl ErrorCode for PlanarJobError {
             Self::OutsideBed { .. } => "job_outside_bed",
             Self::KerfTooLarge { .. } => "job_kerf_too_large",
             Self::FocusOutOfRange { .. } => "job_focus_out_of_range",
+            Self::MixedTools => "job_mixed_tools",
+            Self::MixedFoilTips => "job_foil_mixed_tips",
+            Self::Foil { .. } => "job_foil_invalid",
             _ => "validation_error",
         }
     }

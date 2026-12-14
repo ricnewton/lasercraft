@@ -18,6 +18,7 @@ pub use crate::composition::{
     marquee_targets,
 };
 use crate::curves::{self, CurveTransform};
+use crate::index::DocumentIndex;
 use crate::material_catalogue::{
     CatalogError, Catalogue, CatalogueCache, RecipeKey, import_snapshot,
 };
@@ -35,6 +36,7 @@ pub use history::{HistoryJumpError, HistoryPositionArgs, HistoryStep, UndoHistor
 pub use nesting::NestResult;
 use serde::{Deserialize, Serialize};
 pub use sheets::{SheetChange, SheetError, SheetSummary};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -297,6 +299,21 @@ struct TargetAffine {
 }
 
 impl TargetAffine {
+    /// `transform` followed by this affine.
+    fn transform(self, transform: CurveTransform) -> Result<CurveTransform, DocumentError> {
+        let translated = self.point(Point {
+            x: transform.translate_x,
+            y: transform.translate_y,
+        })?;
+        Ok(CurveTransform {
+            skew_x: transform.skew_x * self.scale_x,
+            skew_y: transform.skew_y * self.scale_y,
+            scale_x: transform.scale_x * self.scale_x,
+            scale_y: transform.scale_y * self.scale_y,
+            translate_x: translated.x,
+            translate_y: translated.y,
+        })
+    }
     fn point(self, point: Point) -> Result<Point, DocumentError> {
         let mapped = if self.scale_x == 1.0 && self.scale_y == 1.0 {
             // Translation must not reconstruct unchanged coordinates through
@@ -428,18 +445,7 @@ fn transformed_targets_document(
             Shape::Line { transform, .. }
             | Shape::Path { transform, .. }
             | Shape::Rectangle { transform, .. } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                *transform = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                *transform = affine.transform(*transform)?;
                 transform.validate().map_err(|e| e.to_string())?;
             }
             Shape::RegularPolygon {
@@ -449,18 +455,7 @@ fn transformed_targets_document(
                 transform,
                 ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 crate::primitives::checked_world_bounds(
                     *nominal_width,
                     *nominal_height,
@@ -481,18 +476,7 @@ fn transformed_targets_document(
                 transform,
                 ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 crate::primitives::checked_world_bounds(
                     *nominal_width,
                     *nominal_height,
@@ -512,18 +496,7 @@ fn transformed_targets_document(
             } => {
                 let old =
                     curves::world_layout_bounds(geometry, *transform).map_err(|e| e.to_string())?;
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 let new =
                     curves::world_layout_bounds(geometry, candidate).map_err(|e| e.to_string())?;
                 if (old.width > 0.0 && new.width <= 0.0) || (old.height > 0.0 && new.height <= 0.0)
@@ -533,36 +506,14 @@ fn transformed_targets_document(
                 *transform = candidate;
             }
             Shape::Ellipse { transform, .. } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 candidate.validate().map_err(|e| e.to_string())?;
                 *transform = candidate;
             }
             Shape::Bitmap {
                 asset, transform, ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 asset.bounds(candidate).map_err(|e| e.to_string())?;
                 *transform = candidate;
             }
@@ -581,18 +532,7 @@ fn transformed_targets_document(
                 {
                     layout.set_font_size(spec, size);
                 }
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 layout.world_bounds(candidate).map_err(|e| e.to_string())?;
                 *transform = candidate;
             }
@@ -602,18 +542,7 @@ fn transformed_targets_document(
             | Shape::Code {
                 outline, transform, ..
             } => {
-                let translated = affine.point(Point {
-                    x: transform.translate_x,
-                    y: transform.translate_y,
-                })?;
-                let candidate = CurveTransform {
-                    skew_x: transform.skew_x * affine.scale_x,
-                    skew_y: transform.skew_y * affine.scale_y,
-                    scale_x: transform.scale_x * affine.scale_x,
-                    scale_y: transform.scale_y * affine.scale_y,
-                    translate_x: translated.x,
-                    translate_y: translated.y,
-                };
+                let candidate = affine.transform(*transform)?;
                 outline
                     .analytic_bounds(candidate)
                     .map_err(|e| e.to_string())?;
@@ -1159,7 +1088,9 @@ impl Controller {
     ) -> Result<u64, CompositionError> {
         self.composition_edit()?;
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         let outline = spec
             .outline()
@@ -1279,7 +1210,9 @@ impl Controller {
             })
             .ok_or_else(|| CompositionError::validation(format!("Shape #{id} is not an image")))?;
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         let outline = match traced {
             Some(outline) => std::sync::Arc::unwrap_or_clone(outline),
@@ -1332,7 +1265,9 @@ impl Controller {
             ));
         }
         if self.document.shapes.len() + letters.len() - 1 > MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         let mut next = self.document().clone();
         let first = next
@@ -1727,7 +1662,7 @@ impl Controller {
             return Err("Finish or discard the active Vector before importing".into());
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let candidate =
             crate::svg_import::parse_svg_rectangle(bytes).map_err(|error| error.to_string())?;
@@ -1811,7 +1746,7 @@ impl Controller {
         let warnings = candidate.warnings.messages();
         let leaf_count = candidate.leaves.len();
         if candidate.leaves.len() > MAX_SHAPES.saturating_sub(self.document.shapes.len()) {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let group_count = if candidate.groups.is_empty() {
             usize::from(candidate.leaves.len() > 1)
@@ -1819,7 +1754,7 @@ impl Controller {
             candidate.groups.len()
         };
         if group_count > MAX_GROUPS.saturating_sub(self.document.groups.len()) {
-            return Err("250 group limit reached".into());
+            return Err(crate::model::GROUP_LIMIT_REACHED.into());
         }
         let mut bounds = (
             f64::INFINITY,
@@ -2095,7 +2030,7 @@ impl Controller {
         height: f64,
     ) -> Result<u64, DocumentError> {
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let mut next = self.document.as_ref().clone();
         let id = next.next_id()?;
@@ -2129,7 +2064,9 @@ impl Controller {
             return Err(CompositionError::SelectionChanged("Selection changed"));
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         if ![x, y, width, height].into_iter().all(f64::is_finite) || width <= 0.0 || height <= 0.0 {
             return Err(CompositionError::validation(
@@ -2397,7 +2334,9 @@ impl Controller {
             return Err(CompositionError::SelectionChanged("Selection changed"));
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         crate::model::validate_line(
             start,
@@ -2453,7 +2392,9 @@ impl Controller {
             return Err(CompositionError::SelectionChanged("Selection changed"));
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(CompositionError::validation("500 shape limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::SHAPE_LIMIT_REACHED,
+            ));
         }
         if ![x, y, width, height].into_iter().all(f64::is_finite) || width <= 0.0 || height <= 0.0 {
             return Err(CompositionError::validation(
@@ -2626,7 +2567,7 @@ impl Controller {
             return Err("Finish or discard the active Vector first".into());
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         if ![x, y, width, height].into_iter().all(f64::is_finite) || width <= 0.0 || height <= 0.0 {
             return Err("Ellipse position and size must be finite and positive".into());
@@ -2653,7 +2594,7 @@ impl Controller {
 
     pub fn add_path(&mut self, points: Vec<Point>) -> Result<u64, DocumentError> {
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err("500 shape limit reached".into());
+            return Err(crate::model::SHAPE_LIMIT_REACHED.into());
         }
         let mut next = self.document.as_ref().clone();
         let id = next.next_id()?;
@@ -3121,7 +3062,9 @@ impl Controller {
             return Err(VectorError::AlreadyActive);
         }
         if self.document.shapes.len() >= MAX_SHAPES {
-            return Err(VectorError::Invalid("500 shape limit reached".into()));
+            return Err(VectorError::Invalid(
+                crate::model::SHAPE_LIMIT_REACHED.into(),
+            ));
         }
         let next_selection_epoch = if !self.selection_targets.is_empty() {
             Some(
@@ -4097,16 +4040,15 @@ mod tests {
     fn vector_point_limit_and_reload_drop_transient_editor_state() {
         let mut c = Controller::new();
         c.vector_begin().unwrap();
-        for i in 0..MAX_POINTS {
-            c.vector_add_point(
-                Point {
-                    x: i as f64 / 4.0,
-                    y: 10.0,
-                },
-                None,
-            )
-            .unwrap();
-        }
+        c.vector_add_point(Point { x: 0.0, y: 10.0 }, None).unwrap();
+        // Clicking 262,144 points one at a time is too slow for a test.
+        let draft = c.vector.as_mut().unwrap();
+        let first = draft.nodes[0];
+        draft.nodes.extend((1..MAX_POINTS).map(|i| {
+            let mut node = first;
+            node.point.x = i as f64 / 1024.0;
+            node
+        }));
         let before = c.vector_state();
         assert_eq!(
             c.vector_add_point(Point { x: 299.0, y: 10.0 }, None)
@@ -5457,13 +5399,14 @@ pub fn duplicated_document(
         return Err(CompositionError::validation("Selection is empty"));
     }
     if document.shapes.len() + ids.len() > MAX_SHAPES {
-        return Err(CompositionError::validation("500 shape limit reached"));
+        return Err(CompositionError::validation(
+            crate::model::SHAPE_LIMIT_REACHED,
+        ));
     }
-    roots.sort_by_key(|t| {
-        composition::resolve_targets(document, &[*t])
-            .ok()
-            .and_then(|v| v.first().copied())
-            .and_then(|id| document.shapes.iter().position(|s| s.id() == id))
+    let index = DocumentIndex::new(document);
+    roots.sort_by_cached_key(|t| {
+        index
+            .first_position(composition::member(*t))
             .unwrap_or(usize::MAX)
     });
     let mut groups = std::collections::HashSet::new();
@@ -5481,10 +5424,8 @@ pub fn duplicated_document(
         if !groups.insert(id) {
             continue;
         }
-        let g = document
-            .groups
-            .iter()
-            .find(|g| g.id == id)
+        let g = index
+            .group(id)
             .ok_or_else(|| CompositionError::validation("Missing group"))?;
         stack.extend(g.members.iter().filter_map(|m| {
             if let GroupMember::Group { id } = m {
@@ -5495,13 +5436,25 @@ pub fn duplicated_document(
         }));
     }
     if document.groups.len() + groups.len() > MAX_GROUPS {
-        return Err(CompositionError::validation("250 group limit reached"));
+        return Err(CompositionError::validation(
+            crate::model::GROUP_LIMIT_REACHED,
+        ));
     }
     let mut next = document.clone();
     let mut shape_map = std::collections::HashMap::new();
     let mut group_map = std::collections::HashMap::new();
     let mut next_shape = document.next_id()?;
     let mut shape_ids = Vec::new();
+    let processing: HashMap<u64, _> = document
+        .processing_settings
+        .iter()
+        .map(|p| (p.shape_id, p))
+        .collect();
+    let planning: HashMap<u64, _> = document
+        .planning_assignments
+        .iter()
+        .map(|p| (p.shape_id, p))
+        .collect();
     for (i, id) in ids.iter().enumerate() {
         let fresh = next_shape;
         if i + 1 < ids.len() {
@@ -5512,29 +5465,19 @@ pub fn duplicated_document(
         shape_map.insert(*id, fresh);
         next.copy_shape_state(document, *id, &[fresh]);
         shape_ids.push(fresh);
-        let mut cloned = document
-            .shapes
-            .iter()
-            .find(|s| s.id() == *id)
-            .ok_or_else(|| CompositionError::validation("Missing shape"))?
-            .clone();
+        let position = index
+            .shape_position(*id)
+            .ok_or_else(|| CompositionError::validation("Missing shape"))?;
+        let mut cloned = document.shapes[position].clone();
         cloned.set_id(fresh);
         next.shapes.push(cloned);
-        if let Some(value) = document
-            .processing_settings
-            .iter()
-            .find(|p| p.shape_id == *id)
-        {
-            let mut value = value.clone();
+        if let Some(value) = processing.get(id) {
+            let mut value = (*value).clone();
             value.shape_id = fresh;
             next.processing_settings.push(value);
         }
-        if let Some(value) = document
-            .planning_assignments
-            .iter()
-            .find(|p| p.shape_id == *id)
-        {
-            let mut value = *value;
+        if let Some(value) = planning.get(id) {
+            let mut value = **value;
             value.shape_id = fresh;
             next.planning_assignments.push(value);
         }
@@ -6368,7 +6311,9 @@ impl Controller {
             return Err(CompositionError::validation("Group requires two targets"));
         }
         if self.document.groups.len() >= MAX_GROUPS {
-            return Err(CompositionError::validation("250 group limit reached"));
+            return Err(CompositionError::validation(
+                crate::model::GROUP_LIMIT_REACHED,
+            ));
         }
         let ids = composition::resolve_targets(self.document(), &roots)?;
         let members: Vec<_> = roots.iter().map(|t| composition::member(*t)).collect();
@@ -7137,6 +7082,8 @@ impl Controller {
                     VectorOperation::Score => before.score.settings == binding.score.settings,
                     VectorOperation::Fill => before.fill.settings == binding.fill.settings,
                     VectorOperation::Cut => before.cut.settings == binding.cut.settings,
+                    VectorOperation::Foil => before.foil.settings == binding.foil.settings,
+                    VectorOperation::Info => true,
                 };
                 let (was, now) = (
                     recipe(before.origin(operation)),
@@ -7281,7 +7228,11 @@ impl Controller {
                 .iter()
                 .find(|shape| shape.id() == *id)
                 .ok_or_else(|| CompositionError::validation("Shape not found"))?;
-            let open = if operation == crate::material_context::VectorOperation::Fill {
+            let open = if matches!(
+                operation,
+                crate::material_context::VectorOperation::Fill
+                    | crate::material_context::VectorOperation::Foil
+            ) {
                 !crate::engraving_geometry::shape_geometry(shape)
                     .map_err(|e| CompositionError::validation(e.to_string()))?
                     .fill_eligible
@@ -7294,10 +7245,14 @@ impl Controller {
                 .find(|b| b.shape_id == *id)
                 .ok_or_else(|| CompositionError::validation("Select vector shapes"))?;
             binding.active_operation = operation;
-            if open {
+            if open && operation == crate::material_context::VectorOperation::Fill {
                 binding.fill.settings.engraving_style =
                     crate::material_context::EngravingStyle::Outline;
                 binding.fill.origin = crate::material_context::ProfileOrigin::Custom;
+            }
+            if open && binding.foil.settings.style == crate::material_context::FoilStyle::Fill {
+                binding.foil.settings.style = crate::material_context::FoilStyle::Line;
+                binding.foil.origin = crate::material_context::ProfileOrigin::Custom;
             }
         }
         if next == *self.document {
@@ -7351,6 +7306,59 @@ impl Controller {
             if settings != binding.fill.settings {
                 binding.fill.settings = settings;
                 binding.fill.origin = crate::material_context::ProfileOrigin::Custom;
+            }
+        }
+        if next == *self.document() {
+            return Ok(false);
+        }
+        self.validate_document_candidate(&mut next)?;
+        let history_stamp = self.reserve_history_stamp()?;
+        let before = self.snapshot();
+        self.remember_processing_changes(&next)?;
+        self.clipboard.edited();
+        self.document = Arc::new(next);
+        self.playback = None;
+        self.push_history(before, self.snapshot(), None, history_stamp);
+        Ok(true)
+    }
+    pub fn patch_targets_foil_settings(
+        &mut self,
+        targets: &[SelectionTarget],
+        patch: crate::material_context::FoilSettingsPatch,
+        expected_selection_epoch: u64,
+    ) -> Result<bool, CompositionError> {
+        use crate::material_context::{FoilStyle, ProfileOrigin, VectorOperation};
+        self.composition_edit()?;
+        self.check_composition_selection(targets, expected_selection_epoch)?;
+        let ids = composition::resolve_targets(self.document(), targets)?;
+        if ids.is_empty() {
+            return Err(CompositionError::validation("Select Foil objects"));
+        }
+        let mut next = self.document().clone();
+        for id in ids {
+            let open = !crate::engraving_geometry::shape_geometry(
+                next.shapes
+                    .iter()
+                    .find(|s| s.id() == id)
+                    .ok_or_else(|| CompositionError::validation("Shape not found"))?,
+            )
+            .map_err(|e| CompositionError::validation(e.to_string()))?
+            .fill_eligible;
+            let binding = next
+                .processing_settings
+                .iter_mut()
+                .find(|v| v.shape_id == id)
+                .filter(|v| v.active_operation == VectorOperation::Foil)
+                .ok_or_else(|| CompositionError::validation("Select only Foil objects"))?;
+            let settings = patch.apply(binding.foil.settings)?;
+            if settings.style == FoilStyle::Fill && open {
+                return Err(CompositionError::validation(
+                    "Open paths can only use Foil Line",
+                ));
+            }
+            if settings != binding.foil.settings {
+                binding.foil.settings = settings;
+                binding.foil.origin = ProfileOrigin::Custom;
             }
         }
         if next == *self.document() {
@@ -7600,7 +7608,7 @@ impl Controller {
             let (operation, profile) = match binding.active_operation {
                 VectorOperation::Score => (ProcessingMode::Score, binding.score.clone()),
                 VectorOperation::Cut => (ProcessingMode::Cut, binding.cut.clone()),
-                VectorOperation::Fill => {
+                VectorOperation::Fill | VectorOperation::Foil | VectorOperation::Info => {
                     return Err(CompositionError::validation(
                         "Copy supports active Score or Cut only",
                     ));

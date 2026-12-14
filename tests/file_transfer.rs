@@ -1,5 +1,5 @@
 use lasercraft::file_transfer::*;
-use lasercraft::job_archive::{MAX_ARCHIVE_BYTES, build_single_laser_archive};
+use lasercraft::job_archive::{MAX_ARCHIVE_BYTES, build_single_task_archive};
 
 // Independent polynomial-long-division CRC oracle, not the production helper.
 fn crc(bytes: &[u8]) -> u16 {
@@ -215,7 +215,7 @@ fn bounded_ranges_eof_repeat_and_invalid_constructed_fields() {
 }
 #[test]
 fn original_archive_reconstructs_across_disjoint_and_repeated_windows() {
-    let archive = build_single_laser_archive(b"G0X1Y2\nG1X3Y4S12\n")
+    let archive = build_single_task_archive(b"G0X1Y2\nG1X3Y4S12\n")
         .unwrap()
         .zip_bytes;
     let size = PacketSize::new(13).unwrap();

@@ -114,12 +114,10 @@ impl Studio {
                             focus_input.update(cx, |state, cx| state.focus(window, cx));
                         }),
                     )
-                    .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                        this.hover_hint = (*on).then_some(
-                            "Corner radius · at most half the shorter side · Enter to apply",
-                        );
-                        cx.notify();
-                    }))
+                    .on_hover(Studio::hint(
+                        "Corner radius · at most half the shorter side · Enter to apply",
+                        cx,
+                    ))
                     .child(Input::new(&input)),
             );
         for (style, key, label) in STYLES {

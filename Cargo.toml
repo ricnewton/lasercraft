@@ -1,11 +1,10 @@
 [package]
 name = "lasercraft"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ricnewton/lasercraft"
-homepage = "https://github.com/ricnewton/lasercraft"
 readme = "README.md"
 keywords = ["laser", "laser-cutter", "xtool", "cnc", "gpui"]
 categories = ["command-line-utilities", "graphics", "hardware-support"]
@@ -52,6 +51,10 @@ path = "tests/it.rs"
 name = "engine"
 harness = false
 
+[[bench]]
+name = "stress"
+harness = false
+
 [[test]]
 name = "device_enrollment"
 path = "tests/device_enrollment.rs"
@@ -61,33 +64,32 @@ name = "trusted_devices"
 path = "tests/trusted_devices.rs"
 
 [dependencies]
-lasercraft-model = { path = "crates/model", version = "=0.1.0" }
-lasercraft-plan = { path = "crates/plan", version = "=0.1.0" }
-lasercraft-ui-model = { path = "crates/ui-model", version = "=0.1.0" }
-lasercraft-xtool = { path = "crates/xtool", version = "=0.1.0" }
+lasercraft-model = { workspace = true }
+lasercraft-plan = { workspace = true }
+lasercraft-ui-model = { workspace = true }
+lasercraft-xtool = { workspace = true }
 schemars = { workspace = true }
 parking_lot = { workspace = true }
-anyhow = "=1.0.104"
+anyhow = "=1.0.105"
 aes = { workspace = true }
 cbc = { workspace = true }
 rand = { workspace = true }
 ureq = { workspace = true }
-rusqlite = { version = "=0.32.1", features = ["bundled"] }
+rusqlite = { version = "=0.44.0", features = ["bundled", "fallible_uint"] }
 clap = { workspace = true }
 base64 = { workspace = true }
 gpui-kit = { workspace = true, optional = true }
-# PROTOTYPE (#135): gpui 0.3 macros (actions!, #[gpui::test]) expand to
+# gpui 0.3 macros (actions!, #[gpui::test]) expand to
 # `::gpui::` paths, so the app names the crate directly.
 gpui = { version = "=0.3.0", optional = true }
 dirs = { version = "=5.0.1", optional = true }
 raw-window-handle = { version = "=0.6.2", optional = true }
-url = { version = "=2.5.8", optional = true }
+url = { version = "=2.5.9", optional = true }
 # The bed photo phone upload page; already built for tungstenite.
 httparse = { version = "=1.10.1", optional = true }
 kurbo = { workspace = true }
 image = { workspace = true }
 png = { workspace = true }
-lyon_tessellation = "=1.0.22"
 serde = { workspace = true }
 serde_json = { workspace = true }
 rustls = { workspace = true }
@@ -97,13 +99,13 @@ libc = { workspace = true }
 md5 = { workspace = true }
 tungstenite = { workspace = true }
 # Snapshot publication (watch channels) and the session work runtime.
-tokio = { version = "=1.53.3", default-features = false, features = ["sync", "rt-multi-thread"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["sync", "rt-multi-thread"] }
 # The root cancellation token and the session work trackers (`TaskTracker`).
 tokio-util = { version = "=0.7.20", default-features = false, features = ["rt"] }
 # Canonical paths without the Windows `\\?\` prefix (std on Unix).
 dunce = "=1.0.5"
 # The local time zone for `{date}` text fields.
-chrono = { version = "=0.4.45", default-features = false, features = ["clock"] }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock"] }
 zip = { workspace = true }
 
 # Linux only: the XDG portal file chooser.
@@ -131,8 +133,8 @@ rqrr = "=0.11.0"
 # Property tests only: no fork/timeout runner, so no extra process machinery.
 proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
 # Controller tests count font-provider lookups.
-lasercraft-model = { path = "crates/model", features = ["test-support"] }
-lasercraft-xtool = { path = "crates/xtool", features = ["test-support"] }
+lasercraft-model = { workspace = true, features = ["test-support"] }
+lasercraft-xtool = { workspace = true, features = ["test-support"] }
 # In-process UI tests: turns on GPUI's TestAppContext (reached through
 # gpui-kit) and brings in the in-memory simulator host.
 gpui = { version = "=0.3.0", features = ["test-support"] }
@@ -143,30 +145,39 @@ members = [".", "crates/model", "crates/plan", "crates/ui-model", "crates/xtool"
 default-members = ["."]
 resolver = "3"
 
+[workspace.package]
+# One version for every published crate; a release bumps it here only
+# (docs/guides/releasing.md). Stay on 0.1.x until the app is closer to 1.0.
+version = "0.1.0"
+
 [workspace.dependencies]
+# The published workspace crates, pinned to the workspace version above.
+lasercraft-model = { path = "crates/model", version = "=0.1.0" }
+lasercraft-plan = { path = "crates/plan", version = "=0.1.0" }
+lasercraft-ui-model = { path = "crates/ui-model", version = "=0.1.0" }
+lasercraft-xtool = { path = "crates/xtool", version = "=0.1.0" }
 kurbo = "=0.13.1"
-i_overlay = "=9.2.1"
+i_overlay = "=9.3.0"
 linesweeper = "=0.5.0"
 png = "=0.18.1"
-regex = "=1.13.1"
+regex = "=1.13.2"
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
 aes = "=0.8.4"
 cbc = { version = "=0.1.2", features = ["alloc"] }
 rand = "=0.9.5"
-clap = { version = "=4.6.6", features = ["string"] }
+clap = { version = "=4.6.10", features = ["string"] }
 base64 = "=0.22.1"
-# PROTOTYPE (#135): gpui-kit 0.7.1 and gpui-base 0.7.1 ported to the official
-# gpui 0.3.0 crates (kit/ on the gpui-pre-linux prototype branch); the
-# lasercraft-gpui-linux fork is gone.
-gpui-kit = { git = "https://github.com/ricnewton/gpui-pre-linux", rev = "0fabb1edfc78cb0fb9802307e67697c13daf5d0e", default-features = false }
+# gpui-kit 1.0 runs on the official gpui crate; its `gpui-pre` feature is the
+# official gpui backend despite the name.
+gpui-kit = { version = "=1.0.0", default-features = false, features = ["gpui-pre", "x11"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip"] }
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
 rustls = { version = "=0.23.45", default-features = false, features = ["ring", "std", "tls12"] }
 sha2 = "=0.10.9"
-libc = "=0.2.190"
+libc = "=0.2.191"
 md5 = { package = "md-5", version = "=0.10.6" }
-zip = { version = "=8.6.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-schemars = "=1.2.2"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+schemars = "=1.2.3"
 thiserror = "=2.0.21"
 parking_lot = "=0.12.5"
 ureq = { version = "=3.4.2", default-features = false, features = ["rustls"] }

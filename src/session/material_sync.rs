@@ -17,7 +17,7 @@ impl SessionHandle {
             return None;
         }
         let result = self.browse_materials(request);
-        Some(clipboard_reply(result, self.metadata()))
+        Some(automation::live_reply(result, self.metadata()))
     }
     /// Cancel only the current provider call; future valid requests remain admitted.
     /// Publication already admitted under Session lock may finish before this returns.

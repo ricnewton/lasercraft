@@ -476,7 +476,7 @@ fn multiple_allocation_exhaustion_and_shape_cap_leave_state_exact() {
     assert!(c.duplicate_targets(&[leaf(1), leaf(u64::MAX - 1)]).is_err());
     assert_eq!((c.json().unwrap(), c.vector_state()), before);
     assert!(!c.can_undo());
-    d.shapes = (1..=500)
+    d.shapes = (1..=lasercraft::model::MAX_SHAPES as u64)
         .map(|id| Shape::Rectangle {
             reflection: Default::default(),
             corners: Default::default(),

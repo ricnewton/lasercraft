@@ -390,7 +390,7 @@ fn separate_curve_and_document_sample_budgets_are_enforced() {
     fn alternating(span: f64) -> CurveGeometry {
         CurveGeometry {
             start: point(0.0, 0.0),
-            segments: (0..1023)
+            segments: (0..curves::MAX_LAYOUT_POINTS / 64)
                 .map(|i| CurveSegment::Quadratic {
                     control: point(span / 2.0, span),
                     to: point(if i % 2 == 0 { span } else { 0.0 }, 0.0),

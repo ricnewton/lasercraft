@@ -1,7 +1,7 @@
 //! Source-derived ordinary contour dispatch. An unqualified computation is not
 //! a negative conic test. Positive conic tests await spaced-converter admission.
 
-use crate::curves::MAX_CURVE_SEGMENTS;
+use crate::curves::MAX_NATIVE_SEGMENTS;
 use crate::native_uniform::{CubicGroup, StagedPoint, is_straight};
 
 const PIVOT_FLOOR: f64 = 1e-12;
@@ -131,7 +131,7 @@ fn residual([a, b, c, d, e]: [f64; 5], p: StagedPoint) -> Result<f64, Unqualifie
 }
 
 pub(crate) fn select(groups: &[CubicGroup]) -> Result<Selection, Unqualified> {
-    if groups.is_empty() || groups.len() > MAX_CURVE_SEGMENTS {
+    if groups.is_empty() || groups.len() > MAX_NATIVE_SEGMENTS {
         return Err(Unqualified::ResourceLimit);
     }
     if !groups

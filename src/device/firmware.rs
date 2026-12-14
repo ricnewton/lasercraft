@@ -181,14 +181,6 @@ impl DeviceService {
             .map(|firmware| firmware.snapshot.clone())
     }
 
-    /// None means either a contended lock or no firmware receipt.
-    pub fn try_firmware_snapshot(&self) -> Option<Snapshot> {
-        self.try_state()?
-            .firmware
-            .as_ref()
-            .map(|firmware| firmware.snapshot.clone())
-    }
-
     /// Read-only presentation capability; installation rechecks under its own lock.
     pub fn firmware_install_supported(&self, expected_epoch: u64) -> bool {
         if !self.time.is_system() {

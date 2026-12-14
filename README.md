@@ -31,16 +31,21 @@ an AI assistant can work on the same project you see on screen.
 ## Features
 
 - **Design.** Draw shapes, text in any installed font and single-line text for
-  scoring. Import SVG, DXF, PDF and bitmaps. Group, align, distribute, array and
-  arrange objects, and split a project across several sheets.
-- **Templates.** Start from editable boxes, coasters, gift tags and place mats.
-- **Set up the job.** Mark each object as Score, Engrave or Cut, set power,
-  speed and passes per layer, and pick a material.
+  scoring. Import SVG, DXF, PDF and bitmaps, trace a bitmap into paths, and add
+  QR codes and barcodes. Group, align, distribute, array, nest and arrange
+  objects, and split a project across several sheets.
+- **Templates and generators.** Start from editable boxes, coasters, gift tags
+  and place mats, or generate a box or a jigsaw puzzle to size.
+- **Set up the job.** Mark each object as Score, Engrave, Cut, Foil (the hot
+  foil pen) or Info (notes that never reach the laser), set power, speed and
+  passes per layer, pick a material, and burn a material test grid to find
+  settings.
 - **Preview.** See the laser path, travel moves and an estimated time before
   anything runs, and frame the job on the bed.
 - **Process.** Connect over the network, check the job, then send it. The laser
   starts only when you press its physical button.
-- **Keyboard first.** Menus, a command palette and shortcuts you can rebind.
+- **Your workspace.** Menus, a command palette, shortcuts you can rebind, and
+  panels and toolbars you can dock, tab or float.
 - **Simulator.** A separate simulator behaves like an M1 Ultra on the network,
   so you can try everything without a laser.
 - **Automation.** `lasercraft-cli` and `lasercraft-mcp` attach to the running
@@ -50,16 +55,19 @@ an AI assistant can work on the same project you see on screen.
 
 ## Install with cargo
 
-With a recent Rust (1.97 or later, from [rustup](https://rustup.rs)) and, on
-Linux, the system libraries listed in `scripts/bootstrap-ubuntu.sh`:
+You need a recent Rust (1.100 or later, from [rustup](https://rustup.rs)). On
+Linux you also need the development packages GPUI links against. On Debian or
+Ubuntu:
 
 ```sh
+sudo apt install build-essential libxkbcommon-dev libxkbcommon-x11-dev \
+    libxcb1-dev libfontconfig-dev libfreetype-dev libwayland-dev libvulkan1
 cargo install lasercraft --locked
 ```
 
-This installs `lasercraft`, `lasercraft-cli` and `lasercraft-mcp`. The
-simulator is not on crates.io; build it from a clone as below, or use a
-[release download](docs/guides/install.md).
+This installs `lasercraft`, `lasercraft-cli` and `lasercraft-mcp`.
+`cargo install lasercraft-simulator --locked` adds the simulator, for trying
+Lasercraft without a laser.
 
 ## Build and run
 
@@ -103,7 +111,7 @@ Send a job, then press **Start** on the simulator's front panel and watch the
 head trace the design. See the
 [simulator guide](docs/protocol/simulator/operator-ui.md) for its controls.
 
-![The simulator after running a job](docs/images/simulator.png)
+![The simulator part way through the demo job](docs/images/simulator.png)
 
 ## Drive it from a script or an AI assistant
 

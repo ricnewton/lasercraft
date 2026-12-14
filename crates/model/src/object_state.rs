@@ -24,6 +24,7 @@ enum Key<'a> {
     Score(&'a ProcessSettings),
     Fill(&'a FillSettings),
     Cut(&'a ProcessSettings),
+    Foil(&'a crate::material_context::FoilSettings),
     Bitmap(&'a EngraveSettings),
 }
 
@@ -42,22 +43,24 @@ fn key<'a>(document: &'a Document, shape: &'a Shape, property: SameProperty) -> 
             VectorOperation::Score => Key::Score(&binding.score.settings),
             VectorOperation::Fill => Key::Fill(&binding.fill.settings),
             VectorOperation::Cut => Key::Cut(&binding.cut.settings),
+            VectorOperation::Foil => Key::Foil(&binding.foil.settings),
+            VectorOperation::Info => Key::Operation(Some(VectorOperation::Info)),
         },
         (SameProperty::Settings, _, None) => Key::Operation(None),
     }
 }
 
-fn set_ids(list: &mut Vec<u64>, ids: &[u64], on: bool) {
-    if on {
-        list.extend(
-            ids.iter()
-                .filter(|id| !list.contains(id))
-                .collect::<Vec<_>>(),
-        );
-    } else {
-        list.retain(|id| !ids.contains(id));
+/// Turn `ids` on or off in the sorted id list `list`.
+pub(crate) fn set_ids(list: &mut Vec<u64>, ids: &[u64], on: bool) {
+    let mut set: std::collections::BTreeSet<u64> = list.drain(..).collect();
+    for id in ids {
+        if on {
+            set.insert(*id);
+        } else {
+            set.remove(id);
+        }
     }
-    list.sort_unstable();
+    list.extend(set);
 }
 
 impl Document {
@@ -109,6 +112,7 @@ impl Document {
         );
     }
     pub fn remove_shape_state(&mut self, ids: &[u64]) {
+        let ids: HashSet<u64> = ids.iter().copied().collect();
         self.retain_shape_state(|id| !ids.contains(&id));
     }
     /// Refuse a candidate that changes a locked shape; removing it is allowed.

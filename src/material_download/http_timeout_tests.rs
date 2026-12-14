@@ -11,7 +11,7 @@ use std::{
     thread::{self, JoinHandle},
 };
 
-const ROOT_CERT: &[u8] = include_bytes!("../../tests/fixtures/localhost-cert.der");
+const ROOT_CERT: &[u8] = include_bytes!("../../simulator/certs/localhost-cert.der");
 const CERT: &[u8] = include_bytes!("../../tests/fixtures/material-http-leaf.der");
 const KEY: &[u8] = include_bytes!("../../tests/fixtures/material-http-key.der");
 const HEALTHY: &[u8] = b"{\"ok\":true}";

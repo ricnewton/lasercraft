@@ -2,7 +2,7 @@
 use super::*;
 use framing_ui::{FramePresentation, PrimaryAction};
 
-gpui::actions!(framing_panel_keys, [FramingNext, FramingPrevious]);
+::gpui::actions!(framing_panel_keys, [FramingNext, FramingPrevious]);
 const KEY_CONTEXT: &str = "Framing";
 /// Width of the footer's primary button, whatever its label.
 const PRIMARY_WIDTH: f32 = 150.;

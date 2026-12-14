@@ -1,6 +1,6 @@
 use lasercraft::{
     file_transfer::{self, PacketSize},
-    job_archive::build_single_laser_archive,
+    job_archive::build_single_task_archive,
     raster::sha256,
     upload::*,
 };
@@ -13,7 +13,7 @@ fn identity() -> UploadIdentity {
 }
 fn machine() -> UploadMachine {
     new_upload(
-        build_single_laser_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap(),
+        build_single_task_archive(b"G0X1Y2\nG1X2Y2S10F20\n").unwrap(),
         identity(),
         UploadLimits::default(),
     )
@@ -384,12 +384,12 @@ fn independent_rfc_md5_vectors_and_invalid_archive() {
             "c3fcd3d76192e4007dfb496cca67e13b",
         ),
     ] {
-        let mut archive = build_single_laser_archive(b"G0X0Y0\n").unwrap();
+        let mut archive = build_single_task_archive(b"G0X0Y0\n").unwrap();
         archive.zip_bytes = bytes.to_vec();
         let machine = new_upload(archive, identity(), UploadLimits::default()).unwrap();
         assert_eq!(machine.snapshot().md5, expected);
     }
-    let mut archive = build_single_laser_archive(b"G0X0Y0\n").unwrap();
+    let mut archive = build_single_task_archive(b"G0X0Y0\n").unwrap();
     archive.zip_bytes.clear();
     assert!(matches!(
         new_upload(archive, identity(), UploadLimits::default()),
@@ -513,7 +513,7 @@ fn request_budget_identity_and_all_deadlines() {
     ] {
         assert!(matches!(
             new_upload(
-                build_single_laser_archive(b"x").unwrap(),
+                build_single_task_archive(b"x").unwrap(),
                 id,
                 UploadLimits::default()
             ),

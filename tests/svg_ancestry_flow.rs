@@ -94,7 +94,7 @@ fn single_source_element_has_no_ancestors_and_contours_stay_one_object() {
 #[test]
 fn hierarchy_group_capacity_and_id_exhaustion_refuse_atomically() {
     let mut doc = Document::default();
-    for id in 1..=249 {
+    for id in 1..lasercraft::model::MAX_GROUPS as u64 {
         doc.shapes.push(lasercraft::model::Shape::Rectangle {
             reflection: Default::default(),
             corners: Default::default(),
@@ -119,7 +119,7 @@ fn hierarchy_group_capacity_and_id_exhaustion_refuse_atomically() {
         c.import_svg_design(NESTED)
             .unwrap_err()
             .to_string()
-            .contains("250 group")
+            .contains("group limit")
     );
     assert_eq!(c.json().unwrap(), before);
     assert_eq!(c.vector_state(), selection);

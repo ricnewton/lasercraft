@@ -14,8 +14,8 @@ use std::{
     path::{Path, PathBuf},
     sync::Arc,
 };
-const SVG_LIMIT: usize = 1_048_576;
-const BITMAP_LIMIT: usize = 8_388_608;
+const SVG_LIMIT: usize = 64 * 1024 * 1024;
+const BITMAP_LIMIT: usize = 128 * 1024 * 1024;
 const GOOD_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><rect x="0" y="0" width="10" height="20" fill="none" stroke="black"/></svg>"#;
 const FONT: &[u8] = include_bytes!("../../crates/model/assets/fonts/Lato-Regular.ttf");
 fn sha(b: &[u8]) -> String {
@@ -255,9 +255,12 @@ fn svg_file_exact_parser_budget_and_late_parse_refusal_preserve_history_then_rec
         );
         f.ok("undo", json!({}));
     }
-    assert_eq!(lasercraft::model::MAX_FILE_BYTES, 2_000_000);
+    assert_eq!(lasercraft::model::MAX_FILE_BYTES, 256 * 1024 * 1024);
     let outer = f.path.join("outer-limit.svg");
-    File::create(&outer).unwrap().set_len(2_000_001).unwrap();
+    File::create(&outer)
+        .unwrap()
+        .set_len(lasercraft::model::MAX_FILE_BYTES as u64 + 1)
+        .unwrap();
     f.refuse(
         "import_svg_file",
         json!({"path":outer}),

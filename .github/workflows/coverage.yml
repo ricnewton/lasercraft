@@ -1,10 +1,11 @@
 name: coverage
 # Line coverage of the full isolated suite with cargo-llvm-cov, for
 # information only (no threshold). Instrumentation roughly doubles the build,
-# so this runs only on manual dispatch (Actions tab, "Run workflow") to stay
-# inside the private repository's Actions minutes. Add a weekly schedule
-# here if the budget allows.
+# so this runs weekly and on manual dispatch (Actions tab, "Run workflow")
+# rather than on every pull request.
 on:
+  schedule:
+    - cron: "0 3 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -57,11 +58,11 @@ jobs:
         run: |
           scripts/isolated.sh cargo llvm-cov --workspace --locked --all-targets --all-features \
             --no-fail-fast --no-report || echo "::warning::Some tests failed under coverage"
-          cargo llvm-cov report --lcov --output-path lcov.info
+          cargo llvm-cov report --workspace --lcov --output-path lcov.info
           {
             echo '## Line coverage'
             echo '```'
-            cargo llvm-cov report --summary-only
+            cargo llvm-cov report --workspace --summary-only
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4

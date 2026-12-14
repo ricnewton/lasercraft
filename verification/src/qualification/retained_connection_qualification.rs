@@ -474,8 +474,8 @@ mod unix {
         use std::time::{SystemTime, UNIX_EPOCH};
         use tungstenite::Message;
 
-        const CERT: &[u8] = include_bytes!("../../../tests/fixtures/localhost-cert.der");
-        const KEY: &[u8] = include_bytes!("../../../tests/fixtures/localhost-key.der");
+        const CERT: &[u8] = include_bytes!("../../../simulator/certs/localhost-cert.der");
+        const KEY: &[u8] = include_bytes!("../../../simulator/certs/localhost-key.der");
         const SECRET: &str = "private-qualification-canary";
         const FAST: Timing = Timing {
             idle: Duration::from_millis(25),

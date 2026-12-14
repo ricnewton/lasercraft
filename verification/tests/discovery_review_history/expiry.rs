@@ -15,7 +15,9 @@ fn expired_real_certificate_review_refuses_without_effect_then_fresh_review_conn
     let review = reply.result.unwrap()["connection_review"].clone();
     assert_eq!(
         review["certificate_sha256"],
-        hash(include_bytes!("../../../tests/fixtures/localhost-cert.der"))
+        hash(include_bytes!(
+            "../../../simulator/certs/localhost-cert.der"
+        ))
     );
     assert!(fixture.wire().is_empty());
     let received = Instant::now();

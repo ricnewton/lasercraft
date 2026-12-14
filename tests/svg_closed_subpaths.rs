@@ -159,7 +159,10 @@ fn closed_curve_collapsed_by_manufacturing_quantization_is_rejected() {
 fn aggregate_curve_sampling_budget_rejects_many_small_leaves() {
     let leaf = r#"<path d="M1 1 C2 1 2 2 3 2 C4 2 4 3 5 3 C6 3 6 4 7 4"/>"#;
     assert_eq!(
-        parse_svg_design(&svg(&leaf.repeat(400))),
+        // Three curves of 256 samples each per leaf.
+        parse_svg_design(&svg(
+            &leaf.repeat(lasercraft::curves::MAX_DOCUMENT_LAYOUT_POINTS / 768 + 1)
+        )),
         Err(SvgImportError::TooLarge)
     );
 }

@@ -178,8 +178,8 @@ mod unix {
         use std::thread;
         use tungstenite::Message;
 
-        const CERT: &[u8] = include_bytes!("../../../tests/fixtures/localhost-cert.der");
-        const KEY: &[u8] = include_bytes!("../../../tests/fixtures/localhost-key.der");
+        const CERT: &[u8] = include_bytes!("../../../simulator/certs/localhost-cert.der");
+        const KEY: &[u8] = include_bytes!("../../../simulator/certs/localhost-key.der");
         const CANARIES: [&str; 9] = [
             "synthetic-user-canary",
             "synthetic-key-canary",

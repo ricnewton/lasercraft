@@ -319,14 +319,17 @@ impl Studio {
         let enabled = !active || self.preparation_availability().action_enabled(action);
         self.focus_preparation_action(
             action,
-            div().id(action.id()).when(active, |button| {
-                button
-                    .border_2()
-                    .border_color(rgba(0x00000000))
-                    .rounded(px(4.))
-                    .px(px(4.))
-                    .py(px(2.))
-            }),
+            div()
+                .id(action.id())
+                .debug_selector(move || action.id().into())
+                .when(active, |button| {
+                    button
+                        .border_2()
+                        .border_color(rgba(0x00000000))
+                        .rounded(px(4.))
+                        .px(px(4.))
+                        .py(px(2.))
+                }),
         )
         .when(!enabled, |button| {
             button.text_color(rgb(palette().text_muted))
@@ -390,6 +393,7 @@ impl Studio {
                         purifier_later: 50,
                         head_air_assist: HeadAirAssist::Off,
                         air_pump_v2: false,
+                        hot_pen: None,
                     })
                 });
             }
@@ -535,6 +539,7 @@ impl Studio {
                         "upload-section-{}",
                         section.focus_index()
                     )))
+                    .debug_selector(move || format!("upload-section-{}", section.focus_index()))
                     .track_focus(&focus[section.focus_index()])
                     .h(px(40.))
                     .flex_shrink_0()
@@ -621,6 +626,7 @@ impl Studio {
                             div().flex_1().min_h(px(0.)).flex().child(navigation).child(
                                 div()
                                     .id("upload-review-body")
+                                    .debug_selector(|| "upload-review-body".into())
                                     .flex_1()
                                     .min_w(px(0.))
                                     .min_h(px(0.))
@@ -935,7 +941,7 @@ impl Studio {
                 .when_some(crate::ordinary_process_estimate_ui::detail(self.ordinary_estimate_binding().as_ref(), &self.handle.job().estimate),|panel,detail|panel.child(detail))
             .child(self.upload_placement_diagnostics())
             .when(self.upload.mode == PreparationMode::RetainedPlacement, |panel| panel.child(
-                "Expected fitted head tuple3/41/1/0 requires local review. Accessories below are manually reviewed, not auto-detected."))
+                "Expects the 20W laser locked on the laser side (3/any/1/0); a pen or blade on the accessory side is allowed and requires local review. Accessories below are manually reviewed, not auto-detected."))
             .when(self.upload.preview.is_some(), |panel| panel.child(self.prepared_ordering_label()))
             .when_some(self.upload.preview.as_ref(), |panel, binding| panel.child(format!(
                 "Path preview · {:?} · normalized artwork XY; Z flattened · object {:?} pass {:?} contour {:?} · {:.1}/{:.1} mm · {}× · {}",

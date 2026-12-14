@@ -4,11 +4,61 @@ use std::io::{self, Seek, SeekFrom, Write};
 use zip::{CompressionMethod, DateTime, ZipWriter, write::SimpleFileOptions};
 
 pub const LASER_TASK_FILENAME: &str = "1-laser_gcode.txt";
+/// The tool a task runs, as Studio names it in `describe.json`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TaskTool {
+    Laser,
+    HotPen,
+}
+impl TaskTool {
+    /// A hot foil pen job selects tool 7 on the accessory side.
+    pub fn of(task: &[u8]) -> Self {
+        const PEN: &[u8] = b"\nM4010 S7\n";
+        if task.windows(PEN.len()).any(|w| w == PEN) {
+            Self::HotPen
+        } else {
+            Self::Laser
+        }
+    }
+    pub fn tool_type(self) -> &'static str {
+        match self {
+            Self::Laser => "Laser",
+            Self::HotPen => "Hot_Pen",
+        }
+    }
+    /// Studio's entry name: `1-laser_gcode.txt`, or for the pen layer 1 and
+    /// the tip's internal name, such as `1-regular-hot_pan_gcode.txt`.
+    pub fn file_name(self, task: &[u8]) -> &'static str {
+        match self {
+            Self::Laser => LASER_TASK_FILENAME,
+            Self::HotPen => {
+                let width = |w: &[u8]| {
+                    let mut needle = b"\"lineWidth\":".to_vec();
+                    needle.extend_from_slice(w);
+                    needle.push(b'}');
+                    task.windows(needle.len()).any(|window| window == needle)
+                };
+                if width(b"0.7") {
+                    "1-bold-hot_pan_gcode.txt"
+                } else if width(b"0.6") {
+                    "1-medium-hot_pan_gcode.txt"
+                } else {
+                    "1-regular-hot_pan_gcode.txt"
+                }
+            }
+        }
+    }
+    pub fn from_tool_type(tool_type: &str) -> Option<Self> {
+        [Self::Laser, Self::HotPen]
+            .into_iter()
+            .find(|tool| tool.tool_type() == tool_type)
+    }
+}
 pub const DESCRIPTION_FILENAME: &str = "describe.json";
 /// Local resource policy, not a machine storage limit.
-pub const MAX_LASER_TASK_BYTES: usize = 16 * 1024 * 1024;
+pub const MAX_LASER_TASK_BYTES: usize = crate::job::MAX_PLANAR_JOB_BYTES;
 /// Includes conservative space for deflate expansion and ZIP records.
-pub const MAX_ARCHIVE_BYTES: usize = 17 * 1024 * 1024;
+pub const MAX_ARCHIVE_BYTES: usize = MAX_LASER_TASK_BYTES + 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct LaserTaskEntry {
@@ -46,9 +96,10 @@ pub enum TaskArchiveError {
     ArchiveConstruction,
 }
 
-/// Preserve prepared task bytes without interpreting or generating machine instructions.
+/// Preserve prepared task bytes without generating machine instructions; the
+/// task's tool (laser or hot foil pen) names its entry.
 /// The fixed timestamp/permissions are a local deterministic policy, not Studio metadata parity.
-pub fn build_single_laser_archive(task: &[u8]) -> Result<PreparedTaskArchive, TaskArchiveError> {
+pub fn build_single_task_archive(task: &[u8]) -> Result<PreparedTaskArchive, TaskArchiveError> {
     if task.is_empty() {
         return Err(TaskArchiveError::EmptyTask);
     }
@@ -58,13 +109,14 @@ pub fn build_single_laser_archive(task: &[u8]) -> Result<PreparedTaskArchive, Ta
             maximum: MAX_LASER_TASK_BYTES,
         });
     }
+    let tool = TaskTool::of(task);
     let description = LaserTaskDescription {
         task_total: 1,
         task_list: ["t_0"],
         t_0: LaserTaskEntry {
             cycle_num: 1,
-            tool_type: "Laser",
-            file_name: LASER_TASK_FILENAME,
+            tool_type: tool.tool_type(),
+            file_name: tool.file_name(task),
         },
     };
     let description_bytes =
@@ -79,7 +131,7 @@ pub fn build_single_laser_archive(task: &[u8]) -> Result<PreparedTaskArchive, Ta
         .system(zip::System::Unix);
     let mut writer = ZipWriter::new(BoundedBuffer::new(MAX_ARCHIVE_BYTES));
     writer
-        .start_file(LASER_TASK_FILENAME, options)
+        .start_file(tool.file_name(task), options)
         .map_err(zip_error)?;
     writer.write_all(task).map_err(io_error)?;
     writer

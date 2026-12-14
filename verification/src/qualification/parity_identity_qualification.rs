@@ -250,8 +250,8 @@ mod unix {
         use std::thread;
         use tungstenite::protocol::Message;
 
-        const CERT: &[u8] = include_bytes!("../../../tests/fixtures/localhost-cert.der");
-        const KEY: &[u8] = include_bytes!("../../../tests/fixtures/localhost-key.der");
+        const CERT: &[u8] = include_bytes!("../../../simulator/certs/localhost-cert.der");
+        const KEY: &[u8] = include_bytes!("../../../simulator/certs/localhost-key.der");
 
         #[test]
         fn private_config_requires_all_credentials_and_output_path_is_preflighted() {

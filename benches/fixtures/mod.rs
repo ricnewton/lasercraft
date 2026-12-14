@@ -1,3 +1,4 @@
+#![allow(dead_code)] // Each bench uses its own subset.
 //! Generated fixtures shared by the engine benchmarks (`benches/engine.rs`)
 //! and the GUI frame benchmarks (`src/ui_bench.rs`), so the repository
 //! carries no large files.

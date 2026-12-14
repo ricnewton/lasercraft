@@ -136,10 +136,10 @@ impl CertificatePeer {
             .with_no_client_auth()
             .with_single_cert(
                 vec![CertificateDer::from(
-                    include_bytes!("../../../tests/fixtures/localhost-cert.der").to_vec(),
+                    include_bytes!("../../../simulator/certs/localhost-cert.der").to_vec(),
                 )],
                 PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(
-                    include_bytes!("../../../tests/fixtures/localhost-key.der").to_vec(),
+                    include_bytes!("../../../simulator/certs/localhost-key.der").to_vec(),
                 )),
             )
             .unwrap();

@@ -184,36 +184,6 @@ pub fn circle_capture(points: &[Value], x: &Value, y: &Value) -> Result<Vec<Valu
     }
     Ok(result)
 }
-pub fn circle_geometry(points: &[Value]) -> Result<Value, String> {
-    if points.len() != 3 {
-        return Err(err("not_enough_points"));
-    }
-    let (ax, ay, bx, by, cx, cy) = (
-        num(&points[0]["x"]).unwrap_or(f64::NAN),
-        num(&points[0]["y"]).unwrap_or(f64::NAN),
-        num(&points[1]["x"]).unwrap_or(f64::NAN),
-        num(&points[1]["y"]).unwrap_or(f64::NAN),
-        num(&points[2]["x"]).unwrap_or(f64::NAN),
-        num(&points[2]["y"]).unwrap_or(f64::NAN),
-    );
-    if ax == bx && bx == cx || ay == by && by == cy {
-        return Err(err("same_line_points3"));
-    }
-    let det = 2.0 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
-    if !det.is_finite() || det.abs() < 1e-9 {
-        return Err(err("degenerate_circle"));
-    }
-    let (a2, b2, c2) = (ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy);
-    let x = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / det;
-    let y = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / det;
-    let radius = (x - ax).hypot(y - ay);
-    if !x.is_finite() || !y.is_finite() || !radius.is_finite() || radius <= 0.0 {
-        return Err(err("degenerate_circle"));
-    }
-    Ok(
-        json!({"center_mm":{"x":x,"y":y},"radius_mm":radius,"bounds_mm":{"x":x-radius,"y":y-radius,"width":2.0*radius,"height":2.0*radius}}),
-    )
-}
 
 pub struct Machine {
     pub state: Value,
@@ -412,8 +382,7 @@ impl Machine {
             && (accessories["drawer_closed"] == true
                 || accessories["heighten_present"] == true
                     && accessories["heighten_door_closed"] == true)
-            && self.state["head"]
-                == json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0})
+            && laser_head_ready(&self.state["head"])
     }
     pub fn firmware_busy(&self) -> bool {
         let s = &self.state;
@@ -1128,8 +1097,7 @@ impl Machine {
         if !truth(&self.state["interlock"])
             || !all_true(&self.state["auto_guards"])
             || self.state["auto_attitude"] != 0
-            || self.state["head"]
-                != json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0})
+            || !laser_head_ready(&self.state["head"])
         {
             return Err(err("vendor Distance guards"));
         }
@@ -1223,8 +1191,7 @@ impl Machine {
             if !self.idle_for_preparation(owner) {
                 return Err(err("automatic Distance busy"));
             }
-            let compatible = self.state["head"]
-                == json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0});
+            let compatible = laser_head_ready(&self.state["head"]);
             let mut guards = self.state["auto_guards"].clone();
             guards["head_compatible"] = json!(compatible);
             let touch = json!({"x":model_fixed(num(&self.state["position"]["X"]).unwrap_or(0.0)-16.5,3),"y":model_fixed(num(&self.state["position"]["Y"]).unwrap_or(0.0),3)});
@@ -1259,8 +1226,7 @@ impl Machine {
                         || int(&d["feed_mm_min"]) != Some(8400)
                         || !truth(&self.state["interlock"])
                         || !all_true(&self.state["auto_guards"])
-                        || self.state["head"]
-                            != json!({"driving":3,"drived":41,"drivingLock":1,"drivingError":0})
+                        || !laser_head_ready(&self.state["head"])
                         || !bounded(&target["x"], 0.0, 300.0)
                         || !bounded(&target["y"], 0.0, 300.0)
                     {
@@ -1970,6 +1936,15 @@ impl Machine {
         }
         Err(err("unsupported route"))
     }
+}
+
+/// The 20 W laser fitted and locked with no error. The accessory side may be
+/// empty (41) or hold the hot foil pen (44), as on the real laser.
+fn laser_head_ready(head: &Value) -> bool {
+    head["driving"] == 3
+        && head["drivingLock"] == 1
+        && head["drivingError"] == 0
+        && (head["drived"] == 41 || head["drived"] == 44)
 }
 
 #[cfg(test)]

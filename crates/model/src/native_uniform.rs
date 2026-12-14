@@ -3,12 +3,12 @@
 //! This kernel has no SVG ingestion or selector policy. Callers must qualify
 //! those independently before using it in ordinary preparation.
 
-use crate::curves::{MAX_CURVE_SEGMENTS, MAX_DOCUMENT_LAYOUT_POINTS, MAX_PROCESSING_POINTS};
+use crate::curves::{MAX_NATIVE_EVALUATIONS, MAX_NATIVE_POINTS, MAX_NATIVE_SEGMENTS};
 
 const COUNT: usize = 256;
 const STRAIGHT_TOLERANCE: f32 = 0.00101_f32;
 const SUPPRESSION_THRESHOLD: f32 = 0.1_f32;
-const MAX_CANDIDATE_EVALUATIONS: usize = MAX_DOCUMENT_LAYOUT_POINTS;
+const MAX_CANDIDATE_EVALUATIONS: usize = MAX_NATIVE_EVALUATIONS;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StagedPoint {
@@ -241,7 +241,7 @@ pub fn sample_uniform(groups: &[CubicGroup]) -> Result<UniformPolyline, NativeUn
     if groups.is_empty() {
         return Err(NativeUniformError::Empty);
     }
-    if groups.len() > MAX_CURVE_SEGMENTS {
+    if groups.len() > MAX_NATIVE_SEGMENTS {
         return Err(NativeUniformError::ResourceLimit);
     }
     let mut straight = Vec::with_capacity(groups.len());
@@ -262,7 +262,7 @@ pub fn sample_uniform(groups: &[CubicGroup]) -> Result<UniformPolyline, NativeUn
         .checked_mul(COUNT + 1)
         .and_then(|n| n.checked_add(1))
         .ok_or(NativeUniformError::ResourceLimit)?
-        .min(MAX_PROCESSING_POINTS);
+        .min(MAX_NATIVE_POINTS);
     let mut raw = Vec::with_capacity(reserve);
     raw.push(RawSample {
         point: groups[0].controls[0],
@@ -276,7 +276,7 @@ pub fn sample_uniform(groups: &[CubicGroup]) -> Result<UniformPolyline, NativeUn
         let mut accepted = Vec::with_capacity(if classified { 1 } else { COUNT + 1 });
         let mut max_rounding = 0.0_f64;
         if classified {
-            if raw.len() == MAX_PROCESSING_POINTS {
+            if raw.len() == MAX_NATIVE_POINTS {
                 return Err(NativeUniformError::ResourceLimit);
             }
             raw.push(RawSample {
@@ -291,7 +291,7 @@ pub fn sample_uniform(groups: &[CubicGroup]) -> Result<UniformPolyline, NativeUn
             for i in 0..=COUNT {
                 let (point, rounding) = evaluate(group, i)?;
                 if i == COUNT || exceeds_suppression(anchor, point)? {
-                    if raw.len() == MAX_PROCESSING_POINTS {
+                    if raw.len() == MAX_NATIVE_POINTS {
                         return Err(NativeUniformError::ResourceLimit);
                     }
                     raw.push(RawSample {

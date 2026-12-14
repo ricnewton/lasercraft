@@ -2,7 +2,7 @@
 use lasercraft::{
     Controller,
     job::{MaterialCategory, PlanarJobContext, PlanarSetupProfile},
-    job_archive::{PreparedTaskArchive, build_single_laser_archive},
+    job_archive::{PreparedTaskArchive, build_single_task_archive},
     model::{ProcessSettings, ProcessingMode},
     score::PlanarTranslation,
 };
@@ -41,7 +41,7 @@ fn prepared_square() -> (String, PreparedTaskArchive) {
         .unwrap();
     assert!(!job.machine_sequence_verified);
     assert!(!job.device_acceptance_verified);
-    let archive = build_single_laser_archive(job.gcode.as_bytes()).unwrap();
+    let archive = build_single_task_archive(job.gcode.as_bytes()).unwrap();
     assert!(!archive.machine_sequence_verified);
     assert!(!archive.device_acceptance_verified);
     (job.gcode, archive)

@@ -4665,8 +4665,8 @@ fn guest_production_controller_connect_runtime_mismatch_retires_without_extra_se
     use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
     use sha2::{Digest, Sha256};
     use tungstenite::Message;
-    const CERT: &[u8] = include_bytes!("../../tests/fixtures/localhost-cert.der");
-    const KEY: &[u8] = include_bytes!("../../tests/fixtures/localhost-key.der");
+    const CERT: &[u8] = include_bytes!("../../simulator/certs/localhost-cert.der");
+    const KEY: &[u8] = include_bytes!("../../simulator/certs/localhost-key.der");
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let address = listener.local_addr().unwrap();

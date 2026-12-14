@@ -356,7 +356,7 @@ pub(crate) fn compile_prepared_sources(
             };
             expanded = expanded
                 .checked_add(raster.scan.expanded_record_count())
-                .filter(|&n| n <= 262144)
+                .filter(|&n| n <= crate::raster_scan::MAX_RECORDS)
                 .ok_or(PreparedProcessingError::Raster {
                     source_id: *id,
                     cause: RasterPreparationError::ResourceLimit,

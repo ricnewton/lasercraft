@@ -109,7 +109,7 @@ impl Sequence {
                     leaf_sha256: format!(
                         "{:x}",
                         Sha256::digest(include_bytes!(
-                            "../../../tests/fixtures/localhost-cert.der"
+                            "../../../simulator/certs/localhost-cert.der"
                         ))
                     ),
                     timezone: "UTC".into(),

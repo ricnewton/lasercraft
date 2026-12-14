@@ -224,11 +224,10 @@ impl Studio {
                     .when(on, |b| b.bg(rgb(palette().accent))),
             )
             .child("Snap")
-            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                this.hover_hint =
-                    (*on).then_some("Snap to objects and guides · Ctrl+R · hold Ctrl to override");
-                cx.notify();
-            }))
+            .on_hover(Studio::hint(
+                "Snap to objects and guides · Ctrl+R · hold Ctrl to override",
+                cx,
+            ))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.toggle_snapping(cx);
                 cx.notify();

@@ -304,8 +304,8 @@ mod tests {
         time::{Duration, SystemTime, UNIX_EPOCH},
     };
     use tungstenite::Message;
-    const CERT: &[u8] = include_bytes!("../../../tests/fixtures/localhost-cert.der");
-    const KEY: &[u8] = include_bytes!("../../../tests/fixtures/localhost-key.der");
+    const CERT: &[u8] = include_bytes!("../../../simulator/certs/localhost-cert.der");
+    const KEY: &[u8] = include_bytes!("../../../simulator/certs/localhost-key.der");
     struct Dir(PathBuf);
     impl Dir {
         fn new() -> Self {

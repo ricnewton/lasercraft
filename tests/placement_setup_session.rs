@@ -21,7 +21,7 @@ use std::{
 };
 use tungstenite::{Message, WebSocket};
 
-const CERT: &[u8] = include_bytes!("fixtures/localhost-cert.der");
+const CERT: &[u8] = include_bytes!("../simulator/certs/localhost-cert.der");
 type Peer = WebSocket<MemoryStream>;
 fn now_ms() -> u64 {
     SystemTime::now()

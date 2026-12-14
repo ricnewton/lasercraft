@@ -200,10 +200,10 @@ fn shared_viewer_keeps_raster_attribution_and_atomic_rejections() {
 
 #[test]
 fn expanded_scan_budget_is_whole_document() {
-    let pixels: Vec<u8> = (0..1024 * 128).map(|i| (i % 2) as u8).collect();
+    let pixels: Vec<u8> = (0..1500 * 1500).map(|i| (i % 2) as u8).collect();
     let mut encoded = Vec::new();
     {
-        let mut encoder = png::Encoder::new(&mut encoded, 1024, 128);
+        let mut encoder = png::Encoder::new(&mut encoded, 1500, 1500);
         encoder.set_color(png::ColorType::Grayscale);
         encoder.set_depth(png::BitDepth::Eight);
         let mut writer = encoder.write_header().unwrap();

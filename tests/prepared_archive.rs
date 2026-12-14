@@ -1,6 +1,6 @@
 use lasercraft::{
     job::{MaterialCategory, PlanarJobContext, PlanarSetupProfile, prepare_planar_job},
-    job_archive::{DESCRIPTION_FILENAME, LASER_TASK_FILENAME, build_single_laser_archive},
+    job_archive::{DESCRIPTION_FILENAME, LASER_TASK_FILENAME, build_single_task_archive},
     model::Document,
     score::PlanarTranslation,
 };
@@ -23,7 +23,7 @@ fn retained_curves_prepare_and_package_without_changing_document_or_passes() {
         },
     )
     .unwrap();
-    let packaged = build_single_laser_archive(prepared.gcode.as_bytes()).unwrap();
+    let packaged = build_single_task_archive(prepared.gcode.as_bytes()).unwrap();
     let mut zip = zip::ZipArchive::new(Cursor::new(&packaged.zip_bytes)).unwrap();
     assert_eq!(zip.len(), 2);
     let mut job = String::new();

@@ -54,20 +54,36 @@ pub struct OutputSelectionState {
 }
 impl Document {
     pub fn output_enabled(&self, scope: OutputScope, shape_id: u64) -> bool {
-        !self
-            .output_scopes
+        !self.output_scopes.iter().any(|entry| {
+            entry.scope == scope && entry.disabled_shape_ids.binary_search(&shape_id).is_ok()
+        })
+    }
+    /// Whether the shape is an Info note: shown and saved, never output.
+    pub fn is_info(&self, shape_id: u64) -> bool {
+        self.processing_settings
             .iter()
-            .any(|entry| entry.scope == scope && entry.disabled_shape_ids.contains(&shape_id))
+            .any(|binding| binding.shape_id == shape_id && !binding.active_operation.is_output())
     }
     /// The shapes that go out with the job, in cut list order: layer by layer,
     /// document order within a layer. Layers with Output off are left out.
+    ///
+    /// Info objects are never in this list, whatever their Output switch says.
+    /// Planning, job assembly, framing, estimates and the pre-Process check all
+    /// start here, so this is the one place that keeps notes off the laser.
     pub fn output_shapes(&self, scope: OutputScope) -> impl Iterator<Item = &Shape> {
         let layers = self.shape_layers();
+        let info: HashSet<u64> = self
+            .processing_settings
+            .iter()
+            .filter(|binding| !binding.active_operation.is_output())
+            .map(|binding| binding.shape_id)
+            .collect();
         let mut shapes: Vec<_> = self
             .shapes
             .iter()
             .filter(|shape| {
-                self.output_enabled(scope, shape.id())
+                !info.contains(&shape.id())
+                    && self.output_enabled(scope, shape.id())
                     && !self.is_hidden(shape.id())
                     && layers
                         .get(&shape.id())
@@ -90,11 +106,11 @@ impl Document {
             if entry.disabled_shape_ids.len() > self.shapes.len() {
                 return Err("Output shape limit exceeded".into());
             }
-            let mut seen = HashSet::new();
-            for id in &entry.disabled_shape_ids {
-                if *id == 0 || !ids.contains(id) || !seen.insert(*id) {
-                    return Err("Output references a missing or duplicate shape".into());
-                }
+            // Sorted and unique, so lookups can binary search.
+            if !entry.disabled_shape_ids.is_sorted_by(|a, b| a < b)
+                || entry.disabled_shape_ids.iter().any(|id| !ids.contains(id))
+            {
+                return Err("Output references a missing or duplicate shape".into());
             }
         }
         Ok(())
@@ -106,14 +122,7 @@ impl Document {
             .find(|entry| entry.scope == scope)
             .map(|entry| entry.disabled_shape_ids.clone())
             .unwrap_or_default();
-        for id in ids {
-            if enabled {
-                disabled.retain(|old| old != id);
-            } else if !disabled.contains(id) {
-                disabled.push(*id);
-            }
-        }
-        disabled.sort_unstable();
+        crate::object_state::set_ids(&mut disabled, ids, !enabled);
         self.output_scopes.retain(|entry| entry.scope != scope);
         if !disabled.is_empty() {
             self.output_scopes.push(OutputScopeState {
@@ -130,24 +139,29 @@ pub fn selection_state(
     targets: &[crate::composition::SelectionTarget],
 ) -> Result<OutputSelectionState, crate::composition::CompositionError> {
     let ids = crate::composition::resolve_targets(document, targets)?;
-    if ids.is_empty() {
-        return Err(crate::composition::CompositionError::validation(
-            "Selection is empty",
-        ));
-    }
-    let enabled_count = ids
-        .iter()
-        .filter(|id| document.output_enabled(scope, **id))
-        .count();
+    let state = leaves_state(document, scope, &ids)
+        .ok_or_else(|| crate::composition::CompositionError::validation("Selection is empty"))?;
     Ok(OutputSelectionState {
-        state: if enabled_count == 0 {
-            OutputState::Off
-        } else if enabled_count == ids.len() {
-            OutputState::On
-        } else {
-            OutputState::Mixed
-        },
+        state,
         leaf_count: ids.len(),
-        enabled_count,
+        enabled_count: enabled_count(document, scope, &ids),
     })
+}
+
+/// Whether the shapes `ids` go out with the job: all, none or some.
+/// `None` for no shapes.
+pub fn leaves_state(document: &Document, scope: OutputScope, ids: &[u64]) -> Option<OutputState> {
+    let enabled = enabled_count(document, scope, ids);
+    match enabled {
+        _ if ids.is_empty() => None,
+        0 => Some(OutputState::Off),
+        n if n == ids.len() => Some(OutputState::On),
+        _ => Some(OutputState::Mixed),
+    }
+}
+
+fn enabled_count(document: &Document, scope: OutputScope, ids: &[u64]) -> usize {
+    ids.iter()
+        .filter(|id| document.output_enabled(scope, **id))
+        .count()
 }

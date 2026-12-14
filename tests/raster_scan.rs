@@ -207,13 +207,13 @@ fn invalid_and_resource_admission() {
         compile_grayscale_scan(&[0], 1, 1, bad).unwrap_err(),
         RasterScanError::Arithmetic
     );
-    let pixels: Vec<_> = (0..8192 * 4)
+    let pixels: Vec<_> = (0..8192 * 256)
         .map(|i| if i % 2 == 0 { 0 } else { 1 })
         .collect();
     bad = p;
     bad.passes = 10;
     assert_eq!(
-        compile_grayscale_scan(&pixels, 8192, 4, bad).unwrap_err(),
+        compile_grayscale_scan(&pixels, 8192, 256, bad).unwrap_err(),
         RasterScanError::ResourceLimit
     );
 }
@@ -241,12 +241,12 @@ fn equal_power_runs_and_count_boundary_are_preserved() {
         runs.iter()
             .all(|r| matches!(r, RasterScanRecord::Move { power_s: None, .. }))
     );
-    // 256 rows of 1024 alternating runs: 262144 records including initializer
+    // 512 rows of 8192 alternating runs: 2^22 records including initializer
     // plus row phases exceed the cap; the lower adjacent row count is admitted.
-    let pixels: Vec<_> = (0..1024 * 256).map(|i| (i % 2) as u8).collect();
-    assert!(compile_grayscale_scan(&pixels[..1024 * 255], 1024, 255, p).is_ok());
+    let pixels: Vec<_> = (0..8192 * 512).map(|i| (i % 2) as u8).collect();
+    assert!(compile_grayscale_scan(&pixels[..8192 * 511], 8192, 511, p).is_ok());
     assert_eq!(
-        compile_grayscale_scan(&pixels, 1024, 256, p).unwrap_err(),
+        compile_grayscale_scan(&pixels, 8192, 512, p).unwrap_err(),
         RasterScanError::ResourceLimit
     );
 }

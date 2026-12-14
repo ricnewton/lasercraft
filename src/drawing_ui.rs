@@ -248,6 +248,23 @@ pub fn topmost_line_hit(
 
 /// The selected shape retains its handles in its own drawing tool. Handles are
 /// presentation only; interactive resizing still requires Select mode.
+/// The drawing tool that makes `shape`, if one does.
+pub fn drawing_tool(shape: &Shape) -> Option<Tool> {
+    match shape {
+        Shape::Line { .. } => Some(Tool::Line),
+        Shape::Rectangle { .. } => Some(Tool::Rectangle),
+        Shape::Ellipse { .. } => Some(Tool::Circle),
+        Shape::RegularPolygon { .. } => Some(Tool::Polygon),
+        Shape::Star { .. } => Some(Tool::Star),
+        Shape::Bitmap { .. }
+        | Shape::Path { .. }
+        | Shape::CurvePath { .. }
+        | Shape::Text { .. }
+        | Shape::Outline { .. }
+        | Shape::Code { .. } => None,
+    }
+}
+
 pub fn selection_handles_visible(
     tool: Tool,
     selected_shape_tool: Option<Tool>,

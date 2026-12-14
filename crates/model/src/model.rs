@@ -1,4 +1,5 @@
 use crate::curves::{self, CurveGeometry, CurveTransform};
+use crate::index::DocumentIndex;
 use crate::material_catalogue::RecipeKey;
 use crate::score::ScoreSettings;
 use crate::text::{FontRegistry, SavedOutlines, TextLayout, TextSpec};
@@ -51,12 +52,15 @@ pub const MAX_CANVAS_MM: f64 = 300.0;
 /// The only project document format this build reads or writes. Older files are
 /// refused rather than migrated (no backwards compatibility).
 pub const DOCUMENT_VERSION: u32 = 28;
-pub const MAX_SHAPES: usize = 500;
-pub const MAX_POINTS: usize = 1024;
-pub const MAX_GROUPS: usize = 250;
+pub const MAX_SHAPES: usize = 100_000;
+pub const MAX_POINTS: usize = 1 << 18;
+pub const MAX_GROUPS: usize = 50_000;
 pub const MAX_GROUP_DEPTH: usize = 32;
 pub const MAX_GROUP_MEMBERSHIPS: usize = MAX_SHAPES + MAX_GROUPS;
-pub const MAX_FILE_BYTES: usize = 2_000_000;
+pub const MAX_FILE_BYTES: usize = 256 * 1024 * 1024;
+/// Messages for an edit that would pass [`MAX_SHAPES`] or [`MAX_GROUPS`].
+pub const SHAPE_LIMIT_REACHED: &str = "100,000 object limit reached";
+pub const GROUP_LIMIT_REACHED: &str = "50,000 group limit reached";
 const EPS: f64 = 0.001;
 
 pub const DEFAULT_SCORE_SETTINGS: ScoreSettings = ScoreSettings {
@@ -505,8 +509,8 @@ impl RectangleReflection {
     }
 }
 
-// A document holds at most 500 shapes; boxing the editable text's source
-// and layout would cost more in code than its bytes.
+// Boxing the editable text's source and layout would save memory only in
+// very large documents and costs more in code than its bytes.
 #[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -1791,47 +1795,47 @@ impl Document {
         if self.processing_settings.len() > self.shapes.len() {
             return Err("Too many processing assignments".into());
         }
+        let bitmaps: HashSet<u64> = self
+            .shapes
+            .iter()
+            .filter(|s| matches!(s, Shape::Bitmap { .. }))
+            .map(Shape::id)
+            .collect();
+        // Sorted by shape id, so lookups can binary search.
+        if !self
+            .processing_settings
+            .is_sorted_by(|a, b| a.shape_id < b.shape_id)
+        {
+            return Err("Processing assignments must be unique and in shape id order".into());
+        }
         let mut assigned = HashSet::new();
         for assignment in &self.processing_settings {
             if assignment.shape_id == 0 || !assigned.insert(assignment.shape_id) {
                 return Err("Processing assignment IDs must be unique and nonzero".into());
             }
-            if !self
-                .shapes
-                .iter()
-                .any(|shape| shape.id() == assignment.shape_id)
-            {
+            if !ids.contains(&assignment.shape_id) {
                 return Err("Processing assignment must refer to an existing shape".into());
             }
-            if self
-                .shapes
-                .iter()
-                .any(|s| s.id() == assignment.shape_id && matches!(s, Shape::Bitmap { .. }))
-            {
+            if bitmaps.contains(&assignment.shape_id) {
                 return Err("Bitmap cannot have vector processing assignments".into());
             }
             assignment.validate()?;
         }
-        if assigned.len()
-            != self
-                .shapes
-                .iter()
-                .filter(|s| !matches!(s, Shape::Bitmap { .. }))
-                .count()
-        {
+        if assigned.len() != self.shapes.len() - bitmaps.len() {
             return Err("Every vector requires retained processing bindings".into());
         }
         self.validate_material_contexts()?;
         if self.groups.len() > MAX_GROUPS {
             return Err("Too many groups".into());
         }
-        self.validate_group_forest()?;
+        let index = DocumentIndex::new(self);
+        self.validate_group_forest(&index)?;
         if self.object_names.len() > MAX_SHAPES + MAX_GROUPS {
             return Err("Too many object names".into());
         }
         let mut named = HashSet::new();
         for entry in &self.object_names {
-            if !named.insert(entry.target) || self.member_leaf_ids(entry.target).is_err() {
+            if !named.insert(entry.target) || index.leaf_ids(entry.target).is_err() {
                 return Err("Object names require unique existing targets".into());
             }
             if normalize_project_name(&entry.name)? != entry.name {
@@ -1843,16 +1847,14 @@ impl Document {
         }
         let mut planning_ids = HashSet::new();
         for assignment in &self.planning_assignments {
-            if !planning_ids.insert(assignment.shape_id)
-                || !self.shapes.iter().any(|s| s.id() == assignment.shape_id)
-            {
+            if !planning_ids.insert(assignment.shape_id) || !ids.contains(&assignment.shape_id) {
                 return Err("Planning assignments require unique existing leaf IDs".into());
             }
         }
         Ok(())
     }
 
-    fn validate_group_forest(&self) -> Result<(), DocumentError> {
+    fn validate_group_forest(&self, index: &DocumentIndex) -> Result<(), DocumentError> {
         let mut ids = HashSet::new();
         let mut parented = HashSet::new();
         let mut memberships = 0usize;
@@ -1873,11 +1875,7 @@ impl Document {
                 if !parented.insert(*member) {
                     return Err("Group members must have one parent".into());
                 }
-                let exists = match member {
-                    GroupMember::Shape { id } => self.shapes.iter().any(|s| s.id() == *id),
-                    GroupMember::Group { id } => self.groups.iter().any(|g| g.id == *id),
-                };
-                if !exists {
+                if !index.contains(*member) {
                     return Err("Group member does not exist".into());
                 }
             }
@@ -1888,11 +1886,7 @@ impl Document {
                 if depth > MAX_GROUP_DEPTH {
                     return Err("Group nesting exceeds 32 or is cyclic".into());
                 }
-                let node = self
-                    .groups
-                    .iter()
-                    .find(|g| g.id == id)
-                    .ok_or("Missing group")?;
+                let node = index.group(id).ok_or("Missing group")?;
                 for member in &node.members {
                     if let GroupMember::Group { id } = member {
                         stack.push((*id, depth + 1));
@@ -1901,12 +1895,7 @@ impl Document {
             }
             let mut previous = None;
             for member in &group.members {
-                let first = self
-                    .member_leaf_ids(*member)?
-                    .into_iter()
-                    .filter_map(|id| self.shapes.iter().position(|s| s.id() == id))
-                    .min()
-                    .ok_or("Group has no leaves")?;
+                let first = index.first_position(*member)?;
                 if previous.is_some_and(|p| p >= first) {
                     return Err("Group children must follow document order".into());
                 }
@@ -1949,37 +1938,10 @@ impl Document {
         Ok(())
     }
 
+    /// The shape ids under `member`, in document order. Looking up many
+    /// members? Build one [`DocumentIndex`] and ask it instead.
     pub fn member_leaf_ids(&self, member: GroupMember) -> Result<Vec<u64>, DocumentError> {
-        let mut stack = vec![(member, 0usize)];
-        let mut leaves = HashSet::new();
-        let mut visited = HashSet::new();
-        while let Some((item, depth)) = stack.pop() {
-            match item {
-                GroupMember::Shape { id } => {
-                    if !self.shapes.iter().any(|s| s.id() == id) {
-                        return Err("Shape does not exist".into());
-                    }
-                    leaves.insert(id);
-                }
-                GroupMember::Group { id } => {
-                    if depth >= MAX_GROUP_DEPTH || !visited.insert(id) {
-                        return Err("Invalid group traversal".into());
-                    }
-                    let g = self
-                        .groups
-                        .iter()
-                        .find(|g| g.id == id)
-                        .ok_or("Group does not exist")?;
-                    stack.extend(g.members.iter().map(|m| (*m, depth + 1)));
-                }
-            }
-        }
-        Ok(self
-            .shapes
-            .iter()
-            .filter(|s| leaves.contains(&s.id()))
-            .map(Shape::id)
-            .collect())
+        DocumentIndex::new(self).leaf_ids(member)
     }
 
     pub fn effective_score_settings(&self, id: u64) -> Result<ScoreSettings, DocumentError> {
@@ -1987,17 +1949,16 @@ impl Document {
     }
 
     pub fn processing_settings(&self, id: u64) -> Result<ResolvedProcessing, DocumentError> {
-        if self
-            .shapes
-            .iter()
-            .any(|s| s.id() == id && matches!(s, Shape::Bitmap { .. }))
-        {
-            return Err("unsupported_raster_processing_settings".into());
+        // Only vector shapes have bindings; look the shape up only to explain
+        // a missing one.
+        if let Ok(binding) = self.vector_assignment(id) {
+            return binding.resolved();
         }
-        if !self.shapes.iter().any(|shape| shape.id() == id) {
-            return Err(format!("Shape #{id} does not exist").into());
+        match self.shapes.iter().find(|s| s.id() == id) {
+            Some(Shape::Bitmap { .. }) => Err("unsupported_raster_processing_settings".into()),
+            Some(_) => Err("Vector processing binding is missing".into()),
+            None => Err(format!("Shape #{id} does not exist").into()),
         }
-        self.vector_assignment(id)?.resolved()
     }
 
     pub fn from_json(bytes: &[u8]) -> Result<Self, DocumentError> {
@@ -2018,12 +1979,17 @@ impl Document {
         outlines: &SavedOutlines,
     ) -> Result<Self, DocumentError> {
         if bytes.len() > MAX_FILE_BYTES {
-            return Err("File exceeds 2 MB limit".into());
+            return Err("File exceeds 256 MiB limit".into());
         }
         // One current format: older and newer files are refused, never migrated.
-        let version = serde_json::from_slice::<serde_json::Value>(bytes)
+        #[derive(Deserialize)]
+        struct VersionProbe {
+            version: Option<serde_json::Value>,
+        }
+        let version = serde_json::from_slice::<VersionProbe>(bytes)
             .map_err(|e| format!("Invalid JSON: {e}"))?
-            .get("version")
+            .version
+            .as_ref()
             .and_then(serde_json::Value::as_u64)
             .ok_or("Document version must be an integer")?;
         match version.cmp(&u64::from(DOCUMENT_VERSION)) {
@@ -2043,6 +2009,7 @@ impl Document {
         }
         let mut doc: Document =
             serde_json::from_slice(bytes).map_err(|e| format!("Invalid document JSON: {e}"))?;
+        doc.processing_settings.sort_by_key(|a| a.shape_id);
         if doc.shapes.len() > MAX_SHAPES || doc.groups.len() > MAX_GROUPS {
             return Err("Document shape/group resource limit reached".into());
         }
@@ -2111,7 +2078,7 @@ impl Document {
             }
         }
 
-        doc.metadata_json()?;
+        doc.validate()?;
         Ok(doc)
     }
 
@@ -2141,7 +2108,7 @@ impl Document {
         self.validate()?;
         let bytes = serde_json::to_vec(self).map_err(|e| e.to_string())?;
         if bytes.len() > MAX_FILE_BYTES {
-            return Err("Document exceeds 2 MB limit".into());
+            return Err("Document exceeds 256 MiB limit".into());
         }
         Ok(bytes)
     }
@@ -2353,6 +2320,12 @@ impl Document {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn limit_messages_name_the_limits() {
+        assert!(SHAPE_LIMIT_REACHED.starts_with("100,000 ") && MAX_SHAPES == 100_000);
+        assert!(GROUP_LIMIT_REACHED.starts_with("50,000 ") && MAX_GROUPS == 50_000);
+    }
     #[test]
     fn geometry_and_path_resize() {
         let mut s = Shape::Path {

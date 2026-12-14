@@ -69,7 +69,7 @@ fn trusted_device_survives_restart_and_rejects_changed_pin() {
         return;
     }
     let out = root.join(format!("target/enrollment-test-{}", rand::random::<u32>()));
-    // PROTOTYPE (#135): newer Cargo puts test binaries under
+    // Newer Cargo puts test binaries under
     // target/debug/build/<pkg>/<hash>/out, so look up the tree for the
     // simulator instead of assuming target/debug/deps.
     let binary = std::env::current_exe()

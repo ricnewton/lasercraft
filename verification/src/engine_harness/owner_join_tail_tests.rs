@@ -121,7 +121,7 @@ fn foreground_session_owner_waits_for_actual_connector_thread_local_tail() {
     })
     .unwrap();
     let s = owner.client();
-    let configured=s.action("configure_guest_device",json!({"expected_connection_epoch":s.device_connection_snapshot().epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),false);
+    let configured=s.action("configure_guest_device",json!({"expected_connection_epoch":s.device_connection_snapshot().epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/certs/localhost-cert.der"))),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.0,"firmware":"m1-ultra-workflow-1"}}),false);
     assert!(configured.ok, "{configured:?}");
     let connected = s.action(
         "connect_device",

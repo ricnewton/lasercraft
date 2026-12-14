@@ -131,11 +131,10 @@ impl Studio {
             .cursor_pointer()
             .hover(|style| style.bg(rgb(palette().accent_soft)))
             .child(icon(Icon::Scissors, palette().text))
-            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                this.hover_hint =
-                    (*on).then_some("Trim · click a line between crossings to remove that piece");
-                cx.notify();
-            }))
+            .on_hover(Studio::hint(
+                "Trim · click a line between crossings to remove that piece",
+                cx,
+            ))
             .on_click(cx.listener(|this, _, window, cx| {
                 let tool = if this.drawing.tool == Tool::Trim {
                     Tool::Select

@@ -444,7 +444,7 @@ fn observed_client_hello_stalls_then_same_candidate_review_and_trust_recovers() 
     let review = selected.result.as_ref().unwrap()["connection_review"].clone();
     assert_eq!(
         review["certificate_sha256"],
-        hash(include_bytes!("../../tests/fixtures/localhost-cert.der"))
+        hash(include_bytes!("../../simulator/certs/localhost-cert.der"))
     );
     assert_eq!(
         review["discovery_generation"],

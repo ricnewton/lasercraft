@@ -342,7 +342,8 @@ fn generated_curve_limit_and_quantized_collapse_are_explicit_errors() {
             cause: ScoreError::QuantizedSegmentCollapse
         })
     );
-    let segments = (0..257)
+    // 256 samples per segment: one segment more than the cap allows.
+    let segments = (0..=lasercraft::curves::MAX_PROCESSING_POINTS / 256)
         .map(|i| CurveSegment::Quadratic {
             control: point(if i % 2 == 0 { 15.0 } else { 15.5 }, 20.0),
             to: point(if i % 2 == 0 { 20.0 } else { 10.0 }, 10.0),

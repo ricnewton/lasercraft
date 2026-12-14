@@ -200,7 +200,7 @@ fn captured_search_and_review_are_obsolete_after_real_refresh_without_consuming_
     let review_a = result_a.result.as_ref().unwrap()["connection_review"].clone();
     assert_eq!(
         review_a["certificate_sha256"],
-        hash(include_bytes!("../../tests/fixtures/localhost-cert.der"))
+        hash(include_bytes!("../../simulator/certs/localhost-cert.der"))
     );
     let trust_a = trust(&select_a, &review_a);
     let select_b = search(&h);

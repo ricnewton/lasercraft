@@ -663,10 +663,10 @@ impl ByteStreamConnector for HarnessConnector {
             ));
         }
         use sha2::Digest;
-        Ok(
-            sha2::Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))
-                .into(),
-        )
+        Ok(sha2::Sha256::digest(include_bytes!(
+            "../../../simulator/certs/localhost-cert.der"
+        ))
+        .into())
     }
     fn connect_with_time(
         &self,
@@ -1329,7 +1329,7 @@ mod tests {
             session_id: "550e8400-e29b-41d4-a716-446655440000".into(),
             origin: "atomm://renderer".into(),
             leaf_sha256: Sha256::digest(include_bytes!(
-                "../../../tests/fixtures/localhost-cert.der"
+                "../../../simulator/certs/localhost-cert.der"
             ))
             .into(),
         }

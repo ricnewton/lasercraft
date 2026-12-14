@@ -162,7 +162,7 @@ fn skipped_metadata_cannot_add_geometry_groups_or_change_source_count() {
 #[test]
 fn empty_group_storage_obeys_the_existing_xml_element_budget() {
     let leaves = r#"<rect width="2" height="3"/><line x2="5"/>"#;
-    let body = format!("{}{leaves}", "<g/>".repeat(8189));
+    let body = format!("{}{leaves}", "<g/>".repeat((1 << 20) - 3));
     let design = parse_svg_design(&svg(&body)).unwrap();
     assert_eq!(design.groups, vec![group(vec![leaf(0), leaf(1)])]);
     let excessive = format!("<g/>{body}");

@@ -104,10 +104,7 @@ impl Studio {
             })
             .child(icon(Icon::Path, color))
             .child("Offset")
-            .on_hover(cx.listener(|this, on: &bool, _, cx| {
-                this.hover_hint = (*on).then_some("Add an offset path around the selection");
-                cx.notify();
-            }))
+            .on_hover(Studio::hint("Add an offset path around the selection", cx))
             .when(enabled, |el| {
                 el.cursor_pointer()
                     .hover(|el| el.bg(rgb(palette().window)))

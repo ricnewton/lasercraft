@@ -45,8 +45,10 @@ pub(crate) fn fixture(
             rand::random::<u128>()
         ));
     let harness = Harness::new(&output).unwrap();
-    let pin: [u8; 32] =
-        Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der")).into();
+    let pin: [u8; 32] = Sha256::digest(include_bytes!(
+        "../../../simulator/certs/localhost-cert.der"
+    ))
+    .into();
     let handle_owner =
         lasercraft::session::SessionOwner::new_with_dependencies(SessionDependencies {
             device: lasercraft::device::DeviceOwner::new_with_connector_and_synthetic_loopback(
@@ -99,7 +101,7 @@ pub(crate) fn fixture(
     action(
         &handle,
         "configure_guest_device",
-        json!({"expected_connection_epoch":handle.device_connection_snapshot().epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../tests/fixtures/localhost-cert.der"))),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.,"firmware":"m1-ultra-workflow-1"}}),
+        json!({"expected_connection_epoch":handle.device_connection_snapshot().epoch,"ip":"127.0.0.1","port":28900,"leaf_sha256":format!("{:x}",Sha256::digest(include_bytes!("../../../simulator/certs/localhost-cert.der"))),"timezone":"UTC","expected_identity":{"machine_type":"M1 Ultra","laser_power":20.,"firmware":"m1-ultra-workflow-1"}}),
     );
     connect(&handle);
     (harness, handle, output, handle_owner)

@@ -6,7 +6,7 @@
 
 use kurbo::{CubicBez, Line, ParamCurve, ParamCurveNearest, Point};
 
-use crate::curves::{MAX_CURVE_SEGMENTS, MAX_PROCESSING_POINTS};
+use crate::curves::{MAX_NATIVE_POINTS, MAX_NATIVE_SEGMENTS};
 use crate::native_uniform::{CubicGroup, NativeUniformError, StagedPoint, is_straight};
 
 const ORDINARY_STEP: f32 = 0.1;
@@ -328,7 +328,7 @@ fn sample_with_limits(
     if groups.is_empty() {
         return Err(Error::Empty);
     }
-    if groups.len() > MAX_CURVE_SEGMENTS || output_cap == 0 {
+    if groups.len() > MAX_NATIVE_SEGMENTS || output_cap == 0 {
         return Err(Error::ResourceLimit);
     }
     if !step.is_finite() || step <= 0.0 {
@@ -452,12 +452,7 @@ fn sample_with_limits(
 
 /// Sample a qualified contour at the ordinary native spacing of `0.1_f32`.
 pub fn sample_spaced(groups: &[CubicGroup]) -> Result<SpacedPolyline, NativeUniformError> {
-    sample_with_limits(
-        groups,
-        ORDINARY_STEP,
-        DERIVATIVE_LIMIT,
-        MAX_PROCESSING_POINTS,
-    )
+    sample_with_limits(groups, ORDINARY_STEP, DERIVATIVE_LIMIT, MAX_NATIVE_POINTS)
 }
 
 #[cfg(test)]

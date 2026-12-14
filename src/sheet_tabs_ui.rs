@@ -2,7 +2,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 use super::*;
 use lasercraft::controller::SheetSummary;
-gpui::actions!(sheet_tabs, [SheetNext, SheetPrevious]);
+::gpui::actions!(sheet_tabs, [SheetNext, SheetPrevious]);
 pub(super) fn key_bindings() -> [KeyBinding; 2] {
     [
         KeyBinding::new("tab", SheetNext, Some("SheetDialog")),
