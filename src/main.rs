@@ -723,8 +723,7 @@ struct CanvasPath {
     /// The display contours and the tolerance they were simplified to, in mm.
     display: Vec<Vec<lasercraft::model::Point>>,
     tolerance: f64,
-    /// The scale and place a stroke was built for; a fill is built in mm at
-    /// the origin.
+    /// The scale and place the path was built for; scale 0 until built.
     scale: f32,
     origin: gpui_kit::Point<Pixels>,
     path: Option<Path>,
@@ -750,7 +749,6 @@ impl CanvasPaths {
         origin: gpui_kit::Point<Pixels>,
         selected: bool,
     ) -> Option<Path> {
-        let stroke = !outline.filled || text_stroke;
         let cached = self
             .paths
             .entry((outline.id, selected, text_stroke))
@@ -777,44 +775,28 @@ impl CanvasPaths {
             cached.path = None;
         }
         cached.paint = self.paint;
-        let build = |viewport, origin| {
-            canvas_path(
-                outline,
-                &cached.display,
-                text_stroke,
-                viewport,
-                origin,
-                selected,
-            )
-        };
-        if stroke && cached.scale != viewport.scale {
-            let path = build(viewport, origin);
-            if !self.steady {
-                // Zooming: the next paint is likely at another scale.
-                return path;
-            }
+        // Official gpui 0.3 paths are opaque curves that cannot be moved or
+        // scaled once built, so a path is kept for the scale and place it
+        // was built for and rebuilt when either changes.
+        if cached.scale == viewport.scale && cached.origin == origin {
+            return cached.path.clone();
+        }
+        let path = canvas_path(
+            outline,
+            &cached.display,
+            text_stroke,
+            viewport,
+            origin,
+            selected,
+        );
+        if self.steady {
             cached.scale = viewport.scale;
             cached.origin = origin;
-            cached.path = path;
-        } else if !stroke && cached.scale == 0. {
-            cached.scale = 1.;
-            cached.origin = point(px(0.), px(0.));
-            cached.path = build(
-                Viewport {
-                    scale: 1.,
-                    ..viewport
-                },
-                cached.origin,
-            );
+            cached.path = path.clone();
         }
-        // Official gpui 0.3 paths are opaque curves that
-        // cannot be moved or scaled once built, so a path is reused only
-        // where it was built and rebuilt anywhere else.
-        let placed = cached.path.clone()?;
-        if stroke && cached.origin == origin {
-            return Some(placed);
-        }
-        build(viewport, origin)
+        // While zooming the next paint is likely at another scale, so the
+        // path is not kept.
+        path
     }
 
     /// The vertices of the paths the current paint placed.
@@ -823,9 +805,8 @@ impl CanvasPaths {
         self.paths
             .values()
             .filter(|cached| cached.paint == self.paint)
-            .filter(|cached| cached.path.is_some())
-            // gpui 0.3 paths are opaque; count the
-            // simplified display points the path was built from.
+            // gpui 0.3 paths are opaque; count the simplified display points
+            // the paths are built from.
             .map(|cached| cached.display.iter().map(Vec::len).sum::<usize>())
             .sum()
     }
