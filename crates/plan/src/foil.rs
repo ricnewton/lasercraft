@@ -74,7 +74,7 @@ fn row_intervals(contours: &[&Vec<Point>], y: f64) -> Vec<(f64, f64)> {
         }
     }
     xs.sort_by(f64::total_cmp);
-    xs.chunks_exact(2).map(|pair| (pair[0], pair[1])).collect()
+    xs.as_chunks::<2>().0.iter().map(|&[a, b]| (a, b)).collect()
 }
 
 /// The parts of `a` also inside `b`.

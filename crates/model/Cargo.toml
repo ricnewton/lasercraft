@@ -2,7 +2,7 @@
 name = "lasercraft-model"
 version.workspace = true
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ricnewton/lasercraft"
 description = "Document model, geometry, text, import and project files"

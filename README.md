@@ -55,7 +55,7 @@ an AI assistant can work on the same project you see on screen.
 
 ## Install with cargo
 
-You need a recent Rust (1.97 or later, from [rustup](https://rustup.rs)). On
+You need a recent Rust (1.100 or later, from [rustup](https://rustup.rs)). On
 Linux you also need the development packages GPUI links against. On Debian or
 Ubuntu:
 

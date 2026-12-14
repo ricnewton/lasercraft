@@ -27,12 +27,12 @@ pub fn design_path(
     viewport: Viewport,
     origin: gpui_kit::Point<gpui_kit::Pixels>,
     selected: bool,
-) -> Result<gpui_kit::Path<gpui_kit::Pixels>, String> {
+) -> Result<gpui_kit::Path, String> {
     use gpui_kit::{FillOptions, FillRule, PathBuilder, PathStyle, point, px};
     let mut path = if filled {
-        PathBuilder::fill().with_style(PathStyle::Fill(
-            FillOptions::default().with_fill_rule(FillRule::NonZero),
-        ))
+        PathBuilder::fill().with_style(PathStyle::Fill(FillOptions {
+            fill_rule: FillRule::NonZero,
+        }))
     } else {
         PathBuilder::stroke(px(if selected { 2. } else { 1. }))
     };
@@ -589,7 +589,7 @@ mod fill_tests {
                 .all(|&v| v == 0 || v == 255)
         );
     }
-    fn area(inner_reversed: bool) -> f32 {
+    fn compound_fill(inner_reversed: bool) -> String {
         let outer = vec![
             Point { x: 0., y: 0. },
             Point { x: 10., y: 0. },
@@ -624,25 +624,18 @@ mod fill_tests {
             false,
         )
         .unwrap();
-        path.vertices
-            .as_chunks::<3>()
-            .0
-            .iter()
-            .map(|triangle| {
-                let a = triangle[0].xy_position;
-                let b = triangle[1].xy_position;
-                let c = triangle[2].xy_position;
-                ((b.x.as_f32() - a.x.as_f32()) * (c.y.as_f32() - a.y.as_f32())
-                    - (b.y.as_f32() - a.y.as_f32()) * (c.x.as_f32() - a.x.as_f32()))
-                .abs()
-                    / 2.
-            })
-            .sum()
+        format!("{path:?}")
     }
+    /// Official gpui paths are opaque, so check through their Debug form: a
+    /// compound text fill keeps both contours as drawn and paints with the
+    /// non-zero rule, which leaves counters drawn the opposite way open and
+    /// fills same-winding overlaps.
     #[test]
     fn compound_text_fill_preserves_opposite_counters_and_nonzero_same_winding() {
-        assert!((area(true) - 84.).abs() < 0.001);
-        assert!((area(false) - 100.).abs() < 0.001);
+        let (opposite, same) = (compound_fill(true), compound_fill(false));
+        assert!(opposite.contains("even_odd: false"), "{opposite}");
+        assert!(same.contains("even_odd: false"), "{same}");
+        assert_ne!(opposite, same);
     }
 
     #[test]

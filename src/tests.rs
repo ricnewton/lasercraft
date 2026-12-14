@@ -1113,11 +1113,9 @@ fn canvas_paths_reused_between_paints_match_fresh_paths() {
         width: 100.,
         height: 100.,
     };
-    let vertices = |path: Option<gpui_kit::Path<gpui_kit::Pixels>>| {
-        let path = path.expect("path");
-        let xy: Vec<_> = path.vertices.iter().map(|v| v.xy_position).collect();
-        (xy, path.bounds)
-    };
+    // Official gpui paths are opaque: compare their Debug form (curves and
+    // fill rule).
+    let vertices = |path: Option<gpui_kit::Path>| format!("{:?}", path.expect("path"));
     let mut paths = CanvasPaths::default();
     // Fills (mm, scaled when placed), outline strokes and text strokes,
     // across zooms, a pan, a selection and an edit.
@@ -5319,7 +5317,7 @@ fn upload_back_requires_paused_viewer_and_preserves_resume_refusal() {
 
 #[test]
 fn upload_dialog_tab_bindings_override_root_only_inside_modal_context() {
-    use super::gpui::{KeyBinding, KeyContext, Keymap, Keystroke};
+    use ::gpui::{KeyBinding, KeyContext, Keymap, Keystroke};
     // Root's private actions are represented by a distinct marker here.
     // Exercise the actual toolkit keymap precedence, not a raw-key helper.
     let mut keymap = Keymap::new(vec![
@@ -5381,7 +5379,7 @@ fn upload_dialog_tab_bindings_override_root_only_inside_modal_context() {
 
 #[test]
 fn upload_dialog_escape_requires_plain_fresh_key_intent() {
-    use super::gpui;
+    use ::gpui;
     for key in [
         "escape",
         "shift-escape",
@@ -11035,8 +11033,9 @@ fn flip_modal_refuses_without_request() {
 }
 #[test]
 fn arrow_nudge_steps_follow_modifiers_and_input_ownership() {
-    use super::{gpui, nudge_shortcut};
-    let event = |key: &str| gpui::KeyDownEvent {
+    use super::nudge_shortcut;
+    use ::gpui;
+    let event = |key: &'static str| gpui::KeyDownEvent {
         keystroke: gpui::Keystroke::parse(key).unwrap(),
         is_held: false,
         prefer_character_input: false,

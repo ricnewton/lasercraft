@@ -168,7 +168,7 @@ use transform_ui::TransformDraft;
 use upload_details_ui::Section as UploadDetailsSection;
 use upload_ui::{PreparationMode, UploadUi};
 
-gpui::actions!(upload_details, [UploadDetailsNext, UploadDetailsPrevious]);
+::gpui::actions!(upload_details, [UploadDetailsNext, UploadDetailsPrevious]);
 const UPLOAD_DETAILS_KEY_CONTEXT: &str = "UploadDetails";
 
 fn upload_details_key_bindings() -> [KeyBinding; 2] {
@@ -594,7 +594,7 @@ fn text_score_cut_stroke_path(
     viewport: Viewport,
     origin: gpui_kit::Point<gpui_kit::Pixels>,
     selected: bool,
-) -> Result<gpui_kit::Path<gpui_kit::Pixels>, String> {
+) -> Result<gpui_kit::Path, String> {
     let mut path = PathBuilder::stroke(px(if selected { 2. } else { 1. }));
     for contour in closed_text_stroke_contours(contours) {
         let Some((first, rest)) = contour.split_first() else {
@@ -690,7 +690,7 @@ fn canvas_path(
     viewport: Viewport,
     origin: gpui_kit::Point<Pixels>,
     selected: bool,
-) -> Option<Path<Pixels>> {
+) -> Option<Path> {
     // Single-line text is unfilled, open strokes already.
     if text_stroke && outline.filled {
         text_score_cut_stroke_path(contours, viewport, origin, selected)
@@ -723,11 +723,10 @@ struct CanvasPath {
     /// The display contours and the tolerance they were simplified to, in mm.
     display: Vec<Vec<lasercraft::model::Point>>,
     tolerance: f64,
-    /// The scale and place a stroke was built for; a fill is built in mm at
-    /// the origin.
+    /// The scale and place the path was built for; scale 0 until built.
     scale: f32,
     origin: gpui_kit::Point<Pixels>,
-    path: Option<Path<Pixels>>,
+    path: Option<Path>,
     paint: u64,
 }
 
@@ -749,8 +748,7 @@ impl CanvasPaths {
         viewport: Viewport,
         origin: gpui_kit::Point<Pixels>,
         selected: bool,
-    ) -> Option<Path<Pixels>> {
-        let stroke = !outline.filled || text_stroke;
+    ) -> Option<Path> {
         let cached = self
             .paths
             .entry((outline.id, selected, text_stroke))
@@ -777,60 +775,28 @@ impl CanvasPaths {
             cached.path = None;
         }
         cached.paint = self.paint;
-        let build = |viewport, origin| {
-            canvas_path(
-                outline,
-                &cached.display,
-                text_stroke,
-                viewport,
-                origin,
-                selected,
-            )
-        };
-        if stroke && cached.scale != viewport.scale {
-            let path = build(viewport, origin);
-            if !self.steady {
-                // Zooming: the next paint is likely at another scale.
-                return path;
-            }
+        // Official gpui 0.3 paths are opaque curves that cannot be moved or
+        // scaled once built, so a path is kept for the scale and place it
+        // was built for and rebuilt when either changes.
+        if cached.scale == viewport.scale && cached.origin == origin {
+            return cached.path.clone();
+        }
+        let path = canvas_path(
+            outline,
+            &cached.display,
+            text_stroke,
+            viewport,
+            origin,
+            selected,
+        );
+        if self.steady {
             cached.scale = viewport.scale;
             cached.origin = origin;
-            cached.path = path;
-        } else if !stroke && cached.scale == 0. {
-            cached.scale = 1.;
-            cached.origin = point(px(0.), px(0.));
-            cached.path = build(
-                Viewport {
-                    scale: 1.,
-                    ..viewport
-                },
-                cached.origin,
-            );
+            cached.path = path.clone();
         }
-        let mut placed = cached.path.clone()?;
-        let (factor, offset) = if !stroke {
-            (viewport.scale, origin)
-        } else if cached.origin == origin {
-            return Some(placed);
-        } else {
-            (
-                1.,
-                point(origin.x - cached.origin.x, origin.y - cached.origin.y),
-            )
-        };
-        let at =
-            |p: gpui_kit::Point<Pixels>| point(offset.x + p.x * factor, offset.y + p.y * factor);
-        for vertex in &mut placed.vertices {
-            vertex.xy_position = at(vertex.xy_position);
-        }
-        placed.bounds = Bounds::new(
-            at(placed.bounds.origin),
-            size(
-                placed.bounds.size.width * factor,
-                placed.bounds.size.height * factor,
-            ),
-        );
-        Some(placed)
+        // While zooming the next paint is likely at another scale, so the
+        // path is not kept.
+        path
     }
 
     /// The vertices of the paths the current paint placed.
@@ -839,8 +805,9 @@ impl CanvasPaths {
         self.paths
             .values()
             .filter(|cached| cached.paint == self.paint)
-            .filter_map(|cached| cached.path.as_ref())
-            .map(|path| path.vertices.len())
+            // gpui 0.3 paths are opaque; count the simplified display points
+            // the paths are built from.
+            .map(|cached| cached.display.iter().map(Vec::len).sum::<usize>())
             .sum()
     }
 }
@@ -3519,7 +3486,7 @@ impl Studio {
             .min_h(px(0.))
             .bg(rgb(palette().raised))
             .overflow_hidden()
-            .on_scroll_wheel(cx.listener(move |this, event: &ScrollWheelEvent, _, cx| {
+            .on_scroll(cx.listener(move |this, event: &ScrollEvent, _, cx| {
                 // Overlaid panels can appear in the same scroll hit stack as
                 // the canvas. Let the foreground view own the event without
                 // cancelling gestures or moving the editor behind it.
@@ -5032,14 +4999,21 @@ fn main() -> std::process::ExitCode {
                 studio
             })
         });
-        if let Err(error) = opened {
-            eprintln!("Lasercraft could not open its window: {error:#}");
-            failed_window.store(true, std::sync::atomic::Ordering::Relaxed);
-            cx.quit();
-            return;
-        }
-        eprintln!("Lasercraft GPUI: open_window returned");
-        cx.activate(true);
+        // PROTOTYPE (#135): official gpui 0.3 opens windows asynchronously.
+        cx.spawn(async move |cx| {
+            let opened = opened.await;
+            cx.update(|cx| {
+                if let Err(error) = opened {
+                    eprintln!("Lasercraft could not open its window: {error:#}");
+                    failed_window.store(true, std::sync::atomic::Ordering::Relaxed);
+                    cx.quit();
+                    return;
+                }
+                eprintln!("Lasercraft GPUI: open_window returned");
+                cx.activate(true);
+            });
+        })
+        .detach();
     });
     if startup_failed.load(std::sync::atomic::Ordering::Relaxed) {
         std::process::ExitCode::FAILURE

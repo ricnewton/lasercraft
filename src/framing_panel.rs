@@ -2,7 +2,7 @@
 use super::*;
 use framing_ui::{FramePresentation, PrimaryAction};
 
-gpui::actions!(framing_panel_keys, [FramingNext, FramingPrevious]);
+::gpui::actions!(framing_panel_keys, [FramingNext, FramingPrevious]);
 const KEY_CONTEXT: &str = "Framing";
 /// Width of the footer's primary button, whatever its label.
 const PRIMARY_WIDTH: f32 = 150.;
@@ -1116,7 +1116,7 @@ impl Studio {
                     .min_h(px(180.))
                     .flex_shrink_0()
                     .overflow_y_scroll()
-                    .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+                    .on_scroll(|_, _, cx| cx.stop_propagation())
                     .p(px(8.))
                     .bg(rgb(palette().window))
                     .text_size(px(10.))
@@ -1133,7 +1133,7 @@ mod tests {
 
     #[test]
     fn framing_keymap_overrides_root_only_inside_modal_context() {
-        use super::gpui::{KeyBinding, KeyContext, Keymap, Keystroke};
+        use ::gpui::{KeyBinding, KeyContext, Keymap, Keystroke};
         let mut keymap = Keymap::new(vec![
             KeyBinding::new("tab", super::InputEscape, Some("Root")),
             KeyBinding::new("shift-tab", super::InputEscape, Some("Root")),

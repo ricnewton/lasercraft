@@ -197,7 +197,7 @@ impl BedPhoto {
         };
         let mut out = vec![0u8; width as usize * height as usize * 4];
         for (row, line) in out.chunks_exact_mut(width as usize * 4).enumerate() {
-            for (column, pixel) in line.chunks_exact_mut(4).enumerate() {
+            for (column, pixel) in line.as_chunks_mut::<4>().0.iter_mut().enumerate() {
                 let bed = Point {
                     x: (column as f64 + 0.5) * width_mm / f64::from(width),
                     y: (row as f64 + 0.5) * height_mm / f64::from(height),

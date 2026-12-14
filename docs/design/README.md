@@ -23,11 +23,11 @@ graph TD
     model["lasercraft-model<br/>document, geometry, text,<br/>SVG/PNG/PDF/DXF import, .lcraft"]
     sim["lasercraft-simulator<br/>an M1 Ultra over TLS/WebSocket<br/>and UDP discovery"]
     ver["lasercraft-verification<br/>engine harness, journeys,<br/>fixtures, qualification tools"]
-    fork["lasercraft-gpui-linux<br/>GPUI Linux fork<br/>(verified clipboard, XInput2)"]
+    gpui["gpui + gpui-kit<br/>official GPUI (crates.io)"]
 
     app --> lib
     app --> ui
-    app --> fork
+    app --> gpui
     cli --> lib
     lib --> ui
     lib --> xtool
@@ -41,7 +41,7 @@ graph TD
     plan --> model
     ver --> lib
     ver --> sim
-    sim -. desktop feature .-> fork
+    sim -. desktop feature .-> gpui
 ```
 
 | Crate | Owns | Never does |

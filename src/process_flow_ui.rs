@@ -102,7 +102,7 @@ impl Studio {
                     .flex_col()
                     .gap_2()
                     .overflow_y_scroll()
-                    .on_scroll_wheel(|_, _, cx| cx.stop_propagation());
+                    .on_scroll(|_, _, cx| cx.stop_propagation());
                 for entry in &page.entries {
                     records = records.child(div().flex_shrink_0().flex().flex_col().gap_2()
                         .child(format!("Source #{} · {:?} · power {}% · speed {} mm/s · {} passes · recipe variant {}", entry.shape_id, entry.mode, entry.applied_settings.power_percent, entry.applied_settings.speed_mm_s, entry.applied_settings.passes, entry.variant_id))

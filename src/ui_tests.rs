@@ -5,7 +5,7 @@ use super::{Scene, Studio, Tool, drawing_ui, init_app, theme};
 // `#[gpui::test]` expands to `gpui::` paths; GPUI comes in through gpui-kit.
 use gpui_kit::{
     self as gpui, Bounds, Entity, KeyUpEvent, Keystroke, Modifiers, MouseButton, Pixels, Point,
-    ScrollDelta, ScrollWheelEvent, TestAppContext, TouchPhase, VisualTestContext, point, px, size,
+    ScrollDelta, ScrollEvent, TestAppContext, TouchPhase, VisualTestContext, point, px, size,
 };
 use lasercraft::{
     device::{ConnectionState, DeviceOwner, SyntheticLoopbackCapability},
@@ -83,11 +83,12 @@ fn scroll_into_view(cx: &mut VisualTestContext, list: &str, item: &str) {
         if inner.bottom() <= outer.bottom() {
             return;
         }
-        cx.simulate_event(gpui::ScrollWheelEvent {
+        cx.simulate_event(gpui::ScrollEvent {
             position: outer.center(),
             delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-60.))),
             modifiers: Modifiers::none(),
             touch_phase: gpui::TouchPhase::Moved,
+            source: gpui::ScrollSource::Pointer,
         });
         cx.run_until_parked();
     }
@@ -2281,7 +2282,7 @@ fn escape_closes_preview_when_a_geometry_field_had_focus(cx: &mut TestAppContext
 fn press(cx: &mut VisualTestContext, key: &str) {
     cx.simulate_keystrokes(key);
     cx.simulate_event(KeyUpEvent {
-        keystroke: Keystroke::parse(key).unwrap(),
+        keystroke: Keystroke::parse(Box::leak(key.to_owned().into_boxed_str())).unwrap(),
     });
     cx.run_until_parked();
 }
@@ -2591,11 +2592,12 @@ fn dragging_blank_space_inside_a_selection_moves_it(cx: &mut TestAppContext) {
         let gap = ((a.0 + b.0) / 2., (a.1 + b.1) / 2.);
         if wheel != 0. {
             let position = bed_point(cx, &view, gap);
-            cx.simulate_event(ScrollWheelEvent {
+            cx.simulate_event(ScrollEvent {
                 position,
                 delta: ScrollDelta::Pixels(point(px(0.), px(wheel))),
                 modifiers: Modifiers::control(),
                 touch_phase: TouchPhase::Moved,
+                source: gpui::ScrollSource::Pointer,
             });
             cx.run_until_parked();
         }
@@ -8004,23 +8006,10 @@ fn busy_design_paints_fewer_vertices_zoomed_out(cx: &mut TestAppContext) {
         }
         view.read_with(cx, |studio, _| {
             let paths = studio.canvas_paths.borrow();
-            let viewport = super::Viewport {
-                scale: paths.scale,
-                width: 0.,
-                height: 0.,
-            };
+            // gpui 0.3 paths are opaque, so compare the display points the
+            // paths are built from against the precise contour points.
             let precise: usize = (studio.geometry.outlines.iter())
-                .filter_map(|outline| {
-                    super::canvas_path(
-                        outline,
-                        &outline.contours,
-                        false,
-                        viewport,
-                        point(px(0.), px(0.)),
-                        false,
-                    )
-                })
-                .map(|path| path.vertices.len())
+                .map(|outline| outline.contours.iter().map(Vec::len).sum::<usize>())
                 .sum();
             (paths.painted_vertices(), precise)
         })

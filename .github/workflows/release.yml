@@ -75,8 +75,7 @@ jobs:
         with:
           shared-key: release-x86_64-unknown-linux-gnu
       # Publishes every publishable workspace crate in dependency order and
-      # waits for each to reach the index. lasercraft-gpui-linux is published
-      # from ricnewton/gpui-pre-linux, only when the fork changes.
+      # waits for each to reach the index.
       - run: cargo publish --workspace --locked
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

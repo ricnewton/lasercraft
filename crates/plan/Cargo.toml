@@ -2,7 +2,7 @@
 name = "lasercraft-plan"
 version.workspace = true
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ricnewton/lasercraft"
 description = "Processing, vector planning and planar job preparation"

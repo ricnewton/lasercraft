@@ -2,7 +2,7 @@
 //! variant. Every view reads `palette()`; Studio picks the variant at the
 //! start of each frame from the Appearance preference and the window. Layer and
 //! operation colours, job previews and illustrations keep their own colours.
-use gpui_kit::gpui;
+
 use lasercraft::app_preferences::Appearance;
 use std::cell::Cell;
 
@@ -163,16 +163,14 @@ pub fn apply(dark: bool, cx: &mut gpui::App) -> bool {
     } else {
         gpui_kit::base::ColorTokens::light()
     };
-    let colors = gpui_kit::base::ColorTokens {
-        background: gpui::rgb(p.window).into(),
-        foreground: gpui::rgb(p.text).into(),
-        surface: gpui::rgb(p.panel).into(),
-        surface_foreground: gpui::rgb(p.text).into(),
-        muted_foreground: gpui::rgb(p.text_muted).into(),
-        accent: gpui::rgb(p.accent).into(),
-        border: gpui::rgb(p.border).into(),
-        ..base
-    };
+    let mut colors = base;
+    colors.background = gpui::rgb(p.window).into();
+    colors.foreground = gpui::rgb(p.text).into();
+    colors.surface = gpui::rgb(p.panel).into();
+    colors.surface_foreground = gpui::rgb(p.text).into();
+    colors.muted_foreground = gpui::rgb(p.text_muted).into();
+    colors.accent = gpui::rgb(p.accent).into();
+    colors.border = gpui::rgb(p.border).into();
     if theme.tokens.colors != colors {
         theme.tokens.colors = colors;
         theme.appearance = if dark {

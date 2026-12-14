@@ -2,7 +2,7 @@
 name = "lasercraft-simulator"
 version.workspace = true
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ricnewton/lasercraft"
 keywords = ["laser", "xtool", "simulator", "gpui"]
@@ -17,11 +17,11 @@ description = "Simulator of an xTool M1 Ultra laser for testing Lasercraft witho
 [dev-dependencies]
 tokio = { version = "=1.54.1", features = ["test-util"] }
 # In-process operator window tests: turns on GPUI's TestAppContext.
-gpui-test-support = { package = "gpui-pre", version = "=0.3.8", features = ["test-support"] }
+gpui = { version = "=0.3.0", features = ["test-support"] }
 
 [features]
 default = ["desktop"]
-desktop = ["dep:gpui-kit", "dep:lasercraft-gpui-linux"]
+desktop = ["dep:gpui-kit"]
 
 [dependencies]
 aes = { workspace = true }
@@ -47,8 +47,7 @@ url = "=2.5.9"
 gpui-kit = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-lasercraft-gpui-linux = { workspace = true, optional = true }
-nix = { version = "=0.32.0", features = ["net"] }
+nix = { version = "=0.32.0", features = ["net", "sched"] }
 
 # Adapter addresses for discovery on macOS and Windows.
 [target.'cfg(not(target_os = "linux"))'.dependencies]

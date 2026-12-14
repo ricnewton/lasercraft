@@ -1,25 +1,12 @@
-//! The verified artwork clipboard for each platform.
+//! The verified artwork clipboard.
 //!
-//! On Linux the patched GPUI backend (`gpui_linux`) proves a publication by
-//! reading the selection back through the X11 or Wayland transfer. On macOS and
-//! Windows the system clipboard is synchronous, so writing and reading it back
-//! at once proves the same thing with the stock GPUI platform.
-#[cfg(target_os = "linux")]
-pub use gpui_linux::{
-    ClipboardPublication, MAX_VERIFIED_CLIPBOARD_BYTES, VerifiedClipboardError,
-    VerifiedClipboardHandle,
-};
-
-/// The GPUI platform for the app window and its artwork clipboard.
-#[cfg(target_os = "linux")]
-pub fn platform() -> (std::rc::Rc<dyn gpui_kit::Platform>, VerifiedClipboardHandle) {
-    gpui_linux::linux_platform_with_verified_clipboard(gpui_kit::WindowingModes::all())
-}
-
-#[cfg(not(target_os = "linux"))]
+//! The official gpui crate has no verified clipboard, so every platform
+//! writes the artwork and reads it back to prove the publication. On macOS and
+//! Windows the system clipboard is synchronous, so that is a full proof. On
+//! Linux the read-back can be answered from GPUI's own cache rather than
+//! through the display server, so it is weaker than the old fork's transfer.
 pub use portable::*;
 
-#[cfg(not(target_os = "linux"))]
 mod portable {
     use gpui_kit::{ClipboardItem, Platform};
     use sha2::{Digest, Sha256};

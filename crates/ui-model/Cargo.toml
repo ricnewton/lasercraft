@@ -2,7 +2,7 @@
 name = "lasercraft-ui-model"
 version.workspace = true
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ricnewton/lasercraft"
 description = "GPUI-free view models for the editor: the panel registry, the docking layout and panel view models"

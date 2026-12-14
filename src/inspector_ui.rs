@@ -305,7 +305,7 @@ impl Studio {
             .debug_selector(|| "objects-panel".into())
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+            .on_scroll(|_, _, cx| cx.stop_propagation())
             .size_full()
             .flex()
             .flex_col()

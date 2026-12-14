@@ -127,7 +127,9 @@ pub fn find(width: u32, height: u32, rgba: &[u8]) -> Option<[Point; 4]> {
         return None;
     }
     let gray: Vec<u64> = rgba
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|p| (299 * u64::from(p[0]) + 587 * u64::from(p[1]) + 114 * u64::from(p[2])) / 1000)
         .collect();
     // Sums of the pixels above and left of each point, for local means.
