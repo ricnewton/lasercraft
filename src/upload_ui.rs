@@ -1208,6 +1208,7 @@ mod tests {
                         },
                     })
                     .collect(),
+                    laser_power_code: None,
                     expected_catalogue_sha256: Some(digest.clone()),
                     expected_selection_epoch: 0,
                     expected_context_fingerprint: document.material_context_fingerprint(),

@@ -7532,6 +7532,58 @@ fn the_automatically_selected_catalogue_settings_can_be_starred(cx: &mut TestApp
     bounds(cx, "catalogue-favourite-0");
 }
 
+/// Without a machine, the Material window keeps the laser module the design
+/// already uses. It states the module and offers no choice.
+#[gpui::test]
+fn material_window_states_the_laser_module_without_a_choice(cx: &mut TestAppContext) {
+    use lasercraft::material_context::LaserModule;
+    let (view, cx) = open(cx, Studio::new());
+    draw_rectangle(cx, &view);
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let id = handle.document().shapes[0].id();
+    action(
+        &handle,
+        "load_material_catalogue",
+        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/crates/model/assets/materials/starter-m1-ultra-20w.json")}),
+    );
+    let page = action(
+        &handle,
+        "material_recipes",
+        json!({"material_id":1137,"offset":0,"limit":20}),
+    );
+    let scope = lasercraft::output::OutputScope::PRIMARY;
+    let state = action(&handle, "canvas_material_state", json!({"scope":scope}));
+    action(
+        &handle,
+        "apply_canvas_material",
+        json!({"scope":scope,"material_choice":{"kind":"catalogue","material_id":1137},
+            "explicit_variants":[],"laser_power_code":"10",
+            "expected_catalogue_sha256":page["snapshot_sha256"],
+            "expected_selection_epoch":state["selection_epoch"],
+            "expected_context_fingerprint":state["context_fingerprint"]}),
+    );
+    let revision = handle.metadata().revision;
+    settle(cx, &view, "material observed", |studio| {
+        studio.metadata.revision == revision
+    });
+    view.update(cx, |studio, cx| studio.open_materials(cx));
+    settle(cx, &view, "material restored", |studio| {
+        studio
+            .material
+            .ready_to_apply(studio.material_origin_current())
+            && studio.material.material_id == Some(1137)
+    });
+    view.read_with(cx, |studio, _| {
+        assert_eq!(studio.material.module, LaserModule::W10);
+    });
+    bounds(cx, "material-module");
+    click(cx, "material-apply");
+    settle(cx, &view, "applied", |studio| !studio.material.open);
+    let document = handle.document();
+    let settings = document.vector_assignment(id).unwrap().score.settings;
+    assert_eq!((settings.power_percent, settings.speed_mm_s), (70., 75.));
+}
+
 /// The attended session: the canvas material was another material while the
 /// artwork had a Birch recipe. Material says before Apply, and the editor
 /// after it, that the Birch recipe gives way; the measured Distance stays.

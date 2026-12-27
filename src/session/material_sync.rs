@@ -133,7 +133,7 @@ impl SessionHandle {
             {
                 return Err(ActionError::new(
                     "unsupported_filter",
-                    "Online browsing uses M1 Ultra 20 W planar materials; use Recent for recipe filters",
+                    "Online browsing uses M1 Ultra planar materials; use Recent for recipe filters",
                 ));
             }
             self.with_material_provider(

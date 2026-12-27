@@ -1566,13 +1566,14 @@ impl Studio {
                                                         }
                                                     })))))
                                     })
-                                    .when(
-                                        self.handle.device().connection.state == lasercraft::device::ConnectionState::Connected
-                                            && self.handle.module_power_w() == 10.0,
-                                        |panel| panel.child(
+                                    .when_some(
+                                        (self.handle.device().connection.state == lasercraft::device::ConnectionState::Connected)
+                                            .then(|| lasercraft::material_context::LaserModule::from_power_w(self.handle.module_power_w()))
+                                            .and_then(|module| self.document.recipe_for_other_module(module).map(|recipe| (module, recipe))),
+                                        |panel, (module, recipe)| panel.child(
                                             div().id("process-module-note").debug_selector(|| "process-module-note".into())
-                                                .text_size(px(12.)).text_color(rgb(palette().text_muted))
-                                                .child("10 W laser connected. Library materials are set for 20 W: test power and speed on scrap first."),
+                                                .text_size(px(12.)).text_color(rgb(palette().danger))
+                                                .child(format!("Some settings are a {} W recipe, but the {} W laser is connected. Choose the material again before processing.", recipe.code(), module.code())),
                                         ),
                                     )
                                     .child(

@@ -122,6 +122,36 @@ fn ten_watt_module_moves_measures_and_swaps() {
     assert_eq!(power(&h), Some(10.0));
     let epoch = h.device_connection_snapshot().epoch;
 
+    // A material takes the connected module's recipe, whatever the request says.
+    let load = json!({"path":root.join("crates/model/assets/materials/starter-m1-ultra-20w.json")});
+    assert!(h.action("load_material_catalogue", load, false).ok);
+    let page = h.action(
+        "material_recipes",
+        json!({"material_id":1137,"offset":0,"limit":20}),
+        false,
+    );
+    let digest = page.result.unwrap()["snapshot_sha256"].clone();
+    let state = h
+        .action(
+            "canvas_material_state",
+            json!({"scope":lasercraft::output::OutputScope::PRIMARY}),
+            false,
+        )
+        .result
+        .unwrap();
+    let reply = h.action(
+        "apply_canvas_material",
+        json!({"scope":lasercraft::output::OutputScope::PRIMARY,"material_choice":{"kind":"catalogue","material_id":1137},
+            "explicit_variants":[],"laser_power_code":"20","expected_catalogue_sha256":digest,
+            "expected_selection_epoch":state["selection_epoch"],
+            "expected_context_fingerprint":state["context_fingerprint"]}),
+        false,
+    );
+    assert!(reply.ok, "{reply:?}");
+    let cut = &reply.result.unwrap()["contexts"][0]["defaults"]["cut"];
+    assert_eq!(cut["settings"]["speed_mm_s"], 4.0);
+    assert_eq!(cut["settings"]["passes"], 2);
+
     // Reads work on the retained connection.
     h.refresh_runtime_connected(epoch).unwrap();
     idle(&h);

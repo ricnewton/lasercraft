@@ -1,8 +1,8 @@
 //! Material library panel state: browsing, staged recipes and apply/preview requests.
 use lasercraft_model::material_catalogue::RecipeKey;
 use lasercraft_model::material_context::{
-    ApplyCanvasMaterial, MaterialChoice, MaterialContext, MaterialIdentity, VariantChoice,
-    VectorOperation,
+    ApplyCanvasMaterial, LaserModule, MaterialChoice, MaterialContext, MaterialIdentity,
+    VariantChoice, VectorOperation,
 };
 use lasercraft_model::output::OutputScope;
 use lasercraft_model::session_reply::{LiveReply, SessionMetadata};
@@ -171,7 +171,7 @@ pub fn operation(row: &Value) -> Option<VectorOperation> {
     if k.device_code != "ZH009"
         || k.head_code != "LASER"
         || k.laser_source_code.as_deref() != Some("blue")
-        || k.laser_power_code != "20"
+        || LaserModule::from_code(&k.laser_power_code).is_none()
         || k.processing_mode != "LASER_PLANE"
     {
         return None;
@@ -259,6 +259,8 @@ pub struct MaterialUi {
     pub starred_variant: Option<i64>,
     pub origin: Option<MaterialOrigin>,
     pub choices: Vec<VariantChoice>,
+    /// Only this laser module's recipes are offered and applied.
+    pub module: LaserModule,
     pub preview: Option<Value>,
     pub preview_arguments: Option<Value>,
     pub digest: Option<String>,
@@ -332,7 +334,7 @@ impl MaterialUi {
                 op,
                 self.recipes
                     .iter()
-                    .position(|row| operation(row) == Some(op)),
+                    .position(|row| self.row_operation(row) == Some(op)),
             )
         })
     }
@@ -411,11 +413,25 @@ impl MaterialUi {
         self.preview = None;
         self.preview_arguments = None;
     }
+    /// The operation a recipe row sets on the chosen laser module.
+    pub fn row_operation(&self, row: &Value) -> Option<VectorOperation> {
+        operation(row).filter(|_| row["key"]["laser_power_code"] == self.module.code())
+    }
+    /// Switch modules: choices made for the other one no longer apply.
+    pub fn select_module(&mut self, module: LaserModule) -> bool {
+        if self.module == module {
+            return false;
+        }
+        self.module = module;
+        self.staged = None;
+        self.clear_choices();
+        true
+    }
     pub fn stage_global(&mut self, index: usize) -> bool {
         let Some(row) = self.recipes.get(index) else {
             return false;
         };
-        let Some(operation) = operation(row) else {
+        let Some(operation) = self.row_operation(row) else {
             return false;
         };
         let Some(variant_id) = row["id"].as_i64() else {
@@ -485,6 +501,7 @@ impl MaterialUi {
             scope: OutputScope::PRIMARY,
             material_choice,
             explicit_variants: self.choices.clone(),
+            laser_power_code: Some(self.module),
             expected_catalogue_sha256,
             expected_selection_epoch: origin.selection_epoch,
             expected_context_fingerprint: origin.context_fingerprint.clone(),
@@ -708,7 +725,8 @@ impl MaterialUi {
 pub fn variant_label(row: &Value) -> String {
     if row["settings"].is_null() {
         format!(
-            "20 W · {} · Setting {}",
+            "{} W · {} · Setting {}",
+            row["key"]["laser_power_code"].as_str().unwrap_or("?"),
             thickness_label(&row["key"]["thickness"]),
             row["id"]
         )

@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-169 tools (* marks a required argument), full list sha256 1f81aefa401a0d185094e4a28496ccf31fa4312f6f7a0bdf25f17e97b8571023
+169 tools (* marks a required argument), full list sha256 77ddf0541751bd499750ce712befc260e5d8b68ac48e83c3fc8d0c629eb78829
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -66,15 +66,15 @@ schema sha256: 838dccf746daad35
 
 ## preview_canvas_material
 Preview applying a canvas Material choice and explicit recipe variants without editing the document.
-arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
+arguments: scope*, material_choice*, explicit_variants*, laser_power_code, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 68410823ac98f226
+schema sha256: 90457685971a1ee1
 
 ## apply_canvas_material
 Apply a canvas Material choice and explicit recipe variants against the previewed context fingerprint as one undoable edit.
-arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
+arguments: scope*, material_choice*, explicit_variants*, laser_power_code, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 68410823ac98f226
+schema sha256: 90457685971a1ee1
 
 ## set_vector_operation
 Set one shape's vector operation (Score, Fill, Cut or Foil) with a selection epoch guard.

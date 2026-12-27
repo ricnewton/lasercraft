@@ -66,6 +66,7 @@ fn request(c: &Controller, digest: &str) -> ApplyCanvasMaterial {
             },
         })
         .collect(),
+        laser_power_code: None,
         expected_catalogue_sha256: Some(digest.into()),
         expected_selection_epoch: c.vector_state().selection_epoch,
         expected_context_fingerprint: c.document().material_context_fingerprint(),
@@ -819,6 +820,50 @@ fn fill_capability_reports_partial_support_without_claiming_document_readiness()
 
 /// A material without Cut settings takes one chosen (say starred) variant; its
 /// other offered operation keeps the default and Cut stays as it was.
+/// Each laser module gets its own recipes, also on artwork already set for the
+/// other one, and a recipe of the wrong module is refused.
+#[test]
+fn material_recipes_follow_the_laser_module() {
+    use lasercraft::material_context::LaserModule;
+    let (mut c, path, digest) = loaded();
+    let id = c.add_rectangle(1., 2., 10., 12.).unwrap();
+    c.apply_canvas_material(&request(&c, &digest)).unwrap();
+    assert_eq!(
+        c.document().recipe_for_other_module(LaserModule::W10),
+        Some(LaserModule::W20)
+    );
+    let mut ten = request(&c, &digest);
+    ten.laser_power_code = Some(LaserModule::W10);
+    assert!(
+        c.preview_canvas_material(&ten).is_err(),
+        "20 W variants must not be applied for the 10 W module"
+    );
+    ten.explicit_variants.clear();
+    c.apply_canvas_material(&ten).unwrap();
+    let numbers = |c: &Controller| {
+        let a = c.document().vector_assignment(id).unwrap();
+        let (s, f, k) = (&a.score.settings, &a.fill.settings, &a.cut.settings);
+        [
+            (s.power_percent, s.speed_mm_s, s.passes),
+            (f.power_percent, f.speed_mm_s, f.passes),
+            (k.power_percent, k.speed_mm_s, k.passes),
+        ]
+    };
+    assert_eq!(numbers(&c), [(70., 75., 1), (80., 200., 1), (90., 4., 2)]);
+    assert_eq!(c.document().recipe_for_other_module(LaserModule::W10), None);
+    // The document keeps its 10 W recipes across a save.
+    let bytes = c.document().to_json().unwrap();
+    let mut reopened = Controller::new();
+    reopened.load_json(&bytes).unwrap();
+    assert_eq!(reopened.document(), c.document());
+    // Omitted, the module is the 20 W one, as before.
+    let mut twenty = request(&c, &digest);
+    twenty.explicit_variants.clear();
+    c.apply_canvas_material(&twenty).unwrap();
+    assert_eq!(numbers(&c), [(50., 75., 1), (40., 200., 1), (90., 6., 1)]);
+    std::fs::remove_file(path).unwrap();
+}
+
 #[test]
 fn one_explicit_variant_applies_to_a_material_without_every_operation() {
     let c = Controller::new();

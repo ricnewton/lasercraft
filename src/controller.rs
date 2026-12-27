@@ -6981,14 +6981,16 @@ impl Controller {
         };
         let mut next = self.document().clone();
         let material_id = context.material.as_ref().map(|m| m.id);
+        let module = request.laser_power_code.unwrap_or_default();
         for binding in &mut next.processing_settings {
             if let Some(defaults) = &context.defaults {
                 use crate::material_context::{ProfileOrigin, VectorOperation};
-                // A recipe picked for this same material stays, unless this
-                // request picks another one for that operation.
+                // A recipe picked for this same material and laser module stays,
+                // unless this request picks another one for that operation.
                 let keep = |origin: &ProfileOrigin, operation: VectorOperation| {
                     matches!(origin, ProfileOrigin::OfficialRecipe { provenance }
-                        if Some(provenance.recipe_key.material_id) == material_id)
+                        if Some(provenance.recipe_key.material_id) == material_id
+                            && provenance.recipe_key.laser_power_code == module.code())
                         && !request
                             .explicit_variants
                             .iter()

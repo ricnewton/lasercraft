@@ -1978,6 +1978,7 @@ fn starter_set_applies_m1_ultra_20w_recipes_with_recorded_sources() {
                 scope: OutputScope::PRIMARY,
                 material_choice: MaterialChoice::Catalogue { material_id: id },
                 explicit_variants: Vec::new(),
+                laser_power_code: None,
                 expected_catalogue_sha256: Some(digest.clone()),
                 expected_selection_epoch: 0,
                 expected_context_fingerprint: String::new(),

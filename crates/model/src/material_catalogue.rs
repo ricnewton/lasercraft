@@ -314,7 +314,7 @@ fn projection(row: &Value, key: &RecipeKey) -> SupportedProjection {
     let known_m1_cutoff = key.device_code == "ZH009"
         && key.head_code == "LASER"
         && key.laser_source_code.as_deref() == Some("blue")
-        && key.laser_power_code == "20"
+        && matches!(key.laser_power_code.as_str(), "10" | "20")
         && key.processing_mode == "LASER_PLANE"
         && matches!(
             key.processing_type.as_str(),
