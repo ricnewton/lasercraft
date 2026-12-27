@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-169 tools (* marks a required argument), full list sha256 77ddf0541751bd499750ce712befc260e5d8b68ac48e83c3fc8d0c629eb78829
+169 tools (* marks a required argument), full list sha256 40b2b96511e4294aee63d7b65379a7f9194c7b03d448606b3bcee37f327a5d60
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -194,7 +194,7 @@ schema sha256: c06c6a266aedb0ff
 Replace from strict asset-free JSON in the current document format; older formats are refused. Clears undo history. Use open_file for self-contained bitmap projects.
 arguments: document*
 annotations: none
-schema sha256: 3c787f1a190cbe75
+schema sha256: 6dde3464961c03fa
 
 ## open_file
 Open a bounded local JSON document, self-contained bitmap project or xTool Studio `.xs` project (unsaved, with `warnings`); clears undo history on success.

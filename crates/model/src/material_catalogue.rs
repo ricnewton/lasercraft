@@ -275,6 +275,9 @@ impl RecipeVariant {
     }
 }
 
+/// The `archCode` of every M1 Ultra laser row that has one.
+pub(crate) const GANTRY_ARCHITECTURE: &str = "laser-frame";
+
 fn projection(row: &Value, key: &RecipeKey) -> SupportedProjection {
     const MODELLED: &[&str] = &[
         "id",
@@ -307,6 +310,7 @@ fn projection(row: &Value, key: &RecipeKey) -> SupportedProjection {
         "supportMatrix",
         "matrixInfo",
         "supportWhiteModel",
+        "uuid",
     ];
     // The pinned M1 adapter projects only keys in its vector default object.
     // Neither cutoff nor minPower belongs to that object. Accept only this
@@ -334,6 +338,7 @@ fn projection(row: &Value, key: &RecipeKey) -> SupportedProjection {
         .iter()
         .filter(|name| {
             !METADATA.contains(&name.as_str())
+                && !(name.as_str() == "archCode" && row["archCode"] == GANTRY_ARCHITECTURE)
                 && !excluded_by_device_projection.contains(name)
                 && row
                     .get(name.as_str())

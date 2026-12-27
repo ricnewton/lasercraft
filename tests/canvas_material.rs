@@ -380,6 +380,7 @@ fn exact_recipe_active_or_unknown_scalars_are_atomic_refusals() {
         ("processAngle", json!(90)),
         ("cuttingDrop", json!(true)),
         ("newZeroField", json!(0)),
+        ("archCode", json!("another-frame")),
         ("defocus", json!(true)),
     ] {
         let mut changed = base.clone();
@@ -862,6 +863,55 @@ fn material_recipes_follow_the_laser_module() {
     c.apply_canvas_material(&twenty).unwrap();
     assert_eq!(numbers(&c), [(50., 75., 1), (40., 200., 1), (90., 6., 1)]);
     std::fs::remove_file(path).unwrap();
+}
+
+/// Rows xTool now sends carry an architecture and a row id, and some omit the
+/// power cutoff. None of these changes the settings.
+#[test]
+fn current_online_rows_apply_like_the_older_ones() {
+    use lasercraft::material_context::LaserModule;
+    let c = Controller::new();
+    let base = catalogue();
+    let mut current = base.clone();
+    for row in current.materials[0].raw_detail["machineParas"]
+        .as_array_mut()
+        .unwrap()
+    {
+        row["archCode"] = json!("laser-frame");
+        row["uuid"] = json!("97207f7a-7578-48a1-ab3b-fe2133712169");
+        row.as_object_mut().unwrap().remove("powerCutoffType");
+        row["minPower"] = json!(0);
+    }
+    let settings = |catalogue: &Catalogue| {
+        let digest = catalogue.snapshot_sha256().unwrap();
+        let mut req = request(&c, &digest);
+        req.explicit_variants.clear();
+        req.laser_power_code = Some(LaserModule::W10);
+        let context = project_context(catalogue, &digest, &req, None).unwrap();
+        let d = context.defaults.unwrap();
+        (
+            (d.score.settings, d.fill.settings, d.cut.settings),
+            context.precaution_codes,
+        )
+    };
+    current.materials[0].raw_detail["precautionCodes"] = json!([
+        "SURFACE_PRETREATMENT",
+        "",
+        "CLOSE_TO_EXHAUST",
+        "Anti-Static Cleaning",
+        "THICK_METAL_RISK"
+    ]);
+    let (now, precautions) = settings(&current);
+    assert_eq!(now, settings(&base).0);
+    assert_eq!(
+        precautions.unwrap(),
+        [
+            PrecautionCode::SurfacePretreatment,
+            PrecautionCode::CloseToExhaust,
+            PrecautionCode::AntiStaticCleaning,
+            PrecautionCode::ThickMetalRisk
+        ]
+    );
 }
 
 #[test]

@@ -759,6 +759,14 @@ pub enum PrecautionCode {
     TurnOnAirPump,
     #[serde(rename = "ODOR_PROTECTION")]
     OdorProtection,
+    #[serde(rename = "SURFACE_PRETREATMENT")]
+    SurfacePretreatment,
+    #[serde(rename = "CLOSE_TO_EXHAUST")]
+    CloseToExhaust,
+    #[serde(rename = "Anti-Static Cleaning")]
+    AntiStaticCleaning,
+    #[serde(rename = "THICK_METAL_RISK")]
+    ThickMetalRisk,
 }
 
 /// Source-bound catalogue metadata, not an accessory command or installation claim.
@@ -1053,9 +1061,14 @@ fn validate_recipe_fields(
             | "processingMode" | "processingType" | "planType" | "power" | "speed" | "repeat"
             | "density" | "name" | "isDefault" | "isCreator" | "supportMatrix" | "matrixInfo"
             | "supportWhiteModel" => {}
+            // Identifies the row; carries no processing value.
+            "uuid" if value.is_string() => {}
+            // Names the gantry laser, the only architecture of this head.
+            "archCode" if value == crate::material_catalogue::GANTRY_ARCHITECTURE => {}
             "minPower"
                 if value.as_f64() == Some(0.)
-                    && row["powerCutoffType"] == "FOLLOW_ACTUALLY_POWER" =>
+                    && (row["powerCutoffType"].is_null()
+                        || row["powerCutoffType"] == "FOLLOW_ACTUALLY_POWER") =>
             {
                 excluded.push(key.clone())
             }
@@ -1071,7 +1084,9 @@ fn validate_recipe_fields(
             {
                 excluded.push(key.clone())
             }
-            "associationDeviceCodes" | "bitmapMode" | "bladeType" if value.is_null() => {
+            "associationDeviceCodes" | "bitmapMode" | "bladeType" | "powerCutoffType"
+                if value.is_null() =>
+            {
                 excluded.push(key.clone())
             }
             "bitmapEngraveMode" | "rotaryAttachmentType" if value.as_str() == Some("") => {
@@ -1244,7 +1259,12 @@ pub fn project_context(
         context.precaution_codes = if value.is_null() {
             None
         } else {
-            let codes: Vec<PrecautionCode> = serde_json::from_value(value.clone())
+            // Some rows carry an empty code beside the real ones.
+            let mut value = value.clone();
+            if let Some(codes) = value.as_array_mut() {
+                codes.retain(|code| code != "");
+            }
+            let codes: Vec<PrecautionCode> = serde_json::from_value(value)
                 .map_err(|_| "Unsupported material metadata: precautionCodes".to_string())?;
             if codes.len() > 32 {
                 return Err("Unbounded material precautionCodes".into());

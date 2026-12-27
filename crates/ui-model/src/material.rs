@@ -230,6 +230,22 @@ pub fn precaution_label(
             "Odor protection",
             "The material library flags odor protection for this material.",
         ),
+        SurfacePretreatment => (
+            "Prepare the surface",
+            "The material library recommends treating the surface before processing.",
+        ),
+        CloseToExhaust => (
+            "Place close to the exhaust",
+            "The material library recommends placing the material close to the exhaust.",
+        ),
+        AntiStaticCleaning => (
+            "Antistatic cleaning",
+            "The material library recommends antistatic cleaning.",
+        ),
+        ThickMetalRisk => (
+            "Thick metal",
+            "The material library flags a risk with thick metal.",
+        ),
     }
 }
 
