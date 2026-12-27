@@ -6,7 +6,7 @@ impl Studio {
     pub(super) fn processing_target_label(&self) -> &'static str {
         match self.upload.software_target_profile() {
             lasercraft::job::PlanarSetupProfile::M1Ultra20WNeutralOffline
-            | lasercraft::job::PlanarSetupProfile::M1Ultra20WExplicitPlanar(_) => "M1 Ultra · 20 W",
+            | lasercraft::job::PlanarSetupProfile::M1Ultra20WExplicitPlanar(_) => "M1 Ultra",
         }
     }
 

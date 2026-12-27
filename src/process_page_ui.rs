@@ -1566,6 +1566,15 @@ impl Studio {
                                                         }
                                                     })))))
                                     })
+                                    .when(
+                                        self.handle.device().connection.state == lasercraft::device::ConnectionState::Connected
+                                            && self.handle.module_power_w() == 10.0,
+                                        |panel| panel.child(
+                                            div().id("process-module-note").debug_selector(|| "process-module-note".into())
+                                                .text_size(px(12.)).text_color(rgb(palette().text_muted))
+                                                .child("10 W laser connected. Library materials are set for 20 W: test power and speed on scrap first."),
+                                        ),
+                                    )
                                     .child(
                                         div()
                                             .id("process-framing").when(can_frame, |control| control.track_focus(&self.process_action_focus.as_ref().expect("Process focus initialized")[2])).focus_visible(|s| s.border_2().border_color(rgb(palette().accent)).bg(rgb(palette().accent_soft)).text_color(rgb(palette().text)))

@@ -22,6 +22,25 @@ pub struct ReviewedInstalledHead {
     pub driving_error: i64,
 }
 
+impl ReviewedInstalledHead {
+    /// A laser module of `power_w`, locked and without error.
+    pub fn laser(power_w: f64) -> Self {
+        Self {
+            driving: if power_w == 10.0 { 15 } else { 3 },
+            drived: 41,
+            driving_lock: 1,
+            driving_error: 0,
+        }
+    }
+
+    /// Whether `driving` is this head; a module may report more than one code.
+    fn same_laser(self, driving: i64) -> bool {
+        let power = crate::identity::laser_module_power_w;
+        driving == self.driving
+            || power(driving).is_some_and(|value| power(self.driving) == Some(value))
+    }
+}
+
 #[derive(Clone)]
 pub struct VerifiedAssociation {
     ip: IpAddr,
@@ -154,7 +173,9 @@ pub(crate) fn from_retained_success(
         .ok_or(E::InvalidHead)?;
     // The accessory side (`drived`) may hold any tool; only the laser side
     // must match. It must still be present.
-    if head.driving != Some(reviewed_head.driving)
+    if !head
+        .driving
+        .is_some_and(|code| reviewed_head.same_laser(code))
         || head.drived.is_none()
         || head.driving_lock != Some(reviewed_head.driving_lock)
         || head.driving_error != Some(reviewed_head.driving_error)

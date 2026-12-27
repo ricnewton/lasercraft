@@ -228,7 +228,7 @@ impl Studio {
                 .background_executor()
                 .spawn(async move {
                     let retained_program = if let Some((observation_id,epoch,capsule,profile,material))=retained {
-                        let head=lasercraft::placement_evidence::ReviewedInstalledHead {driving:3,drived:41,driving_lock:1,driving_error:0};
+                        let head=lasercraft::placement_evidence::ReviewedInstalledHead::laser(handle.module_power_w());
                         let setup=handle.adopt_current_placement_observation(&observation_id,epoch,head,&capsule).map_err(|error|error.to_string())?;
                         let review=handle.prepare_upload_with_placement(&document_id,revision,&setup.setup_id,profile,material).map_err(|error|error.to_string())?;
                         let program=handle.placement_candidate_gcode(&review.candidate.candidate_id,&setup.setup_id,epoch).map_err(|error|error.to_string())?;

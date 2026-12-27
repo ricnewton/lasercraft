@@ -298,6 +298,16 @@ pub struct PublicIdentity {
     pub laser_power: Option<f64>,
 }
 
+/// The power in watts of the laser module behind an M1 Ultra head code, as
+/// Studio 1.9.36 maps them; `None` for any other head or an older code.
+pub fn laser_module_power_w(driving: i64) -> Option<f64> {
+    match driving {
+        3 | 16 => Some(20.0),
+        15 => Some(10.0),
+        _ => None,
+    }
+}
+
 /// Explicit bounded expectations; a model/power match is not a unique serial identity.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]

@@ -1577,7 +1577,7 @@ impl DeviceService {
         };
         if state.identity.state != IdentityState::Succeeded
             || observed.identity.machine_type.as_deref() != Some(M1_ULTRA_20W.machine_type)
-            || observed.identity.laser_power != Some(M1_ULTRA_20W.laser_power_w)
+            || !observed.identity.laser_power.is_some_and(supports_module)
             || state.connection.state != ConnectionState::Connected
             || state.owner.is_none()
         {
@@ -1600,6 +1600,19 @@ impl DeviceService {
 
     /// Current retained owner authority, suitable for UI enablement. Discovery
     /// alone and a configured-but-unconnected profile grant no operation rights.
+    /// The address of the configured device.
+    pub fn address(&self) -> Option<std::net::IpAddr> {
+        self.lock_state().profile.as_ref().map(|profile| profile.ip)
+    }
+    /// The power of the module this connection is pinned to. Takes the device
+    /// lock: never call it while holding a placement lease.
+    pub fn module_power_w(&self) -> f64 {
+        self.lock_state()
+            .profile
+            .as_ref()
+            .and_then(|profile| profile.expected_identity.as_ref())
+            .map_or(M1_ULTRA_20W.laser_power_w, |identity| identity.laser_power)
+    }
     pub fn simulator_authorized(&self) -> bool {
         Self::simulator_authorized_in(&self.lock_state(), self.synthetic_loopback)
     }
@@ -2186,7 +2199,6 @@ impl DeviceService {
         if state.closing || self.retained_work_closed() {
             return Err(Refused("device_shutting_down"));
         }
-        require_qualified_module(&state)?;
         if state.connection.state != ConnectionState::Connected
             || state.connection.epoch != expected_epoch
         {
@@ -2352,7 +2364,6 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
-            require_qualified_module(&state)?;
             if state.connection.state != ConnectionState::Connected
                 || state.connection.epoch != expected_connection_epoch
                 || summary.connection_epoch != expected_connection_epoch
@@ -2416,7 +2427,7 @@ impl DeviceService {
                     .is_none_or(|current| current.summary() != observed.summary())
                     || profile.expected_identity.as_ref().is_none_or(|expected| {
                         expected.machine_type != M1_ULTRA_20W.machine_type
-                            || expected.laser_power != M1_ULTRA_20W.laser_power_w
+                            || !supports_module(expected.laser_power)
                     })
                 {
                     return Err(Refused("frame_not_qualified"));
@@ -3007,7 +3018,6 @@ impl DeviceService {
         if state.closing || self.retained_work_closed() {
             return Err(Refused("device_shutting_down"));
         }
-        require_qualified_module(&state)?;
         if state.connection.state != ConnectionState::Connected
             || state.connection.epoch != expected_connection_epoch
         {
@@ -3184,7 +3194,6 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
-            require_qualified_module(&state)?;
             if state.connection.epoch != expected_connection_epoch
                 || state.connection.state != ConnectionState::Connected
             {
@@ -4251,7 +4260,6 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
-            require_qualified_module(&state)?;
             let profile = state.profile.as_ref().ok_or(DeviceError::NotConfigured)?;
             let endpoint = prepare_read(profile)
                 .map_err(|_| Refused("invalid_endpoint"))?
@@ -4357,7 +4365,6 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
-            require_qualified_module(&state)?;
             let profile = state.profile.as_ref().ok_or(DeviceError::NotConfigured)?;
             let endpoint = prepare_read(profile)
                 .map_err(|_| Refused("invalid_endpoint"))?
@@ -4907,7 +4914,6 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
-            require_qualified_module(&state)?;
             let profile = state.profile.as_ref().ok_or(DeviceError::NotConfigured)?;
             let endpoint = prepare_read(profile)
                 .map_err(|_| Refused("invalid_endpoint"))?
@@ -4928,7 +4934,10 @@ impl DeviceService {
                             state.identity.state == IdentityState::Succeeded
                                 && observed.identity.machine_type.as_deref()
                                     == Some(M1_ULTRA_20W.machine_type)
-                                && observed.identity.laser_power == Some(M1_ULTRA_20W.laser_power_w)
+                                && observed
+                                    .identity
+                                    .laser_power
+                                    .is_some_and(|power| SUPPORTED_MODULES_W.contains(&power))
                         }))
             {
                 return Err(Refused("measurement_identity_required"));
@@ -6002,9 +6011,6 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
-            if settings_edit.is_some() {
-                require_qualified_module(&state)?;
-            }
             if let Some(epoch) = expected_epoch
                 && (state.connection.state != ConnectionState::Connected
                     || state.connection.epoch != epoch)
@@ -7058,23 +7064,13 @@ pub const M1_ULTRA_20W: Capabilities = Capabilities {
     laser_power_w: 20.0,
 };
 
-/// Laser modules this app can connect to. Only [`M1_ULTRA_20W`] may move the
-/// head, frame, process or change settings; see [`require_qualified_module`].
+/// Laser modules this app supports. Studio 1.9.36 uses one G-code, one set of
+/// offsets and one set of limits for both; only recipes and defaults differ.
 const SUPPORTED_MODULES_W: [f64; 2] = [M1_ULTRA_20W.laser_power_w, 10.0];
 
-/// Every physical operation is characterized for the 20 W module: its head
-/// code, optical offsets, focus and G-code. Other modules are read-only.
-fn require_qualified_module(state: &State) -> Result<(), DeviceError> {
-    match state
-        .profile
-        .as_ref()
-        .and_then(|profile| profile.expected_identity.as_ref())
-    {
-        Some(identity) if identity.laser_power != M1_ULTRA_20W.laser_power_w => {
-            Err(Refused("laser_module_read_only"))
-        }
-        _ => Ok(()),
-    }
+/// Whether this app supports a laser module of `power_w`.
+pub fn supports_module(power_w: f64) -> bool {
+    SUPPORTED_MODULES_W.contains(&power_w)
 }
 
 impl Machine for DeviceService {

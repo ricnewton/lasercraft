@@ -158,9 +158,7 @@ fn jog_failure(current: &Preparation) -> &'static str {
         Some("usb_key_unavailable") => "Insert the safety key before moving the head.",
         Some("gap_unavailable") => "Close the cover before moving the head.",
         Some("support_unavailable") => "Check the baseplate or riser door before moving the head.",
-        Some("head_incompatible") => {
-            "Install and lock the supported 20W laser head before moving it."
-        }
+        Some("head_incompatible") => "Install and lock the 10W or 20W laser head before moving it.",
         Some("homing_active") => "The laser head is homing. Wait for it to finish.",
         Some("reset_interrupted") => "The laser head needs homing. Use Home, then move it.",
         Some("target_out_of_bed") => {
@@ -497,7 +495,7 @@ impl AutomaticDistanceUi {
                     Some("Check the baseplate or riser door before homing.")
                 }
                 Some("head_incompatible") => {
-                    Some("Install and lock the supported 20W laser head before homing.")
+                    Some("Install and lock the 10W or 20W laser head before homing.")
                 }
                 _ => None,
             };
@@ -566,7 +564,7 @@ impl AutomaticDistanceUi {
             Some("gap_unavailable") => "Close the cover before measuring",
             Some("support_unavailable") => "Check the baseplate or riser door before measuring",
             Some("head_incompatible") => {
-                "Install and lock the supported 20W laser head before measuring"
+                "Install and lock the 10W or 20W laser head before measuring"
             }
             Some("attitude_unavailable") => "Check that the device is level before measuring",
             Some("unsupported_distance_above_33") => {

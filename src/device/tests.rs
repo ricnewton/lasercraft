@@ -934,7 +934,7 @@ fn vendor_marking_accepts_pinned_real_guest_and_rejects_stale_or_wrong_identity(
             .as_mut()
             .unwrap()
             .identity
-            .laser_power = Some(10.0);
+            .laser_power = Some(15.0);
     }
     assert!(!controller.current_vendor_marking_endpoint_authorized(&endpoint));
     controller.disconnect().unwrap();
@@ -4813,46 +4813,22 @@ fn guest_production_controller_connect_runtime_mismatch_retires_without_extra_se
     assert_eq!(&uuid[14..15], "4");
 }
 
-/// An enrolled device connects with whichever supported module it reports;
-/// only the 20 W module may do more than read.
+/// An enrolled device connects with whichever supported module it reports,
+/// and the connection is then pinned to that module.
 #[test]
-fn enrolled_module_is_detected_and_ten_watts_is_read_only() {
-    let identity = |power| PublicIdentity {
-        laser_power: Some(power),
-        ..network_simulator_identity()
-    };
-    for (power, read_only) in [(20.0, false), (10.0, true)] {
+fn enrolled_module_is_detected() {
+    for power in [20.0, 10.0] {
         let owner = crate::device::DeviceOwner::new(None);
         let device = owner.client();
         device.configure_enrolled(guest_setup(), 0).unwrap();
-        let receiver = admit_network_simulator_for_test(&device, identity(power));
-        let epoch = device.connection_snapshot().epoch;
-        {
-            let state = device.lock_state();
-            let profile = state.profile.as_ref().unwrap();
-            assert_eq!(
-                profile.expected_identity.as_ref().unwrap().laser_power,
-                power
-            );
-            assert_eq!(
-                require_qualified_module(&state),
-                if read_only {
-                    Err(Refused("laser_module_read_only"))
-                } else {
-                    Ok(())
-                }
-            );
-        }
-        if read_only {
-            let edit = crate::device_settings::DeviceSettingEdit::PurifierTimeout(20);
-            assert_eq!(
-                device.set_device_setting_connected(epoch, edit),
-                Err(Refused("laser_module_read_only"))
-            );
-            assert!(receiver.try_recv().is_err(), "a refused write was queued");
-        }
-        device.refresh_settings_connected(epoch).unwrap();
-        assert!(receiver.try_recv().is_ok(), "reads stay available");
+        let _receiver = admit_network_simulator_for_test(
+            &device,
+            PublicIdentity {
+                laser_power: Some(power),
+                ..network_simulator_identity()
+            },
+        );
+        assert_eq!(device.module_power_w(), power);
         device.owner_stopped(37);
     }
 }
@@ -4888,41 +4864,4 @@ fn detected_module_keeps_model_firmware_and_supported_power_checks() {
             "identity_mismatch"
         );
     }
-}
-
-/// Frames and uploads are refused for the 10 W module even with a synthetic
-/// capability or an armed local permit, which would admit the 20 W module.
-#[test]
-fn ten_watt_module_refuses_uploads_and_frames_with_any_authority() {
-    let fit_ten_watts = |device: &DeviceService| {
-        let mut state = device.lock_state();
-        let mut profile = PrivateIdentityProfile::clone(state.profile.as_ref().unwrap());
-        profile.expected_identity.as_mut().unwrap().laser_power = 10.0;
-        state.profile = Some(Arc::new(profile));
-    };
-    let read_only = Some(Refused("laser_module_read_only"));
-    let (handle_owner, device, candidate, _receiver) =
-        crate::session::SessionHandle::physical_upload_fixture_for_test();
-    let handle = handle_owner.client();
-    arm_test_permit(&handle);
-    fit_ten_watts(&device);
-    let policy = CompletionPolicy::Configure;
-    assert_eq!(
-        device
-            .begin_upload(candidate, "candidate", "document", 7, 1, policy)
-            .err(),
-        read_only
-    );
-    assert!(device.lock_state().in_flight.is_none());
-
-    let (owner, receiver, candidate) = synthetic_frame_fixture();
-    let device = owner.client();
-    fit_ten_watts(&device);
-    assert_eq!(
-        device
-            .begin_frame(candidate, "candidate", "frame-owner", 1, 1)
-            .err(),
-        read_only
-    );
-    assert!(receiver.try_recv().is_err());
 }

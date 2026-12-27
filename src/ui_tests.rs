@@ -3061,6 +3061,39 @@ fn details_dialog_blocks_the_editor_and_closes_with_escape_or_back(cx: &mut Test
     }
 }
 
+/// Connection details names the machine and its module while connected, and
+/// offers Connect only after a disconnection.
+#[gpui::test]
+fn connection_details_show_the_machine_and_reconnect(cx: &mut TestAppContext) {
+    use super::device_connection_ui::Dialog;
+    let (_simulator, owner, output) = connected_simulator(HarnessOptions::default());
+    let handle = owner.client();
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    assert_eq!(handle.device_address().unwrap().to_string(), "127.0.0.1");
+    let show = |cx: &mut VisualTestContext| {
+        view.update(cx, |studio, cx| {
+            studio.device_connection.state.dialog = Some(Dialog::Details);
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    view.update_in(cx, |studio, window, cx| {
+        studio.open_connection_details(window, cx);
+    });
+    show(cx);
+    assert!(cx.debug_bounds("device-details-connect").is_none());
+    action(&handle, "disconnect_device", json!({}));
+    settle(cx, &view, "disconnected", |studio| {
+        studio.handle.device().connection.state == ConnectionState::Disconnected
+    });
+    show(cx);
+    click(cx, "device-details-connect");
+    settle(cx, &view, "connected again", |studio| {
+        studio.handle.device().connection.state == ConnectionState::Connected
+    });
+    let _ = std::fs::remove_dir_all(output);
+}
+
 #[gpui::test]
 fn device_ip_dialog_refuses_an_invalid_address_and_escape_backs_out(cx: &mut TestAppContext) {
     use super::device_connection_ui::Dialog;

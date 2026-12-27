@@ -347,13 +347,20 @@ fn duration_label(seconds: u64) -> String {
     format!("{} h {:02} min", seconds / 3600, seconds / 60 % 60)
 }
 
-/// The laser module, saying when it can only be read.
-fn module_label(power_w: f64) -> String {
-    if power_w == lasercraft::device::M1_ULTRA_20W.laser_power_w {
-        format!("{power_w} W laser")
-    } else {
-        format!("{power_w} W laser · read-only")
+/// The last connection problem in plain words.
+fn connection_problem(kind: &str) -> String {
+    match kind {
+        "timeout" => "The machine did not answer in time. Check that it is on and on the same network, then connect again.".into(),
+        "disconnected" | "transport" => "The connection to the machine was lost. Check that it is on and on the same network, then connect again.".into(),
+        "identity_mismatch" => "The machine is not the one expected: its model, firmware or laser module is different. Choose it again with Select device.".into(),
+        "device_refused" => "The machine refused the request. Close xTool Studio if it is connected, then connect again.".into(),
+        "trusted_device_storage_failed" => "Connected, but this machine could not be remembered. It may need confirmation after restarting.".into(),
+        other => format!("The connection failed ({}). Connect again.", other.replace('_', " ")),
     }
+}
+
+fn module_label(power_w: f64) -> String {
+    format!("{power_w} W laser")
 }
 
 fn settings_row(label: &'static str, value: impl Into<SharedString>) -> Div {
@@ -1929,6 +1936,17 @@ impl Studio {
         cx.notify();
     }
 
+    pub(super) fn open_connection_details(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.device_connection
+            .overlay_focus
+            .get_or_insert_with(|| cx.focus_handle().tab_stop(false));
+        self.device_connection.state.dialog = Some(Dialog::Details);
+        let focus = self.device_connection.focus.get_or_insert_with(|| {
+            std::array::from_fn(|index| cx.focus_handle().tab_stop(true).tab_index(index as isize))
+        });
+        focus[0].focus(window, cx);
+    }
+
     fn device_menu_action(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.device_connection.state.menu_open = false;
         if index == 3 {
@@ -1948,16 +1966,7 @@ impl Studio {
                 focus.focus(window, cx);
             }
         } else {
-            self.device_connection
-                .overlay_focus
-                .get_or_insert_with(|| cx.focus_handle().tab_stop(false));
-            self.device_connection.state.dialog = Some(Dialog::Details);
-            let focus = self.device_connection.focus.get_or_insert_with(|| {
-                std::array::from_fn(|index| {
-                    cx.focus_handle().tab_stop(true).tab_index(index as isize)
-                })
-            });
-            focus[0].focus(window, cx);
+            self.open_connection_details(window, cx);
         }
         cx.notify();
     }
@@ -2042,6 +2051,82 @@ impl Studio {
                     .expect("device overlay focus"),
             )
             .into_any_element()
+    }
+
+    /// What the connection is and, when it failed, what to do about it.
+    fn connection_details_content(&self, cx: &mut Context<Self>) -> Div {
+        let snapshot = self.handle.device();
+        let connection = &snapshot.connection;
+        let connected = connection.state == ConnectionState::Connected;
+        let identity = self.handle.device_identity_snapshot();
+        let identity = identity
+            .last_success
+            .as_ref()
+            .filter(|_| connected)
+            .map(|observed| &observed.identity);
+        let status = match connection.state {
+            ConnectionState::Connected => "Connected",
+            ConnectionState::Connecting => "Connecting…",
+            ConnectionState::Disconnecting => "Disconnecting…",
+            ConnectionState::Failed => "Connection failed",
+            ConnectionState::Disconnected | ConnectionState::Unconfigured => "Not connected",
+        };
+        let position = self
+            .handle
+            .hardware_position_status()
+            .filter(|_| connected)
+            .map(|position| format!("X {:.1} mm, Y {:.1} mm", position.xy[0], position.xy[1]));
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .child(detail_rows([
+                ("Status", status.to_owned()),
+                ("Machine", self.device_display_name(connection).to_string()),
+                (
+                    "IP address",
+                    known(self.handle.device_address().map(|ip| ip.to_string())),
+                ),
+                (
+                    "Laser module",
+                    known(
+                        identity
+                            .and_then(|value| value.laser_power)
+                            .map(module_label),
+                    ),
+                ),
+                (
+                    "Firmware",
+                    known(identity.and_then(|value| value.firmware.clone())),
+                ),
+                ("Head position", known(position)),
+            ]))
+            .when_some(connection.last_error.as_ref(), |content, error| {
+                content.child(
+                    div()
+                        .text_color(rgb(palette().danger))
+                        .child(connection_problem(error.kind)),
+                )
+            })
+            .when(
+                connection.configured
+                    && matches!(
+                        connection.state,
+                        ConnectionState::Disconnected | ConnectionState::Failed
+                    ),
+                |content| {
+                    content.child(
+                        control("device-details-connect", "Connect")
+                            .debug_selector(|| "device-details-connect".into())
+                            .on_click(
+                                cx.listener(|this, _, _, cx| this.connection_action(true, cx)),
+                            ),
+                    )
+                },
+            )
+            .when(!connection.configured, |content| {
+                content.child("No machine chosen yet. Close this window and use Select device.")
+            })
     }
 
     fn device_settings_dialog(
@@ -2503,20 +2588,7 @@ impl Studio {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
-                    .child(self.placement_panel(cx))
-                    .child(
-                        control("device-details-connect", "Connect configured profile")
-                            .mt(px(12.))
-                            .on_click(
-                                cx.listener(|this, _, _, cx| this.connection_action(true, cx)),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .mt(px(8.))
-                            .text_size(px(12.))
-                            .child(self.upload.message.clone()),
-                    ),
+                    .child(self.connection_details_content(cx)),
             );
         } else {
             content = content.child(

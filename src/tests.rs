@@ -3766,7 +3766,7 @@ fn software_target_caption_is_independent_of_distance_and_does_not_mutate() {
         studio.upload.accessories = accessories;
         for distance in ["", "invalid", "10"] {
             studio.upload.setup.distance.0 = distance.into();
-            assert_eq!(studio.processing_target_label(), "M1 Ultra · 20 W");
+            assert_eq!(studio.processing_target_label(), "M1 Ultra");
             assert_eq!(
                 studio.upload.software_target_profile(),
                 accessories.map_or(
@@ -5778,7 +5778,7 @@ fn process_camera_changes_neither_prepared_program_nor_document_or_playback() {
     let before_snapshot = serde_json::to_value(&preview.snapshot).unwrap();
     let hash = candidate.gcode_sha256.clone();
     studio.upload.candidate = Some(candidate);
-    assert_eq!(studio.processing_target_label(), "M1 Ultra · 20 W");
+    assert_eq!(studio.processing_target_label(), "M1 Ultra");
     studio
         .process_camera
         .bind(Some(preview.snapshot.generation.clone()));

@@ -1447,26 +1447,20 @@ impl SessionHandle {
                 placement_error(Refused("placement_read_failed"))
             }
         })?;
+        // Before the binding below, whose lease holds the device lock.
+        let reviewed_head = ReviewedInstalledHead::laser(self.device.module_power_w());
         let (lease, record) = self
             .device
             .bind_current_placement(&observed.observation_id, epoch)
             .map_err(placement_error)?;
         let clock = PlacementClock::now().map_err(placement_error)?;
         let verified = record
-            .verified(
-                ReviewedInstalledHead {
-                    driving: 3,
-                    drived: 41,
-                    driving_lock: 1,
-                    driving_error: 0,
-                },
-                clock,
-            )
+            .verified(reviewed_head, clock)
             .map_err(placement_error)?;
         let machine = self.device.capabilities();
         let expected = verified.association().expected_identity();
         if expected.machine_type != machine.machine_type
-            || expected.laser_power != machine.laser_power_w
+            || !crate::device::supports_module(expected.laser_power)
         {
             return Err(placement_error(Refused("unsupported_device")));
         }
@@ -2523,9 +2517,9 @@ impl SessionHandle {
                 state.job.local_upload_review.as_deref(),
                 preparation_guard,
             )
-            .map_err(|error| {
-                device_refusal(
-                    error,
+            .map_err(|code| {
+                ActionError::new(
+                    code.code(),
                     "Upload was not admitted by the connected device session",
                 )
             })?;
@@ -3006,9 +3000,9 @@ impl SessionHandle {
                     deadline: None,
                 },
             )
-            .map_err(|error| {
-                device_refusal(
-                    error,
+            .map_err(|code| {
+                ActionError::new(
+                    code.code(),
                     "Frame was not admitted by the connected device session",
                 )
             })?;
@@ -3057,9 +3051,9 @@ impl SessionHandle {
                     deadline: None,
                 },
             )
-            .map_err(|error| {
-                device_refusal(
-                    error,
+            .map_err(|code| {
+                ActionError::new(
+                    code.code(),
                     "Frame was not admitted by the connected device session",
                 )
             })?;
@@ -3772,11 +3766,11 @@ impl SessionHandle {
                 state.job.mark_area = previous;
                 state.job.mark_area_cancel = None;
                 state.job.mark_area_rx = None;
-                Err(device_refusal(
-                    code,
+                Err(ActionError::new(
+                    code.code(),
                     match code.code() {
                         "m1_mark_area_not_qualified" => {
-                            "Mark area requires a connected, trusted M1 Ultra 20W"
+                            "Mark area requires a connected, trusted M1 Ultra"
                         }
                         "device_busy" => {
                             "Wait for the current device operation to finish, then reopen Mark area"
@@ -4127,7 +4121,10 @@ impl SessionHandle {
             Err(code) => {
                 state.job.preparation_distance = previous;
                 state.job.automatic_distance_cancel = None;
-                Err(device_refusal(code, "Automatic Distance was not admitted"))
+                Err(ActionError::new(
+                    code.code(),
+                    "Automatic Distance was not admitted",
+                ))
             }
         }
     }

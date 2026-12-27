@@ -58,12 +58,7 @@ fn prepare(h: &SessionHandle, epoch: u64) -> PlacementCandidateReview {
         .adopt_current_placement_observation(
             &observation.observation_id,
             epoch,
-            ReviewedInstalledHead {
-                driving: 3,
-                drived: 41,
-                driving_lock: 1,
-                driving_error: 0,
-            },
+            ReviewedInstalledHead::laser(h.module_power_w()),
             &LocalDistanceObservation::measured_now(10.0, true).unwrap(),
         )
         .unwrap();

@@ -67,6 +67,16 @@ impl SessionHandle {
             .map_err(|code| ActionError::new(code.code(), "Device settings read was not admitted"))
     }
 
+    /// The address of the configured device.
+    pub fn device_address(&self) -> Option<std::net::IpAddr> {
+        self.device.address()
+    }
+
+    /// The power of the connected laser module; 20 W before a connection.
+    pub fn module_power_w(&self) -> f64 {
+        self.device.module_power_w()
+    }
+
     /// Read serial numbers, usage, calibration and accessories through the
     /// connected owner, for the app window only.
     pub fn refresh_device_details_connected(&self, expected_epoch: u64) -> Result<(), ActionError> {
@@ -91,7 +101,7 @@ impl SessionHandle {
             .map_err(|_| ActionError::new("invalid_arguments", "Invalid device setting edit"))?;
         self.device
             .set_device_setting_connected(expected_epoch, edit)
-            .map_err(|error| device_refusal(error, "Device setting write was not admitted"))
+            .map_err(|code| ActionError::new(code.code(), "Device setting write was not admitted"))
     }
 
     /// Trusted local qualification read on this exact retained connection.
