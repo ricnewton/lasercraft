@@ -249,7 +249,10 @@ impl TrustedDevices {
         }
         let mut addresses = std::collections::HashSet::new();
         for profile in &self.profiles {
-            profile.setup().validate().map_err(|e| e.to_string())?;
+            profile
+                .setup()
+                .validate_enrolled()
+                .map_err(|e| e.to_string())?;
             if !addresses.insert(profile.address) {
                 return Err("Duplicate trusted device".into());
             }

@@ -77,7 +77,7 @@ impl SessionHandle {
             .map_err(|_| ActionError::new("invalid_arguments", "Invalid device setting edit"))?;
         self.device
             .set_device_setting_connected(expected_epoch, edit)
-            .map_err(|code| ActionError::new(code.code(), "Device setting write was not admitted"))
+            .map_err(|error| device_refusal(error, "Device setting write was not admitted"))
     }
 
     /// Trusted local qualification read on this exact retained connection.
@@ -141,7 +141,7 @@ impl SessionHandle {
                         "Could not reach the device securely. Check that it is on and on this network, then retry."
                     }
                     "unsupported_device" => {
-                        "This device model is not supported; choose an M1 Ultra 20W"
+                        "This device model is not supported; choose an M1 Ultra"
                     }
                     "connection_changed" => "Device connection changed; search again",
                     "device_trust_required" => "This device needs a verified connection setup",
@@ -207,7 +207,7 @@ impl SessionHandle {
             let machine = self.device.capabilities();
             let configured = ticket
                 .stage(|| {
-                    self.device.configure_guest(
+                    self.device.configure_enrolled(
                         crate::device::GuestProfileSetup {
                             ip: candidate.address.into(),
                             port: 28900,

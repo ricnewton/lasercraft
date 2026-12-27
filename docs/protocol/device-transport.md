@@ -51,7 +51,12 @@ real admission and physical lifecycle still require further evidence.
 
 ## Discovered physical devices — 24 October 2026
 
-The normal device picker now supports M1 Ultra 20W first-use enrollment. UDP
+The normal device picker supports M1 Ultra first-use enrollment. The 20 W
+module is fully supported; the 10 W module connects read-only: identity, status,
+position and settings can be read, while motion, framing, uploads and settings
+writes are refused with `laser_module_read_only`. Discovery does not report the
+module, so its power is read from the device at each connection and then pinned
+for that connection. UDP
 names, serials and firmware remain unverified metadata. Selecting a new physical
 endpoint performs a bounded TLS certificate observation (3-second connect/I/O,
 5-second overall deadline) whose verifier deliberately rejects the certificate:

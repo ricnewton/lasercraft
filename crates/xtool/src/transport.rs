@@ -1332,6 +1332,12 @@ pub fn connect_retained_expected_with_runtime(
 }
 
 impl RetainedInstructionSession {
+    /// Pin the identity read at admission when the caller connected without
+    /// one. Every later read on this session is checked against it; an
+    /// identity that is already pinned never changes.
+    pub fn pin_identity(&mut self, identity: ExpectedIdentity) {
+        self.expected_identity.get_or_insert(identity);
+    }
     fn require_system_time(&self, phase: RuntimePhase) -> Result<(), RetainedError> {
         if self.ws.time.is_system() {
             Ok(())

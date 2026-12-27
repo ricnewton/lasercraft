@@ -65,7 +65,7 @@ use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Private input loaded by the owner locally, never through an automation request.
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrivateIdentityProfile {
     ip: IpAddr,
@@ -80,6 +80,10 @@ pub struct PrivateIdentityProfile {
     expected_identity: Option<ExpectedIdentity>,
     #[serde(skip)]
     mode: ProfileMode,
+    /// Take the laser module power from the device at connection instead of
+    /// requiring the expected one: discovery does not report the module.
+    #[serde(skip)]
+    detect_module: bool,
 }
 
 /// Explicit local setup input; Debug omits endpoint, pin and identity values.
@@ -103,10 +107,21 @@ impl std::fmt::Debug for GuestProfileSetup {
     }
 }
 impl GuestProfileSetup {
-    pub(crate) fn validate(self) -> Result<(), DeviceError> {
-        self.into_profile().map(|_| ())
+    /// Whether this is a valid remembered device, with any supported module.
+    pub(crate) fn validate_enrolled(self) -> Result<(), DeviceError> {
+        self.into_enrolled_profile().map(|_| ())
     }
+    /// An explicit guest: the fully supported 20 W module only.
     fn into_profile(self) -> Result<PrivateIdentityProfile, DeviceError> {
+        self.into_profile_with(&[M1_ULTRA_20W.laser_power_w])
+    }
+    /// A discovered device: its module is read from the device at connection.
+    fn into_enrolled_profile(self) -> Result<PrivateIdentityProfile, DeviceError> {
+        let mut profile = self.into_profile_with(&SUPPORTED_MODULES_W)?;
+        profile.detect_module = true;
+        Ok(profile)
+    }
+    fn into_profile_with(self, modules_w: &[f64]) -> Result<PrivateIdentityProfile, DeviceError> {
         if !(1..=64).contains(&self.timezone.len())
             || !self
                 .timezone
@@ -114,7 +129,7 @@ impl GuestProfileSetup {
                 .all(|b| b.is_ascii_alphanumeric() || b"/_-+".contains(&b))
             || !self.expected_identity.validate()
             || self.expected_identity.machine_type != M1_ULTRA_20W.machine_type
-            || self.expected_identity.laser_power != M1_ULTRA_20W.laser_power_w
+            || !modules_w.contains(&self.expected_identity.laser_power)
         {
             return Err(Refused("invalid_guest_profile"));
         }
@@ -129,6 +144,7 @@ impl GuestProfileSetup {
             token: String::new(),
             expected_identity: Some(self.expected_identity),
             mode: ProfileMode::Guest,
+            detect_module: false,
         };
         profile
             .validate()
@@ -167,6 +183,26 @@ impl PrivateIdentityProfile {
         Ok(profile)
     }
 
+    /// This profile bound to the module the device reported. Unchanged unless
+    /// the module is detected; refuses another model, firmware or an
+    /// unsupported module.
+    fn with_detected_module(&self, observed: &PublicIdentity) -> Result<Self, PublicFailure> {
+        let mut profile = self.clone();
+        if let Some(expected) = profile
+            .expected_identity
+            .as_mut()
+            .filter(|_| self.detect_module)
+        {
+            expected.laser_power = observed
+                .laser_power
+                .filter(|power| SUPPORTED_MODULES_W.contains(power))
+                .ok_or_else(|| failure("identity", StageFailure::IdentityMismatch))?;
+            if !expected.matches(observed) {
+                return Err(failure("identity", StageFailure::IdentityMismatch));
+            }
+        }
+        Ok(profile)
+    }
     fn pin(&self) -> Option<[u8; 32]> {
         let mut pin = [0; 32];
         if self.leaf_sha256.len() != 64 {
@@ -1616,7 +1652,7 @@ impl DeviceService {
         let stored = crate::application_storage::trusted_devices(&database)?;
         if let Some(profile) = stored.profiles.first() {
             let configured = self
-                .configure_guest(profile.setup(), self.connection_snapshot().epoch)
+                .configure_enrolled(profile.setup(), self.connection_snapshot().epoch)
                 .map_err(anyhow::Error::msg)?;
             self.connect_expected(configured.epoch)
                 .map_err(anyhow::Error::msg)?;
@@ -2140,6 +2176,7 @@ impl DeviceService {
         if state.closing || self.retained_work_closed() {
             return Err(Refused("device_shutting_down"));
         }
+        require_qualified_module(&state)?;
         if state.connection.state != ConnectionState::Connected
             || state.connection.epoch != expected_epoch
         {
@@ -2305,6 +2342,7 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
+            require_qualified_module(&state)?;
             if state.connection.state != ConnectionState::Connected
                 || state.connection.epoch != expected_connection_epoch
                 || summary.connection_epoch != expected_connection_epoch
@@ -2959,6 +2997,7 @@ impl DeviceService {
         if state.closing || self.retained_work_closed() {
             return Err(Refused("device_shutting_down"));
         }
+        require_qualified_module(&state)?;
         if state.connection.state != ConnectionState::Connected
             || state.connection.epoch != expected_connection_epoch
         {
@@ -3135,6 +3174,7 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
+            require_qualified_module(&state)?;
             if state.connection.epoch != expected_connection_epoch
                 || state.connection.state != ConnectionState::Connected
             {
@@ -3583,7 +3623,18 @@ impl DeviceService {
         setup: GuestProfileSetup,
         expected_epoch: u64,
     ) -> Result<ConnectionSnapshot, DeviceError> {
-        self.configure_guest_inner(setup, expected_epoch, None)
+        self.configure_guest_inner(setup.into_profile()?, expected_epoch, None)
+    }
+
+    /// Install a discovered or remembered device. Its laser module is read
+    /// from the device at connection, so swapping the module needs no new
+    /// enrollment; model, firmware and certificate stay pinned.
+    pub(crate) fn configure_enrolled(
+        &self,
+        setup: GuestProfileSetup,
+        expected_epoch: u64,
+    ) -> Result<ConnectionSnapshot, DeviceError> {
+        self.configure_guest_inner(setup.into_enrolled_profile()?, expected_epoch, None)
     }
 
     /// Reconnect a selected endpoint without replacing its configured certificate pin.
@@ -3649,7 +3700,7 @@ impl DeviceService {
                 .map_err(|_| Refused("trusted_device_storage_failed"))?;
             if let Some(profile) = stored.profiles.iter().find(|p| p.address == address) {
                 admit()?;
-                let configured = self.configure_guest(profile.setup(), expected_epoch)?;
+                let configured = self.configure_enrolled(profile.setup(), expected_epoch)?;
                 admit()?;
                 self.connect_expected(configured.epoch).map(Some)
             } else {
@@ -3689,16 +3740,19 @@ impl DeviceService {
                 firmware: Some(crate::identity::SIMULATOR_FIRMWARE.into()),
             },
         };
-        self.configure_guest_inner(setup, expected_connection_epoch, Some(address))
+        self.configure_guest_inner(
+            setup.into_profile()?,
+            expected_connection_epoch,
+            Some(address),
+        )
     }
 
     fn configure_guest_inner(
         &self,
-        setup: GuestProfileSetup,
+        profile: PrivateIdentityProfile,
         expected_epoch: u64,
         network_simulator: Option<SocketAddr>,
     ) -> Result<ConnectionSnapshot, DeviceError> {
-        let profile = setup.into_profile()?;
         let mut state = self.lock_state();
         if state.closing || self.retained_work_closed() {
             return Err(Refused("device_shutting_down"));
@@ -3977,7 +4031,10 @@ impl DeviceService {
                 call,
                 accepted_at,
                 &interrupt,
-                profile.expected_identity.as_ref(),
+                profile
+                    .expected_identity
+                    .as_ref()
+                    .filter(|_| !profile.detect_module),
                 crate::transport::TransportRuntime {
                     connector: self.connector.clone(),
                     time: self.time.clone(),
@@ -3994,11 +4051,15 @@ impl DeviceService {
             })
         });
         match admitted {
-            Ok((session, reply)) => {
+            Ok((mut session, reply)) => {
                 let identity = project_public_identity(&reply)
-                    .ok_or_else(|| PublicFailure::internal("invalid_response"));
+                    .ok_or_else(|| PublicFailure::internal("invalid_response"))
+                    .and_then(|value| Ok((profile.with_detected_module(&value)?, value)));
                 match identity.and_then(|value| now_ms().map(|time| (value, time))) {
-                    Ok((value, time)) => {
+                    Ok(((profile, value), time)) => {
+                        if let Some(expected) = &profile.expected_identity {
+                            session.pin_identity(expected.clone());
+                        }
                         if self.connected_admitted(flight, value, time) {
                             let capture = self.run_connected_reads(
                                 token, session, &profile, receiver, &interrupt,
@@ -4032,6 +4093,16 @@ impl DeviceService {
         {
             return false;
         }
+        let Some(detected) = state
+            .profile
+            .as_ref()
+            .map(|profile| profile.with_detected_module(&identity))
+            .transpose()
+            .ok()
+        else {
+            return false;
+        };
+        state.profile = detected.map(Arc::new);
         state.in_flight = None;
         state.connection.state = ConnectionState::Connected;
         state.network_simulator_authority = state
@@ -4170,6 +4241,7 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
+            require_qualified_module(&state)?;
             let profile = state.profile.as_ref().ok_or(DeviceError::NotConfigured)?;
             let endpoint = prepare_read(profile)
                 .map_err(|_| Refused("invalid_endpoint"))?
@@ -4275,6 +4347,7 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
+            require_qualified_module(&state)?;
             let profile = state.profile.as_ref().ok_or(DeviceError::NotConfigured)?;
             let endpoint = prepare_read(profile)
                 .map_err(|_| Refused("invalid_endpoint"))?
@@ -4824,6 +4897,7 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
+            require_qualified_module(&state)?;
             let profile = state.profile.as_ref().ok_or(DeviceError::NotConfigured)?;
             let endpoint = prepare_read(profile)
                 .map_err(|_| Refused("invalid_endpoint"))?
@@ -5903,6 +5977,9 @@ impl DeviceService {
             if state.closing || self.retained_work_closed() {
                 return Err(Refused("device_shutting_down"));
             }
+            if settings_edit.is_some() {
+                require_qualified_module(&state)?;
+            }
             if let Some(epoch) = expected_epoch
                 && (state.connection.state != ConnectionState::Connected
                     || state.connection.epoch != epoch)
@@ -6840,6 +6917,25 @@ pub const M1_ULTRA_20W: Capabilities = Capabilities {
     machine_type: "M1 Ultra",
     laser_power_w: 20.0,
 };
+
+/// Laser modules this app can connect to. Only [`M1_ULTRA_20W`] may move the
+/// head, frame, process or change settings; see [`require_qualified_module`].
+const SUPPORTED_MODULES_W: [f64; 2] = [M1_ULTRA_20W.laser_power_w, 10.0];
+
+/// Every physical operation is characterized for the 20 W module: its head
+/// code, optical offsets, focus and G-code. Other modules are read-only.
+fn require_qualified_module(state: &State) -> Result<(), DeviceError> {
+    match state
+        .profile
+        .as_ref()
+        .and_then(|profile| profile.expected_identity.as_ref())
+    {
+        Some(identity) if identity.laser_power != M1_ULTRA_20W.laser_power_w => {
+            Err(Refused("laser_module_read_only"))
+        }
+        _ => Ok(()),
+    }
+}
 
 impl Machine for DeviceService {
     fn capabilities(&self) -> Capabilities {

@@ -756,6 +756,35 @@ fn connected_simulator(options: HarnessOptions) -> (Harness, SessionOwner, std::
     (simulator, owner, output)
 }
 
+/// The status read goes first when the position poll is due in the same tick;
+/// side by side, the refused status read left "Checking status…" on screen.
+#[gpui::test(iterations = 5)]
+fn status_read_is_not_starved_by_the_position_poll(cx: &mut TestAppContext) {
+    let (_simulator, owner, output) = connected_simulator(HarnessOptions::default());
+    let handle = owner.client();
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    settle(cx, &view, "idle connection", |studio| {
+        studio
+            .handle
+            .device()
+            .connection
+            .pending_operation
+            .is_none()
+    });
+    let before = handle.device_runtime_snapshot().attempt_id;
+    view.update(cx, |studio, cx| {
+        studio.device_connection.state.runtime_request = None;
+        studio.hardware_position_poll = Instant::now() - Duration::from_secs(1);
+        studio.device_clock_tick(cx);
+    });
+    cx.run_until_parked();
+    assert!(handle.device_runtime_snapshot().attempt_id > before);
+    settle(cx, &view, "status", |studio| {
+        studio.handle.device().runtime.last_success.is_some()
+    });
+    let _ = std::fs::remove_dir_all(output);
+}
+
 /// Rapid jog clicks queue: five 10 mm clicks move the head 50 mm in total,
 /// with no "finish first" refusal and no shift of the panel.
 #[gpui::test]

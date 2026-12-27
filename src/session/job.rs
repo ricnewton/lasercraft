@@ -2523,9 +2523,9 @@ impl SessionHandle {
                 state.job.local_upload_review.as_deref(),
                 preparation_guard,
             )
-            .map_err(|code| {
-                ActionError::new(
-                    code.code(),
+            .map_err(|error| {
+                device_refusal(
+                    error,
                     "Upload was not admitted by the connected device session",
                 )
             })?;
@@ -3006,9 +3006,9 @@ impl SessionHandle {
                     deadline: None,
                 },
             )
-            .map_err(|code| {
-                ActionError::new(
-                    code.code(),
+            .map_err(|error| {
+                device_refusal(
+                    error,
                     "Frame was not admitted by the connected device session",
                 )
             })?;
@@ -3057,9 +3057,9 @@ impl SessionHandle {
                     deadline: None,
                 },
             )
-            .map_err(|code| {
-                ActionError::new(
-                    code.code(),
+            .map_err(|error| {
+                device_refusal(
+                    error,
                     "Frame was not admitted by the connected device session",
                 )
             })?;
@@ -3772,8 +3772,8 @@ impl SessionHandle {
                 state.job.mark_area = previous;
                 state.job.mark_area_cancel = None;
                 state.job.mark_area_rx = None;
-                Err(ActionError::new(
-                    code.code(),
+                Err(device_refusal(
+                    code,
                     match code.code() {
                         "m1_mark_area_not_qualified" => {
                             "Mark area requires a connected, trusted M1 Ultra 20W"
@@ -4127,10 +4127,7 @@ impl SessionHandle {
             Err(code) => {
                 state.job.preparation_distance = previous;
                 state.job.automatic_distance_cancel = None;
-                Err(ActionError::new(
-                    code.code(),
-                    "Automatic Distance was not admitted",
-                ))
+                Err(device_refusal(code, "Automatic Distance was not admitted"))
             }
         }
     }

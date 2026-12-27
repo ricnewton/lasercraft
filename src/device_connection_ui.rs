@@ -168,6 +168,15 @@ fn control(id: &'static str, label: &'static str) -> Stateful<Div> {
         .child(label)
 }
 
+/// The laser module, saying when it can only be read.
+fn module_label(power_w: f64) -> String {
+    if power_w == lasercraft::device::M1_ULTRA_20W.laser_power_w {
+        format!("{power_w} W laser")
+    } else {
+        format!("{power_w} W laser · read-only")
+    }
+}
+
 fn settings_row(label: &'static str, value: impl Into<SharedString>) -> Div {
     div()
         .flex()
@@ -948,7 +957,7 @@ impl Studio {
         };
         if candidate.device_code != "ZH009" {
             self.device_connection.state.message =
-                Some("Choose an M1 Ultra 20W; this device model is not supported.".into());
+                Some("Choose an M1 Ultra; this device model is not supported.".into());
             cx.notify();
             return;
         }
@@ -1243,7 +1252,7 @@ impl Studio {
             if candidate.device_code == "ZH009" {
                 Ok(candidate.id.clone())
             } else {
-                Err("Choose an M1 Ultra 20W; this device model is not supported.".into())
+                Err("Choose an M1 Ultra; this device model is not supported.".into())
             }
         } else {
             Err(
@@ -1535,9 +1544,6 @@ impl Studio {
             self.poll_ip_search(connection.epoch, cx);
             cx.notify();
         }
-        if connection.state == ConnectionState::Connected {
-            self.request_hardware_position(cx);
-        }
         let refresh_due =
             self.device_connection
                 .state
@@ -1561,6 +1567,10 @@ impl Studio {
                     let _ = handle.refresh_runtime_connected(epoch);
                 })
                 .detach();
+        } else if connection.state == ConnectionState::Connected {
+            // Never beside a runtime read: the device takes one read at a
+            // time, so the loser would be refused and the status stay unknown.
+            self.request_hardware_position(cx);
         }
     }
 
@@ -1973,7 +1983,12 @@ impl Studio {
                 .map(|value| &value.identity);
             content = content
                 .child(settings_row("Device name", name))
-                .child(settings_row("Processing module", "Not available"))
+                .child(settings_row(
+                    "Processing module",
+                    observed
+                        .and_then(|value| value.laser_power)
+                        .map_or_else(|| "Not available".into(), module_label),
+                ))
                 .child(settings_row("Serial number", "Not available"))
                 .child(settings_row(
                     "Firmware version",
