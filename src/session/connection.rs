@@ -67,6 +67,20 @@ impl SessionHandle {
             .map_err(|code| ActionError::new(code.code(), "Device settings read was not admitted"))
     }
 
+    /// Read serial numbers, usage, calibration and accessories through the
+    /// connected owner, for the app window only.
+    pub fn refresh_device_details_connected(&self, expected_epoch: u64) -> Result<(), ActionError> {
+        self.device
+            .begin_device_details_read(expected_epoch)
+            .map(|_| ())
+            .map_err(|code| ActionError::new(code.code(), "Device details read was not admitted"))
+    }
+
+    /// The latest details read. Identifies this machine: never automation output.
+    pub fn device_details_status(&self) -> Option<crate::device::DeviceDetailsRead> {
+        self.device.device_details_status()
+    }
+
     /// Submit one reviewed setting edit on the exact current connected owner.
     pub fn set_device_setting_connected(
         &self,

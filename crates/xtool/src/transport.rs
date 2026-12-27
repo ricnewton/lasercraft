@@ -2471,6 +2471,58 @@ impl RetainedInstructionSession {
         ))
     }
 
+    /// Read what the machine reports about itself. A read it refuses leaves
+    /// those values unknown; transport failures still fail.
+    pub fn read_device_details(
+        &mut self,
+        timestamp: u64,
+        accepted_at: Instant,
+    ) -> Result<crate::device_details::DeviceDetails, RetainedError> {
+        use crate::device_details::{DETAIL_READS, DeviceDetails};
+        let phase = RuntimePhase::Identity;
+        let deadline = self.operation_deadline_in_domain(accepted_at, phase)?;
+        let first = self.reserve_ids(DETAIL_READS.len() as u64, phase)?;
+        let _guard = self.operation_guard(deadline, phase)?;
+        let mut unsolicited = 0;
+        let mut details = DeviceDetails::default();
+        for (index, read) in DETAIL_READS.into_iter().enumerate() {
+            let index = index as u64;
+            let (bytes, mut pending) = timestamp
+                .checked_add(index)
+                .and_then(|stamp| {
+                    crate::identity::start_fixed_get(read.getter(), stamp, first + index).ok()
+                })
+                .ok_or_else(|| RetainedError::new(phase, StageFailure::InvalidRequest))?;
+            self.send_fixed(bytes, deadline, phase)?;
+            loop {
+                let Some(bytes) = self.read_packet(deadline, &mut unsolicited, phase)? else {
+                    continue;
+                };
+                let received = pending.receive(&bytes);
+                match received.classification {
+                    ReceiveClassification::MatchedResponse => {
+                        if let Some(response) = &received.response {
+                            details.observe(read, &response.data);
+                        }
+                        break;
+                    }
+                    ReceiveClassification::DeviceError => break,
+                    ReceiveClassification::NotResponse
+                    | ReceiveClassification::UnmatchedResponse => {
+                        count_unsolicited(&mut unsolicited).map_err(|e| {
+                            RetainedError::new(
+                                phase,
+                                stage_transport_error(Stage::Identity, e).failure,
+                            )
+                        })?;
+                    }
+                    _ => return Err(RetainedError::new(phase, StageFailure::InvalidFrame)),
+                }
+            }
+        }
+        Ok(details)
+    }
+
     /// Consume at most one idle frame. Ordinary idle timeout is not failure.
     pub fn poll_idle(&mut self, max_wait: Duration) -> Result<(), RetainedError> {
         self.poll_idle_with_assembly_limit(max_wait, Duration::from_secs(8))

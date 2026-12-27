@@ -1082,17 +1082,42 @@ fn device_settings_dialog_reads_and_edits_the_simulator(cx: &mut TestAppContext)
     };
     click(cx, "device-settings");
     assert!(matches!(dialog(cx), Some(Dialog::Settings)));
-    click(cx, "device-settings-tab-1");
+    settle(cx, &view, "device details", |studio| {
+        studio
+            .handle
+            .device_details_status()
+            .is_some_and(|read| read.result.is_some())
+    });
+    let details = view
+        .read_with(cx, |studio, _| studio.handle.device_details_status())
+        .unwrap()
+        .result
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        details.serial_number.as_deref(),
+        Some("SIMULATOR-M1-ULTRA-0001")
+    );
+    assert_eq!(details.laser_serial.as_deref(), Some("SIMULATOR-LASER-20W"));
+    assert_eq!(details.usage.powered_seconds, Some(0));
+    assert_eq!(details.cover_closed, Some(true));
+    assert_eq!(details.laser_points[0], Some([1., 2., 5.]));
+    // The simulator refuses these reads, which leaves only them unknown.
+    assert_eq!(details.laser_points[2], None);
+    assert_eq!(details.head_temperature_c, None);
+    click(cx, "device-settings-tab-2");
     settle(cx, &view, "device settings read", |studio| {
         cut_level(studio).is_some() && !studio.device_connection.state.settings_request_pending
     });
-    click(cx, "device-settings-tab-2");
+    click(cx, "device-settings-tab-3");
     let before = view.read_with(cx, |studio, _| cut_level(studio).unwrap());
     let level = if before == "Value(1)" { 2 } else { 1 };
     click(cx, &format!("accessory-level-0-{level}"));
     settle(cx, &view, "cut air assist changed", |studio| {
         cut_level(studio).as_deref() == Some(format!("Value({level})").as_str())
     });
+    click(cx, "device-settings-tab-1");
+    click(cx, "device-settings-tab-4");
     click(cx, "device-settings-tab-0");
     click(cx, "settings-check-firmware");
     assert!(matches!(dialog(cx), Some(Dialog::Firmware)));

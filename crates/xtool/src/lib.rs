@@ -7,6 +7,7 @@ use lasercraft_plan::{framing, job_archive};
 pub mod accessory_settings;
 pub mod automatic_distance;
 pub mod checksum;
+pub mod device_details;
 pub mod device_diagnostics;
 pub mod device_error;
 pub mod device_settings;

@@ -269,6 +269,7 @@ impl DeviceOwner {
             hardware_position: None,
             hardware_position_refused: None,
             hot_pen_calibration: None,
+            device_details: None,
             frame_position: FramePositionSnapshot {
                 state: FramePositionState::Absent,
                 attempt_id: None,

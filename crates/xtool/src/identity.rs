@@ -72,6 +72,16 @@ pub enum FixedGet {
     AirAssistConfigs,
     AirAssistState,
     DeviceConfigs,
+    Statistics,
+    LaserSerial,
+    Drawer,
+    Cover,
+    SafetyKey,
+    Riser,
+    HeadTemperature,
+    LaserPointThree,
+    ToolPointTwo,
+    ToolPointFour,
 }
 
 const MAX_TIMESTAMP_MS: u64 = 9_007_199_254_740_991;
@@ -133,6 +143,52 @@ pub fn start_fixed_get(
             "/v1/peripheral/param",
             r#"{"type":"crossred_Offset"}"#,
             r#"{"action":"get","offset":"3","type":"Zcontrol"}"#,
+        ),
+        FixedGet::Statistics => ("/v1/device/statistics", "{}", "{}"),
+        FixedGet::LaserSerial => (
+            "/v1/peripheral/param",
+            r#"{"type":"crossred_Offset"}"#,
+            r#"{"action":"getSN","sn":"","type":"drivingLaserSN"}"#,
+        ),
+        FixedGet::Drawer => (
+            "/v1/peripheral/param",
+            r#"{"type":"drawer"}"#,
+            r#"{"action":"get"}"#,
+        ),
+        FixedGet::Cover => (
+            "/v1/peripheral/param",
+            r#"{"type":"gap"}"#,
+            r#"{"action":"get"}"#,
+        ),
+        FixedGet::SafetyKey => (
+            "/v1/peripheral/param",
+            r#"{"type":"machine_lock"}"#,
+            r#"{"action":"get"}"#,
+        ),
+        FixedGet::Riser => (
+            "/v1/peripheral/param",
+            r#"{"type":"heighten"}"#,
+            r#"{"action":"get"}"#,
+        ),
+        FixedGet::HeadTemperature => (
+            "/v1/peripheral/param",
+            r#"{"type":"Z_ntc_temp"}"#,
+            r#"{"action":"get"}"#,
+        ),
+        FixedGet::LaserPointThree => (
+            "/v1/peripheral/param",
+            r#"{"type":"crossred_Offset"}"#,
+            r#"{"action":"get","offset":"3","type":"drivingLaser"}"#,
+        ),
+        FixedGet::ToolPointTwo => (
+            "/v1/peripheral/param",
+            r#"{"type":"crossred_Offset"}"#,
+            r#"{"action":"get","offset":"2","type":"Zcontrol"}"#,
+        ),
+        FixedGet::ToolPointFour => (
+            "/v1/peripheral/param",
+            r#"{"type":"crossred_Offset"}"#,
+            r#"{"action":"get","offset":"4","type":"Zcontrol"}"#,
         ),
         FixedGet::AirAssistConfigs => (
             "/v1/device/configs",

@@ -41,6 +41,8 @@ pub enum PendingOperation {
     HardwarePosition,
     /// Hot foil pen calibration reads before a foil Process.
     HotPenCalibration,
+    /// Serial numbers, counters, calibration and accessories, for display.
+    DeviceDetails,
     Connect,
     Disconnect,
     Marking,

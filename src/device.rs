@@ -576,6 +576,15 @@ pub struct HotPenCalibrationRead {
     pub result: Option<Result<lasercraft_plan::foil::HotPenCalibration, &'static str>>,
 }
 
+/// One details read and, once finished, its result. Held for the app window
+/// only: the values identify this machine.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DeviceDetailsRead {
+    pub attempt_id: u64,
+    pub connection_epoch: u64,
+    pub result: Option<Result<Arc<lasercraft_xtool::device_details::DeviceDetails>, &'static str>>,
+}
+
 struct State {
     /// A test planted an owner, flight or connection with no worker behind
     /// it; shutdown clears that instead of waiting out its limit.
@@ -616,6 +625,7 @@ struct State {
     hardware_position: Option<crate::hardware_position::Observation>,
     hardware_position_refused: Option<(u64, u64)>,
     hot_pen_calibration: Option<HotPenCalibrationRead>,
+    device_details: Option<DeviceDetailsRead>,
     frame_position: FramePositionSnapshot,
     frame_position_record: Option<FramePositionRecord>,
     retained_placement_record: Option<Arc<RetainedPlacementRecord>>,
@@ -5674,6 +5684,20 @@ impl DeviceService {
                         }
                         continue;
                     }
+                    if command.kind == PendingOperation::DeviceDetails {
+                        let result = session
+                            .as_mut()
+                            .expect("retained owner")
+                            .read_device_details(
+                                command.accepted_wall_ms.expect("timestamp"),
+                                command.accepted_at,
+                            )
+                            .map_err(|error| failure("device_details", error.failure));
+                        if !self.device_details_complete(command.flight, result) {
+                            break;
+                        }
+                        continue;
+                    }
                     if command.kind == PendingOperation::FramePosition {
                         let session = session
                             .as_mut()
@@ -5830,6 +5854,7 @@ impl DeviceService {
                         | PendingOperation::AutomaticDistance
                         | PendingOperation::HardwarePosition
                         | PendingOperation::HotPenCalibration
+                        | PendingOperation::DeviceDetails
                         | PendingOperation::FramePosition
                         | PendingOperation::Connect
                         | PendingOperation::Firmware
@@ -6045,6 +6070,7 @@ impl DeviceService {
                 | PendingOperation::AutomaticDistance
                 | PendingOperation::HardwarePosition
                 | PendingOperation::HotPenCalibration
+                | PendingOperation::DeviceDetails
                 | PendingOperation::FramePosition
                 | PendingOperation::Connect
                 | PendingOperation::Firmware
@@ -6210,6 +6236,7 @@ impl DeviceService {
                 | PendingOperation::AutomaticDistance
                 | PendingOperation::HardwarePosition
                 | PendingOperation::HotPenCalibration
+                | PendingOperation::DeviceDetails
                 | PendingOperation::FramePosition
                 | PendingOperation::Connect
                 | PendingOperation::Firmware
@@ -6523,6 +6550,118 @@ impl DeviceService {
         }
     }
 
+    /// Queue the serial number, usage, calibration and accessory reads on the
+    /// retained owner. Read the result with `device_details_status`.
+    pub fn begin_device_details_read(&self, expected_epoch: u64) -> Result<u64, DeviceError> {
+        let accepted_at = self.time.now();
+        let observed_at_ms = now_ms().map_err(|_| Refused("clock_unavailable"))?;
+        let (sender, command) = {
+            let mut state = self.lock_state();
+            if state.closing || self.retained_work_closed() {
+                return Err(Refused("device_shutting_down"));
+            }
+            if state.connection.state != ConnectionState::Connected
+                || state.connection.epoch != expected_epoch
+            {
+                return Err(Refused("connection_changed"));
+            }
+            if state.in_flight.is_some()
+                || state.firmware_blocks()
+                || state.retiring_owner.is_some()
+            {
+                return Err(DeviceError::Busy);
+            }
+            let owner = state.owner.as_ref().ok_or(DeviceError::Busy)?;
+            let token = owner.token;
+            let sender = owner.commands.clone();
+            let attempt = state
+                .next_attempt
+                .checked_add(1)
+                .ok_or(Refused("attempt_limit"))?;
+            state.next_attempt = attempt;
+            let flight = InFlight {
+                kind: PendingOperation::DeviceDetails,
+                generation: state.generation,
+                attempt_id: attempt,
+                owner_token: Some(token),
+                epoch: state.connection.epoch,
+            };
+            state.in_flight = Some(flight);
+            state.connection.pending_operation = Some(PendingOperation::DeviceDetails);
+            state.device_details = Some(DeviceDetailsRead {
+                attempt_id: attempt,
+                connection_epoch: flight.epoch,
+                result: None,
+            });
+            (
+                sender,
+                OwnerCommand {
+                    firmware: None,
+                    settings_edit: None,
+                    kind: PendingOperation::DeviceDetails,
+                    flight,
+                    accepted_at,
+                    accepted_wall_ms: Some(observed_at_ms),
+                    upload: None,
+                    upload_preparation: None,
+                    frame: None,
+                    marking: None,
+                    automatic_distance: None,
+                },
+            )
+        };
+        let flight = command.flight;
+        if sender.try_send(command).is_err() {
+            self.device_details_complete(
+                flight,
+                Err(PublicFailure::internal("worker_unavailable")),
+            );
+            return Err(Refused("worker_unavailable"));
+        }
+        Ok(flight.attempt_id)
+    }
+
+    /// The latest details read, pending or finished.
+    pub fn device_details_status(&self) -> Option<DeviceDetailsRead> {
+        self.lock_state().device_details.clone()
+    }
+
+    fn device_details_complete(
+        &self,
+        flight: InFlight,
+        result: Result<lasercraft_xtool::device_details::DeviceDetails, PublicFailure>,
+    ) -> bool {
+        let mut state = self.lock_state();
+        if state.in_flight != Some(flight)
+            || state.generation != flight.generation
+            || state.owner.as_ref().map(|o| o.token) != flight.owner_token
+            || state.retiring_owner.is_some()
+            || state.connection.state != ConnectionState::Connected
+            || state.connection.epoch != flight.epoch
+        {
+            return false;
+        }
+        state.in_flight = None;
+        state.connection.pending_operation = None;
+        if let Some(read) = state
+            .device_details
+            .as_mut()
+            .filter(|read| read.attempt_id == flight.attempt_id)
+        {
+            read.result = Some(result.clone().map(Arc::new).map_err(|error| error.kind));
+        }
+        match result {
+            Ok(_) => true,
+            Err(error) => {
+                drop(state);
+                if let Some(token) = flight.owner_token {
+                    self.connection_lost(token, error);
+                }
+                false
+            }
+        }
+    }
+
     /// Queue the existing five-read placement bundle on the retained owner.
     pub fn refresh_frame_position(
         &self,
@@ -6823,6 +6962,7 @@ impl DeviceService {
                 | PendingOperation::AutomaticDistance
                 | PendingOperation::HardwarePosition
                 | PendingOperation::HotPenCalibration
+                | PendingOperation::DeviceDetails
                 | PendingOperation::FramePosition
                 | PendingOperation::Connect
                 | PendingOperation::Firmware
@@ -7129,6 +7269,7 @@ impl State {
         self.hardware_position = None;
         self.hardware_position_refused = None;
         self.hot_pen_calibration = None;
+        self.device_details = None;
         self.attended_permit = None;
         self.retained_runtime = None;
         self.runtime_anchor = None;
@@ -7216,6 +7357,13 @@ impl State {
             }
             PendingOperation::HotPenCalibration => {
                 if let Some(read) = self.hot_pen_calibration.as_mut()
+                    && read.result.is_none()
+                {
+                    read.result = Some(Err(error.kind));
+                }
+            }
+            PendingOperation::DeviceDetails => {
+                if let Some(read) = self.device_details.as_mut()
                     && read.result.is_none()
                 {
                     read.result = Some(Err(error.kind));
@@ -7429,6 +7577,7 @@ fn read_operation(
         | PendingOperation::AutomaticDistance
         | PendingOperation::HardwarePosition
         | PendingOperation::HotPenCalibration
+        | PendingOperation::DeviceDetails
         | PendingOperation::FramePosition
         | PendingOperation::Connect
         | PendingOperation::Firmware

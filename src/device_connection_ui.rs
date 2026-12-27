@@ -11,6 +11,7 @@ use lasercraft_ui_model::device_connection::{
     timeout_draft, timeout_observation,
 };
 pub use lasercraft_ui_model::device_connection::{Dialog, IpSearch, SettingsTab};
+use lasercraft_xtool::device_details::DeviceDetails;
 
 /// The connection dialog's GPUI handles; its workflow state and rules live
 /// in [`DeviceConnectionState`].
@@ -21,12 +22,12 @@ pub struct DeviceConnectionUi {
     menu_focus: Option<[FocusHandle; 4]>,
     firmware: firmware::FirmwareUi,
     overlay_focus: Option<FocusHandle>,
-    settings_focus: Option<[FocusHandle; 3]>,
+    settings_focus: Option<[FocusHandle; 5]>,
     settings_retry_focus: Option<FocusHandle>,
     firmware_check_focus: Option<FocusHandle>,
     settings_scroll: ScrollHandle,
     settings_tabs_scroll: ScrollHandle,
-    settings_tab_reveal: Option<[SettingsFocusReveal; 3]>,
+    settings_tab_reveal: Option<[SettingsFocusReveal; 5]>,
     settings_radio_reveal: Option<[SettingsFocusReveal; 10]>,
     timeout_reveal: Option<SettingsFocusReveal>,
     settings_radio_focus: Option<[FocusHandle; 10]>,
@@ -166,6 +167,184 @@ fn control(id: &'static str, label: &'static str) -> Stateful<Div> {
             element.hover(|style| style.border_color(rgb(palette().border_strong)))
         })
         .child(label)
+}
+
+/// The tabs filled by the details read. The others never start it: a read in
+/// flight disables their controls.
+fn shows_device_details(tab: SettingsTab) -> bool {
+    matches!(
+        tab,
+        SettingsTab::Basic | SettingsTab::Working | SettingsTab::Calibration
+    )
+}
+
+fn known(value: Option<String>) -> String {
+    value.unwrap_or_else(|| "Not available".into())
+}
+
+fn yes_no(value: Option<bool>, yes: &'static str, no: &'static str) -> String {
+    known(value.map(|value| if value { yes } else { no }.to_owned()))
+}
+
+/// Rows of the details panes: long identifiers wrap instead of overflowing.
+fn detail_rows(rows: impl IntoIterator<Item = (&'static str, String)>) -> Div {
+    div().flex().flex_col().gap(px(4.)).children(
+        rows.into_iter()
+            .map(|(label, value)| settings_row(label, value)),
+    )
+}
+
+fn section(title: &'static str) -> Div {
+    div().mt(px(8.)).text_size(px(15.)).child(title)
+}
+
+fn basic_details_content(details: &DeviceDetails) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(8.))
+        .child(detail_rows([
+            (
+                "Laser module serial number",
+                known(details.laser_serial.clone()),
+            ),
+            ("Laser type", known(details.laser_type.clone())),
+            ("Device ID", known(details.device_id.clone())),
+            ("Hardware ID", known(details.hardware_id.clone())),
+        ]))
+        .child(section("Network"))
+        .child(detail_rows([
+            ("Wi-Fi network", known(details.wifi_name.clone())),
+            (
+                "Wi-Fi signal",
+                known(details.wifi_signal_dbm.map(|value| format!("{value} dBm"))),
+            ),
+            ("IP address", known(details.ip_address.clone())),
+            ("MAC address", known(details.mac_address.clone())),
+            ("Bluetooth name", known(details.bluetooth_name.clone())),
+        ]))
+        .child(section("Firmware components"))
+        .child(detail_rows([(
+            "Build date",
+            known(details.firmware_build.clone()),
+        )]))
+        .child(detail_rows(details.firmware_parts.clone()))
+}
+
+fn working_info_content(details: &DeviceDetails) -> Div {
+    let usage = &details.usage;
+    let count = |value: Option<u64>| known(value.map(|value| value.to_string()));
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(8.))
+        .child(section("Current state"))
+        .child(detail_rows([
+            ("Fitted module", head_module_label(details.head_module)),
+            ("Fitted accessory tool", head_tool_label(details.head_tool)),
+            ("Cover", yes_no(details.cover_closed, "Closed", "Open")),
+            (
+                "Drawer",
+                yes_no(details.drawer_in_place, "In place", "Pulled out"),
+            ),
+            (
+                "USB safety key",
+                yes_no(details.safety_key_inserted, "Inserted", "Removed"),
+            ),
+            (
+                "Riser base",
+                yes_no(details.riser_fitted, "Fitted", "Not fitted"),
+            ),
+            (
+                "Head temperature",
+                known(
+                    details
+                        .head_temperature_c
+                        .map(|value| format!("{value:.0} °C")),
+                ),
+            ),
+        ]))
+        .child(section("Usage"))
+        .child(detail_rows([
+            (
+                "Powered on",
+                known(usage.powered_seconds.map(duration_label)),
+            ),
+            (
+                "Processing",
+                known(usage.working_seconds.map(duration_label)),
+            ),
+            ("Jobs sent from an app", count(usage.online_jobs)),
+            ("Offline jobs", count(usage.offline_jobs)),
+        ]))
+        .child(section("Times each module was fitted"))
+        .child(detail_rows(
+            usage
+                .fitted
+                .iter()
+                .map(|(label, count)| (*label, count.to_string())),
+        ))
+}
+
+fn calibration_content(details: &DeviceDetails) -> Div {
+    let point = |value: Option<[f64; 3]>| {
+        value.map_or_else(
+            || "Not calibrated".to_owned(),
+            |xyz| {
+                // Adding zero turns the machine's "-0.0" into a plain 0.
+                let [x, y, z] = xyz.map(|value| value + 0.);
+                format!("{x}, {y}, {z}")
+            },
+        )
+    };
+    let [laser_1, laser_2, laser_3] = details.laser_points;
+    let [tool_1, tool_2, tool_3, tool_4] = details.tool_points;
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(8.))
+        .child(section("Laser module"))
+        .child(detail_rows([
+            ("Point 1", point(laser_1)),
+            ("Point 2", point(laser_2)),
+            ("Point 3", point(laser_3)),
+        ]))
+        .child(section("Accessory tools"))
+        .child(detail_rows([
+            ("Point 1", point(tool_1)),
+            ("Point 2", point(tool_2)),
+            ("Point 3", point(tool_3)),
+            ("Point 4", point(tool_4)),
+        ]))
+}
+
+/// Module codes read on M1 Ultra hardware; 3 is the 20 W code this app was
+/// first qualified with. An unknown code is shown as is.
+fn head_module_label(code: Option<i64>) -> String {
+    match code {
+        None => "Not available".into(),
+        Some(0) => "None".into(),
+        Some(15) => "10 W laser".into(),
+        Some(3 | 16) => "20 W laser".into(),
+        Some(29) => "Multi-function module".into(),
+        Some(31) => "Inkjet module".into(),
+        Some(code) => format!("Unknown (code {code})"),
+    }
+}
+
+fn head_tool_label(code: Option<i64>) -> String {
+    match code {
+        None => "Not available".into(),
+        Some(41) => "None".into(),
+        Some(42) => "Fine-point pen".into(),
+        Some(43) => "Fine-point blade".into(),
+        Some(44) => "Hot foil pen".into(),
+        Some(code) => format!("Unknown (code {code})"),
+    }
+}
+
+fn duration_label(seconds: u64) -> String {
+    format!("{} h {:02} min", seconds / 3600, seconds / 60 % 60)
 }
 
 /// The laser module, saying when it can only be read.
@@ -703,6 +882,7 @@ impl Studio {
         self.device_connection.state.generation =
             self.device_connection.state.generation.wrapping_add(1);
         self.device_connection.state.settings_tab = SettingsTab::Basic;
+        self.device_connection.state.details_requested = false;
         self.device_connection.state.settings_request_pending = false;
         // Opening during a retained write observes that operation instead of
         // attempting another read or mistaking an unset epoch for disconnect.
@@ -721,7 +901,7 @@ impl Studio {
                 std::array::from_fn(|index| {
                     cx.focus_handle()
                         .tab_stop(true)
-                        .tab_index(index as isize + 5)
+                        .tab_index(index as isize + 7)
                 })
             });
         self.device_connection
@@ -742,10 +922,10 @@ impl Studio {
             });
         self.device_connection
             .firmware_check_focus
-            .get_or_insert_with(|| cx.focus_handle().tab_stop(true).tab_index(4));
+            .get_or_insert_with(|| cx.focus_handle().tab_stop(true).tab_index(6));
         self.device_connection
             .settings_retry_focus
-            .get_or_insert_with(|| cx.focus_handle().tab_stop(true).tab_index(4));
+            .get_or_insert_with(|| cx.focus_handle().tab_stop(true).tab_index(6));
         let ui = &mut self.device_connection;
         ui.settings_scroll.set_offset(point(px(0.), px(0.)));
         ui.settings_tabs_scroll.set_offset(point(px(0.), px(0.)));
@@ -769,6 +949,24 @@ impl Studio {
         }));
         self.refresh_device_settings(cx);
         cx.notify();
+    }
+
+    /// Read the machine details once per opened dialog, after the settings
+    /// read. A busy device is asked again on its next update.
+    fn request_device_details(&mut self) {
+        let state = &self.device_connection.state;
+        let connection = &self.handle.device().connection;
+        if state.dialog != Some(Dialog::Settings)
+            || state.details_requested
+            || !shows_device_details(state.settings_tab)
+            || !settings_refresh_available(connection, state.settings_request_pending)
+        {
+            return;
+        }
+        self.device_connection.state.details_requested = self
+            .handle
+            .refresh_device_details_connected(connection.epoch)
+            .is_ok();
     }
 
     fn refresh_device_settings(&mut self, cx: &mut Context<Self>) {
@@ -1455,6 +1653,7 @@ impl Studio {
                 self.refresh_device_settings(cx);
             }
         }
+        self.request_device_details();
         self.synthetic_simulator = device.simulator_authorized;
         self.observe_processing_status(device.processing.clone());
         self.show_session_processing();
@@ -1890,13 +2089,16 @@ impl Studio {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll();
-        for (label, tab) in [
-            ("Basic info", Some((SettingsTab::Basic, 0))),
-            ("Working info", None),
-            ("Device settings", Some((SettingsTab::Device, 1))),
-            ("Accessory Information", Some((SettingsTab::Accessories, 2))),
-            ("Calibration", None),
-        ] {
+        for (index, (label, tab)) in [
+            ("Basic info", SettingsTab::Basic),
+            ("Working info", SettingsTab::Working),
+            ("Device settings", SettingsTab::Device),
+            ("Accessory Information", SettingsTab::Accessories),
+            ("Calibration", SettingsTab::Calibration),
+        ]
+        .into_iter()
+        .enumerate()
+        {
             let row = div()
                 .h(px(44.))
                 .px(px(8.))
@@ -1904,7 +2106,7 @@ impl Studio {
                 .items_center()
                 .rounded(px(7.))
                 .text_size(px(14.));
-            tabs = tabs.child(if let Some((tab, index)) = tab {
+            tabs = tabs.child(
                 row.id(SharedString::from(format!("device-settings-tab-{index}")))
                     .debug_selector(move || format!("device-settings-tab-{index}"))
                     .track_focus(&tab_focus[index])
@@ -1925,23 +2127,19 @@ impl Studio {
                     .child(div().truncate().child(label))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.device_connection.state.settings_tab = tab;
+                        this.device_connection
+                            .settings_scroll
+                            .set_offset(point(px(0.), px(0.)));
+                        this.request_device_details();
                         cx.notify();
-                    }))
-                    .into_any_element()
-            } else {
-                row.id(SharedString::from(format!(
-                    "device-settings-unavailable-{label}"
-                )))
-                .text_color(rgb(palette().text_muted))
-                .opacity(0.65)
-                .child(label)
-                .on_hover(Studio::hint("This section is not available yet", cx))
-                .into_any_element()
-            });
+                    })),
+            );
         }
         sidebar = sidebar.child(tabs);
         let title = match ui.state.settings_tab {
             SettingsTab::Basic => "Basic info",
+            SettingsTab::Working => "Working info",
+            SettingsTab::Calibration => "Calibration",
             SettingsTab::Device => "Device settings",
             SettingsTab::Accessories => "Accessory Information",
         };
@@ -1963,13 +2161,65 @@ impl Studio {
                 div()
                     .text_size(px(12.))
                     .text_color(rgb(palette().text_muted))
-                    .child(if ui.state.settings_tab == SettingsTab::Accessories {
-                        "Device accessory settings"
-                    } else {
-                        "Settings are read-only"
+                    .child(match ui.state.settings_tab {
+                        SettingsTab::Accessories => "Device accessory settings",
+                        SettingsTab::Device => "Settings are read-only",
+                        SettingsTab::Calibration => {
+                            "Points stored in the machine, in millimetres (X, Y, Z)"
+                        }
+                        SettingsTab::Basic | SettingsTab::Working => "Read from the machine",
                     }),
             );
-        if ui.state.settings_tab == SettingsTab::Basic {
+        let details_read = self.handle.device_details_status().filter(|read| {
+            connection.state == ConnectionState::Connected
+                && read.connection_epoch == connection.epoch
+        });
+        let details = details_read
+            .as_ref()
+            .and_then(|read| read.result.as_ref()?.as_ref().ok())
+            .cloned();
+        if shows_device_details(ui.state.settings_tab) {
+            let reading = details_read
+                .as_ref()
+                .is_some_and(|read| read.result.is_none());
+            if details_read
+                .as_ref()
+                .is_some_and(|read| matches!(read.result, Some(Err(_))))
+            {
+                content = content.child(
+                    div()
+                        .text_color(rgb(palette().danger))
+                        .child("Could not read the machine information. Try again."),
+                );
+            } else if details.is_none() && connection.state == ConnectionState::Connected {
+                content = content.child(
+                    div()
+                        .text_color(rgb(palette().text_muted))
+                        .child("Reading machine information…"),
+                );
+            }
+            if !reading && settings_refresh_available(&connection, false) {
+                recovery = Some(
+                    control("device-details-refresh", "Refresh")
+                        .track_focus(
+                            ui.settings_retry_focus
+                                .as_ref()
+                                .expect("details refresh focus"),
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.device_connection.state.details_requested = false;
+                            this.request_device_details();
+                            cx.notify();
+                        }))
+                        .into_any_element(),
+                );
+            }
+        }
+        if ui.state.settings_tab == SettingsTab::Working {
+            content = content.children(details.as_deref().map(working_info_content));
+        } else if ui.state.settings_tab == SettingsTab::Calibration {
+            content = content.children(details.as_deref().map(calibration_content));
+        } else if ui.state.settings_tab == SettingsTab::Basic {
             let identity = self.handle.device_identity_snapshot();
             let observed = identity
                 .last_success
@@ -1989,7 +2239,14 @@ impl Studio {
                         .and_then(|value| value.laser_power)
                         .map_or_else(|| "Not available".into(), module_label),
                 ))
-                .child(settings_row("Serial number", "Not available"))
+                .child(settings_row(
+                    "Serial number",
+                    known(
+                        details
+                            .as_ref()
+                            .and_then(|value| value.serial_number.clone()),
+                    ),
+                ))
                 .child(settings_row(
                     "Firmware version",
                     observed
@@ -2013,7 +2270,7 @@ impl Studio {
                             }
                         })),
                 )
-                .child(settings_row("Wi-Fi setting", "Not available"));
+                .children(details.as_deref().map(basic_details_content));
         } else {
             let snapshot = ui.state.settings.as_ref().filter(|snapshot| {
                 snapshot.connection_epoch == connection.epoch
