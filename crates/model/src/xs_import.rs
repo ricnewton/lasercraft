@@ -107,6 +107,7 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
         .as_str()
         .or_else(|| project["modules"]["devices"][0].as_str())
         .and_then(|id| json(&format!("devices/device-{id}.json")));
+    let vectors = shared_paths(&files);
     let mut notes = ImportWarnings::default();
     let mut sheets = Vec::new();
     let mut active_sheet_id = 1;
@@ -138,7 +139,9 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
             .as_ref()
             .map(|device| &device["processing"][canvas_id]["modes"]["LASER_PLANE"])
             .filter(|mode| mode.is_object());
-        let document = canvas_document(&displays, mode, &profiles, &files, fonts, &mut notes)?;
+        let document = canvas_document(
+            &displays, mode, &profiles, &files, &vectors, fonts, &mut notes,
+        )?;
         let id = sheets.len() as u64 + 1;
         if project["activeCanvasId"].as_str() == Some(canvas_id) {
             active_sheet_id = id;
@@ -198,9 +201,43 @@ fn affine(value: &Value) -> Affine {
     }
 }
 
-/// A PATH display's outline in canvas millimetres.
-fn world_path(display: &Value) -> Option<BezPath> {
-    let mut path = BezPath::from_svg(display["dPath"].as_str()?).ok()?;
+/// Path data that newer Studio files keep outside the displays, by its SHA-256.
+type SharedPaths = HashMap<String, String>;
+
+fn shared_paths(files: &HashMap<String, Vec<u8>>) -> SharedPaths {
+    let mut paths = SharedPaths::new();
+    for (name, bytes) in files {
+        if !name.starts_with("vectors/svg/data-") {
+            continue;
+        }
+        let Ok(mut chunk) = serde_json::from_slice::<Value>(bytes) else {
+            continue;
+        };
+        let Some(entries) = chunk["entries"].as_object_mut() else {
+            continue;
+        };
+        for (hash, path) in std::mem::take(entries) {
+            // Damaged data is left out, so its object is reported as unreadable.
+            if let Value::String(path) = path
+                && raster::sha256(path.as_bytes()) == hash
+            {
+                paths.insert(hash, path);
+            }
+        }
+    }
+    paths
+}
+
+/// A PATH display's outline in canvas millimetres. Its path data is in the
+/// display, or shared and named by hash.
+fn world_path(display: &Value, vectors: &SharedPaths) -> Option<BezPath> {
+    let data = display["dPath"].as_str().or_else(|| {
+        let shared = &display["vectorRef"];
+        (shared["originalField"] == "dPath")
+            .then(|| vectors.get(shared["vectorHash"].as_str()?))?
+            .map(String::as_str)
+    })?;
+    let mut path = BezPath::from_svg(data).ok()?;
     path.apply_affine(affine(display));
     Some(path)
 }
@@ -224,6 +261,7 @@ fn canvas_document(
     mode: Option<&Value>,
     profiles: &Value,
     resources: &HashMap<String, Vec<u8>>,
+    vectors: &SharedPaths,
     fonts: &FontRegistry,
     notes: &mut ImportWarnings,
 ) -> Result<Document, DesignError> {
@@ -246,7 +284,7 @@ fn canvas_document(
             Some(Ok(settings)) => (settings, true),
             Some(Err(())) | None => (None, false),
         };
-        let mut shape = match shape(display, id, resources, fonts, notes) {
+        let mut shape = match shape(display, id, resources, vectors, fonts, notes) {
             Ok(shape) => shape,
             Err(note) => {
                 notes.note(note);
@@ -326,6 +364,7 @@ fn shape(
     d: &Value,
     id: u64,
     resources: &HashMap<String, Vec<u8>>,
+    vectors: &SharedPaths,
     fonts: &FontRegistry,
     notes: &mut ImportWarnings,
 ) -> Result<Shape, String> {
@@ -395,12 +434,14 @@ fn shape(
         },
         "PATH" => Shape::Outline {
             id,
-            outline: world_path(d)
+            outline: world_path(d, vectors)
                 .and_then(|path| outline(&path, d["fillRule"] == "evenodd"))
                 .ok_or_else(geometry)?,
             transform: CurveTransform::default(),
         },
-        "TEXT" => text(d, id, fonts).ok_or_else(|| skip("its text outlines can't be read"))?,
+        "TEXT" => {
+            text(d, id, vectors, fonts).ok_or_else(|| skip("its text outlines can't be read"))?
+        }
         "BITMAP" => {
             let path = d["resourcePath"].as_str().unwrap_or("");
             let bytes = (resources.get(path))
@@ -445,7 +486,7 @@ fn shape(
 
 /// Editable text drawn exactly as Studio laid it out: its `charJSONs` outlines become the
 /// saved outline, so the text needs its font only to be edited.
-fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
+fn text(d: &Value, id: u64, vectors: &SharedPaths, fonts: &FontRegistry) -> Option<Shape> {
     let style = &d["style"];
     let mut spec = TextSpec::new(
         d["text"].as_str()?,
@@ -469,7 +510,7 @@ fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
     let transform = CurveTransform::from_affine(affine(d)).ok()?;
     let mut glyphs = BezPath::new();
     for glyph in d["charJSONs"].as_array()? {
-        glyphs.extend(world_path(glyph)?);
+        glyphs.extend(world_path(glyph, vectors)?);
     }
     glyphs.apply_affine(affine(d).inverse());
     let outline = outline(&glyphs, false)?;
@@ -831,6 +872,68 @@ mod tests {
             unreachable!()
         };
         assert_eq!(outline.contours.len(), 2, "the inner square is a hole");
+    }
+
+    /// `sample_xs` with the path's data moved to a shared file, as newer
+    /// Studio versions save it, after `change` edits that file.
+    fn with_shared_path(change: impl Fn(&mut Value)) -> XsImport {
+        use std::io::Write;
+        let mut zip = zip::ZipArchive::new(Cursor::new(sample_xs())).unwrap();
+        let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        for i in 0..zip.len() {
+            let mut entry = zip.by_index(i).unwrap();
+            let name = entry.name().unwrap().into_owned();
+            let mut bytes = Vec::new();
+            entry.read_to_end(&mut bytes).unwrap();
+            if name == "canvases/c1/displays-0.json" {
+                let mut chunk: Value = serde_json::from_slice(&bytes).unwrap();
+                let displays = chunk["displays"].as_array_mut().unwrap();
+                let path = displays.iter_mut().find(|d| d["id"] == "path").unwrap();
+                let Some(Value::String(data)) = path.as_object_mut().unwrap().remove("dPath")
+                else {
+                    unreachable!()
+                };
+                let hash = raster::sha256(data.as_bytes());
+                path["vectorRef"] = serde_json::json!({
+                    "vectorHash": hash, "bucketType": "svg", "originalField": "dPath"});
+                bytes = serde_json::to_vec(&chunk).unwrap();
+                let mut shared = serde_json::json!({
+                    "bucketType": "svg", "chunkIndex": 0, "entries": {hash: data}});
+                change(&mut shared);
+                out.start_file("vectors/svg/data-0.json", options).unwrap();
+                out.write_all(shared.to_string().as_bytes()).unwrap();
+            }
+            out.start_file(name, options).unwrap();
+            out.write_all(&bytes).unwrap();
+        }
+        let bytes = out.finish().unwrap().into_inner();
+        import_xs(&bytes, &FontRegistry::bundled()).unwrap()
+    }
+
+    #[test]
+    fn a_path_kept_in_the_shared_vector_file_opens_like_an_inline_one() {
+        let (shared, inline) = (with_shared_path(|_| {}), opened());
+        assert_eq!(shared.design, inline.design);
+        assert_eq!(shared.notes, inline.notes);
+        // Data that doesn't match its hash is reported, not drawn.
+        let damaged = with_shared_path(|file| {
+            for path in file["entries"].as_object_mut().unwrap().values_mut() {
+                *path = "M0 0 L10 0 L10 10 Z".into();
+            }
+        });
+        assert_eq!(
+            damaged.design.sheets[0].document.shapes.len(),
+            inline.design.sheets[0].document.shapes.len() - 1
+        );
+        assert!(
+            damaged
+                .notes
+                .iter()
+                .any(|note| note.contains("geometry can't be read")),
+            "{:?}",
+            damaged.notes
+        );
     }
 
     #[test]
