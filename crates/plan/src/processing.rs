@@ -472,12 +472,28 @@ pub fn compile_processing_document(
     document: &Document,
     translation: PlanarTranslation,
 ) -> Result<ProcessingDocumentPreview, ProcessingError> {
+    compile_whole_document(document, translation, ProcessingBudget::Job)
+}
+
+/// The same, refused when it is too large to send in one reply.
+pub fn compile_processing_reply(
+    document: &Document,
+    translation: PlanarTranslation,
+) -> Result<ProcessingDocumentPreview, ProcessingError> {
+    compile_whole_document(document, translation, ProcessingBudget::Reply)
+}
+
+fn compile_whole_document(
+    document: &Document,
+    translation: PlanarTranslation,
+    budget: ProcessingBudget,
+) -> Result<ProcessingDocumentPreview, ProcessingError> {
     let masked = document.masked().map_err(|_| ProcessingError::ClipMask)?;
     let document = &*masked;
     if document.processing_ordering == ProcessingDocumentOrdering::AutoContainedNearby {
         return Err(ProcessingError::AutomaticRoutingStartRequired);
     }
-    compile_document(document, translation, ProcessingBudget::Reply, false)
+    compile_document(document, translation, budget, false)
 }
 
 pub(crate) fn compile_vectors_for_prepared(
@@ -486,7 +502,7 @@ pub(crate) fn compile_vectors_for_prepared(
 ) -> Result<ProcessingDocumentPreview, ProcessingError> {
     compile_document(document, translation, ProcessingBudget::Job, true)
 }
-/// A processing preview stays small enough to send in one reply.
+/// A processing preview sent as a reply stays small enough for one.
 pub const MAX_REPLY_BYTES: usize = 2_000_000;
 #[derive(Clone, Copy)]
 enum ProcessingBudget {
@@ -1053,8 +1069,13 @@ mod tests {
         document.validate().unwrap();
         assert!(document.to_json().unwrap().len() < crate::model::MAX_FILE_BYTES);
         assert_eq!(
-            compile_processing_document(&document, PlanarTranslation::document_coordinates()),
+            compile_processing_reply(&document, PlanarTranslation::document_coordinates()),
             Err(ProcessingError::OutputTooLarge)
+        );
+        // The canvas preview and the frame stay in memory: no reply, no limit.
+        assert!(
+            compile_processing_document(&document, PlanarTranslation::document_coordinates())
+                .is_ok()
         );
     }
     fn closed_document(points: Vec<Point>) -> Document {

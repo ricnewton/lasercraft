@@ -4,7 +4,7 @@ use lasercraft::{
         MaterialCategory, PlanarJobContext, PlanarJobError, PlanarSetupProfile, prepare_planar_job,
     },
     model::{Document, Point, ProcessSettings, ProcessingAssignment, ProcessingMode, Shape},
-    processing::{ProcessingError, compile_processing_document},
+    processing::{ProcessingError, compile_processing_document, compile_processing_reply},
     score::PlanarTranslation,
 };
 use serde_json::{Value, json};
@@ -494,7 +494,7 @@ fn public_reply_limit_stays_bounded_while_job_uses_internal_budget() {
     }
     let before = d.clone();
     assert_eq!(
-        compile_processing_document(&d, PlanarTranslation::document_coordinates()),
+        compile_processing_reply(&d, PlanarTranslation::document_coordinates()),
         Err(ProcessingError::OutputTooLarge)
     );
     let job = prepare_planar_job(

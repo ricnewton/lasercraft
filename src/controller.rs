@@ -3419,7 +3419,7 @@ impl Controller {
         translation: crate::score::PlanarTranslation,
     ) -> Result<crate::processing::ProcessingDocumentPreview, PreviewError> {
         self.check_no_active_vector("compiling processing")?;
-        Ok(crate::processing::compile_processing_document(
+        Ok(crate::processing::compile_processing_reply(
             &self.document,
             translation,
         )?)
