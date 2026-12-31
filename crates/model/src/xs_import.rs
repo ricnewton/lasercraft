@@ -7,6 +7,7 @@ use crate::{
     corners::RectangleCorners,
     curves::CurveTransform,
     design::{Design, DesignError, DesignSheet, MAX_SHEETS},
+    layers::layers_for_colours,
     material_context::{ProfileOrigin, VectorAssignment, VectorOperation},
     model::{
         Document, GroupMember, MAX_SHAPES, Point, Shape, ShapeGroup, TabPlacement,
@@ -20,7 +21,7 @@ use crate::{
 };
 use kurbo::{Affine, BezPath};
 use serde_json::{Map, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{Cursor, Read};
 
 /// An opened Studio project and plain-language notes on what was skipped.
@@ -107,11 +108,15 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
         .as_str()
         .or_else(|| project["modules"]["devices"][0].as_str())
         .and_then(|id| json(&format!("devices/device-{id}.json")));
+    let resources = Resources {
+        files: &files,
+        vectors: shared_paths(&files),
+        fonts,
+    };
     let mut notes = ImportWarnings::default();
-    let mut sheets = Vec::new();
-    let mut active_sheet_id = 1;
+    let mut read = Vec::new();
     for canvas_id in canvases.iter().filter_map(Value::as_str) {
-        if sheets.len() == MAX_SHEETS {
+        if read.len() == MAX_SHEETS {
             notes.note("Canvases past the sheet limit were skipped");
             break;
         }
@@ -132,13 +137,53 @@ pub fn import_xs(bytes: &[u8], fonts: &FontRegistry) -> Result<XsImport, DesignE
             }
         }
         displays.sort_by(|a, b| num(a, "zOrder").total_cmp(&num(b, "zOrder")));
+        read.push((canvas_id, canvas, complete, displays));
+    }
+    // A colour is the same layer on every sheet.
+    let colours: Vec<u32> = read
+        .iter()
+        .flat_map(|(_, _, _, displays)| displays)
+        .filter(|display| display["type"] != "BITMAP")
+        .filter_map(|display| layer_colour(display["layerTag"].as_str()?))
+        .collect();
+    let (layers, overflow) = layers_for_colours(&colours, &HashSet::new());
+    if overflow {
+        notes.note(
+            "The Studio project has more colours than there are layers, so some share a layer",
+        );
+    }
+    let mut sheets = Vec::new();
+    let mut active_sheet_id = 1;
+    for (canvas_id, canvas, complete, displays) in read {
         // Without the device record the canvas's Output and settings are
         // unknown: import its objects with Output off rather than guess.
         let mode = device
             .as_ref()
             .map(|device| &device["processing"][canvas_id]["modes"]["LASER_PLANE"])
             .filter(|mode| mode.is_object());
-        let document = canvas_document(&displays, mode, &profiles, &files, fonts, &mut notes)?;
+        let mut document =
+            canvas_document(&displays, mode, &profiles, &layers, &resources, &mut notes)?;
+        // Studio lists the highest order first and, when it processes by layer,
+        // runs the list from the top. Otherwise it cuts after everything else.
+        let by_layer = mode.is_some_and(processes_by_layer);
+        let cutting: HashSet<u8> = document
+            .processing_settings
+            .iter()
+            .filter(|binding| !by_layer && binding.active_operation == VectorOperation::Cut)
+            .map(|binding| binding.layer)
+            .collect();
+        document.layers.sort_by_key(|entry| {
+            let order = canvas["layerData"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(tag, _)| {
+                    layer_colour(tag).and_then(|colour| layers.get(&colour)) == Some(&entry.layer)
+                })
+                .filter_map(|(_, data)| data["order"].as_u64())
+                .max();
+            (cutting.contains(&entry.layer), std::cmp::Reverse(order))
+        });
         let id = sheets.len() as u64 + 1;
         if project["activeCanvasId"].as_str() == Some(canvas_id) {
             active_sheet_id = id;
@@ -198,9 +243,67 @@ fn affine(value: &Value) -> Affine {
     }
 }
 
-/// A PATH display's outline in canvas millimetres.
-fn world_path(display: &Value) -> Option<BezPath> {
-    let mut path = BezPath::from_svg(display["dPath"].as_str()?).ok()?;
+/// Whether Studio runs the canvas layer by layer. Older files say so in
+/// `processPath`.
+fn processes_by_layer(mode: &Value) -> bool {
+    let data = &mode["data"];
+    match data["pathPlanning"].as_str() {
+        Some("custom") => data["isProcessByLayer"] == true,
+        Some("auto") => false,
+        _ => data["processPath"] == "layer",
+    }
+}
+
+/// The colour in a Studio layer tag, such as `#fe0002`.
+fn layer_colour(tag: &str) -> Option<u32> {
+    let hex = tag.strip_prefix('#').filter(|hex| hex.len() == 6)?;
+    u32::from_str_radix(hex, 16).ok()
+}
+
+/// Path data that newer Studio files keep outside the displays, by its SHA-256.
+type SharedPaths = HashMap<String, String>;
+
+/// What displays refer to outside themselves.
+struct Resources<'a> {
+    files: &'a HashMap<String, Vec<u8>>,
+    vectors: SharedPaths,
+    fonts: &'a FontRegistry,
+}
+
+fn shared_paths(files: &HashMap<String, Vec<u8>>) -> SharedPaths {
+    let mut paths = SharedPaths::new();
+    for (name, bytes) in files {
+        if !name.starts_with("vectors/svg/data-") {
+            continue;
+        }
+        let Ok(mut chunk) = serde_json::from_slice::<Value>(bytes) else {
+            continue;
+        };
+        let Some(entries) = chunk["entries"].as_object_mut() else {
+            continue;
+        };
+        for (hash, path) in std::mem::take(entries) {
+            // Damaged data is left out, so its object is reported as unreadable.
+            if let Value::String(path) = path
+                && raster::sha256(path.as_bytes()) == hash
+            {
+                paths.insert(hash, path);
+            }
+        }
+    }
+    paths
+}
+
+/// A PATH display's outline in canvas millimetres. Its path data is in the
+/// display, or shared and named by hash.
+fn world_path(display: &Value, vectors: &SharedPaths) -> Option<BezPath> {
+    let data = display["dPath"].as_str().or_else(|| {
+        let shared = &display["vectorRef"];
+        (shared["originalField"] == "dPath")
+            .then(|| vectors.get(shared["vectorHash"].as_str()?))?
+            .map(String::as_str)
+    })?;
+    let mut path = BezPath::from_svg(data).ok()?;
     path.apply_affine(affine(display));
     Some(path)
 }
@@ -223,8 +326,8 @@ fn canvas_document(
     displays: &[Value],
     mode: Option<&Value>,
     profiles: &Value,
-    resources: &HashMap<String, Vec<u8>>,
-    fonts: &FontRegistry,
+    layers: &HashMap<u32, u8>,
+    resources: &Resources,
     notes: &mut ImportWarnings,
 ) -> Result<Document, DesignError> {
     let mut document = Document::default();
@@ -246,7 +349,7 @@ fn canvas_document(
             Some(Ok(settings)) => (settings, true),
             Some(Err(())) | None => (None, false),
         };
-        let mut shape = match shape(display, id, resources, fonts, notes) {
+        let mut shape = match shape(display, id, resources, notes) {
             Ok(shape) => shape,
             Err(note) => {
                 notes.note(note);
@@ -265,6 +368,12 @@ fn canvas_document(
             && let Some((kind, values)) = &settings
         {
             vector_settings(binding, kind, values, notes);
+        }
+        if let Some(binding) = trial.processing_settings.first_mut()
+            && let Some(colour) = display["layerTag"].as_str().and_then(layer_colour)
+            && let Some(layer) = layers.get(&colour)
+        {
+            binding.layer = *layer;
         }
         if trial.validate().is_err() {
             notes.note(
@@ -316,6 +425,9 @@ fn canvas_document(
             disabled_shape_ids: disabled,
         });
     }
+    if !layers.is_empty() {
+        document.list_layers();
+    }
     document
         .validate()
         .map_err(|e| DesignError::Project(crate::project::ProjectError::Document(e)))?;
@@ -325,8 +437,7 @@ fn canvas_document(
 fn shape(
     d: &Value,
     id: u64,
-    resources: &HashMap<String, Vec<u8>>,
-    fonts: &FontRegistry,
+    resources: &Resources,
     notes: &mut ImportWarnings,
 ) -> Result<Shape, String> {
     let kind = d["type"].as_str().unwrap_or("");
@@ -395,15 +506,15 @@ fn shape(
         },
         "PATH" => Shape::Outline {
             id,
-            outline: world_path(d)
+            outline: world_path(d, &resources.vectors)
                 .and_then(|path| outline(&path, d["fillRule"] == "evenodd"))
                 .ok_or_else(geometry)?,
             transform: CurveTransform::default(),
         },
-        "TEXT" => text(d, id, fonts).ok_or_else(|| skip("its text outlines can't be read"))?,
+        "TEXT" => text(d, id, resources).ok_or_else(|| skip("its text outlines can't be read"))?,
         "BITMAP" => {
             let path = d["resourcePath"].as_str().unwrap_or("");
-            let bytes = (resources.get(path))
+            let bytes = (resources.files.get(path))
                 .ok_or_else(|| skip(&format!("its image \"{path}\" is missing")))?;
             let unreadable = || skip("its image can't be read");
             let png = raster::canonical_import_png(bytes).map_err(|_| unreadable())?;
@@ -445,7 +556,7 @@ fn shape(
 
 /// Editable text drawn exactly as Studio laid it out: its `charJSONs` outlines become the
 /// saved outline, so the text needs its font only to be edited.
-fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
+fn text(d: &Value, id: u64, resources: &Resources) -> Option<Shape> {
     let style = &d["style"];
     let mut spec = TextSpec::new(
         d["text"].as_str()?,
@@ -469,7 +580,7 @@ fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
     let transform = CurveTransform::from_affine(affine(d)).ok()?;
     let mut glyphs = BezPath::new();
     for glyph in d["charJSONs"].as_array()? {
-        glyphs.extend(world_path(glyph)?);
+        glyphs.extend(world_path(glyph, &resources.vectors)?);
     }
     glyphs.apply_affine(affine(d).inverse());
     let outline = outline(&glyphs, false)?;
@@ -481,7 +592,7 @@ fn text(d: &Value, id: u64, fonts: &FontRegistry) -> Option<Shape> {
         last_baseline_mm: 0.0,
         outline,
     };
-    let (layout, _) = fonts.resolve(&spec, Some(&saved)).ok()?;
+    let (layout, _) = resources.fonts.resolve(&spec, Some(&saved)).ok()?;
     Some(Shape::Text {
         id,
         spec,
@@ -698,6 +809,11 @@ pub fn sample_xs() -> Vec<u8> {
     let at = |x: f64, y: f64| [1., 0., 0., 1., x, y];
     let glyph =
         |d: &str| json!({"type": "PATH", "dPath": d, "transform": [0.5, 0., 0., 0.5, 60., 120.]});
+    // Newer Studio versions keep path data in a shared file, named by its hash.
+    let path = "M10 60 C20 50 30 70 40 60 L40 80 L10 80 Z M15 70 L20 70 L20 75 Z";
+    let path_hash = raster::sha256(path.as_bytes());
+    let vectors =
+        json!({"bucketType": "svg", "chunkIndex": 0, "entries": {path_hash.as_str(): path}});
     let first = json!({"canvasId": "c1", "chunkIndex": 0, "displays": [
         display("rect", "RECT", at(10., 10.), json!({"width": 40, "height": 20, "radius": 3, "groupTags": ["g-2", "g-1"], "zOrder": 1})),
         // Mirrored: the drawn circle spans x 60 to 80, but Studio's `x` is 80.
@@ -706,7 +822,7 @@ pub fn sample_xs() -> Vec<u8> {
         display("polygon", "REGULAR_POLYGON", at(100., 10.), json!({"count": 6, "oWidth": 20, "oHeight": 20, "zOrder": 4})),
         display("star", "STAR", at(130., 10.), json!({"count": 5, "starInnerScale": 0.382, "oWidth": 20, "oHeight": 20, "zOrder": 5})),
         display("path", "PATH", at(0., 0.), json!({"zOrder": 6, "fillRule": "evenodd",
-            "dPath": "M10 60 C20 50 30 70 40 60 L40 80 L10 80 Z M15 70 L20 70 L20 75 Z"})),
+            "vectorRef": {"vectorHash": path_hash, "bucketType": "svg", "originalField": "dPath"}})),
         display("text", "TEXT", [0.5, 0., 0., 0.5, 60., 120.], json!({"zOrder": 7, "text": "Hi",
             "style": {"fontSize": 36, "fontFamily": "Lato", "fontSubfamily": "Regular", "align": "center",
                       "letterSpacing": 0, "leading": 0},
@@ -751,6 +867,7 @@ pub fn sample_xs() -> Vec<u8> {
         ("canvases/c2.json", canvas("c2", "{panel}2").to_string().into_bytes()),
         ("canvases/c2/displays-0.json", second.to_string().into_bytes()),
         ("devices/device-ZH009-1.json", device.to_string().into_bytes()),
+        ("vectors/svg/data-0.json", vectors.to_string().into_bytes()),
         (bitmap.as_str(), png.clone()),
     ];
     let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
@@ -831,6 +948,89 @@ mod tests {
             unreachable!()
         };
         assert_eq!(outline.contours.len(), 2, "the inner square is a hole");
+    }
+
+    #[test]
+    fn shared_path_data_that_does_not_match_its_hash_is_reported() {
+        let damaged = edited(|file, bytes| {
+            Some(if file.starts_with("vectors/") {
+                let text = String::from_utf8(bytes).unwrap();
+                text.replace("M10 60", "M11 60").into_bytes()
+            } else {
+                bytes
+            })
+        });
+        let shapes = |import: &XsImport| import.design.sheets[0].document.shapes.len();
+        assert_eq!(shapes(&damaged), shapes(&opened()) - 1);
+        assert!(
+            damaged
+                .notes
+                .iter()
+                .any(|note| note.contains("geometry can't be read")),
+            "{:?}",
+            damaged.notes
+        );
+    }
+
+    #[test]
+    fn studio_layer_colours_become_layers_shared_by_all_sheets() {
+        let recoloured = |planning: Value, colour: &dyn Fn(&str) -> &'static str| {
+            let import = edited(|name, bytes| {
+                if name.starts_with("devices/") {
+                    let mut file: Value = serde_json::from_slice(&bytes).unwrap();
+                    file["processing"]["c1"]["modes"]["LASER_PLANE"]["data"] = planning.clone();
+                    return Some(serde_json::to_vec(&file).unwrap());
+                }
+                if !name.starts_with("canvases/c") {
+                    return Some(bytes);
+                }
+                let mut file: Value = serde_json::from_slice(&bytes).unwrap();
+                for display in file["displays"].as_array_mut().into_iter().flatten() {
+                    let tag = colour(display["id"].as_str().unwrap());
+                    display["layerTag"] = tag.into();
+                }
+                file["layerData"] = serde_json::json!({
+                    "#fe0002": {"order": 3}, "#00c715": {"order": 1}, "#000000": {"order": 2}});
+                Some(serde_json::to_vec(&file).unwrap())
+            });
+            import.design
+        };
+        let auto = || serde_json::json!({"pathPlanning": "auto", "isProcessByLayer": true});
+        let colours = |id: &str| match id {
+            "rect" | "plate" => "#fe0002",
+            "path" | "text" => "#00c715",
+            _ => "#000000",
+        };
+        let design = recoloured(auto(), &colours);
+        let layer = |sheet: usize, id| {
+            let document = &design.sheets[sheet].document;
+            document.vector_assignment(id).unwrap().layer
+        };
+        // Red, green and black take the nearest of the 16 layer colours.
+        assert_eq!(
+            [layer(0, 1), layer(0, 6), layer(0, 7), layer(0, 2)],
+            [2, 6, 6, 1]
+        );
+        assert_eq!(layer(1, 1), 2, "red is the same layer on the second sheet");
+        let first = &design.sheets[0].document;
+        let order = |design: &Design| -> Vec<u8> {
+            let layers = &design.sheets[0].document.layers;
+            layers.iter().map(|entry| entry.layer).collect()
+        };
+        assert_eq!(order(&design), [1, 6, 2], "the layer that cuts runs last");
+        for planning in [
+            serde_json::json!({"pathPlanning": "custom", "isProcessByLayer": true}),
+            serde_json::json!({"processPath": "layer"}),
+        ] {
+            let by_layer = recoloured(planning, &colours);
+            assert_eq!(order(&by_layer), [2, 1, 6], "Studio's list, from the top");
+        }
+        let cut = first.vector_assignment(1).unwrap();
+        assert_eq!(cut.cut.settings.power_percent, 85., "settings are kept");
+        // One colour stays on the default layer, as for other imports.
+        let plain = recoloured(auto(), &|_| "#fe0002");
+        let bindings = &plain.sheets[0].document.processing_settings;
+        assert!(bindings.iter().all(|binding| binding.layer == 1));
     }
 
     #[test]
