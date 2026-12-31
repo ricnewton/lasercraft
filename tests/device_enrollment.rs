@@ -87,6 +87,22 @@ fn measure(h: &SessionHandle) -> Value {
 }
 #[test]
 fn physical_enrollment_requires_review_and_never_grants_simulator_authority() {
+    physical_device_journey(3, 20.0);
+}
+
+/// The same journey with a 20 W module that reports its newer head code.
+#[test]
+fn newer_twenty_watt_module_measures_marks_frames_and_processes() {
+    physical_device_journey(16, 20.0);
+}
+
+/// The 10 W module takes every step the 20 W module does.
+#[test]
+fn ten_watt_module_measures_marks_frames_and_processes() {
+    physical_device_journey(15, 10.0);
+}
+
+fn physical_device_journey(driving: u64, power_w: f64) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let out = root.join(format!("target/enrollment-test-{}", rand::random::<u32>()));
     // Newer Cargo puts test binaries under
@@ -119,6 +135,13 @@ fn physical_enrollment_requires_review_and_never_grants_simulator_authority() {
     );
     wait(|| out.join("ready.json").exists() || peer.0.try_wait().unwrap().is_some());
     assert!(peer.0.try_wait().unwrap().is_none());
+    let ready: Value =
+        serde_json::from_slice(&std::fs::read(out.join("ready.json")).unwrap()).unwrap();
+    let port = ready["operator_port"].as_u64().unwrap() as u16;
+    operator(
+        port,
+        json!({"action":"head","value":{"driving":driving,"drived":41,"drivingLock":1,"drivingError":0}}),
+    );
     let bridge = unverified_device::UnverifiedDevice::start().unwrap();
     let h_owner = lasercraft::session::SessionOwner::new().unwrap();
     let h = h_owner.client();
@@ -169,9 +192,7 @@ fn physical_enrollment_requires_review_and_never_grants_simulator_authority() {
     assert!(!h.firmware_catalogue_status().worker_running);
     assert!(h.firmware_update_status().is_none());
     assert!(bridge.stats().tls_connections >= 3);
-    let ready: Value =
-        serde_json::from_slice(&std::fs::read(out.join("ready.json")).unwrap()).unwrap();
-    let port = ready["operator_port"].as_u64().unwrap() as u16;
+    assert_eq!(h.module_power_w(), power_w);
     operator(
         port,
         json!({"action":"move","units":"mm","x":100.0,"y":80.0}),
@@ -596,12 +617,7 @@ fn calibrated_physical_process_retains_owner(h: &SessionHandle, out: &std::path:
             .adopt_current_placement_observation(
                 &observed.observation_id,
                 epoch,
-                ReviewedInstalledHead {
-                    driving: 3,
-                    drived: 41,
-                    driving_lock: 1,
-                    driving_error: 0,
-                },
+                ReviewedInstalledHead::laser(h.module_power_w()),
                 &measured,
             )
             .unwrap();

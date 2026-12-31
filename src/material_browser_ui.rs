@@ -17,6 +17,7 @@ impl Studio {
         self.material.open = true;
         self.material.opening = true;
         self.material.message = "Opening Material…".into();
+        self.material.module = self.material_module();
         self.material
             .observe_digest(self.handle.editor().catalogue_digest.clone());
         let generation = self.material.next_request();
@@ -106,6 +107,46 @@ impl Studio {
         })
         .detach();
     }
+    /// The configured machine's module, else the one the design already uses.
+    fn material_module(&self) -> lasercraft::material_context::LaserModule {
+        use lasercraft::material_context::{LaserModule, ProfileOrigin, VectorOperation};
+        if self.handle.device().connection.configured {
+            return LaserModule::from_power_w(self.handle.module_power_w());
+        }
+        self.document
+            .material_contexts
+            .first()
+            .and_then(|context| context.defaults.as_ref())
+            .and_then(|defaults| {
+                [
+                    VectorOperation::Score,
+                    VectorOperation::Fill,
+                    VectorOperation::Cut,
+                ]
+                .into_iter()
+                .find_map(|operation| match defaults.origin(operation) {
+                    ProfileOrigin::OfficialRecipe { provenance } => {
+                        LaserModule::from_code(&provenance.recipe_key.laser_power_code)
+                    }
+                    _ => None,
+                })
+            })
+            .unwrap_or_default()
+    }
+    /// States which laser module the settings are for. The machine decides it.
+    fn material_module_note(&self) -> Div {
+        let code = self.material.module.code();
+        let configured = self.handle.device().connection.configured;
+        div()
+            .debug_selector(|| "material-module".into())
+            .text_size(px(12.))
+            .text_color(rgb(palette().text_muted))
+            .child(if configured {
+                format!("Settings for your {code} W laser.")
+            } else {
+                format!("Settings for the {code} W laser. Connect your machine to use the settings of its laser.")
+            })
+    }
     pub(super) fn material_origin_current(&self) -> bool {
         self.material.origin.as_ref().is_some_and(|o| {
             o.current(
@@ -119,6 +160,8 @@ impl Studio {
         if !self.material.open || self.material.applying || !self.material_origin_current() {
             return;
         }
+        // The machine may have connected since the window opened.
+        self.material.select_module(self.material_module());
         let Some(arguments) = self.material.global_arguments() else {
             return;
         };
@@ -164,6 +207,12 @@ impl Studio {
     }
     pub(super) fn apply_canvas_material(&mut self, cx: &mut Context<Self>) {
         if self.material.busy || self.material.applying || !self.material_origin_current() {
+            return;
+        }
+        // Another module was connected: show its settings before applying them.
+        if self.material.select_module(self.material_module()) {
+            self.material_preview(cx);
+            cx.notify();
             return;
         }
         let Some(arguments) = self
@@ -984,7 +1033,11 @@ impl Studio {
                     .child("Difference Comparison"),
             )
             .child(comparison);
-        let mut details = div().flex().flex_col().gap(px(16.));
+        let mut details = div()
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .child(self.material_module_note());
         if self.material.material_id.is_some()
             && !self.material.choices.is_empty()
             && self.material.choice_count() < 3
@@ -1059,7 +1112,7 @@ impl Studio {
                     .recipes
                     .iter()
                     .enumerate()
-                    .filter(|(_, row)| material_ui::operation(row) == Some(operation))
+                    .filter(|(_, row)| self.material.row_operation(row) == Some(operation))
                 {
                     available = true;
                     let selected = choice.is_some_and(|c| {

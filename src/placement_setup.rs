@@ -429,6 +429,18 @@ mod tests {
             record.verified(other_laser, clock).err(),
             Some(Refused("invalid_placement_head"))
         );
+        // The record holds a 20 W head (3): its other code matches, 10 W not.
+        let newer_code = ReviewedInstalledHead {
+            driving: 16,
+            ..reviewed_head()
+        };
+        assert!(record.verified(newer_code, clock).is_ok());
+        assert_eq!(
+            record
+                .verified(ReviewedInstalledHead::laser(10.0), clock)
+                .err(),
+            Some(Refused("invalid_placement_head"))
+        );
     }
 
     #[test]

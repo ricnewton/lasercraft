@@ -15,6 +15,8 @@ const MARK_SCHEMA: &str = "lasercraft.simulator.marking.v1";
 const MARK_ROUTE: &str = "/simulator/marking/v1";
 const CIRCLE_SCHEMA: &str = "lasercraft.simulator.marking.v2";
 const CIRCLE_ROUTE: &str = "/simulator/marking/v2";
+/// The head code of the 10 W laser module; the 20 W module reports 3.
+const TEN_WATT_HEAD: u64 = 15;
 
 fn err(s: &str) -> String {
     s.to_owned()
@@ -1450,7 +1452,7 @@ impl Machine {
             }
             if route == "/v1/device/machineInfo" && *p == json!({}) && *d == json!({}) {
                 return Ok(
-                    json!({"machineType":"M1 Ultra","laserPower":20.0,"laserType":"ACTIVE_LASER","deviceCode":"ZH009","deviceName":"Lasercraft M1 Ultra simulator","deviceId":"lasercraft-simulator","sn":"SIMULATOR-M1-ULTRA-0001","uuid":"","machineSubType":"","mac":"","ip":{"wlan0-ip":self.advertise_address,"usb0-ip":"","eth0-0-ip":""},"firmware":{"package_version":self.state["installed_firmware"],"version":{},"buildTime":"","modules":[],"accessories":{"airassistV2_app":self.state["air_pump_v2_firmware"],"airassist_app":""}}}),
+                    json!({"machineType":"M1 Ultra","laserPower":if self.state["head"]["driving"]==TEN_WATT_HEAD{10.0}else{20.0},"laserType":"ACTIVE_LASER","deviceCode":"ZH009","deviceName":"Lasercraft M1 Ultra simulator","deviceId":"lasercraft-simulator","sn":"SIMULATOR-M1-ULTRA-0001","uuid":"","machineSubType":"","mac":"","ip":{"wlan0-ip":self.advertise_address,"usb0-ip":"","eth0-0-ip":""},"firmware":{"package_version":self.state["installed_firmware"],"version":{},"buildTime":"","modules":[],"accessories":{"airassistV2_app":self.state["air_pump_v2_firmware"],"airassist_app":""}}}),
                 );
             }
             if route == "/v1/device/runtime-infos" && *p == json!({}) && *d == json!({}) {
@@ -1938,10 +1940,10 @@ impl Machine {
     }
 }
 
-/// The 20 W laser fitted and locked with no error. The accessory side may be
+/// A laser module fitted and locked with no error. The accessory side may be
 /// empty (41) or hold the hot foil pen (44), as on the real laser.
 fn laser_head_ready(head: &Value) -> bool {
-    head["driving"] == 3
+    (head["driving"] == 3 || head["driving"] == 16 || head["driving"] == TEN_WATT_HEAD)
         && head["drivingLock"] == 1
         && head["drivingError"] == 0
         && (head["drived"] == 41 || head["drived"] == 44)

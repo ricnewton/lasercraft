@@ -759,6 +759,14 @@ pub enum PrecautionCode {
     TurnOnAirPump,
     #[serde(rename = "ODOR_PROTECTION")]
     OdorProtection,
+    #[serde(rename = "SURFACE_PRETREATMENT")]
+    SurfacePretreatment,
+    #[serde(rename = "CLOSE_TO_EXHAUST")]
+    CloseToExhaust,
+    #[serde(rename = "Anti-Static Cleaning")]
+    AntiStaticCleaning,
+    #[serde(rename = "THICK_METAL_RISK")]
+    ThickMetalRisk,
 }
 
 /// Source-bound catalogue metadata, not an accessory command or installation claim.
@@ -981,6 +989,36 @@ pub enum MaterialChoice {
         material_id: i64,
     },
 }
+/// The laser module a material recipe is made for.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+pub enum LaserModule {
+    #[serde(rename = "10")]
+    W10,
+    #[default]
+    #[serde(rename = "20")]
+    W20,
+}
+impl LaserModule {
+    pub fn from_power_w(power_w: f64) -> Self {
+        if power_w == 10. { Self::W10 } else { Self::W20 }
+    }
+    /// The catalogue's `laserPower` code.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::W10 => "10",
+            Self::W20 => "20",
+        }
+    }
+    pub fn from_code(code: &str) -> Option<Self> {
+        match code {
+            "10" => Some(Self::W10),
+            "20" => Some(Self::W20),
+            _ => None,
+        }
+    }
+}
 #[derive(Clone, Debug, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ApplyCanvasMaterial {
@@ -989,6 +1027,10 @@ pub struct ApplyCanvasMaterial {
     /// At most one per operation; other operations take the material's default.
     #[schemars(length(max = 3))]
     pub explicit_variants: Vec<VariantChoice>,
+    /// Laser module the recipes are for, 20 W when omitted. A configured device's
+    /// own module always replaces it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub laser_power_code: Option<LaserModule>,
     #[serde(deserialize_with = "required_option")]
     #[schemars(schema_with = "nullable_sha256")]
     pub expected_catalogue_sha256: Option<String>,
@@ -1003,7 +1045,7 @@ fn qualified_key(k: &RecipeKey, op: VectorOperation) -> bool {
     k.device_code == "ZH009"
         && k.head_code == "LASER"
         && k.laser_source_code.as_deref() == Some("blue")
-        && k.laser_power_code == "20"
+        && LaserModule::from_code(&k.laser_power_code).is_some()
         && k.processing_mode == "LASER_PLANE"
         && k.processing_type == op.source_type()
 }
@@ -1019,9 +1061,14 @@ fn validate_recipe_fields(
             | "processingMode" | "processingType" | "planType" | "power" | "speed" | "repeat"
             | "density" | "name" | "isDefault" | "isCreator" | "supportMatrix" | "matrixInfo"
             | "supportWhiteModel" => {}
+            // Identifies the row; carries no processing value.
+            "uuid" if value.is_string() => {}
+            // Names the gantry laser, the only architecture of this head.
+            "archCode" if value == crate::material_catalogue::GANTRY_ARCHITECTURE => {}
             "minPower"
                 if value.as_f64() == Some(0.)
-                    && row["powerCutoffType"] == "FOLLOW_ACTUALLY_POWER" =>
+                    && (row["powerCutoffType"].is_null()
+                        || row["powerCutoffType"] == "FOLLOW_ACTUALLY_POWER") =>
             {
                 excluded.push(key.clone())
             }
@@ -1037,7 +1084,9 @@ fn validate_recipe_fields(
             {
                 excluded.push(key.clone())
             }
-            "associationDeviceCodes" | "bitmapMode" | "bladeType" if value.is_null() => {
+            "associationDeviceCodes" | "bitmapMode" | "bladeType" | "powerCutoffType"
+                if value.is_null() =>
+            {
                 excluded.push(key.clone())
             }
             "bitmapEngraveMode" | "rotaryAttachmentType" if value.as_str() == Some("") => {
@@ -1109,6 +1158,11 @@ pub fn project_context(
     // Otherwise Studio selects a default row, else the first row for this process.
     // Filter the complete compatibility tuple before applying that preference.
     let variants = catalogue.variants(material_id).map_err(|e| e.to_string())?;
+    // Power and speed are only valid for the module they were measured with.
+    let module = request.laser_power_code.unwrap_or_default();
+    let fits = |key: &RecipeKey, operation| {
+        qualified_key(key, operation) && key.laser_power_code == module.code()
+    };
     let mut choices = Vec::new();
     for operation in [
         VectorOperation::Score,
@@ -1131,6 +1185,7 @@ pub fn project_context(
             .filter(|c| c.material.as_ref().is_some_and(|m| m.id == material_id))
             .and_then(|c| c.defaults.as_ref())
             .map(|d| d.origin(operation))
+            && fits(&p.recipe_key, operation)
             && variants
                 .iter()
                 .any(|v| v.id == p.variant_id && v.key == p.recipe_key)
@@ -1144,7 +1199,7 @@ pub fn project_context(
         }
         let mut matching = variants
             .iter()
-            .filter(|variant| qualified_key(&variant.key, operation));
+            .filter(|variant| fits(&variant.key, operation));
         let Some(first) = matching.next() else {
             continue;
         };
@@ -1204,7 +1259,12 @@ pub fn project_context(
         context.precaution_codes = if value.is_null() {
             None
         } else {
-            let codes: Vec<PrecautionCode> = serde_json::from_value(value.clone())
+            // Some rows carry an empty code beside the real ones.
+            let mut value = value.clone();
+            if let Some(codes) = value.as_array_mut() {
+                codes.retain(|code| code != "");
+            }
+            let codes: Vec<PrecautionCode> = serde_json::from_value(value)
                 .map_err(|_| "Unsupported material metadata: precautionCodes".to_string())?;
             if codes.len() > 32 {
                 return Err("Unbounded material precautionCodes".into());
@@ -1314,7 +1374,7 @@ pub fn project_context(
         let Some(choice) = choices.iter().find(|c| c.operation == op) else {
             continue;
         };
-        if choice.recipe_key.material_id != material_id || !qualified_key(&choice.recipe_key, op) {
+        if choice.recipe_key.material_id != material_id || !fits(&choice.recipe_key, op) {
             return Err("Incompatible material recipe tuple".into());
         }
         let variant = catalogue
@@ -1381,6 +1441,18 @@ impl From<crate::model::ProcessingAssignment> for VectorAssignment {
 }
 
 impl Document {
+    /// The other module whose recipe an active operation still uses.
+    pub fn recipe_for_other_module(&self, module: LaserModule) -> Option<LaserModule> {
+        self.processing_settings.iter().find_map(|assignment| {
+            match assignment.origin(assignment.active_operation) {
+                ProfileOrigin::OfficialRecipe { provenance } => {
+                    LaserModule::from_code(&provenance.recipe_key.laser_power_code)
+                        .filter(|recipe| *recipe != module)
+                }
+                _ => None,
+            }
+        })
+    }
     /// A vector shape's active operation; `None` for images and unknown ids.
     pub fn vector_operation(&self, shape_id: u64) -> Option<VectorOperation> {
         self.processing_settings

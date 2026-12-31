@@ -1566,6 +1566,16 @@ impl Studio {
                                                         }
                                                     })))))
                                     })
+                                    .when_some(
+                                        (self.handle.device().connection.state == lasercraft::device::ConnectionState::Connected)
+                                            .then(|| lasercraft::material_context::LaserModule::from_power_w(self.handle.module_power_w()))
+                                            .and_then(|module| self.document.recipe_for_other_module(module).map(|recipe| (module, recipe))),
+                                        |panel, (module, recipe)| panel.child(
+                                            div().id("process-module-note").debug_selector(|| "process-module-note".into())
+                                                .text_size(px(12.)).text_color(rgb(palette().danger))
+                                                .child(format!("Some settings are a {} W recipe, but the {} W laser is connected. Choose the material again before processing.", recipe.code(), module.code())),
+                                        ),
+                                    )
                                     .child(
                                         div()
                                             .id("process-framing").when(can_frame, |control| control.track_focus(&self.process_action_focus.as_ref().expect("Process focus initialized")[2])).focus_visible(|s| s.border_2().border_color(rgb(palette().accent)).bg(rgb(palette().accent_soft)).text_color(rgb(palette().text)))

@@ -14,6 +14,7 @@ fn profile() -> PrivateIdentityProfile {
         token: String::new(),
         expected_identity: None,
         mode: ProfileMode::Private,
+        detect_module: false,
     }
 }
 
@@ -933,7 +934,7 @@ fn vendor_marking_accepts_pinned_real_guest_and_rejects_stale_or_wrong_identity(
             .as_mut()
             .unwrap()
             .identity
-            .laser_power = Some(10.0);
+            .laser_power = Some(15.0);
     }
     assert!(!controller.current_vendor_marking_endpoint_authorized(&endpoint));
     controller.disconnect().unwrap();
@@ -1439,8 +1440,12 @@ fn retained_placement_projection_refuses_missing_head_and_invalid_calibration() 
         Some(Refused("invalid_placement_identity"))
     );
 }
-#[test]
-fn queued_frame_owner_exit_keeps_terminal_receipt_and_clears_control() {
+/// A connected synthetic 20 W guest and a frame it admits.
+fn synthetic_frame_fixture() -> (
+    crate::device::DeviceOwner,
+    mpsc::Receiver<OwnerCommand>,
+    Arc<crate::frame_attempt::PreparedFrameCandidate>,
+) {
     use crate::{
         frame_attempt::PreparedFrameCandidate,
         framing::{FramePlanInput, prepare_frame_plan},
@@ -1462,7 +1467,7 @@ fn queued_frame_owner_exit_keeps_terminal_receipt_and_clears_control() {
     let controller_owner =
         crate::device::DeviceOwner::new_with_synthetic_loopback(Some(guest), cap);
     let controller = controller_owner.client();
-    let _receiver = seed_connected(&controller);
+    let receiver = seed_connected(&controller);
     let document = Document::from_json(br#"{"version":28,"width_mm":300.0,"height_mm":300.0,"shapes":[{"kind":"rectangle","id":1,"x":50.0,"y":50.0,"width":10.0,"height":10.0}],"processing_settings":[{"shape_id":1,"active_operation":"score","score":{"settings":{"power_percent":1.0,"speed_mm_s":20.0,"passes":1},"origin":{"kind":"custom"}},"fill":{"settings":{"power_percent":1.0,"speed_mm_s":80.0,"passes":1,"laser":"laser_20W","process_head":"LASER","density_lines_per_cm":60,"scan_mode":"zMode","scan_angle_degrees":0.0,"angle_type":"incremental","cross_angle":false,"kerf_enabled":false,"kerf_distance_mm":0.0,"defocus_enabled":false,"defocus_distance_mm":3.0,"ramp_enabled":false,"ramp_length_mm":0.5,"ramp_min_power_percent":1.0,"ramp_outer_edge":false,"fill_type":"regular","offset_fill_direction":"IN_TO_OUT"},"origin":{"kind":"software_default"}},"cut":{"settings":{"power_percent":1.0,"speed_mm_s":16.0,"passes":1},"origin":{"kind":"custom"}}}],"material_contexts":[],"groups":[],"processing_ordering":"document_order","planning_assignments":[],"output_scopes":[]}"#).unwrap();
     let plan = prepare_frame_plan(
         &document,
@@ -1479,6 +1484,13 @@ fn queued_frame_owner_exit_keeps_terminal_receipt_and_clears_control() {
     )
     .unwrap();
     let candidate = Arc::new(PreparedFrameCandidate::new("candidate".into(), plan).unwrap());
+    (controller_owner, receiver, candidate)
+}
+
+#[test]
+fn queued_frame_owner_exit_keeps_terminal_receipt_and_clears_control() {
+    let (controller_owner, _receiver, candidate) = synthetic_frame_fixture();
+    let controller = controller_owner.client();
     let accepted = controller
         .begin_frame(candidate, "candidate", "frame-owner", 1, 1)
         .unwrap();
@@ -4799,4 +4811,57 @@ fn guest_production_controller_connect_runtime_mismatch_retires_without_extra_se
     let uuid = uri.split("id=").nth(1).unwrap();
     assert_eq!(uuid.len(), 36);
     assert_eq!(&uuid[14..15], "4");
+}
+
+/// An enrolled device connects with whichever supported module it reports,
+/// and the connection is then pinned to that module.
+#[test]
+fn enrolled_module_is_detected() {
+    for power in [20.0, 10.0] {
+        let owner = crate::device::DeviceOwner::new(None);
+        let device = owner.client();
+        device.configure_enrolled(guest_setup(), 0).unwrap();
+        let _receiver = admit_network_simulator_for_test(
+            &device,
+            PublicIdentity {
+                laser_power: Some(power),
+                ..network_simulator_identity()
+            },
+        );
+        assert_eq!(device.module_power_w(), power);
+        device.owner_stopped(37);
+    }
+}
+
+#[test]
+fn detected_module_keeps_model_firmware_and_supported_power_checks() {
+    let mut profile = guest_setup().into_profile().unwrap();
+    profile.expected_identity.as_mut().unwrap().firmware = Some("v1".into());
+    let observed = |machine: &str, firmware: &str, power| PublicIdentity {
+        machine_type: Some(machine.into()),
+        firmware: Some(firmware.into()),
+        laser_power: power,
+    };
+    // An explicit guest profile keeps its configured module.
+    let fixed = profile
+        .with_detected_module(&observed("M1 Ultra", "v1", Some(10.0)))
+        .unwrap();
+    assert_eq!(fixed.expected_identity.unwrap().laser_power, 20.0);
+    profile.detect_module = true;
+    assert!(
+        profile
+            .with_detected_module(&observed("M1 Ultra", "v1", Some(10.0)))
+            .is_ok()
+    );
+    for wrong in [
+        observed("other", "v1", Some(10.0)),
+        observed("M1 Ultra", "v2", Some(10.0)),
+        observed("M1 Ultra", "v1", Some(15.0)),
+        observed("M1 Ultra", "v1", None),
+    ] {
+        assert_eq!(
+            profile.with_detected_module(&wrong).err().unwrap().kind,
+            "identity_mismatch"
+        );
+    }
 }

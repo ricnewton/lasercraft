@@ -1461,18 +1461,18 @@ commands! {
     /// Commit one finite manual Distance in the local 0–33 mm range against exact document and
     /// preparation revisions. Overrides a pending automatic measurement; stale guards refuse.
     SetPreparationDistance(SetPreparationDistanceArgs) = EDIT.guarded().attached(),
-    /// Start one automatic Distance attempt on the qualified attached M1 Ultra 20W owner, guarded
+    /// Start one automatic Distance attempt on the qualified attached M1 Ultra owner, guarded
     /// by document, preparation revision and connection epoch. Recovers an interrupted reset
     /// through guarded homing before measurement. May move the head. Non-idempotent; admission is
     /// not measurement success.
     AutomaticDistanceBegin(DistanceDeviceArgs) = DEVICE.guarded().attached(),
-    /// Home the qualified attached M1 Ultra 20W head after checking idle state and safety
+    /// Home the qualified attached M1 Ultra head after checking idle state and safety
     /// interlocks. Guarded by document, preparation revision and connection epoch. Moves the head
     /// and clears previous Distance and prepared jobs. Completion requires the device homing event
     /// and fresh readiness reads; admission is not completion. Observe automatic_distance_status.
     /// Non-idempotent.
     HomeDevice(DistanceDeviceArgs) = DEVICE.guarded().attached(),
-    /// Move the qualified attached M1 Ultra 20W head by dx_mm/dy_mm (bed millimetres, Y towards the
+    /// Move the qualified attached M1 Ultra head by dx_mm/dy_mm (bed millimetres, Y towards the
     /// front) after the same idle and safety checks as Home. The target is computed from a fresh
     /// position read and must lie inside the 300 mm bed; an interrupted reset requires Home first.
     /// Keeps Distance; clears placement and prepared jobs. Completion requires settled position and

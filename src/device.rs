@@ -65,7 +65,7 @@ use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Private input loaded by the owner locally, never through an automation request.
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrivateIdentityProfile {
     ip: IpAddr,
@@ -80,6 +80,10 @@ pub struct PrivateIdentityProfile {
     expected_identity: Option<ExpectedIdentity>,
     #[serde(skip)]
     mode: ProfileMode,
+    /// Take the laser module power from the device at connection instead of
+    /// requiring the expected one: discovery does not report the module.
+    #[serde(skip)]
+    detect_module: bool,
 }
 
 /// Explicit local setup input; Debug omits endpoint, pin and identity values.
@@ -103,10 +107,21 @@ impl std::fmt::Debug for GuestProfileSetup {
     }
 }
 impl GuestProfileSetup {
-    pub(crate) fn validate(self) -> Result<(), DeviceError> {
-        self.into_profile().map(|_| ())
+    /// Whether this is a valid remembered device, with any supported module.
+    pub(crate) fn validate_enrolled(self) -> Result<(), DeviceError> {
+        self.into_enrolled_profile().map(|_| ())
     }
+    /// An explicit guest: the fully supported 20 W module only.
     fn into_profile(self) -> Result<PrivateIdentityProfile, DeviceError> {
+        self.into_profile_with(&[M1_ULTRA_20W.laser_power_w])
+    }
+    /// A discovered device: its module is read from the device at connection.
+    fn into_enrolled_profile(self) -> Result<PrivateIdentityProfile, DeviceError> {
+        let mut profile = self.into_profile_with(&SUPPORTED_MODULES_W)?;
+        profile.detect_module = true;
+        Ok(profile)
+    }
+    fn into_profile_with(self, modules_w: &[f64]) -> Result<PrivateIdentityProfile, DeviceError> {
         if !(1..=64).contains(&self.timezone.len())
             || !self
                 .timezone
@@ -114,7 +129,7 @@ impl GuestProfileSetup {
                 .all(|b| b.is_ascii_alphanumeric() || b"/_-+".contains(&b))
             || !self.expected_identity.validate()
             || self.expected_identity.machine_type != M1_ULTRA_20W.machine_type
-            || self.expected_identity.laser_power != M1_ULTRA_20W.laser_power_w
+            || !modules_w.contains(&self.expected_identity.laser_power)
         {
             return Err(Refused("invalid_guest_profile"));
         }
@@ -129,6 +144,7 @@ impl GuestProfileSetup {
             token: String::new(),
             expected_identity: Some(self.expected_identity),
             mode: ProfileMode::Guest,
+            detect_module: false,
         };
         profile
             .validate()
@@ -167,6 +183,26 @@ impl PrivateIdentityProfile {
         Ok(profile)
     }
 
+    /// This profile bound to the module the device reported. Unchanged unless
+    /// the module is detected; refuses another model, firmware or an
+    /// unsupported module.
+    fn with_detected_module(&self, observed: &PublicIdentity) -> Result<Self, PublicFailure> {
+        let mut profile = self.clone();
+        if let Some(expected) = profile
+            .expected_identity
+            .as_mut()
+            .filter(|_| self.detect_module)
+        {
+            expected.laser_power = observed
+                .laser_power
+                .filter(|power| SUPPORTED_MODULES_W.contains(power))
+                .ok_or_else(|| failure("identity", StageFailure::IdentityMismatch))?;
+            if !expected.matches(observed) {
+                return Err(failure("identity", StageFailure::IdentityMismatch));
+            }
+        }
+        Ok(profile)
+    }
     fn pin(&self) -> Option<[u8; 32]> {
         let mut pin = [0; 32];
         if self.leaf_sha256.len() != 64 {
@@ -540,6 +576,15 @@ pub struct HotPenCalibrationRead {
     pub result: Option<Result<lasercraft_plan::foil::HotPenCalibration, &'static str>>,
 }
 
+/// One details read and, once finished, its result. Held for the app window
+/// only: the values identify this machine.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DeviceDetailsRead {
+    pub attempt_id: u64,
+    pub connection_epoch: u64,
+    pub result: Option<Result<Arc<lasercraft_xtool::device_details::DeviceDetails>, &'static str>>,
+}
+
 struct State {
     /// A test planted an owner, flight or connection with no worker behind
     /// it; shutdown clears that instead of waiting out its limit.
@@ -580,6 +625,7 @@ struct State {
     hardware_position: Option<crate::hardware_position::Observation>,
     hardware_position_refused: Option<(u64, u64)>,
     hot_pen_calibration: Option<HotPenCalibrationRead>,
+    device_details: Option<DeviceDetailsRead>,
     frame_position: FramePositionSnapshot,
     frame_position_record: Option<FramePositionRecord>,
     retained_placement_record: Option<Arc<RetainedPlacementRecord>>,
@@ -1531,7 +1577,7 @@ impl DeviceService {
         };
         if state.identity.state != IdentityState::Succeeded
             || observed.identity.machine_type.as_deref() != Some(M1_ULTRA_20W.machine_type)
-            || observed.identity.laser_power != Some(M1_ULTRA_20W.laser_power_w)
+            || !observed.identity.laser_power.is_some_and(supports_module)
             || state.connection.state != ConnectionState::Connected
             || state.owner.is_none()
         {
@@ -1554,6 +1600,19 @@ impl DeviceService {
 
     /// Current retained owner authority, suitable for UI enablement. Discovery
     /// alone and a configured-but-unconnected profile grant no operation rights.
+    /// The address of the configured device.
+    pub fn address(&self) -> Option<std::net::IpAddr> {
+        self.lock_state().profile.as_ref().map(|profile| profile.ip)
+    }
+    /// The power of the module this connection is pinned to. Takes the device
+    /// lock: never call it while holding a placement lease.
+    pub fn module_power_w(&self) -> f64 {
+        self.lock_state()
+            .profile
+            .as_ref()
+            .and_then(|profile| profile.expected_identity.as_ref())
+            .map_or(M1_ULTRA_20W.laser_power_w, |identity| identity.laser_power)
+    }
     pub fn simulator_authorized(&self) -> bool {
         Self::simulator_authorized_in(&self.lock_state(), self.synthetic_loopback)
     }
@@ -1616,7 +1675,7 @@ impl DeviceService {
         let stored = crate::application_storage::trusted_devices(&database)?;
         if let Some(profile) = stored.profiles.first() {
             let configured = self
-                .configure_guest(profile.setup(), self.connection_snapshot().epoch)
+                .configure_enrolled(profile.setup(), self.connection_snapshot().epoch)
                 .map_err(anyhow::Error::msg)?;
             self.connect_expected(configured.epoch)
                 .map_err(anyhow::Error::msg)?;
@@ -2368,7 +2427,7 @@ impl DeviceService {
                     .is_none_or(|current| current.summary() != observed.summary())
                     || profile.expected_identity.as_ref().is_none_or(|expected| {
                         expected.machine_type != M1_ULTRA_20W.machine_type
-                            || expected.laser_power != M1_ULTRA_20W.laser_power_w
+                            || !supports_module(expected.laser_power)
                     })
                 {
                     return Err(Refused("frame_not_qualified"));
@@ -3583,7 +3642,18 @@ impl DeviceService {
         setup: GuestProfileSetup,
         expected_epoch: u64,
     ) -> Result<ConnectionSnapshot, DeviceError> {
-        self.configure_guest_inner(setup, expected_epoch, None)
+        self.configure_guest_inner(setup.into_profile()?, expected_epoch, None)
+    }
+
+    /// Install a discovered or remembered device. Its laser module is read
+    /// from the device at connection, so swapping the module needs no new
+    /// enrollment; model, firmware and certificate stay pinned.
+    pub(crate) fn configure_enrolled(
+        &self,
+        setup: GuestProfileSetup,
+        expected_epoch: u64,
+    ) -> Result<ConnectionSnapshot, DeviceError> {
+        self.configure_guest_inner(setup.into_enrolled_profile()?, expected_epoch, None)
     }
 
     /// Reconnect a selected endpoint without replacing its configured certificate pin.
@@ -3649,7 +3719,7 @@ impl DeviceService {
                 .map_err(|_| Refused("trusted_device_storage_failed"))?;
             if let Some(profile) = stored.profiles.iter().find(|p| p.address == address) {
                 admit()?;
-                let configured = self.configure_guest(profile.setup(), expected_epoch)?;
+                let configured = self.configure_enrolled(profile.setup(), expected_epoch)?;
                 admit()?;
                 self.connect_expected(configured.epoch).map(Some)
             } else {
@@ -3689,16 +3759,19 @@ impl DeviceService {
                 firmware: Some(crate::identity::SIMULATOR_FIRMWARE.into()),
             },
         };
-        self.configure_guest_inner(setup, expected_connection_epoch, Some(address))
+        self.configure_guest_inner(
+            setup.into_profile()?,
+            expected_connection_epoch,
+            Some(address),
+        )
     }
 
     fn configure_guest_inner(
         &self,
-        setup: GuestProfileSetup,
+        profile: PrivateIdentityProfile,
         expected_epoch: u64,
         network_simulator: Option<SocketAddr>,
     ) -> Result<ConnectionSnapshot, DeviceError> {
-        let profile = setup.into_profile()?;
         let mut state = self.lock_state();
         if state.closing || self.retained_work_closed() {
             return Err(Refused("device_shutting_down"));
@@ -3977,7 +4050,10 @@ impl DeviceService {
                 call,
                 accepted_at,
                 &interrupt,
-                profile.expected_identity.as_ref(),
+                profile
+                    .expected_identity
+                    .as_ref()
+                    .filter(|_| !profile.detect_module),
                 crate::transport::TransportRuntime {
                     connector: self.connector.clone(),
                     time: self.time.clone(),
@@ -3994,11 +4070,15 @@ impl DeviceService {
             })
         });
         match admitted {
-            Ok((session, reply)) => {
+            Ok((mut session, reply)) => {
                 let identity = project_public_identity(&reply)
-                    .ok_or_else(|| PublicFailure::internal("invalid_response"));
+                    .ok_or_else(|| PublicFailure::internal("invalid_response"))
+                    .and_then(|value| Ok((profile.with_detected_module(&value)?, value)));
                 match identity.and_then(|value| now_ms().map(|time| (value, time))) {
-                    Ok((value, time)) => {
+                    Ok(((profile, value), time)) => {
+                        if let Some(expected) = &profile.expected_identity {
+                            session.pin_identity(expected.clone());
+                        }
                         if self.connected_admitted(flight, value, time) {
                             let capture = self.run_connected_reads(
                                 token, session, &profile, receiver, &interrupt,
@@ -4032,6 +4112,16 @@ impl DeviceService {
         {
             return false;
         }
+        let Some(detected) = state
+            .profile
+            .as_ref()
+            .map(|profile| profile.with_detected_module(&identity))
+            .transpose()
+            .ok()
+        else {
+            return false;
+        };
+        state.profile = detected.map(Arc::new);
         state.in_flight = None;
         state.connection.state = ConnectionState::Connected;
         state.network_simulator_authority = state
@@ -4844,7 +4934,10 @@ impl DeviceService {
                             state.identity.state == IdentityState::Succeeded
                                 && observed.identity.machine_type.as_deref()
                                     == Some(M1_ULTRA_20W.machine_type)
-                                && observed.identity.laser_power == Some(M1_ULTRA_20W.laser_power_w)
+                                && observed
+                                    .identity
+                                    .laser_power
+                                    .is_some_and(|power| SUPPORTED_MODULES_W.contains(&power))
                         }))
             {
                 return Err(Refused("measurement_identity_required"));
@@ -5600,6 +5693,20 @@ impl DeviceService {
                         }
                         continue;
                     }
+                    if command.kind == PendingOperation::DeviceDetails {
+                        let result = session
+                            .as_mut()
+                            .expect("retained owner")
+                            .read_device_details(
+                                command.accepted_wall_ms.expect("timestamp"),
+                                command.accepted_at,
+                            )
+                            .map_err(|error| failure("device_details", error.failure));
+                        if !self.device_details_complete(command.flight, result) {
+                            break;
+                        }
+                        continue;
+                    }
                     if command.kind == PendingOperation::FramePosition {
                         let session = session
                             .as_mut()
@@ -5756,6 +5863,7 @@ impl DeviceService {
                         | PendingOperation::AutomaticDistance
                         | PendingOperation::HardwarePosition
                         | PendingOperation::HotPenCalibration
+                        | PendingOperation::DeviceDetails
                         | PendingOperation::FramePosition
                         | PendingOperation::Connect
                         | PendingOperation::Firmware
@@ -5968,6 +6076,7 @@ impl DeviceService {
                 | PendingOperation::AutomaticDistance
                 | PendingOperation::HardwarePosition
                 | PendingOperation::HotPenCalibration
+                | PendingOperation::DeviceDetails
                 | PendingOperation::FramePosition
                 | PendingOperation::Connect
                 | PendingOperation::Firmware
@@ -6133,6 +6242,7 @@ impl DeviceService {
                 | PendingOperation::AutomaticDistance
                 | PendingOperation::HardwarePosition
                 | PendingOperation::HotPenCalibration
+                | PendingOperation::DeviceDetails
                 | PendingOperation::FramePosition
                 | PendingOperation::Connect
                 | PendingOperation::Firmware
@@ -6446,6 +6556,118 @@ impl DeviceService {
         }
     }
 
+    /// Queue the serial number, usage, calibration and accessory reads on the
+    /// retained owner. Read the result with `device_details_status`.
+    pub fn begin_device_details_read(&self, expected_epoch: u64) -> Result<u64, DeviceError> {
+        let accepted_at = self.time.now();
+        let observed_at_ms = now_ms().map_err(|_| Refused("clock_unavailable"))?;
+        let (sender, command) = {
+            let mut state = self.lock_state();
+            if state.closing || self.retained_work_closed() {
+                return Err(Refused("device_shutting_down"));
+            }
+            if state.connection.state != ConnectionState::Connected
+                || state.connection.epoch != expected_epoch
+            {
+                return Err(Refused("connection_changed"));
+            }
+            if state.in_flight.is_some()
+                || state.firmware_blocks()
+                || state.retiring_owner.is_some()
+            {
+                return Err(DeviceError::Busy);
+            }
+            let owner = state.owner.as_ref().ok_or(DeviceError::Busy)?;
+            let token = owner.token;
+            let sender = owner.commands.clone();
+            let attempt = state
+                .next_attempt
+                .checked_add(1)
+                .ok_or(Refused("attempt_limit"))?;
+            state.next_attempt = attempt;
+            let flight = InFlight {
+                kind: PendingOperation::DeviceDetails,
+                generation: state.generation,
+                attempt_id: attempt,
+                owner_token: Some(token),
+                epoch: state.connection.epoch,
+            };
+            state.in_flight = Some(flight);
+            state.connection.pending_operation = Some(PendingOperation::DeviceDetails);
+            state.device_details = Some(DeviceDetailsRead {
+                attempt_id: attempt,
+                connection_epoch: flight.epoch,
+                result: None,
+            });
+            (
+                sender,
+                OwnerCommand {
+                    firmware: None,
+                    settings_edit: None,
+                    kind: PendingOperation::DeviceDetails,
+                    flight,
+                    accepted_at,
+                    accepted_wall_ms: Some(observed_at_ms),
+                    upload: None,
+                    upload_preparation: None,
+                    frame: None,
+                    marking: None,
+                    automatic_distance: None,
+                },
+            )
+        };
+        let flight = command.flight;
+        if sender.try_send(command).is_err() {
+            self.device_details_complete(
+                flight,
+                Err(PublicFailure::internal("worker_unavailable")),
+            );
+            return Err(Refused("worker_unavailable"));
+        }
+        Ok(flight.attempt_id)
+    }
+
+    /// The latest details read, pending or finished.
+    pub fn device_details_status(&self) -> Option<DeviceDetailsRead> {
+        self.lock_state().device_details.clone()
+    }
+
+    fn device_details_complete(
+        &self,
+        flight: InFlight,
+        result: Result<lasercraft_xtool::device_details::DeviceDetails, PublicFailure>,
+    ) -> bool {
+        let mut state = self.lock_state();
+        if state.in_flight != Some(flight)
+            || state.generation != flight.generation
+            || state.owner.as_ref().map(|o| o.token) != flight.owner_token
+            || state.retiring_owner.is_some()
+            || state.connection.state != ConnectionState::Connected
+            || state.connection.epoch != flight.epoch
+        {
+            return false;
+        }
+        state.in_flight = None;
+        state.connection.pending_operation = None;
+        if let Some(read) = state
+            .device_details
+            .as_mut()
+            .filter(|read| read.attempt_id == flight.attempt_id)
+        {
+            read.result = Some(result.clone().map(Arc::new).map_err(|error| error.kind));
+        }
+        match result {
+            Ok(_) => true,
+            Err(error) => {
+                drop(state);
+                if let Some(token) = flight.owner_token {
+                    self.connection_lost(token, error);
+                }
+                false
+            }
+        }
+    }
+
     /// Queue the existing five-read placement bundle on the retained owner.
     pub fn refresh_frame_position(
         &self,
@@ -6746,6 +6968,7 @@ impl DeviceService {
                 | PendingOperation::AutomaticDistance
                 | PendingOperation::HardwarePosition
                 | PendingOperation::HotPenCalibration
+                | PendingOperation::DeviceDetails
                 | PendingOperation::FramePosition
                 | PendingOperation::Connect
                 | PendingOperation::Firmware
@@ -6840,6 +7063,15 @@ pub const M1_ULTRA_20W: Capabilities = Capabilities {
     machine_type: "M1 Ultra",
     laser_power_w: 20.0,
 };
+
+/// Laser modules this app supports. Studio 1.9.36 uses one G-code, one set of
+/// offsets and one set of limits for both; only recipes and defaults differ.
+const SUPPORTED_MODULES_W: [f64; 2] = [M1_ULTRA_20W.laser_power_w, 10.0];
+
+/// Whether this app supports a laser module of `power_w`.
+pub fn supports_module(power_w: f64) -> bool {
+    SUPPORTED_MODULES_W.contains(&power_w)
+}
 
 impl Machine for DeviceService {
     fn capabilities(&self) -> Capabilities {
@@ -7033,6 +7265,7 @@ impl State {
         self.hardware_position = None;
         self.hardware_position_refused = None;
         self.hot_pen_calibration = None;
+        self.device_details = None;
         self.attended_permit = None;
         self.retained_runtime = None;
         self.runtime_anchor = None;
@@ -7120,6 +7353,13 @@ impl State {
             }
             PendingOperation::HotPenCalibration => {
                 if let Some(read) = self.hot_pen_calibration.as_mut()
+                    && read.result.is_none()
+                {
+                    read.result = Some(Err(error.kind));
+                }
+            }
+            PendingOperation::DeviceDetails => {
+                if let Some(read) = self.device_details.as_mut()
                     && read.result.is_none()
                 {
                     read.result = Some(Err(error.kind));
@@ -7333,6 +7573,7 @@ fn read_operation(
         | PendingOperation::AutomaticDistance
         | PendingOperation::HardwarePosition
         | PendingOperation::HotPenCalibration
+        | PendingOperation::DeviceDetails
         | PendingOperation::FramePosition
         | PendingOperation::Connect
         | PendingOperation::Firmware

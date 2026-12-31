@@ -67,6 +67,30 @@ impl SessionHandle {
             .map_err(|code| ActionError::new(code.code(), "Device settings read was not admitted"))
     }
 
+    /// The address of the configured device.
+    pub fn device_address(&self) -> Option<std::net::IpAddr> {
+        self.device.address()
+    }
+
+    /// The power of the connected laser module; 20 W before a connection.
+    pub fn module_power_w(&self) -> f64 {
+        self.device.module_power_w()
+    }
+
+    /// Read serial numbers, usage, calibration and accessories through the
+    /// connected owner, for the app window only.
+    pub fn refresh_device_details_connected(&self, expected_epoch: u64) -> Result<(), ActionError> {
+        self.device
+            .begin_device_details_read(expected_epoch)
+            .map(|_| ())
+            .map_err(|code| ActionError::new(code.code(), "Device details read was not admitted"))
+    }
+
+    /// The latest details read. Identifies this machine: never automation output.
+    pub fn device_details_status(&self) -> Option<crate::device::DeviceDetailsRead> {
+        self.device.device_details_status()
+    }
+
     /// Submit one reviewed setting edit on the exact current connected owner.
     pub fn set_device_setting_connected(
         &self,
@@ -141,7 +165,7 @@ impl SessionHandle {
                         "Could not reach the device securely. Check that it is on and on this network, then retry."
                     }
                     "unsupported_device" => {
-                        "This device model is not supported; choose an M1 Ultra 20W"
+                        "This device model is not supported; choose an M1 Ultra"
                     }
                     "connection_changed" => "Device connection changed; search again",
                     "device_trust_required" => "This device needs a verified connection setup",
@@ -207,7 +231,7 @@ impl SessionHandle {
             let machine = self.device.capabilities();
             let configured = ticket
                 .stage(|| {
-                    self.device.configure_guest(
+                    self.device.configure_enrolled(
                         crate::device::GuestProfileSetup {
                             ip: candidate.address.into(),
                             port: 28900,

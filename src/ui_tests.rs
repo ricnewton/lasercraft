@@ -756,6 +756,35 @@ fn connected_simulator(options: HarnessOptions) -> (Harness, SessionOwner, std::
     (simulator, owner, output)
 }
 
+/// The status read goes first when the position poll is due in the same tick;
+/// side by side, the refused status read left "Checking status…" on screen.
+#[gpui::test(iterations = 5)]
+fn status_read_is_not_starved_by_the_position_poll(cx: &mut TestAppContext) {
+    let (_simulator, owner, output) = connected_simulator(HarnessOptions::default());
+    let handle = owner.client();
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    settle(cx, &view, "idle connection", |studio| {
+        studio
+            .handle
+            .device()
+            .connection
+            .pending_operation
+            .is_none()
+    });
+    let before = handle.device_runtime_snapshot().attempt_id;
+    view.update(cx, |studio, cx| {
+        studio.device_connection.state.runtime_request = None;
+        studio.hardware_position_poll = Instant::now() - Duration::from_secs(1);
+        studio.device_clock_tick(cx);
+    });
+    cx.run_until_parked();
+    assert!(handle.device_runtime_snapshot().attempt_id > before);
+    settle(cx, &view, "status", |studio| {
+        studio.handle.device().runtime.last_success.is_some()
+    });
+    let _ = std::fs::remove_dir_all(output);
+}
+
 /// Rapid jog clicks queue: five 10 mm clicks move the head 50 mm in total,
 /// with no "finish first" refusal and no shift of the panel.
 #[gpui::test]
@@ -1053,17 +1082,42 @@ fn device_settings_dialog_reads_and_edits_the_simulator(cx: &mut TestAppContext)
     };
     click(cx, "device-settings");
     assert!(matches!(dialog(cx), Some(Dialog::Settings)));
-    click(cx, "device-settings-tab-1");
+    settle(cx, &view, "device details", |studio| {
+        studio
+            .handle
+            .device_details_status()
+            .is_some_and(|read| read.result.is_some())
+    });
+    let details = view
+        .read_with(cx, |studio, _| studio.handle.device_details_status())
+        .unwrap()
+        .result
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        details.serial_number.as_deref(),
+        Some("SIMULATOR-M1-ULTRA-0001")
+    );
+    assert_eq!(details.laser_serial.as_deref(), Some("SIMULATOR-LASER-20W"));
+    assert_eq!(details.usage.powered_seconds, Some(0));
+    assert_eq!(details.cover_closed, Some(true));
+    assert_eq!(details.laser_points[0], Some([1., 2., 5.]));
+    // The simulator refuses these reads, which leaves only them unknown.
+    assert_eq!(details.laser_points[2], None);
+    assert_eq!(details.head_temperature_c, None);
+    click(cx, "device-settings-tab-2");
     settle(cx, &view, "device settings read", |studio| {
         cut_level(studio).is_some() && !studio.device_connection.state.settings_request_pending
     });
-    click(cx, "device-settings-tab-2");
+    click(cx, "device-settings-tab-3");
     let before = view.read_with(cx, |studio, _| cut_level(studio).unwrap());
     let level = if before == "Value(1)" { 2 } else { 1 };
     click(cx, &format!("accessory-level-0-{level}"));
     settle(cx, &view, "cut air assist changed", |studio| {
         cut_level(studio).as_deref() == Some(format!("Value({level})").as_str())
     });
+    click(cx, "device-settings-tab-1");
+    click(cx, "device-settings-tab-4");
     click(cx, "device-settings-tab-0");
     click(cx, "settings-check-firmware");
     assert!(matches!(dialog(cx), Some(Dialog::Firmware)));
@@ -3005,6 +3059,39 @@ fn details_dialog_blocks_the_editor_and_closes_with_escape_or_back(cx: &mut Test
         assert_eq!(document, drawn, "closed with {close}");
         assert_eq!(selected, 1, "closed with {close}");
     }
+}
+
+/// Connection details names the machine and its module while connected, and
+/// offers Connect only after a disconnection.
+#[gpui::test]
+fn connection_details_show_the_machine_and_reconnect(cx: &mut TestAppContext) {
+    use super::device_connection_ui::Dialog;
+    let (_simulator, owner, output) = connected_simulator(HarnessOptions::default());
+    let handle = owner.client();
+    let (view, cx) = open(cx, Studio::new_with_handle_mode(false, owner, true));
+    assert_eq!(handle.device_address().unwrap().to_string(), "127.0.0.1");
+    let show = |cx: &mut VisualTestContext| {
+        view.update(cx, |studio, cx| {
+            studio.device_connection.state.dialog = Some(Dialog::Details);
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    view.update_in(cx, |studio, window, cx| {
+        studio.open_connection_details(window, cx);
+    });
+    show(cx);
+    assert!(cx.debug_bounds("device-details-connect").is_none());
+    action(&handle, "disconnect_device", json!({}));
+    settle(cx, &view, "disconnected", |studio| {
+        studio.handle.device().connection.state == ConnectionState::Disconnected
+    });
+    show(cx);
+    click(cx, "device-details-connect");
+    settle(cx, &view, "connected again", |studio| {
+        studio.handle.device().connection.state == ConnectionState::Connected
+    });
+    let _ = std::fs::remove_dir_all(output);
 }
 
 #[gpui::test]
@@ -7443,6 +7530,58 @@ fn the_automatically_selected_catalogue_settings_can_be_starred(cx: &mut TestApp
             && studio.material.catalogue_favourites[0]["variant_id"] == variant
     });
     bounds(cx, "catalogue-favourite-0");
+}
+
+/// Without a machine, the Material window keeps the laser module the design
+/// already uses. It states the module and offers no choice.
+#[gpui::test]
+fn material_window_states_the_laser_module_without_a_choice(cx: &mut TestAppContext) {
+    use lasercraft::material_context::LaserModule;
+    let (view, cx) = open(cx, Studio::new());
+    draw_rectangle(cx, &view);
+    let handle = view.read_with(cx, |studio, _| studio.handle.clone());
+    let id = handle.document().shapes[0].id();
+    action(
+        &handle,
+        "load_material_catalogue",
+        json!({"path":concat!(env!("CARGO_MANIFEST_DIR"), "/crates/model/assets/materials/starter-m1-ultra-20w.json")}),
+    );
+    let page = action(
+        &handle,
+        "material_recipes",
+        json!({"material_id":1137,"offset":0,"limit":20}),
+    );
+    let scope = lasercraft::output::OutputScope::PRIMARY;
+    let state = action(&handle, "canvas_material_state", json!({"scope":scope}));
+    action(
+        &handle,
+        "apply_canvas_material",
+        json!({"scope":scope,"material_choice":{"kind":"catalogue","material_id":1137},
+            "explicit_variants":[],"laser_power_code":"10",
+            "expected_catalogue_sha256":page["snapshot_sha256"],
+            "expected_selection_epoch":state["selection_epoch"],
+            "expected_context_fingerprint":state["context_fingerprint"]}),
+    );
+    let revision = handle.metadata().revision;
+    settle(cx, &view, "material observed", |studio| {
+        studio.metadata.revision == revision
+    });
+    view.update(cx, |studio, cx| studio.open_materials(cx));
+    settle(cx, &view, "material restored", |studio| {
+        studio
+            .material
+            .ready_to_apply(studio.material_origin_current())
+            && studio.material.material_id == Some(1137)
+    });
+    view.read_with(cx, |studio, _| {
+        assert_eq!(studio.material.module, LaserModule::W10);
+    });
+    bounds(cx, "material-module");
+    click(cx, "material-apply");
+    settle(cx, &view, "applied", |studio| !studio.material.open);
+    let document = handle.document();
+    let settings = document.vector_assignment(id).unwrap().score.settings;
+    assert_eq!((settings.power_percent, settings.speed_mm_s), (70., 75.));
 }
 
 /// The attended session: the canvas material was another material while the

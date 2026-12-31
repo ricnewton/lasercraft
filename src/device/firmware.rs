@@ -598,6 +598,7 @@ impl DeviceService {
                 token: profile.token.clone(),
                 expected_identity: Some(expected),
                 mode: profile.mode,
+                detect_module: profile.detect_module,
             };
             let firmware = state
                 .firmware

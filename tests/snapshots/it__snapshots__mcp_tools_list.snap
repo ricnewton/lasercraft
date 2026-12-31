@@ -2,7 +2,7 @@
 source: tests/snapshots.rs
 expression: snapshot
 ---
-169 tools (* marks a required argument), full list sha256 1f81aefa401a0d185094e4a28496ccf31fa4312f6f7a0bdf25f17e97b8571023
+169 tools (* marks a required argument), full list sha256 40b2b96511e4294aee63d7b65379a7f9194c7b03d448606b3bcee37f327a5d60
 
 ## import_material_catalogue
 Validate a local captured snapshot directory, persist it at an explicit cache path, and load it without editing the document.
@@ -66,15 +66,15 @@ schema sha256: 838dccf746daad35
 
 ## preview_canvas_material
 Preview applying a canvas Material choice and explicit recipe variants without editing the document.
-arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
+arguments: scope*, material_choice*, explicit_variants*, laser_power_code, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":true,"openWorldHint":false,"idempotentHint":true}
-schema sha256: 68410823ac98f226
+schema sha256: 90457685971a1ee1
 
 ## apply_canvas_material
 Apply a canvas Material choice and explicit recipe variants against the previewed context fingerprint as one undoable edit.
-arguments: scope*, material_choice*, explicit_variants*, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
+arguments: scope*, material_choice*, explicit_variants*, laser_power_code, expected_catalogue_sha256*, expected_selection_epoch*, expected_context_fingerprint*
 annotations: {"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false}
-schema sha256: 68410823ac98f226
+schema sha256: 90457685971a1ee1
 
 ## set_vector_operation
 Set one shape's vector operation (Score, Fill, Cut or Foil) with a selection epoch guard.
@@ -194,7 +194,7 @@ schema sha256: c06c6a266aedb0ff
 Replace from strict asset-free JSON in the current document format; older formats are refused. Clears undo history. Use open_file for self-contained bitmap projects.
 arguments: document*
 annotations: none
-schema sha256: 3c787f1a190cbe75
+schema sha256: 6dde3464961c03fa
 
 ## open_file
 Open a bounded local JSON document, self-contained bitmap project or xTool Studio `.xs` project (unsaved, with `warnings`); clears undo history on success.

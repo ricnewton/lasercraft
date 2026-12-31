@@ -51,7 +51,12 @@ real admission and physical lifecycle still require further evidence.
 
 ## Discovered physical devices — 24 October 2026
 
-The normal device picker now supports M1 Ultra 20W first-use enrollment. UDP
+The normal device picker supports M1 Ultra first-use enrollment. The 20 W
+(head code 3 or 16) and 10 W (head code 15) modules are supported alike: Studio
+1.9.36 uses one G-code, one set of offsets and one set of limits for both. A job
+runs only while the module read at connection is still fitted. Discovery does not report the
+module, so its power is read from the device at each connection and then pinned
+for that connection. UDP
 names, serials and firmware remain unverified metadata. Selecting a new physical
 endpoint performs a bounded TLS certificate observation (3-second connect/I/O,
 5-second overall deadline) whose verifier deliberately rejects the certificate:

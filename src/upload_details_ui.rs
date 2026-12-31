@@ -941,7 +941,7 @@ impl Studio {
                 .when_some(crate::ordinary_process_estimate_ui::detail(self.ordinary_estimate_binding().as_ref(), &self.handle.job().estimate),|panel,detail|panel.child(detail))
             .child(self.upload_placement_diagnostics())
             .when(self.upload.mode == PreparationMode::RetainedPlacement, |panel| panel.child(
-                "Expects the 20W laser locked on the laser side (3/any/1/0); a pen or blade on the accessory side is allowed and requires local review. Accessories below are manually reviewed, not auto-detected."))
+                "Expects the connected laser module locked on the laser side; a pen or blade on the accessory side is allowed and requires local review. Accessories below are manually reviewed, not auto-detected."))
             .when(self.upload.preview.is_some(), |panel| panel.child(self.prepared_ordering_label()))
             .when_some(self.upload.preview.as_ref(), |panel, binding| panel.child(format!(
                 "Path preview · {:?} · normalized artwork XY; Z flattened · object {:?} pass {:?} contour {:?} · {:.1}/{:.1} mm · {}× · {}",
@@ -965,13 +965,6 @@ impl Studio {
                         .child(div().id("machine-program").h(px(180.)).min_h(px(180.)).flex_shrink_0().flex().flex_col().overflow_y_scroll().on_scroll(|_, _, cx| cx.stop_propagation()).p(px(8.)).bg(rgb(palette().window)).text_size(px(10.)).child(div().flex_shrink_0().child(self.upload.machine_program_page_text())))))
             .child(self.upload.attempt_label())
             .child(self.upload_observation_binding_details())
-    }
-
-    // Device settings keeps its existing complete placement report. Process
-    // details separates the same controls from optional protocol diagnostics.
-    pub(super) fn placement_panel(&self, cx: &mut Context<Self>) -> Div {
-        self.upload_placement_controls(cx)
-            .child(self.upload_placement_diagnostics())
     }
 
     fn upload_placement_controls(&self, cx: &mut Context<Self>) -> Div {

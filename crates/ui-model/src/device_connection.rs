@@ -18,8 +18,10 @@ use std::time::Instant;
 pub enum SettingsTab {
     #[default]
     Basic,
+    Working,
     Device,
     Accessories,
+    Calibration,
 }
 
 /// Which device dialog is open.
@@ -63,6 +65,8 @@ pub struct DeviceConnectionState {
     pub settings_request_pending: bool,
     pub settings_error: Option<String>,
     pub settings_edit_error: Option<String>,
+    /// This opening of the settings dialog has asked for the device details.
+    pub details_requested: bool,
     pub timeout_binding: Option<(u64, u64, u64, u64)>,
     pub timeout_dirty: bool,
     pub ip_draft: String,
